@@ -83,3 +83,10 @@ enabled = true
 verify_jwt = true
 import_map = "./functions/restricted-data-sync/deno.json"
 entrypoint = "./functions/restricted-data-sync/index.ts"
+
+# Read-only 嘉中 member content for the weight lab; checks its own WEIGHT_LAB_TOKEN (docs/weight-lab.md).
+[functions.weight-lab-content]
+enabled = true
+verify_jwt = false
+import_map = "./functions/weight-lab-content/deno.json"
+entrypoint = "./functions/weight-lab-content/index.ts"

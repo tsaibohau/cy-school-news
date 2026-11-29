@@ -45,6 +45,8 @@ jobs:
           tests/test_search_ranking.js
           tests/test_qa_gold.js
           tests/test_qa_precision.js
+          tests/test_qa_crisis.js
+          tests/test_weight_lab.js
           tests/test_nonmember_content_gate.js
           tests/test_member_content_rls_contract.js
           tests/test_production_release_evidence.js
@@ -102,6 +104,11 @@ jobs:
           deno check
           --config supabase/functions/announcement-content-sync/deno.json
           supabase/functions/announcement-content-sync/index.ts
+      - name: Type-check weight lab content export
+        run: >-
+          deno check
+          --config supabase/functions/weight-lab-content/deno.json
+          supabase/functions/weight-lab-content/index.ts
       - name: Python parser and calendar regression
         env:
           PYTHONIOENCODING: utf-8

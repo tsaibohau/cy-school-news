@@ -1,0 +1,75 @@
+name: 權重實驗室
+
+# Manual only: measures search, 問校務 and the category classifier on the 嘉中 corpus, and when the
+# weight-lab secrets are set, also as a signed-in member (with article text). It does not fetch any
+# school website and does not change any data: the scrape schedule is untouched.
+#
+# The repository is public, so this run's log and artifact are public too. Member content stays in
+# the runner's temp directory and is deleted at the end; the report holds numbers, our own questions
+# and announcement ids only, and tools/weight_lab/lab.js refuses to write one that contains member content.
+# Setup: docs/weight-lab.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      as_of:
+        description: '評估日期 YYYY-MM-DD（留空＝今天，台灣時間）'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weight-lab
+  cancel-in-progress: false
+
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: 取得嘉中會員內文（已設定時；只存在這台機器的暫存區）
+        env:
+          WEIGHT_LAB_URL: ${{ vars.WEIGHT_LAB_URL }}
+          WEIGHT_LAB_TOKEN: ${{ secrets.WEIGHT_LAB_TOKEN }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY || secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: node tools/weight_lab/fetch_member_content.js "$RUNNER_TEMP/weight-lab/member-content.json"
+
+      - name: 評估搜尋與問校務（訪客與會員）
+        env:
+          AS_OF: ${{ inputs.as_of }}
+        run: |
+          args=(--out weight-lab-report)
+          if [ -n "$AS_OF" ]; then args+=(--as-of "$AS_OF"); fi
+          if [ -f "$RUNNER_TEMP/weight-lab/member-content.json" ]; then args+=(--member-content "$RUNNER_TEMP/weight-lab/member-content.json"); fi
+          node tools/weight_lab/lab.js "${args[@]}" > /dev/null
+          cat weight-lab-report/report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 掃描分類器權重
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          python tools/weight_lab/classifier_sweep.py --out weight-lab-report > /dev/null
+          cat weight-lab-report/classifier_sweep.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 刪除會員內文
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/weight-lab"
+
+      - name: 上傳報告（只有分數與編號）
+        uses: actions/upload-artifact@v4
+        with:
+          name: weight-lab-report
+          path: weight-lab-report/
+          retention-days: 30
