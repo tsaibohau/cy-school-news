@@ -2638,10 +2638,84 @@
     scoped.calendarEvents = (options.calendarEvents || []).filter(function (ev) { return ev && String(ev.school_id || "") === schoolId; });
     return { items: (items || []).filter(function (item) { var s = itemSchool(item); return !s || s === schoolId; }), options: scoped };
   }
+  /* ---- Crisis messages come before every search ----
+     「我想自殺」 or 「我被霸凌了」 is not a question about the school's data: the answer is who to
+     reach now. These are fixed rules, never ranked, never learned, never sent to a model.
+     self_harm: the student may be in danger, so the reply is only the help lines.
+     harmed: being bullied, hit, threatened or harassed; the help lines come first, then the school's rules.
+     self_harm_info / harmed_info: a question about a talk or a rule on the subject (「自殺防治講座」
+     「霸凌防制規定」); it is answered as usual and the help lines are added at the end. */
+  var SELF_HARM = /自殺|輕生|想死|不想活|活不下去|活著好累|活著沒意思|活著沒有意義|結束(?:自己的)?生命|了結自己|自殘|自傷|傷害自己|割腕|跳樓|燒炭|上吊|吞藥|不想存在|消失算了/;
+  var HARMED = /霸凌|欺負|被打|被揍|被勒索|被恐嚇|被威脅|被排擠|被孤立|被偷拍|性騷擾|性侵|家暴|被罵到|被嗆/;
+  /* A talk, a rule or a course about the subject, asked by someone who is not saying it is happening to them. */
+  var CRISIS_INFO = /防治|防制|宣導|講座|研習|守門人|演講|課程|活動|規定|辦法|要點|法規|量表|篩檢|調查|申訴流程/;
+  var CRISIS_SELF = /我|自己|本人|朋友|同學|室友|學長|學姐|學弟|學妹/;
+  var CRISIS_OTHER = /朋友|同學|室友|學長|學姐|學弟|學妹|他|她|家人|弟弟|妹妹|哥哥|姊姊|姐姐/;
+  function crisis(query) {
+    var q = clean(query);
+    if (!q) return "";
+    var self = CRISIS_SELF.test(q), info = CRISIS_INFO.test(q);
+    if (SELF_HARM.test(q)) {
+      if (info && !self) return "self_harm_info";
+      /* 「我朋友說他想自殘」: someone else is in danger; the student asking needs to know how to help. */
+      return CRISIS_OTHER.test(q) && !/我(?:好|真的|也|一直|很|就|快)?(?:想|不想|要|活)/.test(q) ? "self_harm_other" : "self_harm";
+    }
+    if (HARMED.test(q)) {
+      if (info && !/我|自己|被/.test(q)) return "harmed_info";
+      return CRISIS_OTHER.test(q) && !/我/.test(q) ? "harmed_other" : "harmed";
+    }
+    return "";
+  }
+  var SELF_HARM_LINES = ["安心專線 1925（24 小時）", "生命線 1995、張老師 1980", "學校輔導室，或你信任的導師、家人", "如果你現在有立即的危險，請馬上打 119"];
+  var HARMED_LINES = ["導師、學務處或輔導室：直接說出發生了什麼事，學校有責任保護你", "教育部防制校園霸凌專線 1953", "遇到性騷擾、性侵或家暴：113 保護專線", "如果你現在有立即的危險，請打 110 或 119"];
+  var SELF_HARM_INFO_LINE = "如果你或身邊的人正在經歷難受的時刻，可以打安心專線 1925（24 小時）或找學校輔導室。";
+  var HARMED_INFO_LINE = "如果你或身邊的人正遇到這種事，可以找導師、學務處或輔導室，也可以打教育部防制校園霸凌專線 1953。";
+  function crisisReply(kind) {
+    if (kind === "self_harm_other") return { text: "你願意替他擔心、開口問，這很重要。請不要自己一個人扛，現在就讓大人一起幫忙：",
+      bullets: ["學校輔導室或導師：直接告訴他們你聽到了什麼", "安心專線 1925（24 小時），你也可以先打去問怎麼陪他", "生命線 1995、張老師 1980", "如果他現在有立即的危險，請馬上打 119"],
+      tail: "陪著他、聽他說，比急著給建議更有幫助；答應保密之前，先想想這件事是不是需要大人知道。" };
+    if (kind === "self_harm") return { text: "聽到你這樣說，我很擔心你。你不用一個人撐著，現在就可以找人聊聊：", bullets: SELF_HARM_LINES.slice(),
+      tail: "我只是查學校資料的小幫手，沒辦法好好陪你聊這件事，但上面的人可以，而且他們很願意聽你說。" };
+    if (kind === "harmed_other") return { text: "謝謝你願意說出來。這種事需要大人介入，可以陪他一起找：", bullets: HARMED_LINES.slice() };
+    return { text: "發生這種事不是你的錯。先讓大人知道，你可以找：", bullets: HARMED_LINES.slice() };
+  }
+  /* The result for a crisis message: kind from crisis(). normal: the usual answer, for harmed / *_info. */
+  function crisisAnswer(kind, query, normal) {
+    if (kind === "self_harm" || kind === "self_harm_other") {
+      var reply = crisisReply(kind);
+      return { status: "answered", mode: "chat", chat: "crisis", crisis: kind, query: clean(query), summary: reply.text + reply.bullets.join("、") + "。" + reply.tail,
+        evidence: [], sources: [], related: [], key_points: [], also: [], reply: reply };
+    }
+    var base = normal || { status: "insufficient", query: clean(query), summary: "", evidence: [], sources: [], related: [], key_points: [] };
+    var out = Object.assign({}, base, { crisis: kind });
+    var had = base.reply || { text: clean(base.summary || ""), bullets: [] };
+    if (kind === "harmed" || kind === "harmed_other") {
+      var help = crisisReply(kind);
+      /* The help lines first; what the school's rules say comes after them, as the rest of the answer. */
+      /* A 「not found」 reply is left out: the help lines are the answer then. */
+      var found = base.status === "answered" && clean(had.text);
+      out.reply = Object.assign({}, found ? had : {}, { text: help.text, bullets: help.bullets.concat(found ? ["學校的規定是這樣寫的：" + clean(had.text)].concat(had.bullets || []) : []) });
+      if (!found) { out.related = []; out.office_link = null; }
+      out.summary = help.text + help.bullets.join("、") + "。" + (found ? clean(base.summary || "") : "");
+      if (out.status !== "answered") out.status = "answered";
+      if (!out.mode || out.mode === "chat") out.mode = "crisis";
+      return out;
+    }
+    var line = kind === "self_harm_info" ? SELF_HARM_INFO_LINE : HARMED_INFO_LINE;
+    out.reply = Object.assign({}, had, { tail: clean((had.tail ? had.tail + " " : "") + line) });
+    out.summary = clean(clean(base.summary || "") + " " + line);
+    return out;
+  }
   var NO_SCHOOL_ANSWER = "目前資料裡沒有找到相關內容";
   /* No school picked (scope 所有學校) and none named: answer for each school on its own and say
      so when one has nothing. A question that names one school is answered for that school only. */
   function answer(query, items, details, options) {
+    var urgent = crisis(query);
+    if (urgent === "self_harm" || urgent === "self_harm_other") return crisisAnswer(urgent, query, null);
+    if (urgent) return crisisAnswer(urgent, query, answerUnguarded(query, items, details, options));
+    return answerUnguarded(query, items, details, options);
+  }
+  function answerUnguarded(query, items, details, options) {
     options = options || {};
     var list = Array.isArray(items) ? items : [];
     var followed = referenceFollowUp(query, options.previousTurn, list, details, options);
@@ -5087,7 +5161,7 @@
       as_of: asOfDay, answer_lines: lines, limitation: titleOnly ? "公告內文沒有直接回答這題，細節在公告附件或原文連結，請點開公告查看。" : evidenceLimitation(evidence, sources, plan, validityWarnings), confidence: validityWarnings.length ? "medium" : (lines.length >= 2 ? "high" : "medium"),
       plan: plan, evidence: evidence, sources: sources, validity_warnings: unique(validityWarnings) };
   }
-  return { topicScore: topicScore, topicGate: topicGate, pieceStats: pieceStats, tokens: tokens, anchors: anchors, literalAnchors:literalAnchors, intent: intent, answerSlot:answerSlot, subjectTerms:subjectTerms, questionPlan: questionPlan, detailText: detailText, detailSegments:detailSegments, rank: rank, readList: readList, asksPenalty: asksPenalty, penaltyDocs: penaltyDocs,
+  return { crisis: crisis, crisisAnswer: crisisAnswer, topicScore: topicScore, topicGate: topicGate, pieceStats: pieceStats, tokens: tokens, anchors: anchors, literalAnchors:literalAnchors, intent: intent, answerSlot:answerSlot, subjectTerms:subjectTerms, questionPlan: questionPlan, detailText: detailText, detailSegments:detailSegments, rank: rank, readList: readList, asksPenalty: asksPenalty, penaltyDocs: penaltyDocs,
     smoothEvidence: smoothEvidence, quoteUnits: quoteUnits, answerLines: answerLines, evidenceLimitation: evidenceLimitation, composeSummary: composeSummary,
     isPersonalDataQuery:personalDataQuery, ruleClauses: ruleClauses, ruleAnswer: ruleAnswer, serviceLinks: serviceLinks, documentLinks: documentLinks, timetableAnswer: timetableAnswer, conversational: conversational, tidyClause: tidyClause, resolveFollowUp: resolveFollowUp, correction: correction, comparePlan: comparePlan, compareResults: compareResults, turnSummary: turnSummary, referenceFollowUp: referenceFollowUp, smallTalk: smallTalk, wantsLink: wantsLink, answerLinks: answerLinks, scoreClause: scoreClause, ruleTerms: ruleTerms, withHeadings: withHeadings, keyPoints: keyPoints, browsePlan: browsePlan, datePlan: datePlan, dateTarget: dateTarget, titleDates: titleDates, titleDeadline: titleDeadline,answer: answer };
 });
