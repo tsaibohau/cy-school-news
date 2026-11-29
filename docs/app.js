@@ -3377,27 +3377,30 @@
       /* 「那要多久？」「那嘉女呢？」 continue the previous question. */
       var asked = question, previous = state.assistantTurns[state.assistantTurns.length - 1];
       /* 「你查的是得獎名單」: the last answer missed; ask the previous question again without it. */
-      var fix = window.CyNewsAssistantQA.correction ? window.CyNewsAssistantQA.correction(question, previous && { query: previous.query, result: previous.result }) : null;
+      /* 「我想自殺」「我被霸凌了」: crisis messages skip every shortcut below (weather, compare, corrections);
+         CyNewsAssistantQA.answer() gives the help lines first. */
+      var urgent = window.CyNewsAssistantQA.crisis ? window.CyNewsAssistantQA.crisis(question) : "";
+      var fix = !urgent && window.CyNewsAssistantQA.correction ? window.CyNewsAssistantQA.correction(question, previous && { query: previous.query, result: previous.result }) : null;
       if (fix) return askAssistantAgain(asked, fix, previous);
       var answeredBefore = !!(previous && previous.result && previous.result.status === "answered" && previous.result.mode !== "chat");
-      var followUp = window.CyNewsAssistantQA.resolveFollowUp ? window.CyNewsAssistantQA.resolveFollowUp(question, previous && { query: previous.query, answered: answeredBefore }) : { query: question, context: "" };
+      var followUp = !urgent && window.CyNewsAssistantQA.resolveFollowUp ? window.CyNewsAssistantQA.resolveFollowUp(question, previous && { query: previous.query, answered: answeredBefore }) : { query: question, context: "" };
       question = followUp.query || question;
       /* 「嘉中跟嘉女的請假規定差在哪」: answer once per school, then side by side.
          A follow-up after a comparison (「那服裝儀容呢」) compares the same schools again. */
       var registry = window.CyNewsSchoolRegistry, QA = window.CyNewsAssistantQA;
       var named = registry && registry.mentionedSchools ? registry.mentionedSchools(asked) : [];
       /* 「明天要不要帶傘」: the weather forecast for the school's 縣市, not the notices. */
-      var weatherPlan = window.CyNewsWeather && window.CyNewsWeather.asks(asked);
+      var weatherPlan = !urgent && window.CyNewsWeather && window.CyNewsWeather.asks(asked);
       if (weatherPlan) return askWeather(asked, weatherPlan);
       /* 問到看不到的學校（一般使用者只看得到嘉中）：照實說沒有開放，不拿嘉中的資料硬答，也不列出其他學校。 */
-      var restrictedWord = !named.length && restrictedSchoolWord(asked);
+      var restrictedWord = !urgent && !named.length && restrictedSchoolWord(asked);
       if (restrictedWord) return assistantRestrictedAnswer(asked, restrictedWord);
-      var closedNamed = named.filter(function (school) { return !assistantOpen(school.id); });
+      var closedNamed = urgent ? [] : named.filter(function (school) { return !assistantOpen(school.id); });
       if (closedNamed.length) return assistantClosedAnswer(asked, closedNamed);
       /* 「哪間學校段考最早」「嘉中跟嘉女誰先放寒假」: compare dates across schools. */
-      var schedulePlan = window.CyNewsScheduleCompare && window.CyNewsScheduleCompare.asks(asked, named.map(function (school) { return school.id; }));
+      var schedulePlan = !urgent && window.CyNewsScheduleCompare && window.CyNewsScheduleCompare.asks(asked, named.map(function (school) { return school.id; }));
       if (schedulePlan) return askScheduleCompare(asked, schedulePlan, named);
-      var plan = QA.comparePlan ? QA.comparePlan(asked, named, previous && { scopeId: previous.scopeId, query: previous.query }) : null;
+      var plan = !urgent && QA.comparePlan ? QA.comparePlan(asked, named, previous && { scopeId: previous.scopeId, query: previous.query }) : null;
       if (!plan && previous && previous.compare && followUp.context && !named.length) plan = { schools: previous.compare, topic: question };
       if (plan) return askAssistantCompare(asked, plan);
       var scope = assistantScopeFor(question);
@@ -3432,7 +3435,7 @@
         /* 「這兩個人差在哪裡？」: what the previous turn was about (its subject, schools and the people it named). */
         options.previousTurn = previous && previous.result && QA.turnSummary ? QA.turnSummary(previous.question, previous.result) : null;
         options.doubt = !!followUp.doubt;
-        return crossSchoolAnswer(question, scope).then(function (cross) {
+        return (urgent ? Promise.resolve(null) : crossSchoolAnswer(question, scope)).then(function (cross) {
         if (cross) {
           el.assistantAnswer = target;
           renderAssistantAnswer(cross, turnIndex);
@@ -3452,7 +3455,7 @@
           var result = window.CyNewsAssistantQA.answer(question, items, details, options);
           el.assistantAnswer = target;
           renderAssistantAnswer(result, turnIndex);
-          mascotMood(result.mode === "chat" ? "idle" : result.status === "answered" ? "happy" : "sad", result.mode === "chat" ? false : undefined);
+          mascotMood(result.mode === "chat" || result.crisis ? "idle" : result.status === "answered" ? "happy" : "sad", result.mode === "chat" || result.crisis ? false : undefined);
           renderAssistantExamples();
           if (el.assistantStatus) el.assistantStatus.textContent = "";
           return result;
