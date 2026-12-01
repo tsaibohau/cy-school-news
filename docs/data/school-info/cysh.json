@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-01T01:07:25+08:00",
+ "generated_at": "2026-12-01T20:03:02+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -579,7 +579,7 @@
   "117": {
    "page_id": 117,
    "status": "ok",
-   "checked_at": "2026-10-31T16:18:49+08:00",
+   "checked_at": "2026-12-01T20:02:56+08:00",
    "path": [
     "教學單位"
    ],
@@ -587,14 +587,16 @@
    "content_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "keywords": [],
    "detail_ref": "data/details/cysh/cysh-info-117.json",
-   "detail_revision": "128a89c8ead5f1595d90cedb686dfb2420ebb7ee317115508edceed53fc77100",
+   "detail_revision": "fee777c6053fc5a0299f942d5b4eb5449135903a11a4a992056fdda258062f31",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "doc_links": [],
+   "attachments_pending": false
   },
   "132": {
    "page_id": 132,
    "status": "ok",
-   "checked_at": "2026-10-31T16:18:51+08:00",
+   "checked_at": "2026-12-01T20:02:58+08:00",
    "path": [
     "協同單位"
    ],
@@ -602,9 +604,11 @@
    "content_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "keywords": [],
    "detail_ref": "data/details/cysh/cysh-info-132.json",
-   "detail_revision": "0e28eaedc8ae0f2df07ce381603cea44757fcd8406ff5877e729a160afe22727",
+   "detail_revision": "4078654b3977ccee8a12f44eb173af34a9656de22d1e132a7fda34c6dcd59343",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "doc_links": [],
+   "attachments_pending": false
   },
   "138": {
    "page_id": 138,
@@ -653,17 +657,32 @@
   "151": {
    "page_id": 151,
    "status": "ok",
-   "checked_at": "2026-10-31T16:18:53+08:00",
+   "checked_at": "2026-12-01T20:03:00+08:00",
    "path": [
     "行事曆"
    ],
-   "changed_at": "2026-10-31T16:18:53+08:00",
-   "content_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "changed_at": "2026-12-01T20:03:00+08:00",
+   "content_hash": "2af7e668e337ce1c222ac00abfbd39260f9b486077bb34479d09429f87f1040b",
    "keywords": [],
    "detail_ref": "data/details/cysh/cysh-info-151.json",
-   "detail_revision": "35fce1808f2132da4e5476fa440ea8c27bdd877e58647795dcf9b9b2833d25c9",
-   "detail_status": "empty",
-   "attachments": []
+   "detail_revision": "e6eb6b5987529100fad514d74385e1e9619bc3b7ddf54b8810e828209e5c18f2",
+   "detail_status": "parsed",
+   "attachments": [],
+   "doc_links": [],
+   "attachments_pending": false,
+   "tokens": {
+    "v": 1,
+    "title": [],
+    "segments": [
+     {
+      "s": 5,
+      "t": [
+       "暑假"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "184": {
    "page_id": 184,
@@ -43066,7 +43085,7 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-117.json",
-   "detail_revision": "128a89c8ead5f1595d90cedb686dfb2420ebb7ee317115508edceed53fc77100",
+   "detail_revision": "fee777c6053fc5a0299f942d5b4eb5449135903a11a4a992056fdda258062f31",
    "detail_status": "empty"
   },
   {
@@ -43083,7 +43102,7 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-132.json",
-   "detail_revision": "0e28eaedc8ae0f2df07ce381603cea44757fcd8406ff5877e729a160afe22727",
+   "detail_revision": "4078654b3977ccee8a12f44eb173af34a9656de22d1e132a7fda34c6dcd59343",
    "detail_status": "empty"
   },
   {
@@ -43095,13 +43114,26 @@
    "url": "https://www.cysh.cy.edu.tw/p/412-1008-151.php",
    "category": "校園資訊",
    "date": "",
-   "updated_at": "2026-10-31",
+   "updated_at": "2026-12-01",
    "attachment_names": [],
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-151.json",
-   "detail_revision": "35fce1808f2132da4e5476fa440ea8c27bdd877e58647795dcf9b9b2833d25c9",
-   "detail_status": "empty"
+   "detail_revision": "e6eb6b5987529100fad514d74385e1e9619bc3b7ddf54b8810e828209e5c18f2",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [],
+    "segments": [
+     {
+      "s": 5,
+      "t": [
+       "暑假"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-184",
@@ -83391,5 +83423,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-01T01:07:25+08:00"
+ "last_run_at": "2026-12-01T20:03:02+08:00"
 }
