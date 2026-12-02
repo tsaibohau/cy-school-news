@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-01T20:03:02+08:00",
+ "generated_at": "2026-12-02T20:08:59+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -687,7 +687,7 @@
   "184": {
    "page_id": 184,
    "status": "ok",
-   "checked_at": "2026-10-31T16:18:55+08:00",
+   "checked_at": "2026-12-02T20:08:55+08:00",
    "path": [
     "行政單位",
     "教務處"
@@ -696,9 +696,18 @@
    "content_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "keywords": [],
    "detail_ref": "data/details/cysh/cysh-info-184.json",
-   "detail_revision": "8ba0c2e79c214de3cb346d70baaa48466f82f5eebc7cc3991ed0a953a1e00b3a",
+   "detail_revision": "82e431b17b74ce231f9b24e4a9edaac05ee0b497afca474575f5071257de18bb",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "doc_links": [],
+   "attachments_pending": false,
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處"
+    ],
+    "segments": []
+   }
   },
   "185": {
    "page_id": 185,
@@ -821,7 +830,7 @@
   "194": {
    "page_id": 194,
    "status": "ok",
-   "checked_at": "2026-10-31T16:18:57+08:00",
+   "checked_at": "2026-12-02T20:08:58+08:00",
    "path": [
     "行政單位",
     "學務處"
@@ -830,9 +839,18 @@
    "content_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "keywords": [],
    "detail_ref": "data/details/cysh/cysh-info-194.json",
-   "detail_revision": "b0616b910568eb405de4e5fd84574cb4295ba689dce709e8f74e3daa777908ee",
+   "detail_revision": "c19b3257685101eff71950908df8e3b3ff2c8201a417906becef1b1f026e7e9b",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "doc_links": [],
+   "attachments_pending": false,
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處"
+    ],
+    "segments": []
+   }
   },
   "195": {
    "page_id": 195,
@@ -43149,8 +43167,15 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-184.json",
-   "detail_revision": "8ba0c2e79c214de3cb346d70baaa48466f82f5eebc7cc3991ed0a953a1e00b3a",
-   "detail_status": "empty"
+   "detail_revision": "82e431b17b74ce231f9b24e4a9edaac05ee0b497afca474575f5071257de18bb",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-185",
@@ -43278,8 +43303,15 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-194.json",
-   "detail_revision": "b0616b910568eb405de4e5fd84574cb4295ba689dce709e8f74e3daa777908ee",
-   "detail_status": "empty"
+   "detail_revision": "c19b3257685101eff71950908df8e3b3ff2c8201a417906becef1b1f026e7e9b",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-195",
@@ -83423,5 +83455,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-01T20:03:02+08:00"
+ "last_run_at": "2026-12-02T20:08:59+08:00"
 }
