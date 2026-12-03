@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-02T19:48:48+08:00",
- "hot_cutoff": "2025-12-02",
+ "generated_at": "2026-12-03T23:53:04+08:00",
+ "hot_cutoff": "2025-12-04",
  "school": {
   "id": "cysh",
   "name": "國立嘉義高級中學",
@@ -9,6 +9,206 @@
   "base": "https://www.cysh.cy.edu.tw"
  },
  "items": [
+  {
+   "id": "cysh-133804",
+   "title": "2026嘉義高中解密AI冬令營報名",
+   "date": "2025-12-02",
+   "source_category": "校園訊息",
+   "school": "cysh",
+   "school_name": "嘉中",
+   "url": "https://www.cysh.cy.edu.tw/p/406-1008-133804,r12.php",
+   "category": "研習活動",
+   "first_seen": "2026-08-12T00:00:23+08:00",
+   "detail_status": "parsed",
+   "detail_attempts": 2,
+   "snippet_tried": true,
+   "summary_version": "extractive-v4",
+   "body_condensed": 2,
+   "tokens": {
+    "v": 1,
+    "title": [
+     "報名",
+     "#event"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "學習歷程",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 2,
+      "t": [
+       "#event"
+      ],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 3,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 4,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 6,
+      "t": [
+       "截止"
+      ],
+      "k": [
+       "deadline",
+       "audience"
+      ]
+     },
+     {
+      "s": 7,
+      "t": [
+       "午餐",
+       "費用",
+       "#event"
+      ],
+      "k": [
+       "fee"
+      ]
+     },
+     {
+      "s": 8,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "教務處"
+      ],
+      "k": [
+       "contact"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "cysh-133812",
+   "title": "恭喜! 2026 年亞太數學奧林匹亞競賽初選考試，本校共計4名同學第二階入選錄取",
+   "date": "2025-12-02",
+   "source_category": "榮譽榜",
+   "school": "cysh",
+   "school_name": "嘉中",
+   "url": "https://www.cysh.cy.edu.tw/p/406-1008-133812,r17.php",
+   "category": "榮譽榜",
+   "first_seen": "2026-08-12T00:00:23+08:00",
+   "detail_status": "parsed",
+   "detail_attempts": 1,
+   "snippet_tried": true,
+   "summary_version": "extractive-v4",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "考試",
+     "#exam",
+     "#contest"
+    ],
+    "segments": [
+     {
+      "s": 1,
+      "t": [
+       "考試",
+       "#exam",
+       "#contest"
+      ],
+      "k": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "cysh-133809",
+   "title": "轉知：國立彰化師範大學115學年度原住民專班招生將於115年1月5日起受理報名",
+   "date": "2025-12-02",
+   "source_category": "升學資訊",
+   "school": "cysh",
+   "school_name": "嘉中",
+   "url": "https://www.cysh.cy.edu.tw/p/406-1008-133809,r386.php",
+   "category": "升學",
+   "first_seen": "2026-08-12T00:00:23+08:00",
+   "detail_status": "parsed",
+   "detail_attempts": 2,
+   "snippet_tried": true,
+   "summary_version": "extractive-v4",
+   "body_condensed": 2,
+   "tokens": {
+    "v": 1,
+    "title": [
+     "報名",
+     "#enrollment"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#enrollment"
+      ],
+      "k": [
+       "method",
+       "allow"
+      ]
+     },
+     {
+      "s": 1,
+      "t": [
+       "網路",
+       "報名",
+       "繳交"
+      ],
+      "k": [
+       "fee"
+      ]
+     },
+     {
+      "s": 2,
+      "t": [
+       "考試",
+       "#exam",
+       "#enrollment"
+      ],
+      "k": [
+       "audience"
+      ]
+     }
+    ]
+   }
+  },
   {
    "id": "cysh-133795",
    "title": "114-2高一微課程日檢進階班考試12/12",

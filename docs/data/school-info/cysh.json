@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-02T20:08:59+08:00",
+ "generated_at": "2026-12-04T00:12:32+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -855,7 +855,7 @@
   "195": {
    "page_id": 195,
    "status": "ok",
-   "checked_at": "2026-10-31T16:18:59+08:00",
+   "checked_at": "2026-12-04T00:12:28+08:00",
    "path": [
     "行政單位",
     "總務處"
@@ -864,14 +864,23 @@
    "content_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "keywords": [],
    "detail_ref": "data/details/cysh/cysh-info-195.json",
-   "detail_revision": "b1335bf3fd93057b8bd83b3f28fc077b87bfee557d6dbdb253cf315a93a4714d",
+   "detail_revision": "b44a5b619369968cf9beee6f3a4161f86e75671e245e464da4e10c143a0cf57d",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "doc_links": [],
+   "attachments_pending": false,
+   "tokens": {
+    "v": 1,
+    "title": [
+     "總務處"
+    ],
+    "segments": []
+   }
   },
   "196": {
    "page_id": 196,
    "status": "ok",
-   "checked_at": "2026-10-31T16:19:02+08:00",
+   "checked_at": "2026-12-04T00:12:31+08:00",
    "path": [
     "行政單位",
     "圖書館"
@@ -880,9 +889,19 @@
    "content_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "keywords": [],
    "detail_ref": "data/details/cysh/cysh-info-196.json",
-   "detail_revision": "a3229672929863720735c88fb7ba202b032dbffba9e31bea2cc36626c2edcebb",
+   "detail_revision": "3b67ba725fa6a6985c563f364201ba0ec8454871db5ea829640fd83fa1f22633",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "doc_links": [],
+   "attachments_pending": false,
+   "tokens": {
+    "v": 1,
+    "title": [
+     "圖書館",
+     "#library"
+    ],
+    "segments": []
+   }
   },
   "197": {
    "page_id": 197,
@@ -43327,8 +43346,15 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-195.json",
-   "detail_revision": "b1335bf3fd93057b8bd83b3f28fc077b87bfee557d6dbdb253cf315a93a4714d",
-   "detail_status": "empty"
+   "detail_revision": "b44a5b619369968cf9beee6f3a4161f86e75671e245e464da4e10c143a0cf57d",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "總務處"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-196",
@@ -43344,8 +43370,16 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-196.json",
-   "detail_revision": "a3229672929863720735c88fb7ba202b032dbffba9e31bea2cc36626c2edcebb",
-   "detail_status": "empty"
+   "detail_revision": "3b67ba725fa6a6985c563f364201ba0ec8454871db5ea829640fd83fa1f22633",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "圖書館",
+     "#library"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-199",
@@ -83455,5 +83489,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-02T20:08:59+08:00"
+ "last_run_at": "2026-12-04T00:12:32+08:00"
 }
