@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-04T19:46:10+08:00",
+ "generated_at": "2026-12-05T05:45:41+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -24,7 +24,7 @@
   "87": {
    "page_id": 87,
    "status": "ok",
-   "checked_at": "2026-10-31T16:27:21+08:00",
+   "checked_at": "2026-12-05T05:45:40+08:00",
    "path": [
     "關於嘉中",
     "嘉中校史"
@@ -35,9 +35,16 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-87.json",
-   "detail_revision": "2915e372685180b028d6928cb7d8c24f58f3c373b6b91e7ad9fb9f64e9f5d8c4",
+   "detail_revision": "bb7086e32c06fc2dfd9e7843d4a09e04a5acf53d83c886206d6d152cd55805bb",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#school_profile"
+    ],
+    "segments": []
+   }
   },
   "88": {
    "page_id": 88,
@@ -23860,7 +23867,21 @@
   },
   "5141": {
    "page_id": 5141,
-   "status": "pending"
+   "status": "ok",
+   "checked_at": "2026-12-05T05:45:38+08:00",
+   "path": [
+    "關於嘉中",
+    "校園無障礙地圖"
+   ],
+   "changed_at": "2026-12-05T05:45:38+08:00",
+   "content_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "doc_links": [],
+   "keywords": [],
+   "attachments_pending": false,
+   "detail_ref": "data/details/cysh/cysh-info-5141.json",
+   "detail_revision": "b41ffa3712b288920762430ef150c0270fb202826e764da053a48032de8ae3f0",
+   "detail_status": "empty",
+   "attachments": []
   }
  },
  "handbook": {
@@ -42593,8 +42614,15 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-87.json",
-   "detail_revision": "2915e372685180b028d6928cb7d8c24f58f3c373b6b91e7ad9fb9f64e9f5d8c4",
-   "detail_status": "empty"
+   "detail_revision": "bb7086e32c06fc2dfd9e7843d4a09e04a5acf53d83c886206d6d152cd55805bb",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#school_profile"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-88",
@@ -64883,6 +64911,23 @@
    "detail_status": "parsed"
   },
   {
+   "id": "cysh-info-5141",
+   "kind": "school_info",
+   "title": "關於嘉中 › 校園無障礙地圖",
+   "school": "cysh",
+   "school_name": "嘉中",
+   "url": "https://www.cysh.cy.edu.tw/p/412-1008-5141.php",
+   "category": "校園資訊",
+   "date": "",
+   "updated_at": "2026-12-05",
+   "attachment_names": [],
+   "keywords": [],
+   "documents": [],
+   "detail_ref": "data/details/cysh/cysh-info-5141.json",
+   "detail_revision": "b41ffa3712b288920762430ef150c0270fb202826e764da053a48032de8ae3f0",
+   "detail_status": "empty"
+  },
+  {
    "id": "cysh-handbook-115-01",
    "kind": "school_handbook",
    "title": "學生手冊 › 高級中等學校學生學習評量辦法",
@@ -83521,5 +83566,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-04T19:46:10+08:00"
+ "last_run_at": "2026-12-05T05:45:41+08:00"
 }
