@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-04T00:12:32+08:00",
+ "generated_at": "2026-12-04T19:46:10+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -924,7 +924,7 @@
   "199": {
    "page_id": 199,
    "status": "ok",
-   "checked_at": "2026-10-31T16:27:14+08:00",
+   "checked_at": "2026-12-04T19:46:05+08:00",
    "path": [
     "行政單位",
     "輔導室"
@@ -935,9 +935,16 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-199.json",
-   "detail_revision": "cba98e0d4f4fe60ecf4ea570a6d01a9280560658f09b3d1c5ff7c97072ce4c6f",
+   "detail_revision": "322fe0381411c248a8892ef70ce838b150d951d6d2ceed4523c6090dd947f455",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "輔導室"
+    ],
+    "segments": []
+   }
   },
   "202": {
    "page_id": 202,
@@ -1005,7 +1012,7 @@
   "206": {
    "page_id": 206,
    "status": "ok",
-   "checked_at": "2026-10-31T16:27:17+08:00",
+   "checked_at": "2026-12-04T19:46:07+08:00",
    "path": [
     "行政單位",
     "進修部"
@@ -1016,7 +1023,7 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-206.json",
-   "detail_revision": "a85402399f355db41be5d662ee08fe4ac453fd1bdcd4205e662709db5b594c01",
+   "detail_revision": "3c7bad543210eb23b2494aa9b8a5800db9ddf77a8c9403fa454de545202e9196",
    "detail_status": "empty",
    "attachments": []
   },
@@ -17769,7 +17776,7 @@
   "3951": {
    "page_id": 3951,
    "status": "ok",
-   "checked_at": "2026-10-31T16:27:19+08:00",
+   "checked_at": "2026-12-04T19:46:09+08:00",
    "path": [
     "行政單位",
     "學務處",
@@ -17781,9 +17788,16 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-3951.json",
-   "detail_revision": "d301c231dc157e3deb92cce78d0eb0c62ab82eac760a120b4ccf8378a8125a23",
+   "detail_revision": "e8635097abe6bd23b9bcfd1799f092e65af5c636d5af2db462bd39077fa2cf51",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處"
+    ],
+    "segments": []
+   }
   },
   "4202": {
    "page_id": 4202,
@@ -23843,6 +23857,10 @@
     "財務資訊",
     "代辦費收入及支出情形"
    ]
+  },
+  "5141": {
+   "page_id": 5141,
+   "status": "pending"
   }
  },
  "handbook": {
@@ -43395,8 +43413,15 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-199.json",
-   "detail_revision": "cba98e0d4f4fe60ecf4ea570a6d01a9280560658f09b3d1c5ff7c97072ce4c6f",
-   "detail_status": "empty"
+   "detail_revision": "322fe0381411c248a8892ef70ce838b150d951d6d2ceed4523c6090dd947f455",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "輔導室"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-202",
@@ -43469,7 +43494,7 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-206.json",
-   "detail_revision": "a85402399f355db41be5d662ee08fe4ac453fd1bdcd4205e662709db5b594c01",
+   "detail_revision": "3c7bad543210eb23b2494aa9b8a5800db9ddf77a8c9403fa454de545202e9196",
    "detail_status": "empty"
   },
   {
@@ -59045,8 +59070,15 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-3951.json",
-   "detail_revision": "d301c231dc157e3deb92cce78d0eb0c62ab82eac760a120b4ccf8378a8125a23",
-   "detail_status": "empty"
+   "detail_revision": "e8635097abe6bd23b9bcfd1799f092e65af5c636d5af2db462bd39077fa2cf51",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-4202",
@@ -83489,5 +83521,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-04T00:12:32+08:00"
+ "last_run_at": "2026-12-04T19:46:10+08:00"
 }
