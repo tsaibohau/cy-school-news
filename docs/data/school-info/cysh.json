@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-05T12:31:45+08:00",
+ "generated_at": "2026-12-05T22:28:24+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -170,7 +170,7 @@
   "90": {
    "page_id": 90,
    "status": "ok",
-   "checked_at": "2026-10-31T16:27:31+08:00",
+   "checked_at": "2026-12-05T22:28:14+08:00",
    "path": [
     "關於嘉中",
     "嘉中校訓"
@@ -184,14 +184,29 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-90.json",
-   "detail_revision": "cb9896301f0f3773e737ba7cb575d98c06aedd089d04df2191896403ecc2c808",
+   "detail_revision": "8af2a9276a25ee1377ac219f7c6051ac75734c98cb0ac7359cd2afd013b0dbe5",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#school_profile"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "91": {
    "page_id": 91,
    "status": "ok",
-   "checked_at": "2026-10-31T16:27:33+08:00",
+   "checked_at": "2026-12-05T22:28:16+08:00",
    "path": [
     "關於嘉中",
     "嘉中校徽"
@@ -202,14 +217,21 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-91.json",
-   "detail_revision": "1f9c8f7928463b34e89c24b0466410ee31a0ce7a5a43d768a160fbda2d71d76e",
+   "detail_revision": "72f80e4666914ac5d27deeb523833ed5ac4715ab360bb4f66bfd0d779dfc6243",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#school_profile"
+    ],
+    "segments": []
+   }
   },
   "92": {
    "page_id": 92,
    "status": "ok",
-   "checked_at": "2026-10-31T16:27:35+08:00",
+   "checked_at": "2026-12-05T22:28:18+08:00",
    "path": [
     "關於嘉中",
     "嘉中校歌"
@@ -224,14 +246,116 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-92.json",
-   "detail_revision": "ee7f79959b0bf97e45ec8c7c9ae82af45096d50e735d458e5439ed3fcd4a7d83",
+   "detail_revision": "cbdd91af52d37ddafc85fcf6b58147feb3076c3b1ddce745d138ab9391e245fa",
    "detail_status": "parsed",
    "attachments": [
     {
      "name": "新版舊版校歌對照表PDF檔下載",
      "url": "https://www.cysh.cy.edu.tw/var/file/8/1008/img/2/409707963.pdf"
     }
-   ]
+   ],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#school_profile"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "校慶",
+       "#celebration",
+       "#school_profile"
+      ],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2023-12-10"
+      ]
+     },
+     {
+      "s": 2,
+      "t": [
+       "#school_profile"
+      ],
+      "k": [
+       "time",
+       "method"
+      ],
+      "d": [
+       "2023-06-30"
+      ]
+     },
+     {
+      "s": 3,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [
+       "校慶",
+       "#celebration",
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "#school_profile"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 8,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 10,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 47,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 53,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "93": {
    "page_id": 93,
@@ -42836,8 +42960,23 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-90.json",
-   "detail_revision": "cb9896301f0f3773e737ba7cb575d98c06aedd089d04df2191896403ecc2c808",
-   "detail_status": "parsed"
+   "detail_revision": "8af2a9276a25ee1377ac219f7c6051ac75734c98cb0ac7359cd2afd013b0dbe5",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#school_profile"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-91",
@@ -42853,8 +42992,15 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-91.json",
-   "detail_revision": "1f9c8f7928463b34e89c24b0466410ee31a0ce7a5a43d768a160fbda2d71d76e",
-   "detail_status": "empty"
+   "detail_revision": "72f80e4666914ac5d27deeb523833ed5ac4715ab360bb4f66bfd0d779dfc6243",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#school_profile"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-92",
@@ -42881,8 +43027,110 @@
     }
    ],
    "detail_ref": "data/details/cysh/cysh-info-92.json",
-   "detail_revision": "ee7f79959b0bf97e45ec8c7c9ae82af45096d50e735d458e5439ed3fcd4a7d83",
-   "detail_status": "parsed"
+   "detail_revision": "cbdd91af52d37ddafc85fcf6b58147feb3076c3b1ddce745d138ab9391e245fa",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#school_profile"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "校慶",
+       "#celebration",
+       "#school_profile"
+      ],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2023-12-10"
+      ]
+     },
+     {
+      "s": 2,
+      "t": [
+       "#school_profile"
+      ],
+      "k": [
+       "time",
+       "method"
+      ],
+      "d": [
+       "2023-06-30"
+      ]
+     },
+     {
+      "s": 3,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [
+       "校慶",
+       "#celebration",
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "#school_profile"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 8,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 10,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 47,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 53,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-93",
@@ -83718,5 +83966,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-05T12:31:45+08:00"
+ "last_run_at": "2026-12-05T22:28:24+08:00"
 }
