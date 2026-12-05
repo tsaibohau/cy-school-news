@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-05T05:45:41+08:00",
+ "generated_at": "2026-12-05T12:31:45+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -49,7 +49,7 @@
   "88": {
    "page_id": 88,
    "status": "ok",
-   "checked_at": "2026-10-31T16:27:26+08:00",
+   "checked_at": "2026-12-05T12:31:41+08:00",
    "path": [
     "關於嘉中",
     "歷任校長"
@@ -62,14 +62,29 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-88.json",
-   "detail_revision": "421349baa82b6abfa429f2b5b8a556615031b8947cda680cce651ebc6a8daa0f",
+   "detail_revision": "ca51f8233d1c9cb8e869c4bc80972e002b7e78918653bdfd1bd7db07a7c6adc7",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#school_profile"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "89": {
    "page_id": 89,
    "status": "ok",
-   "checked_at": "2026-10-31T16:27:29+08:00",
+   "checked_at": "2026-12-05T12:31:44+08:00",
    "path": [
     "關於嘉中",
     "嘉中簡介"
@@ -87,9 +102,70 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-89.json",
-   "detail_revision": "032a56b76cdc540b278668adf08b5653b3397b6d696c33dc22e5ce0031b0dd08",
+   "detail_revision": "d12b6f40ac81c2464b0ce94fa593beda52af3987987ad61cbfe3627da25a1381",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#school_profile"
+    ],
+    "segments": [
+     {
+      "s": 1,
+      "t": [
+       "#school_profile"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 3,
+      "t": [
+       "比賽",
+       "考試",
+       "#exam",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 6,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 8,
+      "t": [
+       "宿舍",
+       "#accommodation"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "圖書館",
+       "政大",
+       "生活",
+       "#library"
+      ],
+      "k": [
+       "place"
+      ]
+     }
+    ]
+   }
   },
   "90": {
    "page_id": 90,
@@ -42640,8 +42716,23 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-88.json",
-   "detail_revision": "421349baa82b6abfa429f2b5b8a556615031b8947cda680cce651ebc6a8daa0f",
-   "detail_status": "parsed"
+   "detail_revision": "ca51f8233d1c9cb8e869c4bc80972e002b7e78918653bdfd1bd7db07a7c6adc7",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#school_profile"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-89",
@@ -42664,8 +42755,69 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-89.json",
-   "detail_revision": "032a56b76cdc540b278668adf08b5653b3397b6d696c33dc22e5ce0031b0dd08",
-   "detail_status": "parsed"
+   "detail_revision": "d12b6f40ac81c2464b0ce94fa593beda52af3987987ad61cbfe3627da25a1381",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#school_profile"
+    ],
+    "segments": [
+     {
+      "s": 1,
+      "t": [
+       "#school_profile"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 3,
+      "t": [
+       "比賽",
+       "考試",
+       "#exam",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 6,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 8,
+      "t": [
+       "宿舍",
+       "#accommodation"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "圖書館",
+       "政大",
+       "生活",
+       "#library"
+      ],
+      "k": [
+       "place"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-90",
@@ -83566,5 +83718,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-05T05:45:41+08:00"
+ "last_run_at": "2026-12-05T12:31:45+08:00"
 }
