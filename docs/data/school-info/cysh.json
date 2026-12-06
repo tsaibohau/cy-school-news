@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-06T12:11:47+08:00",
+ "generated_at": "2026-12-06T21:37:17+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -683,7 +683,7 @@
   "96": {
    "page_id": 96,
    "status": "ok",
-   "checked_at": "2026-10-31T17:30:56+08:00",
+   "checked_at": "2026-12-06T21:37:11+08:00",
    "path": [
     "關於嘉中",
     "地理位置圖"
@@ -696,9 +696,24 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-96.json",
-   "detail_revision": "a01fadb678a6aeab13a85c8c0fc35aeb0816cd22d9341c41d83b164352c13207",
+   "detail_revision": "d61e9d4da4d777deb3493ef02669cbd517ab1ce36ba37d794281a3bc500e1746",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [],
+    "segments": [
+     {
+      "s": 2,
+      "t": [
+       "#enrollment"
+      ],
+      "k": [
+       "audience"
+      ]
+     }
+    ]
+   }
   },
   "97": {
    "page_id": 97,
@@ -893,7 +908,7 @@
   "138": {
    "page_id": 138,
    "status": "excluded_section",
-   "checked_at": "2026-10-31T17:30:58+08:00",
+   "checked_at": "2026-12-06T21:37:14+08:00",
    "path": [
     "網路管理"
    ]
@@ -901,7 +916,7 @@
   "140": {
    "page_id": 140,
    "status": "excluded_section",
-   "checked_at": "2026-10-31T17:31:00+08:00",
+   "checked_at": "2026-12-06T21:37:16+08:00",
    "path": [
     "網路管理",
     "資安訊息"
@@ -43541,8 +43556,23 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-96.json",
-   "detail_revision": "a01fadb678a6aeab13a85c8c0fc35aeb0816cd22d9341c41d83b164352c13207",
-   "detail_status": "parsed"
+   "detail_revision": "d61e9d4da4d777deb3493ef02669cbd517ab1ce36ba37d794281a3bc500e1746",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [],
+    "segments": [
+     {
+      "s": 2,
+      "t": [
+       "#enrollment"
+      ],
+      "k": [
+       "audience"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-97",
@@ -84112,5 +84142,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-06T12:11:47+08:00"
+ "last_run_at": "2026-12-06T21:37:17+08:00"
 }
