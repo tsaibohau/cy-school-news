@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-05T22:28:24+08:00",
+ "generated_at": "2026-12-06T12:11:47+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -360,7 +360,7 @@
   "93": {
    "page_id": 93,
    "status": "ok",
-   "checked_at": "2026-10-31T16:27:43+08:00",
+   "checked_at": "2026-12-06T12:11:43+08:00",
    "path": [
     "關於嘉中",
     "嘉中校樹"
@@ -373,9 +373,38 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-93.json",
-   "detail_revision": "9ca1a75fa97178057b6e7a203d0b0fa7760669ecd3bd481dd6d717e1cd87b9d8",
+   "detail_revision": "fd7f47c27a3a8e82d5b72380aa02bcca0be11a1a312ab3c02e17d711a6448d69",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#school_profile"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "生活"
+      ],
+      "k": []
+     },
+     {
+      "s": 2,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "94": {
    "page_id": 94,
@@ -589,7 +618,7 @@
   "95": {
    "page_id": 95,
    "status": "ok",
-   "checked_at": "2026-10-31T17:30:53+08:00",
+   "checked_at": "2026-12-06T12:11:45+08:00",
    "path": [
     "關於嘉中",
     "校園平面圖"
@@ -603,9 +632,53 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-95.json",
-   "detail_revision": "eb28324e27866d405c1660e087ba7c04beb429fd9401c15f5ff093dc9d81dcd1",
+   "detail_revision": "cef7ec72a78edd9c89a632f3b490c68466b935e3f390b11de2eeb822f1924627",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#campus_map"
+    ],
+    "segments": [
+     {
+      "s": 1,
+      "t": [
+       "圖書館",
+       "游泳課",
+       "#library"
+      ],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 2,
+      "t": [
+       "政大"
+      ],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 3,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 4,
+      "t": [
+       "生活"
+      ],
+      "k": [
+       "place"
+      ]
+     }
+    ]
+   }
   },
   "96": {
    "page_id": 96,
@@ -43148,8 +43221,37 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-93.json",
-   "detail_revision": "9ca1a75fa97178057b6e7a203d0b0fa7760669ecd3bd481dd6d717e1cd87b9d8",
-   "detail_status": "parsed"
+   "detail_revision": "fd7f47c27a3a8e82d5b72380aa02bcca0be11a1a312ab3c02e17d711a6448d69",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#school_profile"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "生活"
+      ],
+      "k": []
+     },
+     {
+      "s": 2,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-94",
@@ -43376,8 +43478,52 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-95.json",
-   "detail_revision": "eb28324e27866d405c1660e087ba7c04beb429fd9401c15f5ff093dc9d81dcd1",
-   "detail_status": "parsed"
+   "detail_revision": "cef7ec72a78edd9c89a632f3b490c68466b935e3f390b11de2eeb822f1924627",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#campus_map"
+    ],
+    "segments": [
+     {
+      "s": 1,
+      "t": [
+       "圖書館",
+       "游泳課",
+       "#library"
+      ],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 2,
+      "t": [
+       "政大"
+      ],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 3,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 4,
+      "t": [
+       "生活"
+      ],
+      "k": [
+       "place"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-96",
@@ -83966,5 +84112,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-05T22:28:24+08:00"
+ "last_run_at": "2026-12-06T12:11:47+08:00"
 }
