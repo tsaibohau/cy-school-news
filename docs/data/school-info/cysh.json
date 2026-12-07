@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-07T12:34:57+08:00",
+ "generated_at": "2026-12-08T01:11:05+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -1007,7 +1007,7 @@
   "185": {
    "page_id": 185,
    "status": "ok",
-   "checked_at": "2026-10-31T17:31:08+08:00",
+   "checked_at": "2026-12-08T01:10:53+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -1021,42 +1021,239 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-185.json",
-   "detail_revision": "907b1d7fbf1940bffd6e39c577af18e50e4f66018b6ef402c37776dba4c2e9db",
+   "detail_revision": "3ddfb19498bf2cb429024389f0f3c44385c89d8e90bead57991adf87d9b765ea",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#contact"
+      ],
+      "k": [
+       "contact"
+      ]
+     }
+    ]
+   }
   },
   "187": {
    "page_id": 187,
    "status": "ok",
-   "checked_at": "2026-10-31T17:31:10+08:00",
+   "checked_at": "2026-12-08T01:10:55+08:00",
    "path": [
     "行政單位",
     "教務處",
     "設備組"
    ],
-   "changed_at": "2026-10-31T17:31:10+08:00",
-   "content_hash": "d9190903d418ab7c90d929fe1294e873e9fe2b8af90a68a8d3278bd1fd7624dd",
+   "changed_at": "2026-12-08T01:10:55+08:00",
+   "content_hash": "07060c367d7db1342c84f6cb9c7fa3720735f390bed563d9c636e14c20074683",
    "doc_links": [],
    "keywords": [
     "競賽",
     "奧林匹亞",
     "複賽",
     "初賽",
-    "考試",
-    "報名",
     "決賽",
-    "颱風"
+    "考試",
+    "報名"
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-187.json",
-   "detail_revision": "85e06b0e4cbcd0ae3605a356cf68cb6ac9aaa999d345bf30f705bdb84474297f",
+   "detail_revision": "d80ba929b2e4ed803a56f02ff53d5bcf36b38bb94a16c1f80d43d8192162e063",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處"
+    ],
+    "segments": [
+     {
+      "s": 2,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "奧林匹亞",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 6,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 7,
+      "t": [
+       "教務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 8,
+      "t": [
+       "教務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 10,
+      "t": [
+       "地科",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 12,
+      "t": [
+       "地科",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 14,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 16,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 18,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 20,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 22,
+      "t": [
+       "報名",
+       "比賽",
+       "考試",
+       "#exam",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 24,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 27,
+      "t": [
+       "奧林匹亞",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 30,
+      "t": [
+       "奧林匹亞",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 32,
+      "t": [
+       "奧林匹亞",
+       "考試",
+       "#exam",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 34,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 37,
+      "t": [
+       "奧林匹亞",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 40,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 42,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "188": {
    "page_id": 188,
    "status": "ok",
-   "checked_at": "2026-10-31T17:31:13+08:00",
+   "checked_at": "2026-12-08T01:10:57+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -1070,14 +1267,53 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-188.json",
-   "detail_revision": "1d640da1b5240901bec47f38274f29b6703bece37ac7c19afa78e33d8fcac62a",
+   "detail_revision": "9faa0c22a697e3bb6b3026604188854a7a8170e4cff0d13dc0a924cd1e82ce9f",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "教務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "教務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 7,
+      "t": [
+       "#national"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "189": {
    "page_id": 189,
    "status": "ok",
-   "checked_at": "2026-10-31T17:38:19+08:00",
+   "checked_at": "2026-12-08T01:10:59+08:00",
    "path": [],
    "changed_at": "2026-10-31T17:38:19+08:00",
    "content_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -1085,7 +1321,7 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-189.json",
-   "detail_revision": "babd9f3a3d08aaaad532a00e35e7129b73ae4e1c3268a79f7fe51b0bfb7b5522",
+   "detail_revision": "af0f71d49ce7f874542b63aec14c5e00d4e5161a7642d4be29a2c93565dd819d",
    "detail_status": "empty",
    "attachments": []
   },
@@ -24173,7 +24409,7 @@
   }
  },
  "handbook": {
-  "checked_at": "2026-11-23T22:45:45+08:00",
+  "checked_at": "2026-12-08T01:11:01+08:00",
   "revision": "136504:115學年度學生手冊完整版1150901更新.pdf",
   "title": "115學年度學生手冊完整版",
   "url": "https://www.cysh.cy.edu.tw/p/406-1008-136504,r1125.php",
@@ -43834,8 +44070,25 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-185.json",
-   "detail_revision": "907b1d7fbf1940bffd6e39c577af18e50e4f66018b6ef402c37776dba4c2e9db",
-   "detail_status": "parsed"
+   "detail_revision": "3ddfb19498bf2cb429024389f0f3c44385c89d8e90bead57991adf87d9b765ea",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#contact"
+      ],
+      "k": [
+       "contact"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-187",
@@ -43846,22 +44099,202 @@
    "url": "https://www.cysh.cy.edu.tw/p/412-1008-187.php",
    "category": "校園資訊",
    "date": "",
-   "updated_at": "2026-10-31",
+   "updated_at": "2026-12-08",
    "attachment_names": [],
    "keywords": [
     "競賽",
     "奧林匹亞",
     "複賽",
     "初賽",
-    "考試",
-    "報名",
     "決賽",
-    "颱風"
+    "考試",
+    "報名"
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-187.json",
-   "detail_revision": "85e06b0e4cbcd0ae3605a356cf68cb6ac9aaa999d345bf30f705bdb84474297f",
-   "detail_status": "parsed"
+   "detail_revision": "d80ba929b2e4ed803a56f02ff53d5bcf36b38bb94a16c1f80d43d8192162e063",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處"
+    ],
+    "segments": [
+     {
+      "s": 2,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "奧林匹亞",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 6,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 7,
+      "t": [
+       "教務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 8,
+      "t": [
+       "教務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 10,
+      "t": [
+       "地科",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 12,
+      "t": [
+       "地科",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 14,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 16,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 18,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 20,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 22,
+      "t": [
+       "報名",
+       "比賽",
+       "考試",
+       "#exam",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 24,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 27,
+      "t": [
+       "奧林匹亞",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 30,
+      "t": [
+       "奧林匹亞",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 32,
+      "t": [
+       "奧林匹亞",
+       "考試",
+       "#exam",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 34,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 37,
+      "t": [
+       "奧林匹亞",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 40,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 42,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-188",
@@ -43879,8 +44312,47 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-188.json",
-   "detail_revision": "1d640da1b5240901bec47f38274f29b6703bece37ac7c19afa78e33d8fcac62a",
-   "detail_status": "parsed"
+   "detail_revision": "9faa0c22a697e3bb6b3026604188854a7a8170e4cff0d13dc0a924cd1e82ce9f",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "教務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "教務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 7,
+      "t": [
+       "#national"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-189",
@@ -43896,7 +44368,7 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-189.json",
-   "detail_revision": "babd9f3a3d08aaaad532a00e35e7129b73ae4e1c3268a79f7fe51b0bfb7b5522",
+   "detail_revision": "af0f71d49ce7f874542b63aec14c5e00d4e5161a7642d4be29a2c93565dd819d",
    "detail_status": "empty"
   },
   {
@@ -84142,5 +84614,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-07T12:34:57+08:00"
+ "last_run_at": "2026-12-08T01:11:05+08:00"
 }
