@@ -2490,3 +2490,10 @@ Recovery 最終回報：GitHub CI 雖為 failure，但現有 failure 都屬 main
 - 新增 `docs/learn.html`：10 章（全貌、工具、網頁骨架、爬蟲、JSON、Actions 排程、PWA、規則式問校務、Supabase 與 RLS、守則與練習），附假資料搜尋練習與只存在本機的閱讀進度（localStorage `cyNews.learnDone.v1`）。
 - 入口：「設定」頁卡片 `#learnEntry`、頁尾連結；Service Worker 收進離線清單，快取 `cy-news-v173`。
 - 公開內容不含任何金鑰、專案代號、同步端點或限制學校的資料；`tests/test_learn_page.js` 擋這些字串。
+
+## 2026-12-08 登入後問校務分頁當掉（記憶體暴增）的修正
+- 症狀：主要管理員登入後在「問校務」發問，分頁卡住約 50 秒到 2 分鐘，記憶體一路漲到約 4 GB 後當掉；訪客問同一題約 1.8 秒就答好。
+- 根因（在瀏覽器暫停 JS 取得呼叫堆疊與閉包狀態確認）：訪客階段的完整公告檔下載完成後，`fullPromise` 一直留著；登入後切到帳號的學校，`fetchData()` 換上新學校的精簡快照（partial），卻沒有清掉舊的 `fullPromise`。`loadFullData()` 因此一直回傳那個早已完成的舊下載，`state.partial` 永遠是 true，`askAssistant()` 的「等完整資料再重問」變成不停的 Promise 迴圈（微任務佇列清不完，主執行緒卡死、Promise 鏈一直變長）。同一原因也讓換學校後的搜尋、清單「載入更多」只看得到快照的 ~300 則。
+- 修正（docs/app.js）：`fetchData()` 換上新資料時一律清掉 `fullPromise`；`loadFullData()` 的失敗處理只在這次下載仍是目前那份時才標記失敗；`askAssistant()` 只等一次完整資料，等完仍不完整就用手上的資料回答，不再無限重試。
+- 測試：tests/test_pwa_notification.js 新增 testSchoolSwitchReloadsFullData（舊程式在「新學校的完整檔要重新下載」這一步失敗，新程式通過）；tests/test_load_performance.js 的接線斷言改成「只等一次」。本機 Playwright（iPhone 13、主要管理員登入）：同一題約 8 秒答出（含下載嘉中完整檔與會員摘要），記憶體最高約 71 MB，沒有再當掉。
+- 版本：app v148、cy-news-v175（v174 保留給 PR #129）。
