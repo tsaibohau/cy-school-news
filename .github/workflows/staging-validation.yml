@@ -72,6 +72,7 @@ jobs:
           tests/test_ui_visual_contract.js
           tests/test_calendar_workflow.js
           tests/test_announcement_classification_admin.js
+          tests/test_announcement_labeling.js
       - name: Search ranking train and holdout gate
         run: node tools/evaluate-search-ranking.js --strict
       - name: Assistant QA train and holdout gate
@@ -120,6 +121,7 @@ jobs:
           python tests/test_pksh_windows_handoff.py
           python tests/test_pksh_member_content.py
           python -m unittest tests.test_announcement_classification -v
+          python -m unittest tests.test_classification_training -v
       - name: Verify generated data is untouched by staging build
         run: git diff --exit-code -- docs/data scraper/fetch_state.json
       - name: Reject tracked secret patterns
