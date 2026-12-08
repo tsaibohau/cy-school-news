@@ -2507,3 +2507,28 @@ Recovery 最終回報：GitHub CI 雖為 failure，但現有 failure 都屬 main
 - 深色模式對比修正：舊 --seal #D0685A 在卡片上只有 4.49:1、朱底米白字只有 3.31:1；現在所有新舊文字配色在淺色、深色都 ≥4.5:1（逐對計算）。
 - 驗證：本機全部測試 121 過、6 個失敗與 main 相同，都是環境缺東西（其他學校私有資料 3 個、Supabase 憑證 2 個、Tesseract 1 個）。Playwright（iPhone 13，淺色＋深色）截圖檢查；learn／legal／schools 頁與 main 像素比對沒有版面變化；PR #129 的標記頁在新樣式下正常；印章指到會轉、減少動態時不動。
 - 版本：app v149、style v121、cy-news-v176（v174 給 #129、v175 給 #130，後合併的要解版本號衝突）。
+
+## 2026-12-08 問校務語言模型訓練計劃（草案）
+
+- 新增 `docs/qa-language-model-training-plan.md`：公告分類從規則走向「預訓練中文小模型＋本站標記微調」，規則保留，合併判斷；每一步有上線門檻，影子運行兩週後才切換。
+- 實測（只用公開的 594 則嘉中標記）：規則 91.8%；字元片段小模型 5 折交叉驗證 77.1%，60 則測試 80.0%；加 1,032 則規則自動標記反而降到 76.7%。結論：瓶頸是人工標記量，且原「盲測」60 則已被調規則時看過（規則現為 95%），要先建新的凍結盲測集。
+- 未實作任何程式；第 11 節三個決定（付費預標記、標記人力、分類層級）待使用者回覆。
+
+## 2026-12-08 公告分類標記頁與階段 1 訓練工具（PR #129，未合併）
+
+- 決定：不用付費語言模型；由主要管理員在正式站標記；分類先用網站的 13 類（使用者尚未明確選，計劃第 11 節註明）。
+- 標記頁：`docs/announcement-labeling.js`（純邏輯，`CyNewsLabeling`）＋ `docs/admin-labeling-ui.js`（管理員介面的「公告分類標記」卡，只有 `admin_role = owner` 看得到）。
+  - 盲測集：`fnv1a("blind:"+id) % 33 === 0` 且日期 ≤ 2026-12-08，約 300 則；全部合併資料（含私有 blob）載入後才看得到其他學校。
+  - 訓練資料：規則判「一般」先出，再出規則判成少數類別的；畫面不顯示規則的猜測。
+  - 可改答案、刪除、跳過、看內文（會員內文 API）、看原文；顯示雙人一致率；可下載全部標記 JSON（`cy-news-classification-labels` v1）。
+- 資料表：`supabase/migrations/20261208100000_announcement_training_labels.sql`
+  - `private.announcement_training_label`，主鍵（公告編號, 標記者），只存標題、處室、日期、學校、規則分類，不存內文。
+  - 只能經 `owner_save_announcement_label`／`owner_delete_announcement_label`（只刪自己的）／`owner_list_announcement_labels`（分頁）存取，皆 security definer、先檢查 `is_app_owner()`。
+  - pgTAP：`supabase/tests/database/announcement_training_label.test.sql`（14 項），接進 rls-local 工作流程。本機 Postgres 16 驗證過：匿名、副管理員、直接查表全擋；重標只留一列；第二位 owner 各一列；可重複執行。
+  - **尚未套用到正式資料庫**：合併後由使用者在 Supabase SQL Editor 執行。
+- 前處理與訓練：`scraper/training_text.py`（NFKC、遮 Email／身分證／電話／長數字／名單／「同學、老師」前的人名）；`tools/classification_train.py`（`report`、`train`：TF-IDF 字元 1–3 ＋ 邏輯迴歸，與規則、合併判斷一起對盲測集比門檻；只印總數不印標題；盲測集的公告與同標題不進訓練；兩人意見不同的先排除）。依賴 `tools/requirements-train.txt`（scikit-learn，只有訓練時要）。
+- 手冊：`docs/classification-labeling-guide.md`（13 類定義、邊界、假標題例子）。計劃文件改為定稿並標出已完成項目。
+- 版本：cy-news-v174（announcement-labeling.js v1、admin-labeling-ui.js v1）。合併時 main 已到 v176（#130、#131），快取改為 cy-news-v177。
+- 測試：`tests/test_announcement_labeling.js`、`tests/test_classification_training.py`。
+- CI：rls-local 從 2026-11-06 起每個 PR 都失敗，原因是 `supabase/setup-cli` 裝最新版 CLI（3.x），不再接受 `config.toml` 的 `[inbucket]`；改名為 `[local_smtp]`（CLI 3.5.0 本機確認可載入設定）。
+- 已知：`tests/fixtures/category_scoring_eval.json`（2026-11-22 起在公開倉庫）有部分標題來自嘉中以外的學校，有的標題直接寫出校名；上一筆說「594 則嘉中標記」不正確。這不是本 PR 造成的，是否移出公開倉庫待使用者決定。

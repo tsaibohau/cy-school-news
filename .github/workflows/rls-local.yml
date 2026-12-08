@@ -40,6 +40,9 @@ jobs:
       - name: Run member capability policy matrix
         if: always()
         run: supabase test db --local supabase/tests/database/member_capability_policy.test.sql
+      - name: Run announcement training label matrix
+        if: always()
+        run: supabase test db --local supabase/tests/database/announcement_training_label.test.sql
       - name: Stop local Supabase
         if: always()
         run: supabase stop
