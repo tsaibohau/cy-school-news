@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-08T19:52:53+08:00",
+ "generated_at": "2026-12-09T04:39:53+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -1612,7 +1612,7 @@
   "202": {
    "page_id": 202,
    "status": "ok",
-   "checked_at": "2026-10-31T17:38:28+08:00",
+   "checked_at": "2026-12-09T04:39:49+08:00",
    "path": [
     "行政單位",
     "學務處",
@@ -1628,14 +1628,44 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-202.json",
-   "detail_revision": "061894581ae19967e367d75d52fa32ae5bcc769a85e5f109bc689b22cc0a79f5",
+   "detail_revision": "3af3764c3fdcc75dbabe0a8bb63348c3255309b46dd4640b48e59b08bfa33b02",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處",
+     "教官室"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "請假",
+       "銷過",
+       "#leave",
+       "#discipline"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "請假",
+       "銷過",
+       "家長",
+       "#leave",
+       "#discipline"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "203": {
    "page_id": 203,
    "status": "ok",
-   "checked_at": "2026-10-31T17:38:30+08:00",
+   "checked_at": "2026-12-09T04:39:51+08:00",
    "path": [
     "行政單位",
     "學務處",
@@ -1647,9 +1677,17 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-203.json",
-   "detail_revision": "d9765bbb4be203844b65e731b9f516d16d062f90276bbcf5e364dbabe3cae9f3",
+   "detail_revision": "5897fbd37fef88be9de673efa05dbf5f202b677d2a8bb6bda1cbc2126fef7262",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處",
+     "#health"
+    ],
+    "segments": []
+   }
   },
   "205": {
    "page_id": 205,
@@ -44781,8 +44819,38 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-202.json",
-   "detail_revision": "061894581ae19967e367d75d52fa32ae5bcc769a85e5f109bc689b22cc0a79f5",
-   "detail_status": "parsed"
+   "detail_revision": "3af3764c3fdcc75dbabe0a8bb63348c3255309b46dd4640b48e59b08bfa33b02",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處",
+     "教官室"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "請假",
+       "銷過",
+       "#leave",
+       "#discipline"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "請假",
+       "銷過",
+       "家長",
+       "#leave",
+       "#discipline"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-203",
@@ -44798,8 +44866,16 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-203.json",
-   "detail_revision": "d9765bbb4be203844b65e731b9f516d16d062f90276bbcf5e364dbabe3cae9f3",
-   "detail_status": "empty"
+   "detail_revision": "5897fbd37fef88be9de673efa05dbf5f202b677d2a8bb6bda1cbc2126fef7262",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處",
+     "#health"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-205",
@@ -84878,5 +84954,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-08T19:52:53+08:00"
+ "last_run_at": "2026-12-09T04:39:53+08:00"
 }
