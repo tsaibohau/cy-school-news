@@ -156,7 +156,6 @@
     }
     return labels;
   }
-  function includesAll(values, wanted) { return wanted.every(function (value) { return values.indexOf(value) !== -1; }); }
   function hasWord(text, word) { return !word || text.indexOf(word) !== -1; }
   function hasAny(text, words) { return (words || []).some(function (word) { return text.indexOf(compact(word)) !== -1; }); }
   function ruleById(kind, id) { return RULE_INDEX[kind + ":" + id]; }
@@ -216,7 +215,6 @@
     return plan.topics.every(function (id) { return allRules().some(function (rule) { return rule.kind === "topic" && rule.row.id === id && findTerms(value, rule.row.terms).length; }); }) &&
       hasWord(value, plan.remainder);
   }
-  function primaryTopicsMatch(item, query) { return includesAll(labelsFromPrimary(item, "topic"), queryPlan(query).topics); }
   function reviewedSearchText(item, options) {
     var validity = validityApi(options), record = validity && validity.reviewedRecord ? validity.reviewedRecord(item) : null;
     if (!record) return "";
@@ -444,5 +442,5 @@
   }
   function taxonomyTopics() { return taxonomy.topics || []; }
   return { compact: compact, concepts: concepts, taxonomyTopics: taxonomyTopics, findTerms: findTerms, terms: terms, matches: matches, queryPlan: queryPlan,
-    primaryTopicsMatch: primaryTopicsMatch, announcementScore: announcementScore, cutoff: cutoff, rank: rank, select: select, taxonomyVersion: taxonomy.version };
+    announcementScore: announcementScore, cutoff: cutoff, rank: rank, select: select, taxonomyVersion: taxonomy.version };
 });

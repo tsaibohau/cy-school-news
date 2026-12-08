@@ -682,9 +682,6 @@
         }
         renderGreeting(); renderProfile();
       }
-      function hasFullService() {
-        return !!(state.accountAccess && state.accountAccess.status === "approved" && state.accountAccess.service_level !== "timetable_only");
-      }
       function applyServiceAccess() {
         var approved = !!(state.accountAccess && state.accountAccess.status === "approved");
         var full = approved && !isTimetableOnly();
@@ -1824,28 +1821,6 @@
     }
     function needsFullData() {
       return !!state.partial && !state.fullFailed;
-    }
-
-    function generationAdvanced(before, after) {
-      var afterTime = Date.parse(after || "");
-      if (!Number.isFinite(afterTime)) return false;
-      if (!before) return true;
-      var beforeTime = Date.parse(before);
-      return Number.isFinite(beforeTime) ? afterTime > beforeTime : after !== before;
-    }
-
-    function pollPublishedGeneration(before) {
-      var delays = window.__CYNEWS_TEST__ ? [0, 0, 0] : [5000, 10000, 15000, 20000, 30000, 30000];
-      function poll(index) {
-        if (index >= delays.length) return Promise.resolve({ status: "pending" });
-        return new Promise(function (resolve) { setTimeout(resolve, delays[index]); }).then(fetchData).then(function (result) {
-          if (result && result.ok && result.freshNetwork && generationAdvanced(before, result.generatedAt)) {
-            return { status: "updated" };
-          }
-          return poll(index + 1);
-        });
-      }
-      return poll(0);
     }
 
     /* 歷史封存資料:開站不載,搜尋或篩選時才背景載入一次 */

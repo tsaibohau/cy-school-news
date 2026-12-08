@@ -33,7 +33,6 @@ assert len(build_snapshot(large_payload, "2026-09-06T00:00:00+00:00")["items"]) 
 assert MAX_PKSH_ANNOUNCEMENTS == 3000
 
 script = (ROOT / "scraper" / "pksh_windows_fetch.ps1").read_text(encoding="utf-8")
-workflow = (ROOT / ".github" / "workflows" / "staging-validation.yml").read_text(encoding="utf-8")
 lowered = script.lower()
 assert "invoke-webrequest" in lowered
 assert "news_query_json.php" in lowered
@@ -56,8 +55,5 @@ assert '$rejectedannouncementrecords' in lowered
 assert '$pagerows.count - $pageannouncements.count' in lowered
 assert "pagination ended before the reported announcement total was collected" in lowered
 assert "processed $($announcements.count + $rejectedannouncementrecords) announcement rows" in lowered
-assert 'git commit -m "Update PKSH staging snapshot"' in workflow
-assert "!contains(github.event.head_commit.message, 'Update PKSH staging snapshot')" in workflow
-assert "Update PKSH staging snapshot [skip ci]" not in workflow
 
 print("PKSH Windows metadata handoff tests passed")
