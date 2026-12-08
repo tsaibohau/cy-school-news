@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-08T01:11:05+08:00",
+ "generated_at": "2026-12-08T16:36:19+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -1328,14 +1328,14 @@
   "191": {
    "page_id": 191,
    "status": "ok",
-   "checked_at": "2026-10-31T17:38:21+08:00",
+   "checked_at": "2026-12-08T16:36:15+08:00",
    "path": [
     "行政單位",
     "教務處",
     "科學班"
    ],
-   "changed_at": "2026-10-31T17:38:21+08:00",
-   "content_hash": "6e98ad39beb50e7b13edb71d6f9aa3f4fd1d2426f306aaf7dc5141fa05f01645",
+   "changed_at": "2026-12-08T16:36:15+08:00",
+   "content_hash": "acc6d574c8ac716296be59a6798b43ca8db2d2dbcf367d4e334784d4fefe9bfa",
    "doc_links": [],
    "keywords": [
     "入學",
@@ -1347,16 +1347,148 @@
     "博覽會",
     "決賽",
     "研習",
-    "科展",
     "考試",
     "課表",
     "辯論"
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-191.json",
-   "detail_revision": "879b9c29684903a086499bf4f61d4b7e7da233c769a239e6bea121657a536897",
+   "detail_revision": "376c25d40f1a620cb924be1a07e71628eb5172a0fe95e7c73c43cce53f4d5b51",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處"
+    ],
+    "segments": [
+     {
+      "s": 7,
+      "t": [
+       "奧林匹亞",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 13,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 16,
+      "t": [
+       "奧林匹亞",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 18,
+      "t": [
+       "奧林匹亞",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 21,
+      "t": [
+       "奧林匹亞",
+       "#contest",
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 23,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 28,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 30,
+      "t": [
+       "考試",
+       "#exam"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 32,
+      "t": [
+       "放假",
+       "#safety",
+       "#enrollment"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 34,
+      "t": [
+       "課表",
+       "#course",
+       "#enrollment"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 36,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 38,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 40,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 42,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "194": {
    "page_id": 194,
@@ -1437,7 +1569,7 @@
   "197": {
    "page_id": 197,
    "status": "excluded_section",
-   "checked_at": "2026-10-31T17:38:23+08:00",
+   "checked_at": "2026-12-08T16:36:18+08:00",
    "path": [
     "行政單位",
     "主計室"
@@ -44380,7 +44512,7 @@
    "url": "https://www.cysh.cy.edu.tw/p/412-1008-191.php",
    "category": "校園資訊",
    "date": "",
-   "updated_at": "2026-10-31",
+   "updated_at": "2026-12-08",
    "attachment_names": [],
    "keywords": [
     "入學",
@@ -44392,15 +44524,147 @@
     "博覽會",
     "決賽",
     "研習",
-    "科展",
     "考試",
     "課表",
     "辯論"
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-191.json",
-   "detail_revision": "879b9c29684903a086499bf4f61d4b7e7da233c769a239e6bea121657a536897",
-   "detail_status": "parsed"
+   "detail_revision": "376c25d40f1a620cb924be1a07e71628eb5172a0fe95e7c73c43cce53f4d5b51",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處"
+    ],
+    "segments": [
+     {
+      "s": 7,
+      "t": [
+       "奧林匹亞",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 13,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 16,
+      "t": [
+       "奧林匹亞",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 18,
+      "t": [
+       "奧林匹亞",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 21,
+      "t": [
+       "奧林匹亞",
+       "#contest",
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 23,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 28,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 30,
+      "t": [
+       "考試",
+       "#exam"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 32,
+      "t": [
+       "放假",
+       "#safety",
+       "#enrollment"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 34,
+      "t": [
+       "課表",
+       "#course",
+       "#enrollment"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 36,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 38,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 40,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 42,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-194",
@@ -84614,5 +84878,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-08T01:11:05+08:00"
+ "last_run_at": "2026-12-08T16:36:19+08:00"
 }
