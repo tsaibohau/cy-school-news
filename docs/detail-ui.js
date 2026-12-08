@@ -17,18 +17,6 @@
       return url.protocol === "https:" && url.hostname !== "invalid.local" ? url.href : "";
     } catch (_) { return ""; }
   }
-  function knownSchoolIds() {
-    // 只接受登錄表裡的學校資料夾；不是登錄表的路徑一律拒絕
-    var registry = typeof window !== "undefined" && window.CyNewsSchoolRegistry;
-    if (!registry && typeof require === "function") {
-      try { registry = require("./school-registry.js"); } catch (_) { registry = null; }
-    }
-    return registry && registry.ids ? registry.ids() : ["cysh", "cygsh"];
-  }
-  function validDetailRef(value) {
-    var m = /^data\/details\/([a-z][a-z0-9]{1,15})\/[A-Za-z0-9._-]+\.json$/.exec(String(value || ""));
-    return !!m && knownSchoolIds().indexOf(m[1]) !== -1;
-  }
   function statusMessage(status) {
     return {
       pending: "完整內文正在排程整理。",
@@ -95,6 +83,6 @@
     }
     return summary + renderAttachments(record.attachments, record.announcement_id) + sourceLink;
   }
-  return { escape: esc, safeUrl: safeUrl, validDetailRef: validDetailRef, statusMessage: statusMessage,
+  return { escape: esc, safeUrl: safeUrl, statusMessage: statusMessage,
     renderBlock: renderBlock, renderAttachments: renderAttachments, renderSummary: renderSummary, render: render };
 });

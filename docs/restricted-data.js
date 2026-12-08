@@ -25,7 +25,7 @@
     "data/removed-announcements.json": { lists: ["removed"] },
     "data/reminder-targets.json": { lists: ["targets"] },
   };
-  var SCHOOL_INFO = /^data\/school-info\/[A-Za-z0-9._-]+\.json$/;
+  var SCHOOL_INFO = /^data\/school-info\/([A-Za-z0-9._-]+)\.json$/;
   var SHARD = /^data\/schools\/([a-z0-9-]+)\/(current|archive|latest)\.json$/;
 
   var clientProvider = null;
@@ -53,10 +53,18 @@
   function normalizeUrl(url) {
     return String(url || "").split("?")[0].split("#")[0].replace(/^\.\//, "").replace(/^\//, "");
   }
+  /* 公開學校（docs/restricted-files.json 的 public_schools）的校園資訊本來就在公開網站，bucket 裡沒有它 */
+  function publicSchool(id) {
+    try {
+      var r = registry();
+      return !!(r && typeof r.isPublic === "function" && r.isPublic(id));
+    } catch (_) { return false; }
+  }
   function ruleFor(url) {
     url = normalizeUrl(url);
     if (RULES[url]) return RULES[url];
-    if (SCHOOL_INFO.test(url)) return { lists: ["items"], idKey: "id" };
+    var info = SCHOOL_INFO.exec(url);
+    if (info && !publicSchool(info[1])) return { lists: ["items"], idKey: "id" };
     return null;
   }
   function objectName(url) { return PREFIX + normalizeUrl(url) + ".gz"; }
