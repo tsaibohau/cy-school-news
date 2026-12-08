@@ -2513,4 +2513,5 @@ Recovery 最終回報：GitHub CI 雖為 failure，但現有 failure 都屬 main
 - 手冊：`docs/classification-labeling-guide.md`（13 類定義、邊界、假標題例子）。計劃文件改為定稿並標出已完成項目。
 - 版本：cy-news-v174（announcement-labeling.js v1、admin-labeling-ui.js v1）。
 - 測試：`tests/test_announcement_labeling.js`、`tests/test_classification_training.py`。
+- CI：rls-local 從 2026-11-06 起每個 PR 都失敗，原因是 `supabase/setup-cli` 裝最新版 CLI（3.x），不再接受 `config.toml` 的 `[inbucket]`；改名為 `[local_smtp]`（CLI 3.5.0 本機確認可載入設定）。
 - 已知：`tests/fixtures/category_scoring_eval.json`（2026-11-22 起在公開倉庫）有部分標題來自嘉中以外的學校，有的標題直接寫出校名；上一筆說「594 則嘉中標記」不正確。這不是本 PR 造成的，是否移出公開倉庫待使用者決定。
