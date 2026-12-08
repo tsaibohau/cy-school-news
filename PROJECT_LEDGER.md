@@ -2491,6 +2491,23 @@ Recovery 最終回報：GitHub CI 雖為 failure，但現有 failure 都屬 main
 - 入口：「設定」頁卡片 `#learnEntry`、頁尾連結；Service Worker 收進離線清單，快取 `cy-news-v173`。
 - 公開內容不含任何金鑰、專案代號、同步端點或限制學校的資料；`tests/test_learn_page.js` 擋這些字串。
 
+## 2026-12-08 登入後問校務分頁當掉（記憶體暴增）的修正
+- 症狀：主要管理員登入後在「問校務」發問，分頁卡住約 50 秒到 2 分鐘，記憶體一路漲到約 4 GB 後當掉；訪客問同一題約 1.8 秒就答好。
+- 根因（在瀏覽器暫停 JS 取得呼叫堆疊與閉包狀態確認）：訪客階段的完整公告檔下載完成後，`fullPromise` 一直留著；登入後切到帳號的學校，`fetchData()` 換上新學校的精簡快照（partial），卻沒有清掉舊的 `fullPromise`。`loadFullData()` 因此一直回傳那個早已完成的舊下載，`state.partial` 永遠是 true，`askAssistant()` 的「等完整資料再重問」變成不停的 Promise 迴圈（微任務佇列清不完，主執行緒卡死、Promise 鏈一直變長）。同一原因也讓換學校後的搜尋、清單「載入更多」只看得到快照的 ~300 則。
+- 修正（docs/app.js）：`fetchData()` 換上新資料時一律清掉 `fullPromise`；`loadFullData()` 的失敗處理只在這次下載仍是目前那份時才標記失敗；`askAssistant()` 只等一次完整資料，等完仍不完整就用手上的資料回答，不再無限重試。
+- 測試：tests/test_pwa_notification.js 新增 testSchoolSwitchReloadsFullData（舊程式在「新學校的完整檔要重新下載」這一步失敗，新程式通過）；tests/test_load_performance.js 的接線斷言改成「只等一次」。本機 Playwright（iPhone 13、主要管理員登入）：同一題約 8 秒答出（含下載嘉中完整檔與會員摘要），記憶體最高約 71 MB，沒有再當掉。
+- 版本：app v148、cy-news-v175（v174 保留給 PR #129）。
+
+## 2026-12-08 全程式盤點清理與介面「有精神」
+- 分支 `claude/cleanup-lively-ui`，兩個提交：清理（615dfcab）與介面。
+- 清理（逐項確認沒有任何程式、測試、工作流程或頁面引用才刪，細節見提交說明）：三個過期工作流程（staging-detail-backfill、census-south-once、assistant-ocr-staging-sync，都不是排程觸發，抓取頻率不變）與 staging-validation 的 pksh-windows-live 工作；一次性比對輸出 artifacts/calendar-parser-1151；main 上沒人讀的 staging-data/pksh-metadata.json；前端 7 個沒人呼叫的函式、13 組沒有元素使用的 CSS class；爬蟲 3 個沒人呼叫的函式。
+- 順手修：管理員問校務時，向私有 bucket 要嘉中（公開學校）的校園資訊，每次都換來一個 400；改成公開學校直接用公開檔。test_account_roles_contract 的過期錯誤訊息斷言（main 上原本就失敗）。
+- 刻意保留：scrape.py 的 classify／extract_article_date（test_parser.py 直接呼叫）；capability-layer.js（account-config.js 用 document.write 載入）；tools/pksh-staging-overlay.js（手動的 pksh-windows-production 工作流程在用）；各模組重複的小工具函式（網站沒有打包工具，合併會增加載入順序風險，省不到幾百位元組）；可手動觸發的工作流程與 tools/ 手動工具。
+- 介面：朱（印章）、金（點綴）、青（按鈕）三色；新色票 --seal-fill、--on-seal、--accent-2、--sun、--sun-soft、--sun-ink、--lift。刊頭漸層細線、印章蓋章動畫（只播一次）、主要按鈕漸層、分類膠囊選取變朱印、公告卡指到浮起、未讀卡片暖光、卡片連結改膠囊、問校務範例三色與輸入框聚焦光暈、側欄每個功能一個顏色。指到的效果只在有滑鼠的裝置出現；減少動態時全部關閉。
+- 深色模式對比修正：舊 --seal #D0685A 在卡片上只有 4.49:1、朱底米白字只有 3.31:1；現在所有新舊文字配色在淺色、深色都 ≥4.5:1（逐對計算）。
+- 驗證：本機全部測試 121 過、6 個失敗與 main 相同，都是環境缺東西（其他學校私有資料 3 個、Supabase 憑證 2 個、Tesseract 1 個）。Playwright（iPhone 13，淺色＋深色）截圖檢查；learn／legal／schools 頁與 main 像素比對沒有版面變化；PR #129 的標記頁在新樣式下正常；印章指到會轉、減少動態時不動。
+- 版本：app v149、style v121、cy-news-v176（v174 給 #129、v175 給 #130，後合併的要解版本號衝突）。
+
 ## 2026-12-08 問校務語言模型訓練計劃（草案）
 
 - 新增 `docs/qa-language-model-training-plan.md`：公告分類從規則走向「預訓練中文小模型＋本站標記微調」，規則保留，合併判斷；每一步有上線門檻，影子運行兩週後才切換。
@@ -2511,7 +2528,7 @@ Recovery 最終回報：GitHub CI 雖為 failure，但現有 failure 都屬 main
   - **尚未套用到正式資料庫**：合併後由使用者在 Supabase SQL Editor 執行。
 - 前處理與訓練：`scraper/training_text.py`（NFKC、遮 Email／身分證／電話／長數字／名單／「同學、老師」前的人名）；`tools/classification_train.py`（`report`、`train`：TF-IDF 字元 1–3 ＋ 邏輯迴歸，與規則、合併判斷一起對盲測集比門檻；只印總數不印標題；盲測集的公告與同標題不進訓練；兩人意見不同的先排除）。依賴 `tools/requirements-train.txt`（scikit-learn，只有訓練時要）。
 - 手冊：`docs/classification-labeling-guide.md`（13 類定義、邊界、假標題例子）。計劃文件改為定稿並標出已完成項目。
-- 版本：cy-news-v174（announcement-labeling.js v1、admin-labeling-ui.js v1）。
+- 版本：cy-news-v174（announcement-labeling.js v1、admin-labeling-ui.js v1）。合併時 main 已到 v176（#130、#131），快取改為 cy-news-v177。
 - 測試：`tests/test_announcement_labeling.js`、`tests/test_classification_training.py`。
 - CI：rls-local 從 2026-11-06 起每個 PR 都失敗，原因是 `supabase/setup-cli` 裝最新版 CLI（3.x），不再接受 `config.toml` 的 `[inbucket]`；改名為 `[local_smtp]`（CLI 3.5.0 本機確認可載入設定）。
 - 已知：`tests/fixtures/category_scoring_eval.json`（2026-11-22 起在公開倉庫）有部分標題來自嘉中以外的學校，有的標題直接寫出校名；上一筆說「594 則嘉中標記」不正確。這不是本 PR 造成的，是否移出公開倉庫待使用者決定。

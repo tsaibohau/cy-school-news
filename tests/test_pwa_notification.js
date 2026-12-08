@@ -640,7 +640,7 @@ function testServiceWorkerContract() {
   assert.match(appSource, /data-read-id/);
   assert.match(appSource, /read\.upsert/);
   assert.match(appSource, /it\.date is publication date/);
-  assert.match(swSource, /cy-news-v174/);
+  assert.match(swSource, /cy-news-v177/);
   assert.match(swSource, /addEventListener\("push"/);
   assert.match(swSource, /showNotification/);
   assert.match(swSource, /addEventListener\("notificationclick"/);
@@ -710,8 +710,44 @@ async function testSlimFirstLoad() {
   assert.ok(searching.fetchRequests.some((req) => /data\/announcements\.json/.test(req.url)), "a search triggers the full load");
 }
 
+async function testSchoolSwitchReloadsFullData() {
+  /* 完整檔載完後換學校（登入後切到自己的學校也走這條路）：新學校先畫精簡快照，之後要重新下載它的完整檔。
+     以前會沿用上一份資料早已完成的下載，完整資料永遠不來；問校務因此不停重試，分頁記憶體一路漲到當掉。 */
+  const recent = Array.from({ length: 250 }, (_, i) => item("new-" + i, "2026-08-20T00:00:00Z", "最新公告" + i));
+  const slimDoc = Object.assign(dataOf(recent), { partial: true, total_items: 251 });
+  const full = dataOf(recent.concat([item("old-1", "2026-01-20T00:00:00Z", "較舊公告")]));
+  const run = await createApp({ storage: new MemoryStorage(), responses: [response(slimDoc), response(full)], notification: makeNotification(), slim: true });
+  await run.app.loadFullData();
+  assert.equal(run.app.getState().partial, false);
+
+  const manifest = {
+    generated_at: "2026-08-19T01:00:00Z",
+    categories: ["一般"],
+    category_slugs: { "一般": "general" },
+    schools: [{ id: "cysh", short: "嘉中", current: "data/schools/cysh/current.json" }],
+  };
+  /* more than one page again, so reaching the end of the list is not what starts the download */
+  const shardSlim = Object.assign(dataOf(recent), { school: manifest.schools[0], partial: true });
+  const shardFull = Object.assign(dataOf(recent.concat([item("cysh-old", "2026-01-21T00:00:00Z", "嘉中較舊公告")])), { school: manifest.schools[0] });
+  run.queue.push(response(manifest), response(shardSlim));
+  run.document.elements.schoolFilter.value = "cysh";
+  run.document.elements.schoolFilter.emit("change");
+  await flush();
+  await flush();
+  assert.match(run.fetchRequests.at(-1).url, /data\/schools\/cysh\/latest\.json/, "the new school starts from its snapshot");
+  assert.equal(run.app.getState().dataSchool, "cysh");
+  assert.equal(run.app.getState().partial, true);
+
+  run.queue.push(response(manifest), response(shardFull));
+  await run.app.loadFullData();
+  assert.match(run.fetchRequests.at(-1).url, /data\/schools\/cysh\/current\.json/, "the new school's full file is downloaded, not the old finished one reused");
+  assert.equal(run.app.getState().partial, false);
+  assert.ok(run.app.getState().data.items.some((row) => row.id === "cysh-old"));
+}
+
 (async function () {
   await testSlimFirstLoad();
+  await testSchoolSwitchReloadsFullData();
   await testRepeatedAppOpens();
   await testRepeatedRefreshAndRender();
   await testRefreshStatusContract();

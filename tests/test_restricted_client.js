@@ -99,6 +99,16 @@ function setup(admin, client) {
   assert.deepStrictEqual(shard, { school: "zzsh", items: [{ id: "zzsh-old", school: "zzsh" }] });
   assert.strictEqual(await Restricted.loadMerged("data/schools/manifest.json", { x: 1 }).then((v) => v.x), 1, "files without a rule are untouched");
 
+  // ── 公開學校的校園資訊不在 bucket：不去要（以前每次都換來一個 400）──
+  client = fakeClient(files);
+  Restricted.configure({ registry: { adminViewer: () => true, isPublic: (id) => id === "cysh" }, client: () => client, reset: true });
+  assert.strictEqual(Restricted.ruleFor("data/school-info/cysh.json"), null);
+  const publicInfo = { items: [{ id: "cysh-info", school: "cysh" }] };
+  assert.strictEqual(await Restricted.loadMerged("data/school-info/cysh.json", publicInfo), publicInfo);
+  assert.strictEqual(Restricted.mergeCached("data/school-info/cysh.json", publicInfo), publicInfo);
+  assert.deepStrictEqual(client.calls.downloads, [], "a public school's school-info is never requested from storage");
+  assert.strictEqual((await Restricted.loadMerged("data/school-info/zzsh.json", { items: [] })).items[0].id, "zzsh-handbook", "other schools still merge");
+
   // ── 失敗一律退回公開資料，不丟例外 ──
   client = fakeClient(files, { fail: true });
   setup(true, client);
@@ -121,8 +131,8 @@ function setup(admin, client) {
   const app = fs.readFileSync(path.join(repo, "docs", "app.js"), "utf8");
   const index = fs.readFileSync(path.join(repo, "docs", "index.html"), "utf8");
   const sw = fs.readFileSync(path.join(repo, "docs", "sw.js"), "utf8");
-  assert.ok(index.indexOf('restricted-data.js?v=1') !== -1 && index.indexOf("restricted-data.js") < index.indexOf("app.js?v="), "loaded before app.js");
-  assert.ok(sw.indexOf('"./restricted-data.js?v=1"') !== -1, "in the service worker shell");
+  assert.ok(index.indexOf('restricted-data.js?v=2') !== -1 && index.indexOf("restricted-data.js") < index.indexOf("app.js?v="), "loaded before app.js");
+  assert.ok(sw.indexOf('"./restricted-data.js?v=2"') !== -1, "in the service worker shell");
   assert.match(app, /RESTRICTED\.useClient\(function \(\) \{ return auth\.getClient\(\); \}\)/);
   ["data/calendar-events.json", "data/calendar-source-status.json", "data/class-timetables.json", "data/series.json"].forEach((url) => {
     assert.ok(app.indexOf('restrictedMerge("' + url + '"') !== -1, url + " merges restricted rows");

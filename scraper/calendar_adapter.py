@@ -389,15 +389,6 @@ def calendar_quality_gate(events, *, school_id, academic_year, semester,
             "last_known_good_count": last_known_good_count, "reasons": reasons}
 
 
-def _year_from_context(text, academic_year):
-    # Academic year 115 starts in Gregorian 2026.  This is only a context for
-    # an explicit M/D in a calendar row, never a promotion from body text.
-    for line in str(text).splitlines():
-        if parse_explicit_date(line):
-            return parse_explicit_date(line)[:4]
-    return str(int(academic_year) + 1911)
-
-
 def parse_calendar_text(text, *, school_id, academic_year, semester, source_url,
                         source_document, source_revision_value="", fetched_at=None):
     """Parse table-like official calendar text into one event per source row.
@@ -472,17 +463,3 @@ def discover_calendar_attachments(html, *, base_url, academic_year, semester,
             continue
         candidates.append({"url": url, "label": label, "source_type": "attachment"})
     return candidates
-
-
-def build_status(*, school_id, academic_year, semester, source_url, checked_at,
-                 events=None, document=None, error=""):
-    events = events or []
-    status = "official_complete" if events else "awaiting_official_source"
-    if error:
-        status = "validation_failed" if events else "parse_failed"
-    elif document and events:
-        status = "partial_official" if document.get("partial") else "official_complete"
-    return source_status(school_id=school_id, academic_year=academic_year,
-                         semester=semester, status=status, source_url=source_url,
-                         last_checked_at=checked_at,
-                         last_verified_document=document, event_count=len(events), error=error)

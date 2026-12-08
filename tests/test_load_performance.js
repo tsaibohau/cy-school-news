@@ -17,7 +17,9 @@ assert.ok(index.indexOf("__cyNewsEarly") < index.indexOf('src="account-config.js
 assert.match(app, /announcements-latest\.json/);
 assert.match(app, /function loadFullData\(\)/);
 assert.match(app, /function renderAllChunked\(\)/, "the full-data swap re-renders in small tasks");
-assert.match(app, /loadFullData\(\)\.then\(function \(\) \{ return askAssistant\(question\); \}\)/, "asking waits for the full data");
+assert.match(app, /if \(!waitedFull && needsFullData\(\)\) return loadFullData\(\)\.then\(function \(\) \{ return askAssistant\(question, true\); \}\)/,
+  "asking waits for the full data once; if it is still partial afterwards it answers instead of retrying forever");
+assert.match(app, /fullPromise = null;\n          renderAll\(\);/, "new data from fetchData drops the previous full-file download");
 assert.match(app, /latest\.json/, "per-school snapshot");
 /* 公告列表不等「已刪除公告」RPC（要先載入 Supabase）；會員摘要延後下載 */
 assert.match(app, /accountAuth\.getDeletedAnnouncementIds\(\)\.then\(applyDeletedIds\)/);

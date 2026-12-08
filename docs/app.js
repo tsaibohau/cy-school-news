@@ -682,9 +682,6 @@
         }
         renderGreeting(); renderProfile();
       }
-      function hasFullService() {
-        return !!(state.accountAccess && state.accountAccess.status === "approved" && state.accountAccess.service_level !== "timetable_only");
-      }
       function applyServiceAccess() {
         var approved = !!(state.accountAccess && state.accountAccess.status === "approved");
         var full = approved && !isTimetableOnly();
@@ -1773,7 +1770,9 @@
           state.dataSchool = requestedSchool;
           state.partial = !!data.partial;
           state.fullFailed = false;
-          if (!state.partial) fullPromise = null;
+          /* 換上了另一份資料（例如登入後切到自己的學校，又是精簡快照）：之前的完整檔下載屬於舊資料，
+             不能再拿來用，否則 loadFullData() 一直回傳那個早已完成的舊下載，完整資料永遠不會來。 */
+          fullPromise = null;
           renderAll();
           if (!usedCached || !revalidate) mergeRestrictedLater(result.url, data, requestedSchool, !revalidate);
           if (result.freshNetwork && !skipNotifications) processFreshRecentNotifications(recentItems);
@@ -1794,7 +1793,7 @@
       if (!state.partial || state.fullFailed) return Promise.resolve(state.data);
       if (fullPromise) return fullPromise;
       var school = state.dataSchool || state.school;
-      fullPromise = currentDataRequest(true, school).then(function (request) {
+      var started = currentDataRequest(true, school).then(function (request) {
         return dataFetch(request.url, true).then(function (r) { return parseDataResponse(r, request, request.url); });
       }).then(function (result) {
         return withRestricted(result, school, false);
@@ -1815,37 +1814,18 @@
         renderAllChunked();
         return state.data;
       }).catch(function () {
+        /* 下載期間已換成另一份資料：這次失敗是舊資料的事，不能把新資料標成失敗 */
+        if (fullPromise !== started) return state.data;
         state.fullFailed = true;
         fullPromise = null;
         renderLatest();
         return state.data;
       });
-      return fullPromise;
+      fullPromise = started;
+      return started;
     }
     function needsFullData() {
       return !!state.partial && !state.fullFailed;
-    }
-
-    function generationAdvanced(before, after) {
-      var afterTime = Date.parse(after || "");
-      if (!Number.isFinite(afterTime)) return false;
-      if (!before) return true;
-      var beforeTime = Date.parse(before);
-      return Number.isFinite(beforeTime) ? afterTime > beforeTime : after !== before;
-    }
-
-    function pollPublishedGeneration(before) {
-      var delays = window.__CYNEWS_TEST__ ? [0, 0, 0] : [5000, 10000, 15000, 20000, 30000, 30000];
-      function poll(index) {
-        if (index >= delays.length) return Promise.resolve({ status: "pending" });
-        return new Promise(function (resolve) { setTimeout(resolve, delays[index]); }).then(fetchData).then(function (result) {
-          if (result && result.ok && result.freshNetwork && generationAdvanced(before, result.generatedAt)) {
-            return { status: "updated" };
-          }
-          return poll(index + 1);
-        });
-      }
-      return poll(0);
     }
 
     /* 歷史封存資料:開站不載,搜尋或篩選時才背景載入一次 */
@@ -3365,11 +3345,13 @@
         return CrossSchool.answer(group, { today: taipeiToday(), schoolId: preferredSchoolId() || (scope && scope.id !== "all" && !isRegionScope(scope.id) ? scope.id : ""), query: question });
       });
     }
-    function askAssistant(question) {
-      if (needsFullData()) return loadFullData().then(function () { return askAssistant(question); });
-      if (memberIndexPending) return waitForMemberIndex().then(function () { return askAssistant(question); });
+    function askAssistant(question, waitedFull) {
+      /* 完整資料只等一次：等完還不完整（下載中換了學校之類），就用手上的資料回答。
+         無條件重試會變成不停的 Promise 迴圈，分頁卡住、記憶體一路漲到當掉。 */
+      if (!waitedFull && needsFullData()) return loadFullData().then(function () { return askAssistant(question, true); });
+      if (memberIndexPending) return waitForMemberIndex().then(function () { return askAssistant(question, waitedFull); });
       if (!window.CyNewsAssistantQA && state.data) {
-        return ensureAssistant().then(function (ok) { return ok ? askAssistant(question) : null; });
+        return ensureAssistant().then(function (ok) { return ok ? askAssistant(question, waitedFull) : null; });
       }
       if (!window.CyNewsAssistantQA || !state.data) return Promise.resolve(null);
       question = String(question || "").trim().slice(0, 160);

@@ -261,20 +261,3 @@ def update(index: dict, school_id: str, short: str, session, fetch, *, delay: fl
                  file=attachment["name"], published=attachment.get("published", ""),
                  items=[item for item, _ in records])
     return "updated"
-
-
-def update_from_files(index: dict, school_id: str, short: str, list_html: str, article_html: str,
-                      pdf_bytes: bytes) -> str:
-    """Same as ``update`` from already downloaded files (tests, one-time seeding)."""
-    config = HANDBOOKS[school_id]
-    handbook = latest_handbook(list_html, config["list_url"], config["unit"])
-    attachment = handbook_attachment(article_html, handbook["url"]) if handbook else None
-    if not attachment:
-        return "not_found"
-    records = chapter_records(school_id, short, handbook, attachment, split_chapters(pdf_pages(pdf_bytes)))
-    write_details(school_id, records)
-    index.setdefault("handbook", {}).update(
-        checked_at=now_iso(), revision=f"{handbook['article_id']}:{attachment['name']}", title=handbook["title"],
-        url=handbook["url"], file=attachment["name"], published=attachment.get("published", ""),
-        items=[item for item, _ in records])
-    return "updated"
