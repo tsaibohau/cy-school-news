@@ -137,7 +137,14 @@ for t in ["【狂賀】本校排球隊晉級全國決賽", "再創佳績！本�
 for t in ["測試盃程式設計競賽報名辦法", "全國運動會代表隊選拔賽競賽規程", "全國科藝電競大賽", "校慶盃羽球賽賽程公告",
           "冠軍盃籃球賽實施計畫", "名額有限，歡迎報名參加作文比賽"]:
     assert fx(t) == "競賽", t
-assert fx("得獎名單", "研習活動") == "研習活動", "only Qwen's 競賽 is corrected"
+assert fx("得獎名單", "研習活動") == "研習活動", "honor words only correct Qwen's 競賽"
+# 教師研習歸教職員（2026-12-09 使用者決定）
+for t in ["測試高中辦理 AI 融入教學教師增能工作坊", "邀請貴校有興趣之教師參加物聯網研習", "某某教師研習營"]:
+    assert fx(t, "研習活動") == "教職員", t
+assert qa.fix_category("研習活動", {"title": "SEL 工作坊", "source_category": "教師研習"}) == "教職員", "office counts"
+for t in ["寒假體驗營招募學生", "師生共學工作坊", "邀請高中生參加講座", "科學營隊"]:
+    assert fx(t, "研習活動") == "研習活動", t
+assert fx("教師增能研習", "一般") == "一般", "teacher words only correct Qwen's 研習活動"
 
 # 10. 修正規則改版：舊的猜測用原本的答案重算，不重新推論
 items2 = [{"id": "aaa-5", "school": "aaa", "title": "賀本校同學勇奪金牌", "date": "2026-12-05"}]

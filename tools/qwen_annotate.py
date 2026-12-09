@@ -37,7 +37,8 @@ DATA_FILES = ("announcements.json", "archive.json")
 
 # Qwen 常把「比賽的結果」猜成競賽（使用者確認 50 則時最大的問題）。猜成競賽、但標題明顯是結果時改成榮譽榜。
 # 只看標題、不重新推論：規則一改，舊的猜測直接重算，所以版本號 FIX_VERSION 要跟著改。
-FIX_VERSION = "h1"
+# h2（2026-12-09）：使用者決定教師研習歸教職員，Qwen 猜研習活動、但對象明顯是老師時改成教職員。
+FIX_VERSION = "h2"
 HONOR_STRONG = re.compile(
     r"榮獲|恭賀|狂賀|恭喜|賀[！!~～\s]|^[【\[(（★\s]*賀|勇奪|奪得|奪下|再創佳績|佳績|大放異彩|"
     r"得獎名單|獲獎名單|得獎公告|獲獎公告|錄取名單|頒獎典禮|放榜")
@@ -45,15 +46,20 @@ HONOR_WEAK = re.compile(
     r"名單|榜單|頒獎|金牌|銀牌|銅牌|冠軍|亞軍|季軍|榜首|捷報|第[一二三四五六七八九十\d]+名(?!額)|佳作|特優|優等|甲等|"
     r"入圍|晉級|得獎|獲獎|錄取|優異|亮眼")
 HONOR_BLOCK = re.compile(r"報名|辦法|簡章|計畫|徵件|徵稿|徵選|規程|賽程|規則|說明會")
+TEACHER = re.compile(r"教師|老師|教職員|教育人員|校長|公\(差\)假|公差假|行政人員|輔導人員")
+STUDENT = re.compile(r"學生|同學|師生|高中生|國中生|青少年|家長|親子|營隊|冬令營|夏令營")
 
 
 def fix_category(category, item):
-    """Qwen 的答案加上規則修正；目前只處理「競賽 → 榮譽榜」。"""
-    if category != "競賽":
-        return category
+    """Qwen 的答案加上規則修正：比賽結果「競賽 → 榮譽榜」、給老師的「研習活動 → 教職員」。"""
     title = str(item.get("title") or "")
-    if HONOR_STRONG.search(title) or (HONOR_WEAK.search(title) and not HONOR_BLOCK.search(title)):
-        return "榮譽榜"
+    if category == "競賽":
+        if HONOR_STRONG.search(title) or (HONOR_WEAK.search(title) and not HONOR_BLOCK.search(title)):
+            return "榮譽榜"
+    elif category == "研習活動":
+        office = str(item.get("source_category") or "")
+        if (TEACHER.search(title) or TEACHER.search(office)) and not STUDENT.search(title):
+            return "教職員"
     return category
 CHECKPOINT_EVERY = 200
 
