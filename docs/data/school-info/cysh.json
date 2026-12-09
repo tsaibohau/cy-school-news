@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-09T16:00:43+08:00",
+ "generated_at": "2026-12-10T00:44:39+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -1795,7 +1795,7 @@
   "211": {
    "page_id": 211,
    "status": "ok",
-   "checked_at": "2026-10-31T17:38:39+08:00",
+   "checked_at": "2026-12-10T00:44:35+08:00",
    "path": [
     "協同單位",
     "校友會"
@@ -1806,14 +1806,14 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-211.json",
-   "detail_revision": "8ccc8a6654c024767e0c50216856430cc027b2989f47db301207420a13a14be1",
+   "detail_revision": "4b3425794c767d409174c3e8b47a6edfb61e00a3a1f36bacec32a78f08ac7a36",
    "detail_status": "parsed",
    "attachments": []
   },
   "212": {
    "page_id": 212,
    "status": "ok",
-   "checked_at": "2026-10-31T20:11:47+08:00",
+   "checked_at": "2026-12-10T00:44:37+08:00",
    "path": [
     "協同單位",
     "家長會"
@@ -1824,9 +1824,45 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-212.json",
-   "detail_revision": "e7dcf1a965615c5a28df9a578a8e42b63c4246e686cb06949dd73458a842ac26",
+   "detail_revision": "b7b7c26ffa0751fb571d1735702ad744b84964bdbf3364a96acf9db219c51c24",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "家長"
+    ],
+    "segments": [
+     {
+      "s": 1,
+      "t": [
+       "家長"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "家長"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "家長"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "家長"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "213": {
    "page_id": 213,
@@ -45013,7 +45049,7 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-211.json",
-   "detail_revision": "8ccc8a6654c024767e0c50216856430cc027b2989f47db301207420a13a14be1",
+   "detail_revision": "4b3425794c767d409174c3e8b47a6edfb61e00a3a1f36bacec32a78f08ac7a36",
    "detail_status": "parsed"
   },
   {
@@ -45030,8 +45066,44 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-212.json",
-   "detail_revision": "e7dcf1a965615c5a28df9a578a8e42b63c4246e686cb06949dd73458a842ac26",
-   "detail_status": "parsed"
+   "detail_revision": "b7b7c26ffa0751fb571d1735702ad744b84964bdbf3364a96acf9db219c51c24",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "家長"
+    ],
+    "segments": [
+     {
+      "s": 1,
+      "t": [
+       "家長"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "家長"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "家長"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "家長"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-216",
@@ -85006,5 +85078,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-09T16:00:43+08:00"
+ "last_run_at": "2026-12-10T00:44:39+08:00"
 }
