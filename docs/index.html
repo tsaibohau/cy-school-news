@@ -57,7 +57,7 @@ setTimeout(window.__cyNewsLoadFonts, 12000);
   } catch (_) {}
 })();
 </script>
-<link rel="stylesheet" href="style.css?v=121">
+<link rel="stylesheet" href="style.css?v=122">
 <link rel="stylesheet" href="admin-announcement-export.css?v=1">
 </head>
 <body>
@@ -89,6 +89,8 @@ setTimeout(window.__cyNewsLoadFonts, 12000);
   <p id="refreshState" class="refresh-state wrap" role="status" aria-live="polite"></p>
 </header>
 <p id="staleBanner" class="stale-banner" role="status" hidden></p>
+<!-- 功能關閉說明：主要管理員關掉問校務時寫的話，由 capability-layer.js 填入。 -->
+<p id="featureNotice" class="feature-notice" role="status" hidden></p>
 
 <div class="wrap">
 
@@ -464,7 +466,7 @@ setTimeout(window.__cyNewsLoadFonts, 12000);
 </div>
 </div>
 
-<script src="account-config.js?v=46"></script>
+<script src="account-config.js?v=47"></script>
 <script src="supabase-sync.js?v=58"></script>
 <script src="account-auth.js?v=80"></script>
 <script src="push-subscription.js?v=41"></script>

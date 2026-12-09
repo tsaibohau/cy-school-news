@@ -2542,3 +2542,10 @@ Recovery 最終回報：GitHub CI 雖為 failure，但現有 failure 都屬 main
 - 使用者希望標記時更順手。`admin-labeling-ui.js` v2：進度條改成會滑動的漸層條（原生 progress 留給讀螢幕軟體）、換題時卡片從右邊滑入、點到的分類按鈕閃一下、計數旁飄出「+1」、今天每 10 則／50 則與全部標完時有慶祝訊息（並有一圈表情符號散開）、Android 存檔時輕震一下。減少動態時只留文字。
 - 修正：「今天標了幾則」原本拿伺服器的 UTC 日期比本地日期，台灣早上 8 點前會算成 0；改成本地日期（tests/test_announcement_labeling.js 在 Asia/Taipei 時區下驗證，舊程式失敗、新程式通過）。
 - 驗證：本機 Playwright（iPhone 13、假資料、模擬 owner）連標 10 則：第 10 則出現慶祝訊息與散開效果、1.3 秒後動畫元素全部清掉、沒有錯誤；減少動態時沒有任何動畫元素。全部測試 123 過、6 個環境失敗與 main 相同。
+
+## 2026-12-09 問校務關閉時顯示說明
+- 使用者希望主要管理員關掉問校務時能寫一句話，讓訪客知道問校務為什麼不見了。
+- 資料庫：migration `20261209120000_feature_closed_notices.sql` 新增 `public.feature_notices`（每個功能一句、最多 200 字、換行收成一行、空白代表刪除）。表本身不開放直接讀寫；`current_feature_notices()` 給 anon／authenticated 讀，`owner_set_feature_notice()` 只有主要管理員能寫。pgTAP：`supabase/tests/database/feature_notice.test.sql`（已加進 rls-local.yml）。
+- 網站：管理員介面「PUBLIC／未登入權限」下方多一格「問校務關閉時顯示的說明」，跟權限一起儲存。訪客或已核准的一般使用者用不到問校務（PUBLIC 或「一般使用者功能」被關）時，網站最上方顯示「問校務暫時關閉：＋說明」；審核中的帳號、管理員、問校務開著時不顯示。說明只在用得到時才讀，說明文字一律用 textContent／value 放進畫面。資料庫還沒套用 migration 時不顯示、也不出錯，管理員儲存時會提示說明沒存到。
+- 驗證：tests/test_feature_notice.js（訪客、一般使用者、審核中、登出、RPC 不存在；舊程式失敗）；本機 PostgreSQL 16 實跑 migration（anon／共同管理員被擋、owner 可寫、超過 200 字與未知功能被拒、空白清除）；Playwright 模擬訪客與 owner：淺色／深色橫幅、編輯欄位讀到現有說明、儲存與清除送出正確參數、沒有錯誤。
+- 上線前要在 Supabase 套用 migration 20261209120000。
