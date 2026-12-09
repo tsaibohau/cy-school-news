@@ -2548,4 +2548,10 @@ Recovery 最終回報：GitHub CI 雖為 failure，但現有 failure 都屬 main
 - 資料庫：migration `20261209120000_feature_closed_notices.sql` 新增 `public.feature_notices`（每個功能一句、最多 200 字、換行收成一行、空白代表刪除）。表本身不開放直接讀寫；`current_feature_notices()` 給 anon／authenticated 讀，`owner_set_feature_notice()` 只有主要管理員能寫。pgTAP：`supabase/tests/database/feature_notice.test.sql`（已加進 rls-local.yml）。
 - 網站：管理員介面「PUBLIC／未登入權限」下方多一格「問校務關閉時顯示的說明」，跟權限一起儲存。訪客或已核准的一般使用者用不到問校務（PUBLIC 或「一般使用者功能」被關）時，網站最上方顯示「問校務暫時關閉：＋說明」；審核中的帳號、管理員、問校務開著時不顯示。說明只在用得到時才讀，說明文字一律用 textContent／value 放進畫面。資料庫還沒套用 migration 時不顯示、也不出錯，管理員儲存時會提示說明沒存到。
 - 驗證：tests/test_feature_notice.js（訪客、一般使用者、審核中、登出、RPC 不存在；舊程式失敗）；本機 PostgreSQL 16 實跑 migration（anon／共同管理員被擋、owner 可寫、超過 200 字與未知功能被拒、空白清除）；Playwright 模擬訪客與 owner：淺色／深色橫幅、編輯欄位讀到現有說明、儲存與清除送出正確參數、沒有錯誤。
-- 上線前要在 Supabase 套用 migration 20261209120000。
+- 2026-12-09 PR #133 合併後，經使用者同意套用到正式 Supabase；確認 anon／authenticated 不能直接讀寫表、anon 只能讀說明、寫入只開給 authenticated（函式內再檢查主要管理員）、表是空的。
+
+## 2026-12-09 本機 Qwen 分類比對工具
+- 使用者覺得人工標記效率低，想試現成模型。決定用免費、可在本機跑的 Qwen3（Ollama），不用付費服務；使用者的電腦目前沒開放給雲端連線，所以由使用者自己執行。
+- `tools/qwen_label_check.py`（只用 Python 內建模組）：讀標記頁下載的 JSON，逐則請本機 Qwen 猜 13 類之一（結構化輸出、temperature 0、不開思考），印出 Qwen 與規則各自和人工答案的一致率、各類平均 F1、每類找回率、最常認錯的組合，逐則結果存成 CSV 放在 JSON 旁邊。連 Ollama 不走系統代理。
+- 測試：tests/test_qwen_label_check.py 用假的 Ollama 伺服器（分類清單和標記頁一致、回答解析、去重、只比盲測集、沒下載模型與 Ollama 沒開的提示）。還沒用真的模型跑過：雲端主機連不到 Hugging Face／Ollama 模型庫。
+- 計劃書第 8.1 節記下試驗與判斷門檻；盲測集仍只能人工標、不能看模型猜測。
