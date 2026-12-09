@@ -16,7 +16,23 @@
     ".label-panel h3{margin:0 0 4px;font-size:17px;letter-spacing:.06em}" +
     ".label-modes{display:flex;gap:8px;margin:8px 0}.label-modes button{flex:1;min-height:44px}" +
     ".label-modes button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}" +
-    ".label-progress{width:100%;height:8px}" +
+    ".label-meter{position:relative}" +
+    /* 原生 progress 留給讀螢幕軟體；畫面上用會滑動的漸層條 */
+    ".label-progress{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0}" +
+    ".label-bar{position:relative;height:10px;margin:2px 0 4px;border-radius:999px;background:var(--chip-bg);overflow:hidden}" +
+    ".label-bar i{position:absolute;inset:0 auto 0 0;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--accent),var(--sun,#E39B2D));transition:width .4s cubic-bezier(.3,1.3,.5,1)}" +
+    ".label-plus{position:absolute;right:2px;top:-6px;color:var(--accent);font-weight:800;pointer-events:none;animation:label-plus .7s ease-out forwards}" +
+    "@keyframes label-plus{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-18px)}}" +
+    ".label-card.is-entering{animation:label-in .22s ease-out}" +
+    "@keyframes label-in{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}" +
+    ".label-grid button{transition:transform .12s ease,background-color .15s ease,border-color .15s ease}" +
+    ".label-grid button:active{transform:scale(.94)}" +
+    ".label-grid button.is-picked{animation:label-pick .4s ease-out}" +
+    "@keyframes label-pick{0%{background:var(--seal-soft);box-shadow:0 0 0 0 color-mix(in srgb,var(--seal) 55%,transparent)}100%{box-shadow:0 0 0 14px transparent}}" +
+    ".label-burst{position:fixed;left:50%;top:45%;z-index:60;pointer-events:none}" +
+    ".label-burst span{position:absolute;font-size:24px;animation:label-burst 1s ease-out forwards}" +
+    "@keyframes label-burst{from{opacity:1;transform:translate(-50%,-50%) scale(.5)}to{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.15)}}" +
+    ".label-cheer{color:var(--seal);font-weight:700}" +
     ".label-card{margin:10px 0;padding:10px 12px;border:1px solid var(--line-soft);border-radius:10px;background:var(--paper)}" +
     ".label-meta{display:flex;flex-wrap:wrap;gap:6px;color:var(--muted);font-size:13px}" +
     ".label-meta span{padding:1px 8px;border-radius:999px;background:var(--chip-bg)}" +
@@ -39,7 +55,7 @@
     '<button id="labelStart" class="btn-primary" type="button">開始標記</button>' +
     '<div id="labelWork" hidden>' +
       '<div class="label-modes" role="group" aria-label="標記範圍"><button id="labelModeBlind" class="btn-ghost" type="button" aria-pressed="false">盲測集</button><button id="labelModeTrain" class="btn-ghost" type="button" aria-pressed="false">訓練資料</button></div>' +
-      '<p id="labelCount" class="hint" aria-live="polite"></p><progress id="labelProgress" class="label-progress" value="0" max="1"></progress>' +
+      '<div class="label-meter"><p id="labelCount" class="hint" aria-live="polite"></p><progress id="labelProgress" class="label-progress" value="0" max="1"></progress><div class="label-bar" aria-hidden="true"><i id="labelBarFill"></i></div></div>' +
       '<article id="labelCard" class="label-card" aria-live="polite"><div id="labelMeta" class="label-meta"></div><p id="labelItemTitle" class="label-title"></p>' +
         '<div class="label-actions"><button id="labelShowBody" class="btn-ghost" type="button">顯示內文</button><a id="labelOpen" class="btn-ghost" target="_blank" rel="noopener">看原文 ↗</a></div>' +
         '<p id="labelBody" class="label-body" hidden></p></article>' +
@@ -64,7 +80,7 @@
 
   var uid = "", items = [], labels = [], mode = "blind", list = [], skipped = new Set(), history = [], current = null, busy = false, loaded = null, downloadUrl = "";
 
-  function status(text) { node("labelStatus").textContent = text || ""; }
+  function status(text) { node("labelStatus").textContent = text || ""; node("labelStatus").classList.remove("label-cheer"); }
   function today() { var d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
   function friendly(error) {
     var msg = String((error && (error.message || error.code)) || error || "");
@@ -127,6 +143,34 @@
     node("labelCount").textContent = (mode === "blind" ? "盲測集 " : "訓練資料 ") + done + " / " + total + " 則｜今天標了 " + s.today + " 則" +
       (agree.overlap ? "｜兩人都標過 " + agree.overlap + " 則，一致 " + Math.round(agree.rate * 100) + "%" : "");
     node("labelProgress").max = Math.max(1, total); node("labelProgress").value = Math.min(done, total);
+    node("labelBarFill").style.width = (total ? Math.min(100, done / total * 100) : 0).toFixed(1) + "%";
+    return { done: done, total: total, today: s.today };
+  }
+  /* 標記時的小回饋：減少動態時只留文字，不跳動畫 */
+  var calm = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  function replay(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  function plusOne() {
+    if (calm) return;
+    var p = document.createElement("span"); p.className = "label-plus"; p.textContent = "+1";
+    node("labelCount").parentNode.appendChild(p);
+    setTimeout(function () { p.remove(); }, 800);
+  }
+  function burst() {
+    if (calm) return;
+    var box = document.createElement("div"); box.className = "label-burst"; box.setAttribute("aria-hidden", "true");
+    ["🎉", "✨", "🌟", "🎊", "✨", "💮", "🎉", "⭐"].forEach(function (e, i) {
+      var s = document.createElement("span"), a = i / 8 * Math.PI * 2;
+      s.textContent = e; s.style.setProperty("--dx", Math.round(Math.cos(a) * 110) + "px"); s.style.setProperty("--dy", Math.round(Math.sin(a) * 90) + "px");
+      box.appendChild(s);
+    });
+    document.body.appendChild(box);
+    setTimeout(function () { box.remove(); }, 1100);
+  }
+  function cheer(c) {
+    if (c.total && c.done === c.total) return "🎉 " + (mode === "blind" ? "盲測集" : "訓練資料") + "全部標完了，辛苦了！";
+    if (c.today && c.today % 50 === 0) return "🔥 今天已經標了 " + c.today + " 則，太強了！";
+    if (c.today && c.today % 10 === 0) return "✨ 今天第 " + c.today + " 則！";
+    return "";
   }
   function show(item) {
     current = item; renderCount();
@@ -143,6 +187,7 @@
     [school ? school.short : String(item.school || ""), String(item.date || "").slice(0, 10), String(item.source_category || "")].forEach(function (t) {
       if (!t) return; var s = document.createElement("span"); s.textContent = t; meta.appendChild(s);
     });
+    if (node("labelItemTitle").textContent !== item.title && !calm) replay(card, "is-entering");
     node("labelItemTitle").textContent = item.title;
     var open = node("labelOpen");
     if (/^https?:\/\//.test(String(item.url || ""))) { open.href = item.url; open.hidden = false; } else { open.removeAttribute("href"); open.hidden = true; }
@@ -172,6 +217,9 @@
     if (!current || busy) return;
     var item = current, payload;
     try { payload = L.record(item, label, mode); } catch (e) { status(e.message); return; }
+    var picked = node("labelGrid").querySelector('button[data-label="' + label + '"]');
+    if (picked && !calm) replay(picked, "is-picked");
+    var wasNew = !labelOf(item.id);
     busy = true; show(item);
     try {
       var at = await rpc("owner_save_announcement_label", payload);
@@ -180,7 +228,13 @@
         title: payload.p_title, office: payload.p_office, published_on: payload.p_published_on, rule_category: payload.p_rule_category,
         updated_at: at || new Date().toISOString() });
       if (!history.length || history[history.length - 1].id !== item.id) history.push(item);
-      busy = false; status("已存：" + label); next();
+      busy = false;
+      var c = renderCount(), msg = wasNew ? cheer(c) : "";
+      if (wasNew) { plusOne(); if (navigator.vibrate) { try { navigator.vibrate(msg ? [20, 40, 20] : 12); } catch (_) {} } }
+      if (msg) burst();
+      status(msg || "已存：" + label);
+      node("labelStatus").classList.toggle("label-cheer", !!msg);
+      next();
     } catch (error) {
       busy = false; show(item); status(friendly(error));
     }

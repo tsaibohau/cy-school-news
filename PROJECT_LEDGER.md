@@ -2525,10 +2525,20 @@ Recovery 最終回報：GitHub CI 雖為 failure，但現有 failure 都屬 main
   - `private.announcement_training_label`，主鍵（公告編號, 標記者），只存標題、處室、日期、學校、規則分類，不存內文。
   - 只能經 `owner_save_announcement_label`／`owner_delete_announcement_label`（只刪自己的）／`owner_list_announcement_labels`（分頁）存取，皆 security definer、先檢查 `is_app_owner()`。
   - pgTAP：`supabase/tests/database/announcement_training_label.test.sql`（14 項），接進 rls-local 工作流程。本機 Postgres 16 驗證過：匿名、副管理員、直接查表全擋；重標只留一列；第二位 owner 各一列；可重複執行。
-  - **尚未套用到正式資料庫**：合併後由使用者在 Supabase SQL Editor 執行。
+  - 已於 2026-12-08 合併 #129 前套用到正式資料庫（權限查核：anon 無權限、authenticated 只能呼叫函式、函式內檢查 owner；表為空）。
 - 前處理與訓練：`scraper/training_text.py`（NFKC、遮 Email／身分證／電話／長數字／名單／「同學、老師」前的人名）；`tools/classification_train.py`（`report`、`train`：TF-IDF 字元 1–3 ＋ 邏輯迴歸，與規則、合併判斷一起對盲測集比門檻；只印總數不印標題；盲測集的公告與同標題不進訓練；兩人意見不同的先排除）。依賴 `tools/requirements-train.txt`（scikit-learn，只有訓練時要）。
 - 手冊：`docs/classification-labeling-guide.md`（13 類定義、邊界、假標題例子）。計劃文件改為定稿並標出已完成項目。
 - 版本：cy-news-v174（announcement-labeling.js v1、admin-labeling-ui.js v1）。合併時 main 已到 v176（#130、#131），快取改為 cy-news-v177。
 - 測試：`tests/test_announcement_labeling.js`、`tests/test_classification_training.py`。
 - CI：rls-local 從 2026-11-06 起每個 PR 都失敗，原因是 `supabase/setup-cli` 裝最新版 CLI（3.x），不再接受 `config.toml` 的 `[inbucket]`；改名為 `[local_smtp]`（CLI 3.5.0 本機確認可載入設定）。
 - 已知：`tests/fixtures/category_scoring_eval.json`（2026-11-22 起在公開倉庫）有部分標題來自嘉中以外的學校，有的標題直接寫出校名；上一筆說「594 則嘉中標記」不正確。這不是本 PR 造成的，是否移出公開倉庫待使用者決定。
+
+## 2026-12-09 標記目標從 2,000 則降為 600 則
+- 使用者覺得 2,000 則太多。規則已答對約 92%，標記頁先出規則沒把握與少見類別的公告，加上原有 594 則人工標記，共約 1,200 則，夠做第一輪實驗；模型仍追不上規則時再決定是否多標。盲測集維持約 300 則。
+- `TRAIN_TARGET` 600（announcement-labeling.js v2、cy-news-v178）；計劃文件與標記手冊同步。
+- 同時更正 #129 那筆：migration 已在合併前套用到正式資料庫。
+
+## 2026-12-09 標記頁加上動態回饋
+- 使用者希望標記時更順手。`admin-labeling-ui.js` v2：進度條改成會滑動的漸層條（原生 progress 留給讀螢幕軟體）、換題時卡片從右邊滑入、點到的分類按鈕閃一下、計數旁飄出「+1」、今天每 10 則／50 則與全部標完時有慶祝訊息（並有一圈表情符號散開）、Android 存檔時輕震一下。減少動態時只留文字。
+- 修正：「今天標了幾則」原本拿伺服器的 UTC 日期比本地日期，台灣早上 8 點前會算成 0；改成本地日期（tests/test_announcement_labeling.js 在 Asia/Taipei 時區下驗證，舊程式失敗、新程式通過）。
+- 驗證：本機 Playwright（iPhone 13、假資料、模擬 owner）連標 10 則：第 10 則出現慶祝訊息與散開效果、1.3 秒後動畫元素全部清掉、沒有錯誤；減少動態時沒有任何動畫元素。全部測試 123 過、6 個環境失敗與 main 相同。

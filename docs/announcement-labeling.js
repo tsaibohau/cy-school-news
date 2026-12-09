@@ -29,7 +29,7 @@
      雜湊固定，所以每台裝置、每次重整抽到的都一樣；凍結日之後的新公告永遠不會進盲測集。 */
   var BLIND_MODULUS = 33;
   var BLIND_FREEZE = "2026-12-08";
-  var TRAIN_TARGET = 2000;
+  var TRAIN_TARGET = 600;
 
   function fnv1a(text) {
     var h = 0x811c9dc5;
@@ -106,7 +106,12 @@
   function stats(items, labels, uid, today) {
     var mine = (labels || []).filter(function (row) { return !uid || row.labeler === uid; });
     var blind = mine.filter(function (row) { return row.label_set === "blind"; }).length;
-    var todayCount = mine.filter(function (row) { return String(row.updated_at || "").slice(0, 10) === today; }).length;
+    /* updated_at 是伺服器的 UTC 時間；換成本地日期再比，台灣早上 8 點前才不會算成昨天 */
+    function localDay(at) {
+      var d = new Date(at || "");
+      return isNaN(d.getTime()) ? String(at || "").slice(0, 10) : new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    }
+    var todayCount = mine.filter(function (row) { return localDay(row.updated_at) === today; }).length;
     var byLabel = {};
     mine.forEach(function (row) { byLabel[row.label] = (byLabel[row.label] || 0) + 1; });
     return { blindDone: blind, blindTotal: blindTotal(items), trainDone: mine.length - blind, trainTarget: TRAIN_TARGET,
