@@ -68,9 +68,9 @@ assert.doesNotMatch(ui, /rule_category\)?\s*;?\s*node\("labelItemTitle"\)/);
 assert.doesNotMatch(ui, /item\.category/, "the rule's guess is never shown");
 assert.doesNotMatch(ui, /innerHTML\s*=\s*(?=[^\s'"])/, "no data in innerHTML");
 const index = fs.readFileSync(path.join(repo, "docs", "index.html"), "utf8");
-assert.match(index, /<script src="announcement-labeling\.js\?v=3" defer><\/script>\n<script src="admin-labeling-ui\.js\?v=3" defer><\/script>/);
+assert.match(index, /<script src="announcement-labeling\.js\?v=4" defer><\/script>\n<script src="admin-labeling-ui\.js\?v=3" defer><\/script>/);
 const sw = fs.readFileSync(path.join(repo, "docs", "sw.js"), "utf8");
-assert.match(sw, /"\.\/announcement-labeling\.js\?v=3", "\.\/admin-labeling-ui\.js\?v=3"/);
+assert.match(sw, /"\.\/announcement-labeling\.js\?v=4", "\.\/admin-labeling-ui\.js\?v=3"/);
 
 // 資料庫：private 表、RLS、三個函式只給 owner；anon 沒有執行權
 const sql = fs.readFileSync(path.join(repo, "supabase", "migrations", "20261208100000_announcement_training_labels.sql"), "utf8");
@@ -102,6 +102,8 @@ console.log("✓ 公告分類標記");
   const g = L.guesses(doc);
   assert.strictEqual(g.size, blindOne ? 3 : 2);
   assert.deepStrictEqual(g.get(nonBlind[1].id), { label: "競賽", version: "qwen3-4b-q4km:91423427a209" });
+  assert.strictEqual(L.guesses(Object.assign({}, doc, { rules: "h1" })).get(nonBlind[1].id).version, "qwen3-4b-q4km:91423427a209.h1");
+  assert.strictEqual(L.guesses(Object.assign({}, doc, { rules: "bad rules!" })).size, 0, "odd version strings are refused");
   assert.strictEqual(L.guesses(null).size, 0);
   assert.strictEqual(L.guesses({ schema_version: 2, items: doc.items }).size, 0, "unknown format is ignored");
   const q = L.queue(sample, [], "qwen", g);
