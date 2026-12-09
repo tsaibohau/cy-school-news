@@ -43,6 +43,9 @@ jobs:
       - name: Run announcement training label matrix
         if: always()
         run: supabase test db --local supabase/tests/database/announcement_training_label.test.sql
+      - name: Run announcement training label model-guess matrix
+        if: always()
+        run: supabase test db --local supabase/tests/database/announcement_training_label_model.test.sql
       - name: Run feature closed notice matrix
         if: always()
         run: supabase test db --local supabase/tests/database/feature_notice.test.sql

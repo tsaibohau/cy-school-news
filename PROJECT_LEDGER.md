@@ -2548,4 +2548,20 @@ Recovery 最終回報：GitHub CI 雖為 failure，但現有 failure 都屬 main
 - 資料庫：migration `20261209120000_feature_closed_notices.sql` 新增 `public.feature_notices`（每個功能一句、最多 200 字、換行收成一行、空白代表刪除）。表本身不開放直接讀寫；`current_feature_notices()` 給 anon／authenticated 讀，`owner_set_feature_notice()` 只有主要管理員能寫。pgTAP：`supabase/tests/database/feature_notice.test.sql`（已加進 rls-local.yml）。
 - 網站：管理員介面「PUBLIC／未登入權限」下方多一格「問校務關閉時顯示的說明」，跟權限一起儲存。訪客或已核准的一般使用者用不到問校務（PUBLIC 或「一般使用者功能」被關）時，網站最上方顯示「問校務暫時關閉：＋說明」；審核中的帳號、管理員、問校務開著時不顯示。說明只在用得到時才讀，說明文字一律用 textContent／value 放進畫面。資料庫還沒套用 migration 時不顯示、也不出錯，管理員儲存時會提示說明沒存到。
 - 驗證：tests/test_feature_notice.js（訪客、一般使用者、審核中、登出、RPC 不存在；舊程式失敗）；本機 PostgreSQL 16 實跑 migration（anon／共同管理員被擋、owner 可寫、超過 200 字與未知功能被拒、空白清除）；Playwright 模擬訪客與 owner：淺色／深色橫幅、編輯欄位讀到現有說明、儲存與清除送出正確參數、沒有錯誤。
-- 上線前要在 Supabase 套用 migration 20261209120000。
+- 2026-12-09 PR #133 合併後，經使用者同意套用到正式 Supabase；確認 anon／authenticated 不能直接讀寫表、anon 只能讀說明、寫入只開給 authenticated（函式內再檢查主要管理員）、表是空的。
+
+## 2026-12-09 本機 Qwen 分類比對工具
+- 使用者覺得人工標記效率低，想試現成模型。決定用免費、可在本機跑的 Qwen3（Ollama），不用付費服務；使用者的電腦目前沒開放給雲端連線，所以由使用者自己執行。
+- `tools/qwen_label_check.py`（只用 Python 內建模組）：讀標記頁下載的 JSON，逐則請本機 Qwen 猜 13 類之一（結構化輸出、temperature 0、不開思考），印出 Qwen 與規則各自和人工答案的一致率、各類平均 F1、每類找回率、最常認錯的組合，逐則結果存成 CSV 放在 JSON 旁邊。連 Ollama 不走系統代理。
+- 測試：tests/test_qwen_label_check.py 用假的 Ollama 伺服器（分類清單和標記頁一致、回答解析、去重、只比盲測集、沒下載模型與 Ollama 沒開的提示）。還沒用真的模型跑過：雲端主機連不到 Hugging Face／Ollama 模型庫。
+- 計劃書第 8.1 節記下試驗與判斷門檻；盲測集仍只能人工標、不能看模型猜測。
+- 2026-12-09 後續：雲端主機改用 Hugging Face 下載 Qwen3-4B（GGUF Q4_K_M，sha256 7485fe6f…）在本機推論，比對使用者的 135 則標記：Qwen 一致 45%（各類平均 F1 0.40）、規則 30%（0.34）。不一致的不少是標記和手冊寫法不同（外部轉知、教師相關的歸類），兩個邊界待使用者決定。
+
+## 2026-12-09 Qwen 先猜、人工只按對／不對
+- 使用者決定：讓 Qwen 先標，自己只說對或不對（選「預先算好」：Qwen 在 GitHub Actions 免費跑，不架即時伺服器；選「不對再點正確分類」）。之後問校務也要用 Qwen 預先算好的結果（第二階段，尚未開始）。
+- `tools/qwen_annotate.py`：用 llama.cpp 在執行機本地推論（沿用 `qwen_label_check.py` 的提示詞與 13 類 JSON 文法、不開思考），先檢查模型檔 sha256。只做「沒猜過」或「標題／處室／提示詞改過」的公告，新的先做，時間用完就先存，下次接著做；學校資料沒還原到時保留舊結果。輸出 `qwen/annotations.json.gz`（只有編號、學校代碼、分類、標題雜湊、版本，不存標題）。紀錄只印數量。本機實測：載入後每則約 2 秒（共用系統提示詞的快取），全部約 9,800 則預估一到兩次排程補完。
+- `.github/workflows/qwen-annotate.yml`：每天台灣時間 03:17 一次＋手動觸發；自己的 concurrency group（不佔爬蟲的 `scrape`），不連學校伺服器、不提交檔案；llama-cpp-python 0.3.16 原始碼以 sha256 鎖定並編成通用 CPU 版本快取，模型快取並驗 sha256；還原私有資料後推論，只有 main 會上傳（`restricted_sync.py upload`，不 prune，讀回比對）；分支上手動執行＝試跑。
+- 資料庫：migration `20261209150000_training_label_model_guess.sql` 在標記表加 `model_label`、`model_version`；盲測集的列不能有模型猜測（檢查條件）；save 函式改成十個參數（刪掉舊的八參數版本避免同名函式，舊的呼叫方式照樣可用），list 多回傳兩欄；權限不變（只有主要管理員）。pgTAP：`announcement_training_label_model.test.sql`（已加進 rls-local.yml）。本機 PostgreSQL 16 實跑：可重複套用、舊呼叫可用、猜測記下、一般改答案保留原猜測、盲測集帶猜測被拒、改成盲測集清掉猜測、未知分類被拒。
+- 標記頁 v3：新增「Qwen 確認」模式（有猜測時預設進入）。畫面顯示「Qwen 猜：○○」和大的「對／不對」；不對才出現 13 個分類按鈕。只出盲測集以外的公告，Qwen 和規則意見不同的先出。存檔時記下 Qwen 的猜測與版本；計數顯示「Qwen 猜對 n 則（%）」。盲測集與訓練資料模式照舊不顯示任何猜測。猜測從私有儲存讀（只有管理員讀得到），還沒產生時 Qwen 模式按鈕停用。匯出 JSON 多 `model_label`／`model_version`。Service Worker `cy-news-v180`。
+- 驗證：tests/test_qwen_annotate.py（假分類器：去重、新的先做、只補缺的、標題或提示詞改了重做、時間用完先存、單則出錯不中斷、紀錄沒有標題／編號／學校、模型雜湊不符拒跑、工作流程不上傳非 main）；tests/test_announcement_labeling.js 新增 Qwen 模式（盲測集不出題也不帶猜測、意見不同先出、舊模式維持八參數呼叫、統計與匯出）；Playwright 模擬 owner 與假猜測檔：對→存 Qwen 的答案、不對→點分類→存人工答案並記下 Qwen 猜測、回上一則可改、沒有錯誤。
+- 待辦：使用者審核合併 PR；在正式 Supabase 套用 migration 20261209150000（需使用者同意）；合併後手動觸發一次 qwen-annotate 確認在 Actions 跑得動。

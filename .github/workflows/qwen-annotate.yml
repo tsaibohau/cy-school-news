@@ -1,0 +1,108 @@
+name: Qwen 先猜分類
+
+# 讓開源模型 Qwen3-4B 在這台執行機上本地推論，替每則公告先猜分類；
+# 結果放私有儲存 restricted-data 的 qwen/annotations.json.gz，給標記頁的「Qwen 確認」模式用。
+# 不連學校伺服器（只讀已抓好的資料），不提交任何檔案，所以不用 scrape 群組，也不影響爬蟲排程。
+# 公開 repo 的 Actions 紀錄是公開的：程式只印數量，不印標題或學校。
+# 分支上手動執行＝試跑（照樣推論，但不上傳）；只有 main 會上傳。
+
+on:
+  schedule:
+    # UTC 19:17 = 台灣時間 03:17，每天一次；第一次補完全部大約要跑三天
+    - cron: '17 19 * * *'
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "最多做幾則（0 = 不限）"
+        required: false
+        default: "0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qwen-annotate
+  cancel-in-progress: false
+
+env:
+  MODEL_URL: https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf
+  MODEL_SHA256: 7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5
+  LLAMA_SDIST_SHA256: 34ed0f9bd9431af045bb63d9324ae620ad0536653740e9bb163a2e1fcb973be6
+
+jobs:
+  annotate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: 快取 llama.cpp 套件
+        id: wheel-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/qwen-wheels
+          key: llama-cpp-python-0.3.16-generic-${{ runner.os }}-py312-v1
+
+      - name: 編譯 llama.cpp 套件（只有沒快取時）
+        if: steps.wheel-cache.outputs.cache-hit != 'true'
+        env:
+          # 不針對這台機器的 CPU 最佳化，換一台執行機用快取的套件也能跑
+          CMAKE_ARGS: -DGGML_NATIVE=OFF
+        run: |
+          set -euo pipefail
+          echo "llama-cpp-python==0.3.16 --hash=sha256:${LLAMA_SDIST_SHA256}" > "$RUNNER_TEMP/llama-req.txt"
+          pip wheel --no-deps --no-binary llama-cpp-python --require-hashes -r "$RUNNER_TEMP/llama-req.txt" -w ~/.cache/qwen-wheels
+
+      - name: 安裝 llama.cpp 套件
+        run: pip install ~/.cache/qwen-wheels/llama_cpp_python-0.3.16-*.whl
+
+      - name: 快取模型
+        id: model-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/qwen-model
+          key: qwen3-4b-q4km-${{ env.MODEL_SHA256 }}
+
+      - name: 下載模型（只有沒快取時）
+        if: steps.model-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.cache/qwen-model
+          curl -fsSL --retry 3 -o ~/.cache/qwen-model/model.gguf "$MODEL_URL"
+
+      - name: 檢查模型檔
+        run: echo "${MODEL_SHA256}  $HOME/.cache/qwen-model/model.gguf" | sha256sum -c --quiet
+
+      - name: 還原其他學校資料（私有儲存；公開倉庫只有嘉中）
+        uses: ./.github/actions/restricted-data
+        with:
+          mode: restore
+        env:
+          ANNOUNCEMENT_CONTENT_SYNC_TOKEN: ${{ secrets.ANNOUNCEMENT_CONTENT_SYNC_TOKEN }}
+          ANNOUNCEMENT_CONTENT_SYNC_URL: ${{ vars.ANNOUNCEMENT_CONTENT_SYNC_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY || secrets.SUPABASE_PUBLISHABLE_KEY }}
+
+      - name: Qwen 先猜分類
+        env:
+          LIMIT: ${{ github.event.inputs.limit || '0' }}
+        run: |
+          set -euo pipefail
+          case "$LIMIT" in ''|*[!0-9]*) echo "::error::limit must be a number"; exit 1 ;; esac
+          python tools/qwen_annotate.py \
+            --model-file ~/.cache/qwen-model/model.gguf \
+            --existing "$RUNNER_TEMP/restricted-in/qwen/annotations.json.gz" \
+            --out "$RUNNER_TEMP/qwen-out/qwen/annotations.json.gz" \
+            --budget-minutes 270 \
+            --limit "$LIMIT"
+
+      - name: 上傳到私有儲存並讀回比對
+        if: github.ref == 'refs/heads/main'
+        env:
+          ANNOUNCEMENT_CONTENT_SYNC_TOKEN: ${{ secrets.ANNOUNCEMENT_CONTENT_SYNC_TOKEN }}
+          ANNOUNCEMENT_CONTENT_SYNC_URL: ${{ vars.ANNOUNCEMENT_CONTENT_SYNC_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY || secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: python scraper/restricted_sync.py upload --src "$RUNNER_TEMP/qwen-out"

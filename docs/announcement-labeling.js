@@ -69,8 +69,9 @@
      盲測集：雜湊順序（等於隨機，但固定）。
      訓練資料：規則看不出來的（一般）先，再來是規則判成少數類別的，最後其他；同一組內用雜湊順序。
      畫面上不顯示規則的猜測，避免標記的人被它帶著走。 */
-  function queue(items, doneIds, mode) {
+  function queue(items, doneIds, mode, guessMap) {
     var done = doneIds instanceof Set ? doneIds : new Set(doneIds || []);
+    if (mode === "qwen") return qwenQueue(items, done, guessMap);
     var pool = items.filter(function (item) { return !done.has(item.id) && (mode === "blind" ? isBlind(item) : !isBlind(item)); });
     var counts = {};
     items.forEach(function (item) { var c = String(item.category || ""); counts[c] = (counts[c] || 0) + 1; });
@@ -85,11 +86,37 @@
       .map(function (row) { return row.item; });
   }
 
-  /* 存進資料庫的內容：只有分類需要的欄位，不含內文、連結以外的個資欄位。 */
-  function record(item, label, mode) {
+  /* Qwen 先猜的分類（tools/qwen_annotate.py 產生，放私有儲存 qwen/annotations.json.gz）。
+     回傳 Map：公告編號 → { label, version }；格式不對就回空的 Map。 */
+  function guesses(doc) {
+    var map = new Map();
+    if (!doc || doc.schema_version !== 1 || !Array.isArray(doc.items)) return map;
+    var version = String(doc.model || "") + ":" + String(doc.prompt_version || "");
+    if (!/^[A-Za-z0-9._:-]{3,60}$/.test(version)) return map;
+    doc.items.forEach(function (row) {
+      if (row && validId(row.id) && isLabel(row.category)) map.set(row.id, { label: row.category, version: version });
+    });
+    return map;
+  }
+
+  /* 「Qwen 確認」出題：只出盲測集以外、Qwen 猜過、還沒標的。
+     Qwen 和規則意見不同的先出（最需要人判斷），其餘用雜湊順序。 */
+  function qwenQueue(items, done, guessMap) {
+    var map = guessMap instanceof Map ? guessMap : new Map();
+    return items.filter(function (item) { return !done.has(item.id) && !isBlind(item) && map.has(item.id); })
+      .map(function (item) {
+        return { item: item, rank: map.get(item.id).label === item.category ? 1 : 0, h: fnv1a("order:" + item.id) };
+      })
+      .sort(function (a, b) { return a.rank - b.rank || a.h - b.h || (a.item.id < b.item.id ? -1 : 1); })
+      .map(function (row) { return row.item; });
+  }
+
+  /* 存進資料庫的內容：只有分類需要的欄位，不含內文、連結以外的個資欄位。
+     「Qwen 確認」模式另外記下 Qwen 當時猜什麼；盲測集一律不帶（必須是人自己判斷的）。 */
+  function record(item, label, mode, guess) {
     if (!item || !validId(item.id)) throw new Error("公告編號不符。");
     if (!isLabel(label)) throw new Error("分類不在清單內。");
-    return {
+    var out = {
       p_announcement_id: item.id,
       p_label: label,
       p_label_set: mode === "blind" ? "blind" : "train",
@@ -99,6 +126,11 @@
       p_published_on: dayOf(item) || null,
       p_rule_category: isLabel(item.category) ? item.category : null,
     };
+    if (mode === "qwen" && guess && isLabel(guess.label) && /^[A-Za-z0-9._:-]{1,60}$/.test(String(guess.version || ""))) {
+      out.p_model_label = guess.label;
+      out.p_model_version = guess.version;
+    }
+    return out;
   }
 
   function blindTotal(items) { return items.filter(isBlind).length; }
@@ -112,10 +144,13 @@
       return isNaN(d.getTime()) ? String(at || "").slice(0, 10) : new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     }
     var todayCount = mine.filter(function (row) { return localDay(row.updated_at) === today; }).length;
-    var byLabel = {};
-    mine.forEach(function (row) { byLabel[row.label] = (byLabel[row.label] || 0) + 1; });
+    var byLabel = {}, checked = 0, right = 0;
+    mine.forEach(function (row) {
+      byLabel[row.label] = (byLabel[row.label] || 0) + 1;
+      if (row.label_set !== "blind" && isLabel(row.model_label)) { checked++; if (row.model_label === row.label) right++; }
+    });
     return { blindDone: blind, blindTotal: blindTotal(items), trainDone: mine.length - blind, trainTarget: TRAIN_TARGET,
-      today: todayCount, byLabel: byLabel };
+      today: todayCount, byLabel: byLabel, qwenChecked: checked, qwenRight: right };
   }
 
   /* 兩個人都標過的公告：一致的比例（計劃要求 ≥ 90%）。 */
@@ -145,14 +180,15 @@
       labels: (labels || []).map(function (row) {
         return { announcement_id: row.announcement_id, label: row.label, label_set: row.label_set, labeler: row.labeler,
           school: row.school, title: row.title, office: row.office || "", published_on: row.published_on || null,
-          rule_category: row.rule_category || null, updated_at: row.updated_at };
+          rule_category: row.rule_category || null, model_label: row.model_label || null,
+          model_version: row.model_version || null, updated_at: row.updated_at };
       }),
     };
   }
 
   return {
     CATEGORIES: CATEGORIES, IDS: IDS, BLIND_MODULUS: BLIND_MODULUS, BLIND_FREEZE: BLIND_FREEZE, TRAIN_TARGET: TRAIN_TARGET,
-    fnv1a: fnv1a, validId: validId, isBlind: isBlind, isLabel: isLabel, catalog: catalog, queue: queue,
+    fnv1a: fnv1a, validId: validId, isBlind: isBlind, isLabel: isLabel, catalog: catalog, queue: queue, guesses: guesses,
     record: record, stats: stats, agreement: agreement, exportFile: exportFile, blindTotal: blindTotal,
   };
 });
