@@ -17,6 +17,7 @@ import gzip
 import hashlib
 import json
 import os
+import re
 import sys
 import time
 from datetime import datetime, timezone
@@ -33,6 +34,27 @@ PROMPT_VERSION = hashlib.sha256(
     (SYSTEM_PROMPT + "\n" + json.dumps(RESPONSE_SCHEMA, ensure_ascii=False, sort_keys=True)).encode("utf-8")
 ).hexdigest()[:12]
 DATA_FILES = ("announcements.json", "archive.json")
+
+# Qwen 常把「比賽的結果」猜成競賽（使用者確認 50 則時最大的問題）。猜成競賽、但標題明顯是結果時改成榮譽榜。
+# 只看標題、不重新推論：規則一改，舊的猜測直接重算，所以版本號 FIX_VERSION 要跟著改。
+FIX_VERSION = "h1"
+HONOR_STRONG = re.compile(
+    r"榮獲|恭賀|狂賀|恭喜|賀[！!~～\s]|^[【\[(（★\s]*賀|勇奪|奪得|奪下|再創佳績|佳績|大放異彩|"
+    r"得獎名單|獲獎名單|得獎公告|獲獎公告|錄取名單|頒獎典禮|放榜")
+HONOR_WEAK = re.compile(
+    r"名單|榜單|頒獎|金牌|銀牌|銅牌|冠軍|亞軍|季軍|榜首|捷報|第[一二三四五六七八九十\d]+名(?!額)|佳作|特優|優等|甲等|"
+    r"入圍|晉級|得獎|獲獎|錄取|優異|亮眼")
+HONOR_BLOCK = re.compile(r"報名|辦法|簡章|計畫|徵件|徵稿|徵選|規程|賽程|規則|說明會")
+
+
+def fix_category(category, item):
+    """Qwen 的答案加上規則修正；目前只處理「競賽 → 榮譽榜」。"""
+    if category != "競賽":
+        return category
+    title = str(item.get("title") or "")
+    if HONOR_STRONG.search(title) or (HONOR_WEAK.search(title) and not HONOR_BLOCK.search(title)):
+        return "榮譽榜"
+    return category
 CHECKPOINT_EVERY = 200
 
 
@@ -96,11 +118,15 @@ def plan(items, existing):
             continue
         keep[iid] = row
     for item in items:
-        old = keep.get(str(item["id"]))
+        iid = str(item["id"])
+        old = keep.get(iid)
         fresh = old and old.get("title_hash") == title_hash(item) and old.get("prompt_version") == PROMPT_VERSION \
             and old.get("model") == MODEL_TAG
         if not fresh:
             todo.append(item)
+        elif old.get("fix") != FIX_VERSION:  # 修正規則改了：用 Qwen 原本的答案重算，不必重新推論
+            raw = old.get("raw") if old.get("raw") in IDS else old["category"]
+            keep[iid] = dict(old, raw=raw, category=fix_category(raw, item), fix=FIX_VERSION)
     return todo, keep
 
 
@@ -110,6 +136,7 @@ def document(rows):
         "schema_version": SCHEMA_VERSION,
         "model": MODEL_TAG,
         "prompt_version": PROMPT_VERSION,
+        "rules": FIX_VERSION,
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "items": items,
     }
@@ -141,7 +168,8 @@ def annotate(items, existing, classify, out, budget_seconds, limit=0, clock=time
             failed += 1
             continue
         rows[str(item["id"])] = {
-            "id": str(item["id"]), "school": school_of(item), "category": category,
+            "id": str(item["id"]), "school": school_of(item), "category": fix_category(category, item),
+            "raw": category, "fix": FIX_VERSION,
             "title_hash": title_hash(item), "prompt_version": PROMPT_VERSION, "model": MODEL_TAG,
         }
         done += 1

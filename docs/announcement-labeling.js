@@ -91,7 +91,8 @@
   function guesses(doc) {
     var map = new Map();
     if (!doc || doc.schema_version !== 1 || !Array.isArray(doc.items)) return map;
-    var version = String(doc.model || "") + ":" + String(doc.prompt_version || "");
+    /* 版本＝模型:提示詞[.修正規則]，標記時一起存，之後才分得出是哪一版猜的 */
+    var version = String(doc.model || "") + ":" + String(doc.prompt_version || "") + (doc.rules ? "." + String(doc.rules) : "");
     if (!/^[A-Za-z0-9._:-]{3,60}$/.test(version)) return map;
     doc.items.forEach(function (row) {
       if (row && validId(row.id) && isLabel(row.category)) map.set(row.id, { label: row.category, version: version });

@@ -57,7 +57,9 @@ assert calls[0] == {"title": "賀本校同學獲獎", "office": "學務處"}
 doc = json.loads(gzip.decompress(open(out, "rb").read()).decode("utf-8"))
 assert doc["schema_version"] == 1 and doc["prompt_version"] == qa.PROMPT_VERSION and doc["model"] == qa.MODEL_TAG
 assert {r["id"]: r["category"] for r in doc["items"]} == {"aaa-1": "競賽", "aaa-2": "榮譽榜"}
-assert set(doc["items"][0]) == {"id", "school", "category", "title_hash", "prompt_version", "model"}, "no titles stored"
+assert set(doc["items"][0]) == {"id", "school", "category", "raw", "fix", "title_hash", "prompt_version", "model"}, \
+    "no titles stored"
+assert doc["rules"] == qa.FIX_VERSION
 # 紀錄只有數字，不含標題、編號、學校
 text = log.getvalue()
 for secret in ("賀本校", "比賽", "aaa", "bbb"):
@@ -123,5 +125,29 @@ assert "scrape.py" not in wf
 assert qa.MODEL_SHA256 in wf, "workflow must pin the same model hash"
 assert "if: github.ref == 'refs/heads/main'" in wf, "only main uploads; branch runs are dry runs"
 assert "pull_request" not in wf
+
+# 9. 競賽 → 榮譽榜 修正（標題都是編的）
+def fx(title, cat="競賽"):
+    return qa.fix_category(cat, {"title": title})
+
+
+for t in ["【狂賀】本校排球隊晉級全國決賽", "再創佳績！本校木球勇奪全國銀牌", "測試盃藝文比賽頒獎典禮及得獎名單",
+          "選拔賽出賽名單", "整潔秩序比賽第一名班級", "恭喜某同學進入決選營", "科展成績優異", "數學競賽活動照片(高二頒獎)"]:
+    assert fx(t) == "榮譽榜", t
+for t in ["測試盃程式設計競賽報名辦法", "全國運動會代表隊選拔賽競賽規程", "全國科藝電競大賽", "校慶盃羽球賽賽程公告",
+          "冠軍盃籃球賽實施計畫", "名額有限，歡迎報名參加作文比賽"]:
+    assert fx(t) == "競賽", t
+assert fx("得獎名單", "研習活動") == "研習活動", "only Qwen's 競賽 is corrected"
+
+# 10. 修正規則改版：舊的猜測用原本的答案重算，不重新推論
+items2 = [{"id": "aaa-5", "school": "aaa", "title": "賀本校同學勇奪金牌", "date": "2026-12-05"}]
+old_row = {"id": "aaa-5", "school": "aaa", "category": "競賽", "title_hash": qa.title_hash(items2[0]),
+           "prompt_version": qa.PROMPT_VERSION, "model": qa.MODEL_TAG}  # 舊格式：沒有 raw／fix
+calls.clear()
+with contextlib.redirect_stdout(io.StringIO()):
+    stats = qa.annotate(items2, {"aaa-5": old_row}, fake, out, budget_seconds=60)
+assert calls == [] and stats["todo"] == 0
+row = qa.load_existing(out)["aaa-5"]
+assert (row["category"], row["raw"], row["fix"]) == ("榮譽榜", "競賽", qa.FIX_VERSION), row
 
 print("QWEN_ANNOTATE_PASS")
