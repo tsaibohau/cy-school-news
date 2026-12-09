@@ -73,8 +73,17 @@ def title_hash(item):
     return hashlib.sha256((row["office"].strip() + "\n" + row["title"].strip()).encode("utf-8")).hexdigest()[:16]
 
 
+SCHOOL_PRIORITY = ("cysh", "cygsh")  # 嘉中先做、嘉女其次，其他學校最後
+
+
+def school_rank(item):
+    school = school_of(item)
+    return SCHOOL_PRIORITY.index(school) if school in SCHOOL_PRIORITY else len(SCHOOL_PRIORITY)
+
+
 def load_items(data_dir):
-    """公開檔＋（Actions 還原後的）其他學校資料；依編號去重，新的在前。"""
+    """公開檔＋（Actions 還原後的）其他學校資料；依編號去重。
+    順序：嘉中 → 嘉女 → 其他學校，每組內新的在前。"""
     seen = {}
     for name in DATA_FILES:
         path = Path(data_dir) / name
@@ -90,6 +99,7 @@ def load_items(data_dir):
             seen[iid] = item
     items = list(seen.values())
     items.sort(key=lambda it: (str(it.get("date") or it.get("first_seen") or ""), str(it.get("id"))), reverse=True)
+    items.sort(key=school_rank)  # 穩定排序：學校優先，組內保留新到舊
     return items
 
 
