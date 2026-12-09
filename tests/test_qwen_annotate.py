@@ -157,4 +157,22 @@ assert calls == [] and stats["todo"] == 0
 row = qa.load_existing(out)["aaa-5"]
 assert (row["category"], row["raw"], row["fix"]) == ("榮譽榜", "競賽", qa.FIX_VERSION), row
 
+# 11. 順序：嘉中 → 嘉女 → 其他學校，每校內新的在前（學校代碼可只寫在編號前綴）
+data3 = os.path.join(tmp, "data3")
+os.makedirs(data3)
+json.dump({"items": [
+    {"id": "zzz-1", "school": "zzz", "title": "其他校最新", "date": "2026-12-09"},
+    {"id": "cygsh-1", "school": "cygsh", "title": "女中舊", "date": "2026-10-01"},
+    {"id": "cysh-1", "school": "cysh", "title": "嘉中舊", "date": "2026-09-01"},
+    {"id": "aaa-9", "school": "aaa", "title": "其他校舊", "date": "2026-08-01"},
+    {"id": "cygsh-2", "school": "cygsh", "title": "女中新", "date": "2026-12-08"},
+]}, open(os.path.join(data3, "announcements.json"), "w", encoding="utf-8"), ensure_ascii=False)
+json.dump({"items": [
+    {"id": "cysh-2", "title": "嘉中新（沒寫 school）", "date": "2026-12-01"},
+]}, open(os.path.join(data3, "archive.json"), "w", encoding="utf-8"), ensure_ascii=False)
+order = [it["id"] for it in qa.load_items(data3)]
+assert order == ["cysh-2", "cysh-1", "cygsh-2", "cygsh-1", "zzz-1", "aaa-9"], order
+todo3, _ = qa.plan(qa.load_items(data3), {})
+assert [it["id"] for it in todo3] == order, "plan keeps the school-first order"
+
 print("QWEN_ANNOTATE_PASS")
