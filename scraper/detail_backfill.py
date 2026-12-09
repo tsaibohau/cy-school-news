@@ -256,6 +256,8 @@ def main():
         "ocr_remaining": ocr_cap,
     }
     fetched_at = datetime.now(TW_TZ).isoformat(timespec="seconds")
+    # Public Actions logs: counts only, never a notice id, title or URL (other schools' data stays private).
+    failures = {}
 
     for item in targets:
         try:
@@ -275,8 +277,11 @@ def main():
                 item["tokens_tried"] = TOKEN_VERSION
         except Exception as error:
             record_detail_fetch_failure(item, error=error, now_iso=fetched_at)
-            print(f"[warn] detail backfill failed {item.get('id')}: {type(error).__name__}")
+            failures[type(error).__name__] = failures.get(type(error).__name__, 0) + 1
         time.sleep(delay)
+    if failures:
+        print("[warn] detail backfill failed: " + ", ".join(
+            f"{name}={count}" for name, count in sorted(failures.items())))
 
     atomic_write_text(DATA_PATH, json.dumps(recent_doc, ensure_ascii=False, indent=1))
     atomic_write_text(ARCHIVE_PATH, json.dumps(archive_doc, ensure_ascii=False, indent=1))
