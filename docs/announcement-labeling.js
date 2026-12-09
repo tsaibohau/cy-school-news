@@ -29,7 +29,7 @@
      雜湊固定，所以每台裝置、每次重整抽到的都一樣；凍結日之後的新公告永遠不會進盲測集。 */
   var BLIND_MODULUS = 33;
   var BLIND_FREEZE = "2026-12-08";
-  var TRAIN_TARGET = 2000;
+  var TRAIN_TARGET = 600;
 
   function fnv1a(text) {
     var h = 0x811c9dc5;

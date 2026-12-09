@@ -9,6 +9,8 @@ const L = require("../docs/announcement-labeling.js");
 // 13 類與規則分類器一致
 const scorer = fs.readFileSync(path.join(repo, "scraper", "category_scorer.py"), "utf8");
 assert.strictEqual(L.IDS.length, 13);
+// 訓練資料目標：2026-12-09 依使用者要求由 2,000 降為 600（另有原本 594 則人工標記）
+assert.strictEqual(L.TRAIN_TARGET, 600);
 L.IDS.forEach((id) => assert.ok(id === "一般" || scorer.includes('"' + id + '"') || id === "教職員", "scorer knows " + id));
 
 // 雜湊固定、盲測集約 1/33，凍結日以後的公告不進盲測集
@@ -66,9 +68,9 @@ assert.doesNotMatch(ui, /rule_category\)?\s*;?\s*node\("labelItemTitle"\)/);
 assert.doesNotMatch(ui, /item\.category/, "the rule's guess is never shown");
 assert.doesNotMatch(ui, /innerHTML\s*=\s*(?=[^\s'"])/, "no data in innerHTML");
 const index = fs.readFileSync(path.join(repo, "docs", "index.html"), "utf8");
-assert.match(index, /<script src="announcement-labeling\.js\?v=1" defer><\/script>\n<script src="admin-labeling-ui\.js\?v=1" defer><\/script>/);
+assert.match(index, /<script src="announcement-labeling\.js\?v=2" defer><\/script>\n<script src="admin-labeling-ui\.js\?v=1" defer><\/script>/);
 const sw = fs.readFileSync(path.join(repo, "docs", "sw.js"), "utf8");
-assert.match(sw, /"\.\/announcement-labeling\.js\?v=1", "\.\/admin-labeling-ui\.js\?v=1"/);
+assert.match(sw, /"\.\/announcement-labeling\.js\?v=2", "\.\/admin-labeling-ui\.js\?v=1"/);
 
 // 資料庫：private 表、RLS、三個函式只給 owner；anon 沒有執行權
 const sql = fs.readFileSync(path.join(repo, "supabase", "migrations", "20261208100000_announcement_training_labels.sql"), "utf8");
