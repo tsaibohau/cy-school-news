@@ -71,17 +71,68 @@ function sanitizeForDatabase(value) {
   return value;
 }
 
+// The same limits supabase/functions/announcement-content-sync/index.ts enforces (validRecord):
+// one record over a limit rejects its whole batch (invalid_manifest) and fails the run, so every
+// record is brought inside them here. A page that lists more than 40 files keeps its first 40.
+const SERVER_LIMITS = { id: 180, summary: 1200, snippet: 2000, hash: 160, attachments: 40, attachmentText: 120_000 };
+
+function conformDetail(detail, announcementId, sourceHash) {
+  if (!detail || typeof detail !== "object" || Array.isArray(detail)) return null;
+  if (detail.provenance !== "official_article" || detail.announcement_id !== announcementId) return null;
+  if (typeof detail.source_hash !== "string" || detail.source_hash.length > SERVER_LIMITS.hash) return null;
+  if (sourceHash && detail.source_hash !== sourceHash) return null;
+  const out = Object.assign({}, detail);
+  if (out.attachments != null) {
+    if (!Array.isArray(out.attachments)) return null;
+    out.attachments = out.attachments
+      .filter((row) => row && typeof row === "object" && !Array.isArray(row) && row.provenance === "official_attachment")
+      .slice(0, SERVER_LIMITS.attachments)
+      .map((row) => {
+        if (row.embedded_text == null) return row;
+        if (typeof row.embedded_text !== "string") return Object.assign({}, row, { embedded_text: null });
+        return row.embedded_text.length > SERVER_LIMITS.attachmentText
+          ? Object.assign({}, row, { embedded_text: row.embedded_text.slice(0, SERVER_LIMITS.attachmentText) })
+          : row;
+      });
+  }
+  if (Buffer.byteLength(JSON.stringify(out), "utf8") > MAX_DETAIL_BYTES) return null;
+  return out;
+}
+
+function conformRow(row) {
+  if (!row.announcement_id || row.announcement_id.length > SERVER_LIMITS.id) return null;
+  const sourceHash = row.source_hash.length > SERVER_LIMITS.hash ? "" : row.source_hash;
+  const detail = conformDetail(row.detail, row.announcement_id, sourceHash);
+  return {
+    announcement_id: row.announcement_id,
+    summary: row.summary.slice(0, SERVER_LIMITS.summary),
+    snippet: row.snippet.slice(0, SERVER_LIMITS.snippet),
+    detail,
+    source_hash: detail ? detail.source_hash : sourceHash,
+  };
+}
+
+// Mirror of the server's validRecord, used by the tests and as a last check before writing batches.
+function validRecord(row) {
+  if (!row || typeof row.announcement_id !== "string" || row.announcement_id.length < 1 || row.announcement_id.length > SERVER_LIMITS.id) return false;
+  if (typeof row.summary !== "string" || row.summary.length > SERVER_LIMITS.summary) return false;
+  if (typeof row.snippet !== "string" || row.snippet.length > SERVER_LIMITS.snippet) return false;
+  if (typeof row.source_hash !== "string" || row.source_hash.length > SERVER_LIMITS.hash) return false;
+  return row.detail === null || conformDetail(row.detail, row.announcement_id, row.source_hash) !== null &&
+    JSON.stringify(conformDetail(row.detail, row.announcement_id, row.source_hash)) === JSON.stringify(row.detail);
+}
+
 function buildRows(root) {
   return readCorpus(root).map((item) => {
     const detail = loadProtectedDetail(root, item);
-    return sanitizeForDatabase({
+    return conformRow(sanitizeForDatabase({
       announcement_id: String(item.id || ""),
       summary: String(item.summary || ""),
       snippet: String(item.snippet || ""),
       detail,
       source_hash: String((detail && detail.source_hash) || item.detail_revision || ""),
-    });
-  }).filter((row) => row.announcement_id);
+    }));
+  }).filter((row) => row && validRecord(row));
 }
 
 function writeBatches(rows, output, options) {
@@ -124,7 +175,7 @@ function run(root, output) {
   return { rows: rows.length, detailCount, batchCount };
 }
 
-module.exports = { sanitizeForDatabase, safeDetailPath, loadProtectedDetail, readCorpus, buildRows, writeBatches, run };
+module.exports = { sanitizeForDatabase, safeDetailPath, loadProtectedDetail, readCorpus, conformRow, validRecord, SERVER_LIMITS, buildRows, writeBatches, run };
 
 if (require.main === module) {
   const root = path.resolve(__dirname, "..");

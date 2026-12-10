@@ -50,6 +50,32 @@ try {
   const migration = fs.readFileSync(path.resolve(__dirname, "../supabase/migrations/20260911004500_preserve_member_detail_during_summary_sync.sql"), "utf8");
   assert.match(migration, /detail = coalesce\(excluded\.detail, existing\.detail\)/);
   assert.match(migration, /then existing\.source_hash/);
+  /* 2026-12-10: one page listing more than 40 files made the server reject its whole batch
+     (invalid_manifest) and failed the token run. Every record now fits the server's own limits. */
+  const server = fs.readFileSync(path.resolve(__dirname, "../supabase/functions/announcement-content-sync/index.ts"), "utf8");
+  const limit = (name) => Number(server.match(new RegExp("const " + name + " = ([\\d_]+)"))[1].replace(/_/g, ""));
+  assert.equal(Exporter.SERVER_LIMITS.attachments, limit("MAX_ATTACHMENTS"));
+  assert.equal(Exporter.SERVER_LIMITS.attachmentText, limit("MAX_ATTACHMENT_TEXT"));
+  assert.match(server, /row\.summary\.length > 1200/);
+  assert.match(server, /row\.snippet\.length > 2000/);
+  assert.match(server, /row\.announcement_id\.length > 180/);
+  const many = Array.from({ length: 45 }, (_, i) => ({ provenance: "official_attachment", filename: "f" + i + ".pdf" }));
+  many[0].embedded_text = "字".repeat(130000);
+  const big = Exporter.conformRow({
+    announcement_id: "x-1", summary: "摘".repeat(1300), snippet: "片".repeat(2100), source_hash: "h1",
+    detail: { announcement_id: "x-1", provenance: "official_article", source_hash: "h1", blocks: [], attachments: many },
+  });
+  assert.equal(big.detail.attachments.length, 40);
+  assert.equal(big.detail.attachments[0].embedded_text.length, 120000);
+  assert.equal(big.summary.length, 1200);
+  assert.equal(big.snippet.length, 2000);
+  assert.ok(Exporter.validRecord(big), "a conformed record passes the server's rules");
+  assert.equal(Exporter.validRecord(Object.assign({}, big, { detail: Object.assign({}, big.detail, { attachments: many }) })), false);
+  const wrongDetail = Exporter.conformRow({ announcement_id: "x-2", summary: "", snippet: "", source_hash: "h2",
+    detail: { announcement_id: "other", provenance: "official_article", source_hash: "h2" } });
+  assert.equal(wrongDetail.detail, null, "a detail that cannot be fixed is dropped, the record still syncs");
+  assert.equal(Exporter.conformRow({ announcement_id: "y".repeat(181), summary: "", snippet: "", source_hash: "", detail: null }), null);
+
   console.log("Protected member detail export tests passed");
 } finally {
   fs.rmSync(root, { recursive: true, force: true });
