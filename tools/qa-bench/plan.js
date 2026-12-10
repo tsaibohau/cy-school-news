@@ -6,7 +6,8 @@ const { METHODS, methodShards } = require("./methods.js");
 
 function plan(input) {
   const asked = String(input || "").split(",").map(s => s.trim()).filter(Boolean);
-  const methods = (asked.length ? asked : lib.METHOD_NAMES).filter(m => lib.METHOD_NAMES.includes(m));
+  /* A push runs the browser-sized models only; Qwen3 (reference upper bound) is run on request. */
+  const methods = (asked.length ? asked : lib.METHOD_NAMES.filter(m => m !== "qwen3-0.6b")).filter(m => lib.METHOD_NAMES.includes(m));
   const matrix = [];
   for (const method of methods) {
     const shards = methodShards(method);

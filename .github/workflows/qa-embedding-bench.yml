@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       methods:
-        description: "要跑的方法（逗號分隔）：baseline,bge-zh,bge-zh-s2t,e5-small,granite-r2,qwen3-0.6b"
+        description: "要跑的方法（逗號分隔）；推分支時預設不跑 qwen3-0.6b（參考上限，另外手動跑）"
         required: false
         default: "baseline,bge-zh,bge-zh-s2t,e5-small,granite-r2,qwen3-0.6b"
         type: string
@@ -20,7 +20,8 @@ permissions:
 
 concurrency:
   group: qa-embedding-bench
-  cancel-in-progress: true
+  # 新的一輪排在後面等，不取消正在跑的（例如另外手動跑的 Qwen3 參考組）。
+  cancel-in-progress: false
 
 env:
   CORPUS_DIR: .qa-bench-cache/corpus
@@ -94,6 +95,14 @@ jobs:
           path: ${{ env.CORPUS_DIR }}
           key: qa-bench-corpus-v1-${{ needs.plan.outputs.day }}
           fail-on-cache-miss: true
+      - id: corpus_hash
+        run: echo "hash=$(sha256sum "$CORPUS_DIR/docs.json" | cut -c1-16)" >> "$GITHUB_OUTPUT"
+      # 段落向量快取：語料（含切段）的 hash＋方法＋分片。語料沒變時，這一輪只需要算題目的向量。
+      - if: matrix.method != 'baseline'
+        uses: actions/cache@v4
+        with:
+          path: .qa-bench-cache/vectors/${{ matrix.method }}-${{ matrix.shard }}of${{ matrix.shards }}
+          key: qa-bench-vectors-v1-${{ matrix.method }}-${{ matrix.shard }}of${{ matrix.shards }}-${{ steps.corpus_hash.outputs.hash }}
       - name: 安裝 transformers.js（package-lock 固定版本）
         if: matrix.method != 'baseline'
         working-directory: tools/qa-bench
@@ -114,7 +123,7 @@ jobs:
           if [ "$METHOD" = baseline ]; then
             node tools/qa-bench/baseline.js "$CORPUS_DIR" "out/$METHOD-$SHARD.json"
           else
-            node tools/qa-bench/embed.js "$METHOD" "$SHARD" "$SHARDS" "$CORPUS_DIR" "$MODELS_DIR/$MODEL_KEY" "out/$METHOD-$SHARD.json"
+            node tools/qa-bench/embed.js "$METHOD" "$SHARD" "$SHARDS" "$CORPUS_DIR" "$MODELS_DIR/$MODEL_KEY" "out/$METHOD-$SHARD.json" ".qa-bench-cache/vectors/$METHOD-${SHARD}of$SHARDS/passages.bin"
           fi
       - if: always()
         uses: actions/upload-artifact@v4

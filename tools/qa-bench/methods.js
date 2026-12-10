@@ -10,7 +10,7 @@ const METHODS = {
     query: q => "query: " + q, passage: p => "passage: " + p },
   /* The repo ships onnx/model_quint8_avx2.onnx; fp32 adds no suffix, so this loads that file. */
   "granite-r2": { model: "ibm-granite/granite-embedding-97m-multilingual-r2", load: { dtype: "fp32", model_file_name: "model_quint8_avx2" }, pooling: "cls", batch: 32, shards: 2 },
-  "qwen3-0.6b": { model: "onnx-community/Qwen3-Embedding-0.6B-ONNX", load: { dtype: "q8" }, pooling: "last_token", batch: 8, shards: 16,
+  "qwen3-0.6b": { model: "onnx-community/Qwen3-Embedding-0.6B-ONNX", load: { dtype: "q8" }, pooling: "last_token", batch: 8, shards: 6,
     query: q => "Instruct: " + QWEN_TASK + "\nQuery:" + q },
 };
 const BASELINE = { shards: 1 };

@@ -58,6 +58,7 @@ function aggregate(files, requested) {
       cost.dim = first.dim;
       cost.passages = okShards.reduce((s, x) => s + x.passages, 0);
       cost.index_int8_mb = lib.int8IndexMB(cost.passages, cost.dim);
+      cost.vectors_cached = okShards.every(x => x.vectors_cached);
       cost.embed_s = okShards.reduce((s, x) => s + x.embed_ms, 0) / 1000;
       cost.embed_s_wall = Math.max(...okShards.map(x => x.embed_ms)) / 1000;
       cost.query_ms_p50 = lib.median(first.query_latencies_ms || []);

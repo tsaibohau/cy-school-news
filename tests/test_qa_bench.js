@@ -82,6 +82,23 @@ const questions = [
   }
   assert.equal(one.rankings.q2[0][0], "cysh-10");
 
+  /* ---- passage vectors are cached and reused; a changed corpus is recomputed ---- */
+  {
+    const os = require("node:os"), fs = require("node:fs"), path = require("node:path");
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "qa-bench-")), "v.bin");
+    let passageCalls = 0;
+    const counting = { async embed(texts, isQuery) { if (!isQuery) passageCalls++; return fakeEmbedder.embed(texts); } };
+    const first = await runShard({ embedder: counting, docs, questions, shard: 0, shards: 1, batch: 3, vectorFile: file });
+    const calls = passageCalls;
+    const again = await runShard({ embedder: counting, docs, questions, shard: 0, shards: 1, batch: 3, vectorFile: file });
+    assert.equal(passageCalls, calls, "second run embeds only the questions");
+    assert.equal(again.vectors_cached, true);
+    assert.deepEqual(again.rankings, first.rankings, "cached vectors give the same ranking");
+    const changed = docs.map((d, i) => i ? d : { ...d, passages: d.passages.concat(["新段落"]) });
+    const third = await runShard({ embedder: counting, docs: changed, questions, shard: 0, shards: 1, batch: 3, vectorFile: file });
+    assert.equal(third.vectors_cached, false, "different passages are recomputed");
+  }
+
   /* ---- RRF ---- */
   assert.deepEqual(lib.rrf([["a", "b", "c"], ["b", "a", "d"]]), ["a", "b", "c", "d"], "ties broken by best single rank");
   const fused = lib.rrf([["x", "y"], ["y"]]);
@@ -164,6 +181,7 @@ const questions = [
   const p = plan("baseline, bge-zh-s2t,bogus");
   assert.deepEqual(p.methods, ["baseline", "bge-zh-s2t"], "unknown methods are dropped");
   assert.equal(p.matrix.filter(x => x.method === "bge-zh-s2t").length, 2);
-  assert.equal(plan("").matrix.filter(x => x.method === "qwen3-0.6b").length, 16);
+  assert.equal(plan("").matrix.filter(x => x.method === "qwen3-0.6b").length, 0, "a push does not run the Qwen3 reference");
+  assert.equal(plan("qwen3-0.6b").matrix.length, 6);
   assert.equal(p.matrix.find(x => x.method === "bge-zh-s2t").model_key, plan("bge-zh").matrix[0].model_key, "same model, same cache");
 }

@@ -43,7 +43,25 @@ async function createEmbedder(spec, modelsDir) {
 }
 
 /* Shared by the real run and the unit tests (fake embedder). */
-async function runShard({ embedder, docs, questions, shard, shards, batch = 32, progress = () => {} }) {
+/* Passage vectors of one shard, cached between runs (Actions cache keyed by the corpus file
+   hash, which covers the corpus and the chunking, plus method and shard layout). The file
+   also records the passage texts' hash, so a mismatch is recomputed, never reused. */
+function textsHash(texts) { return require("node:crypto").createHash("sha256").update(texts.join("\u0000")).digest("hex"); }
+function loadVectors(file, hash) {
+  try {
+    const meta = JSON.parse(fs.readFileSync(file + ".json", "utf8"));
+    if (meta.hash !== hash) return null;
+    const buf = fs.readFileSync(file);
+    return { dim: meta.dim, matrix: new Float32Array(buf.buffer, buf.byteOffset, buf.byteLength / 4).slice(), embed_ms: meta.embed_ms };
+  } catch (_) { return null; }
+}
+function saveVectors(file, hash, dim, matrix, embedMs) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, Buffer.from(matrix.buffer, matrix.byteOffset, matrix.byteLength));
+  fs.writeFileSync(file + ".json", JSON.stringify({ hash, dim, embed_ms: embedMs }));
+}
+
+async function runShard({ embedder, docs, questions, shard, shards, batch = 32, progress = () => {}, vectorFile = null }) {
   const shardOf = lib.assignShards(docs, shards);
   const mine = docs.filter(d => shardOf[d.id] === shard);
   const docIds = mine.map(d => d.id);
@@ -61,6 +79,13 @@ async function runShard({ embedder, docs, questions, shard, shards, batch = 32, 
   }
   const dim = qVecs.length ? qVecs[0].length : 0;
   /* Passages longest-first in batches (less padding); vectors go back to their own slot. */
+  const hash = textsHash(texts);
+  const cached = vectorFile ? loadVectors(vectorFile, hash) : null;
+  if (cached && cached.dim === dim && cached.matrix.length === texts.length * dim) {
+    const rankings = {};
+    questions.forEach((q, i) => { rankings[q.id] = lib.rankDocuments(qVecs[i], cached.matrix, passageDoc, docIds, dim).map(([id, sc]) => [id, Number(sc.toFixed(6))]); });
+    return { dim, passages: texts.length, docs: mine.length, embed_ms: cached.embed_ms, vectors_cached: true, query_latencies_ms: latencies, rankings };
+  }
   const order = texts.map((t, i) => i).sort((a, b) => texts[b].length - texts[a].length);
   const matrix = new Float32Array(texts.length * dim);
   const t0 = performance.now();
@@ -71,14 +96,15 @@ async function runShard({ embedder, docs, questions, shard, shards, batch = 32, 
     if (Math.floor(s / batch) % 50 === 0) progress(s + idx.length, order.length);
   }
   const embedMs = performance.now() - t0;
+  if (vectorFile) saveVectors(vectorFile, hash, dim, matrix, embedMs);
   const rankings = {};
   questions.forEach((q, i) => { rankings[q.id] = lib.rankDocuments(qVecs[i], matrix, passageDoc, docIds, dim).map(([id, sc]) => [id, Number(sc.toFixed(6))]); });
-  return { dim, passages: texts.length, docs: mine.length, embed_ms: embedMs, query_latencies_ms: latencies, rankings };
+  return { dim, passages: texts.length, docs: mine.length, embed_ms: embedMs, vectors_cached: false, query_latencies_ms: latencies, rankings };
 }
 
 async function main() {
   const started = Date.now();
-  const [name, shardArg, shardsArg, corpusDir, modelsDir, outFile] = process.argv.slice(2);
+  const [name, shardArg, shardsArg, corpusDir, modelsDir, outFile, vectorFile] = process.argv.slice(2);
   const spec = METHODS[name];
   const shard = Number(shardArg), shards = Number(shardsArg);
   const base = { method: name, shard, shards };
@@ -96,10 +122,10 @@ async function main() {
     lib.say(name, "shard", shard, "status", "unsupported");
     return;
   }
-  const result = await runShard({ embedder, docs, questions, shard, shards, batch: spec.batch,
+  const result = await runShard({ embedder, docs, questions, shard, shards, batch: spec.batch, vectorFile: vectorFile || null,
     progress: (done, total) => lib.say(name, "shard", shard, "passages", done, "/", total) });
   write({ status: "ok", mode, questions: questions.map(meta), model_bytes: embedder.modelBytes(), ...result });
-  lib.say(name, "shard", shard, "status", "ok", "passages", result.passages, "embed_s", (result.embed_ms / 1000).toFixed(1),
+  lib.say(name, "shard", shard, "status", "ok", "vectors_cached", result.vectors_cached ? 1 : 0, "passages", result.passages, "embed_s", (result.embed_ms / 1000).toFixed(1),
     "query_ms_p50", lib.median(result.query_latencies_ms).toFixed(1));
 }
 

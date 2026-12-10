@@ -223,7 +223,7 @@ const LOG_WORDS = new Set([
   ...METHOD_NAMES, ...METHOD_NAMES.filter(m => m !== "baseline").map(m => "hybrid-" + m),
   "method", "split", "group", "n", "R@1", "R@3", "R@5", "R@10", "MRR@10", "test", "dev", "all",
   ...STYLES.map(s => "style:" + s), ...KINDS.map(k => "kind:" + k), "style", "kind",
-  "status", "ok", "unsupported", "incomplete", "error", "skipped", "smoke", "real", "bench", "cost",
+  "status", "ok", "unsupported", "incomplete", "error", "skipped", "smoke", "real", "bench", "cost", "vectors_cached",
   "model_MB", "passages", "dim", "index_int8_MB", "embed_s", "embed_s_wall", "query_ms_p50", "query_ms_p95", "shards", "runtime_s",
   "docs", "questions", "missing_gold", "invalid", "corpus", "details", "failures", "index_rows", "condensed", "shard", "done",
   "baseline_answer_ms_p50", "baseline_answer_ms_p95", "app_items", "gold_not_in_app", "[redacted]", "-", "—", "#", "##", "###", ":---", "---:", "|", "=",
