@@ -2,7 +2,9 @@ name: 公告清理（手動）
 
 # Run by hand. For 嘉中、嘉女 only:
 #   1. re-check pages that answered 404 once (at least 20 hours ago); two 404s mean the page is gone;
-#   2. remove gone notices from the public data and empty their protected copy;
+#   1b. sweep notices read before (oldest check first) for pages the school deleted later;
+#   2. remove gone notices from the public data (title, date and category stay in
+#      removed-announcements.json) and empty their protected copy;
 #   3. re-read expired notices and keep a condensed version without dates or times
 #      (title, what the activity is, notes and how-to), replacing the original text.
 # Requests go one at a time with the usual request_delay_sec pause. No schedule.
@@ -13,6 +15,10 @@ on:
         description: "最多再確認幾個 404 頁面（上限 600）"
         required: false
         default: "400"
+      sweep:
+        description: "抽查幾則讀過內文的舊公告連結是否還在（上限 1200；回 404 的隔 20 小時再確認）"
+        required: false
+        default: "300"
       condense:
         description: "最多整理幾則過期公告（上限 400）"
         required: false
@@ -61,6 +67,7 @@ jobs:
       - name: 確認 404、移除下架公告、重讀過期公告
         env:
           RECHECK_CAP: ${{ github.event.inputs.recheck }}
+          SWEEP_CAP: ${{ github.event.inputs.sweep }}
           CONDENSE_CAP: ${{ github.event.inputs.condense }}
           ATTACHMENT_PDF_CAP: ${{ github.event.inputs.pdfs }}
           RETRY_FAILED: ${{ github.event.inputs.retry_failed }}
