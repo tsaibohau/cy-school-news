@@ -1,9 +1,12 @@
 name: 公告 token 補建（手動）
 
-# Run by hand. Re-reads 嘉中、嘉女 notices that have no segment labels yet (newest first), so
-# 問校務 can match questions segment by segment. Requests stay one at a time with the usual
-# request_delay_sec pause; this workflow has no schedule. Body text goes only to the protected
-# database; the public files get the labels (topics, kinds, dates, grades), never the text.
+# Run by hand. Re-reads notices that have no segment labels yet (newest first), so 問校務 can
+# match questions segment by segment: 嘉中、嘉女 by default, every school with readable article
+# pages when schools=all (at most per_school notices from one school per run, schools in turn).
+# Requests stay one at a time with the usual request_delay_sec pause; this workflow has no
+# schedule. Body text goes only to the protected database; the public files get the labels
+# (topics, kinds, dates, grades), never the text, and other schools' entries (labels included)
+# move to the private restricted-data storage. Logs print counts only.
 on:
   workflow_dispatch:
     inputs:
@@ -15,6 +18,18 @@ on:
         description: "最多讀幾個附件 PDF（上限 60）"
         required: false
         default: "30"
+      schools:
+        description: "哪些學校：qa＝嘉中、嘉女；all＝全部可讀文章頁的學校"
+        required: false
+        default: "qa"
+        type: choice
+        options:
+          - qa
+          - all
+      per_school:
+        description: "每校每輪最多幾則（0＝不限；all 時 0 代表 40）"
+        required: false
+        default: "0"
 
 permissions:
   contents: write
@@ -54,6 +69,8 @@ jobs:
           BACKFILL_MODE: tokens
           DETAIL_BACKFILL_CAP: ${{ github.event.inputs.count }}
           ATTACHMENT_PDF_CAP: ${{ github.event.inputs.pdfs }}
+          TOKEN_SCHOOLS: ${{ github.event.inputs.schools }}
+          TOKEN_PER_SCHOOL_CAP: ${{ github.event.inputs.per_school }}
         run: python scraper/detail_backfill.py
 
       - name: 同步內文到受保護資料庫
@@ -91,7 +108,9 @@ jobs:
           node -e '
           const d = require("./docs/data/announcements.json").items, a = require("./docs/data/archive.json").items;
           const all = d.concat(a).filter((i) => i.school === "cysh" || i.school === "cygsh");
-          console.log("token 化：" + all.filter((i) => i.tokens).length + " / " + all.length + " 則（嘉中、嘉女）");'
+          console.log("token 化：" + all.filter((i) => i.tokens).length + " / " + all.length + " 則（嘉中、嘉女）");
+          const others = d.concat(a).filter((i) => i.school !== "cysh" && i.school !== "cygsh");
+          console.log("token 化（其他學校合計）：" + others.filter((i) => i.tokens).length + " / " + others.length + " 則");'
 
       - name: 切分其他學校資料（上傳私有儲存並確認後才移除，再提交）
         uses: ./.github/actions/restricted-data

@@ -206,11 +206,34 @@ def _ocr_metrics(targets):
 TOKEN_VERSION = 1  # docs/announcement-tokens.js VERSION
 
 
-def select_token_targets(items, cap):
-    """問校務 schools' notices whose segment labels are missing (tools/public-metadata-projection.js
-    makes the labels from the detail fetched here). Newest first, both schools in turn."""
+DEFAULT_ALL_SCHOOLS_PER_SCHOOL_CAP = 40
+
+
+def token_schools(scope):
+    """TOKEN_SCHOOLS: "qa" (default) = 問校務 schools 嘉中、嘉女; "all" = every enabled school whose
+    article pages can be read (an adapter with fetch_articles off has only JS shells to read)."""
+    scope = str(scope or "qa").strip().lower()
+    if scope == "qa":
+        return set(OCR_TARGET_SCHOOLS)
+    if scope != "all":
+        raise RuntimeError("unsupported TOKEN_SCHOOLS (use qa or all)")
+    import adapters as source_adapters
+    readable, blocked = set(), set()
+    for school in CONFIG["schools"]:
+        if school.get("enabled") is False:
+            continue
+        sid = str(school.get("id") or "")
+        (readable if source_adapters.get_adapter(school).fetch_articles else blocked).add(sid)
+    return readable - blocked  # a school with any source lacking article pages is left out
+
+
+def select_token_targets(items, cap, schools=None, per_school=0):
+    """Notices whose segment labels are missing (tools/public-metadata-projection.js makes the labels
+    from the detail fetched here). Newest first, schools in turn, at most per_school from one school
+    so no single school's server gets the whole run."""
+    schools = OCR_TARGET_SCHOOLS if schools is None else schools
     rows = [item for item in items
-            if str(item.get("school") or "") in OCR_TARGET_SCHOOLS and item.get("url")
+            if str(item.get("school") or "") in schools and item.get("url")
             and not is_gone(item) and (item.get("tokens") or {}).get("v") != TOKEN_VERSION
             # A page that already answered 404, or failed five times, waits for link_health to decide;
             # retrying it every round would crowd out pages never read.
@@ -219,6 +242,15 @@ def select_token_targets(items, cap):
             # Read once already and nothing to label (a 賀詞, a picture-only notice).
             and item.get("tokens_tried") != TOKEN_VERSION]
     rows.sort(key=_cursor_key, reverse=True)
+    if per_school > 0:
+        taken = {}
+        capped = []
+        for item in rows:
+            school = str(item.get("school") or "")
+            if taken.get(school, 0) < per_school:
+                taken[school] = taken.get(school, 0) + 1
+                capped.append(item)
+        rows = capped
     return _round_robin(rows)[:cap]
 
 
@@ -240,7 +272,15 @@ def main():
     fetch_state = load_fetch_state()
     state_key = OCR_BACKFILL_STATE_KEY if ocr_mode else BACKFILL_STATE_KEY
     cursor_state = fetch_state.get(state_key, {})
-    targets = (select_token_targets(items, cap) if token_mode else
+    if token_mode:
+        scope = str(os.environ.get("TOKEN_SCHOOLS", "qa")).strip().lower() or "qa"
+        schools = token_schools(scope)
+        per_school = max(0, int(os.environ.get("TOKEN_PER_SCHOOL_CAP", "0") or 0))
+        if scope == "all" and not per_school:
+            per_school = DEFAULT_ALL_SCHOOLS_PER_SCHOOL_CAP
+        # Counts only: the public log never names a school other than 嘉中.
+        print(f"TOKEN_SCOPE={scope} SCHOOLS={len(schools)} PER_SCHOOL_CAP={per_school or 'none'}")
+    targets = (select_token_targets(items, cap, schools, per_school) if token_mode else
                select_ocr_targets(items, cap, cursor_state) if ocr_mode else select_targets(items, cap, cursor_state))
 
     session = requests.Session()
