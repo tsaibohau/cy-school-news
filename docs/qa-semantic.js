@@ -4,17 +4,18 @@
    載入失敗、離線、舊瀏覽器、省流量模式：search() 回傳 null，問校務照舊只用關鍵字引擎。
    這個檔案同時給 Node 用（建向量、評估），所以不依賴瀏覽器。 */
 (function (root, factory) {
-  var api = factory();
+  var api = factory(root);
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.CyNewsSemantic = api;
-})(typeof window !== "undefined" ? window : this, function () {
+})(typeof window !== "undefined" ? window : this, function (root) {
   "use strict";
 
   var MODEL_ID = "Xenova/bge-small-zh-v1.5";
   var DTYPE = "int8";
   var FORMAT_VERSION = 1;
   /* transformers.js 與 onnxruntime-web 都釘死版本（和 supabase-js 一樣由 jsDelivr 提供）。 */
-  var TRANSFORMERS_URL = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.web.min.js";
+  /* transformers.min.js，不是 transformers.web.min.js：web 版留著 "onnxruntime-web/webgpu" 這種給打包工具的匯入，瀏覽器直接載入會失敗。 */
+  var TRANSFORMERS_URL = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js";
   var ORT_BASE = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.0-dev.20260914-8d85527a0/dist/";
   var OPENCC_URL = "https://cdn.jsdelivr.net/npm/opencc-js@1.4.2/dist/umd/t2cn.js";
 
@@ -184,7 +185,9 @@
     return function loadEmbedder() {
       if (!browserCanRun()) return Promise.reject(new Error("UNSUPPORTED"));
       var doc = cfg.document || root.document;
-      var modelBase = new URL(cfg.modelBase || "models/", root.location.href).href;
+      /* 只給路徑（/cy-school-news/models/），不給完整網址：localModelPath 是 http(s) 網址時，transformers.js 4.3.2
+         會跳過本地檔案的存在檢查，以為 tokenizer_config.json 不存在，於是沒有斷詞器，每次查詢都失敗。 */
+      var modelBase = new URL(cfg.modelBase || "models/", root.location.href).pathname;
       var converting = root.OpenCC ? Promise.resolve() : loadScript(cfg.openccUrl || OPENCC_URL, doc);
       return converting.then(function () {
         var convert = root.OpenCC.Converter({ from: "tw", to: "cn" });

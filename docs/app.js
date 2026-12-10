@@ -3362,14 +3362,16 @@
     /* 問校務的語意檢索：第一次打開「問校務」分頁才開始載入（transformers.js、模型約 24 MB、WASM 約 14 MB、嘉中段落向量約 5 MB），
        首頁與公告列表完全不受影響。載入前、載入失敗、離線、省流量或舊瀏覽器：semanticLookup 回傳 null，照舊只用關鍵字引擎。
        只用在嘉中範圍（向量檔只含嘉中公開內容）。權重／門檻是在開發題組（dev）上選的，見 tools/qa-bench/e2e.js。 */
-    var SEMANTIC_TUNING = { first: 0, weight: 0.5, k: 60, limit: 20, pointer: 0.6 };
+    /* pointer 0.6 → 0.65（2026-12-11）：瀏覽器實測時 0.63 的語意指標把「小過要做幾小時勞動服務」指到不相干的公務員服勤辦法。
+       dev：0.65 的引用率 0.634（0.6 時 0.663，現行 0.525），但答出來的那些，引用正確的比例較高；寧可少指也不要亂指。 */
+    var SEMANTIC_TUNING = { first: 0, weight: 0.5, k: 60, limit: 20, pointer: 0.65 };
     var semanticState = null;
     function startSemantic() {
       if (semanticState) return semanticState;
       semanticState = new Promise(function (resolve) {
         if (window.CyNewsSemantic) { resolve(window.CyNewsSemantic); return; }
         var script = document.createElement("script");
-        script.src = "qa-semantic.js?v=1";
+        script.src = "qa-semantic.js?v=2";
         script.onload = function () { resolve(window.CyNewsSemantic || null); };
         script.onerror = function () { resolve(null); };
         document.head.appendChild(script);
