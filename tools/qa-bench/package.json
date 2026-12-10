@@ -1,0 +1,13 @@
+{
+  "name": "cy-qa-embedding-bench",
+  "private": true,
+  "version": "0.1.0",
+  "description": "問校務 embedding model comparison (runs in GitHub Actions)",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@huggingface/transformers": "4.3.2",
+    "opencc-js": "1.4.2"
+  }
+}

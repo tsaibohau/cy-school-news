@@ -1,0 +1,149 @@
+name: 問校務 embedding 模型比較（手動／分支）
+
+# 比較幾個可在瀏覽器跑的開源 embedding 模型，和現在的關鍵字引擎（問校務）找嘉中資料的準確度。
+# 只讀嘉中的公開內文（member_announcement_* 公開讀取介面），不讀學校網站，不改 repo，不用任何 secret。
+# log 只印數字與方法名稱：不印題目、標題、公告 id 或內文。詳細數字在 artifact（qa-bench-results）。
+# 沒有排程：手動觸發，或推到 claude/qa-embedding-bench 分支時執行。
+on:
+  workflow_dispatch:
+    inputs:
+      methods:
+        description: "要跑的方法（逗號分隔）：baseline,bge-zh,bge-zh-s2t,e5-small,granite-r2,qwen3-0.6b"
+        required: false
+        default: "baseline,bge-zh,bge-zh-s2t,e5-small,granite-r2,qwen3-0.6b"
+        type: string
+  push:
+    branches: [claude/qa-embedding-bench]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qa-embedding-bench
+  cancel-in-progress: true
+
+env:
+  CORPUS_DIR: .qa-bench-cache/corpus
+  MODELS_DIR: .qa-bench-cache/models
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      methods: ${{ steps.plan.outputs.methods }}
+      day: ${{ steps.plan.outputs.day }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: 單元測試（假的 embedder）
+        run: node tests/test_qa_bench.js
+      - id: plan
+        env:
+          METHODS: ${{ inputs.methods }}
+        run: node tools/qa-bench/plan.js >> "$GITHUB_OUTPUT"
+
+  corpus:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.CORPUS_DIR }}
+          key: qa-bench-corpus-v1-${{ needs.plan.outputs.day }}
+      - name: 讀嘉中公告、網頁與學生手冊（log 只有數字）
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: node tools/qa-bench/corpus.js "$CORPUS_DIR"
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.CORPUS_DIR }}
+          key: qa-bench-corpus-v1-${{ needs.plan.outputs.day }}
+      - name: 題目檢查（只印數字）
+        run: node tools/qa-bench/check.js "$CORPUS_DIR"
+
+  run:
+    needs: [plan, corpus]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: ${{ matrix.method }} ${{ matrix.shard }}/${{ matrix.shards }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: ${{ matrix.method != 'baseline' && 'npm' || '' }}
+          cache-dependency-path: tools/qa-bench/package-lock.json
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.CORPUS_DIR }}
+          key: qa-bench-corpus-v1-${{ needs.plan.outputs.day }}
+          fail-on-cache-miss: true
+      - name: 安裝 transformers.js（package-lock 固定版本）
+        if: matrix.method != 'baseline'
+        working-directory: tools/qa-bench
+        run: npm ci --no-audit --no-fund
+      - if: matrix.method != 'baseline'
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.MODELS_DIR }}/${{ matrix.model_key }}
+          key: qa-bench-model-${{ matrix.model_key }}-v1
+      - name: 跑 ${{ matrix.method }}（log 只有數字）
+        env:
+          METHOD: ${{ matrix.method }}
+          SHARD: ${{ matrix.shard }}
+          SHARDS: ${{ matrix.shards }}
+          MODEL_KEY: ${{ matrix.model_key }}
+        run: |
+          mkdir -p out
+          if [ "$METHOD" = baseline ]; then
+            node tools/qa-bench/baseline.js "$CORPUS_DIR" "out/$METHOD-$SHARD.json"
+          else
+            node tools/qa-bench/embed.js "$METHOD" "$SHARD" "$SHARDS" "$CORPUS_DIR" "$MODELS_DIR/$MODEL_KEY" "out/$METHOD-$SHARD.json"
+          fi
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-shard-${{ matrix.method }}-${{ matrix.shard }}
+          path: out/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  aggregate:
+    needs: [plan, run]
+    if: ${{ always() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: qa-shard-*
+          path: shards
+      - name: 合併、計算 RRF 混合與指標（log 只有數字與方法名稱）
+        env:
+          METHODS: ${{ needs.plan.outputs.methods }}
+        run: node tools/qa-bench/aggregate.js shards results "$METHODS"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-bench-results
+          path: results/
+          retention-days: 30
+          if-no-files-found: ignore
