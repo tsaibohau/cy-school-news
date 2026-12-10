@@ -1,0 +1,61 @@
+{
+ "version": 1,
+ "model": "Xenova/bge-small-zh-v1.5",
+ "dtype": "int8",
+ "dim": 512,
+ "chunking": "c1",
+ "s2t": "opencc-js@1.4.2 t2cn tw-cn",
+ "docs": 2854,
+ "passages": 9963,
+ "corpus_hash": "ea8cd73a63b27f7c59848cb7e9fa668a",
+ "shards": [
+  {
+   "name": "s0",
+   "docs": 387,
+   "passages": 1304,
+   "bytes": 672864
+  },
+  {
+   "name": "s1",
+   "docs": 346,
+   "passages": 1249,
+   "bytes": 644484
+  },
+  {
+   "name": "s2",
+   "docs": 365,
+   "passages": 1438,
+   "bytes": 742008
+  },
+  {
+   "name": "s3",
+   "docs": 346,
+   "passages": 1146,
+   "bytes": 591336
+  },
+  {
+   "name": "s4",
+   "docs": 338,
+   "passages": 1164,
+   "bytes": 600624
+  },
+  {
+   "name": "s5",
+   "docs": 361,
+   "passages": 1247,
+   "bytes": 643452
+  },
+  {
+   "name": "s6",
+   "docs": 350,
+   "passages": 1171,
+   "bytes": 604236
+  },
+  {
+   "name": "s7",
+   "docs": 361,
+   "passages": 1244,
+   "bytes": 641904
+  }
+ ]
+}
