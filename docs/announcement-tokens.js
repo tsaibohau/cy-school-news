@@ -163,7 +163,8 @@
   function match(tokens, asked) {
     if (!tokens || !Array.isArray(tokens.segments) || !asked || !asked.topics.length) return null;
     var titleHit = asked.topics.filter(function (t) { return (tokens.title || []).indexOf(t) !== -1; }).length;
-    var best = null;
+    var best = null, askedWords = asked.topics.some(function (t) { return t.charAt(0) !== "#"; });
+    var titleWordHit = asked.topics.some(function (t) { return t.charAt(0) !== "#" && (tokens.title || []).indexOf(t) !== -1; });
     tokens.segments.forEach(function (seg) {
       /* A word asked (段考) also hits its broader or narrower word in a segment (考試), and a word
          counts more than a category tag (#exam), so 「考試…記小過」 beats the bare heading. */
@@ -174,7 +175,11 @@
       var kindHit = asked.kinds.filter(function (k) { return seg.k.indexOf(k) !== -1; }).length;
       if (!topicHit && !(titleHit && kindHit)) return;
       var gradeOk = !asked.grades.length || !seg.g || seg.g.some(function (g) { return asked.grades.indexOf(g) !== -1; });
-      var score = topicHit * 10 + wordHit * 2 + (titleHit ? 6 : 0) + kindHit * (topicHit || titleHit ? 14 : 4) + (gradeOk ? 0 : -12);
+      /* 「我要怎麼還書」: a segment that says 還書 beats one that only shares the #library tag and a
+         「做法」 label. With a word asked, the kind bonus is full only where the segment or the notice's
+         title says it (「閱讀心得沒交會怎樣」: the title names 閱讀心得, so its penalty segment still counts). */
+      var kindWeight = (topicHit || titleHit) && (!askedWords || wordHit || titleWordHit) ? 14 : 4;
+      var score = topicHit * 10 + wordHit * 2 + (titleHit ? 6 : 0) + kindHit * kindWeight + (gradeOk ? 0 : -12);
       if (!best || score > best.score) best = { segment: seg, score: score, topics: topicHit, kinds: kindHit };
     });
     if (!best && titleHit) best = { segment: null, score: titleHit * 6, topics: 0, kinds: 0 };

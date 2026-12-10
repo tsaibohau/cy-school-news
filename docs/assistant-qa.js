@@ -72,6 +72,8 @@
   var SLOT_QUERY_WORDS = ["哪裡", "在哪", "去哪", "哪上", "哪個處室", "哪一個處室", "哪個組", "交到", "繳到", "送到", "交給誰", "怎麼", "如何", "何時", "什麼時候", "多少錢", "費用", "資格", "需要什麼", "要帶什麼", "一定要", "強制", "是否", "嗎"];
 
   function clean(value) { return String(value == null ? "" : value).replace(/\s+/g, " ").trim(); }
+  /* A title quoted inside 「」 keeps its own quotes as 『』, so the sentence never reads 「轉知：「…」…」. */
+  function innerQuotes(value) { return String(value || "").replace(/「/g, "『").replace(/」/g, "』"); }
   /* toLowerCase gives the same result as toLowerCase() for Chinese and
      ASCII but is far faster; repeated texts are cached (問校務 took 20+ seconds). */
   var COMPACT_CACHE = new Map(), COMPACT_CHARS = 0, COMPACT_CHAR_LIMIT = 3000000;
@@ -1243,7 +1245,16 @@
       item.__rel = rel;
       return true;
     });
-    var picked = [], summary = "", topic = plan.topicLabel ? "「" + plan.topicLabel + "」相關的" : "";
+    /* 「2027長庚大學高中生寒假營隊有什麼要注意？」 names one notice: when titles carry the whole
+       subject, list those, not every 寒假 or 營隊 notice. */
+    var named = compact(clean(plan.topicLabel || "").replace(/[「」『』"…]/g, ""));
+    if (named.length >= 6) {
+      var exact = rows.filter(function (item) { return compact(item.title || "").indexOf(named) !== -1; });
+      if (exact.length) rows = exact;
+    }
+    /* The label may already carry quotes or a cut-off mark (「「2027長庚…」): strip them before quoting. */
+    var topicText = clean(plan.topicLabel || "").replace(/^[「『"]+|[」』"…]+$/g, "").replace(/[「」]/g, function (q) { return q === "「" ? "『" : "』"; });
+    var picked = [], summary = "", topic = topicText ? "「" + topicText + "」相關的" : "";
     var scope = options.scopeLabel || "";
     if (plan.deadlines) {
       rows.forEach(function (item) {
@@ -1271,7 +1282,7 @@
       picked = recent.slice(0, 8).map(function (item) { return { item: item, day: String(item.date || item.first_seen || "").slice(0, 10) }; });
       var span = windowDays === 14 ? "最近兩週" : "最近一個月";
       var leadStrong = picked.length && picked[0].item.__rel && picked[0].item.__rel.tier === "strong";
-      if (picked.length) summary = (scope ? scope : "") + span + "有 " + recent.length + " 則" + topic + "新公告" + (recent.length > picked.length ? "，下面列出跟你最相關的 " + picked.length + " 則" : "") + "。" + (leadStrong ? "跟你最相關的是 " : "最新的是 ") + shortDay(picked[0].day) + "「" + clean(picked[0].item.title) + "」。";
+      if (picked.length) summary = (scope ? scope : "") + span + "有 " + recent.length + " 則" + topic + "新公告" + (recent.length > picked.length ? "，下面列出跟你最相關的 " + picked.length + " 則" : "") + "。" + (leadStrong ? "跟你最相關的是 " : "最新的是 ") + shortDay(picked[0].day) + "「" + innerQuotes(clean(picked[0].item.title)) + "」。";
       else summary = (scope ? scope : "") + span + "沒有" + topic + "新公告。";
     }
     var sources = picked.map(function (p) {
@@ -2017,7 +2028,8 @@
   /* Rules for staff (工友、教師、職員), not students. */
   var STAFF_DOC = /工友|教師|職員|教職員|約用|約僱|人事|技工|駕駛|代理代課/;
   function documentLinks(query, items, scopeSchool) {
-    var GENERIC_DOC = /^(?:規定|辦法|要點|規範|相關|資料|文件|怎麼|如何|申請|查詢|流程|程序|步驟|手續|方式|方法|說明)$/;
+    /* 「…有什麼要注意？」: 注意事項 alone names no subject (財物請購注意事項 is not about a winter camp). */
+    var GENERIC_DOC = /^(?:規定|辦法|要點|規範|相關|資料|文件|怎麼|如何|申請|查詢|流程|程序|步驟|手續|方式|方法|說明|注意|注意事項|事項|須知|公告|轉知|有什麼|什麼|活動|資訊)$/;
     var terms = ruleTerms(query), wanted = terms.literal.concat(terms.rest).filter(function (t) { return t.length >= 2 && !GENERIC_DOC.test(t); });
     if (!wanted.length) return [];
     /* Only same-meaning words (synonym database), not every word of the topic: 「颱風停課」 is
