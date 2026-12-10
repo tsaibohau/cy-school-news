@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-10T07:26:56+08:00",
+ "generated_at": "2026-12-10T10:36:04+08:00",
  "school": {
   "id": "cysh",
   "name": "國立嘉義高級中學",
@@ -8,6 +8,82 @@
   "base": "https://www.cysh.cy.edu.tw"
  },
  "items": [
+  {
+   "id": "cysh-137377",
+   "title": "國立陽明交通大學116學年度申請入學「屯蒙組」招生資訊",
+   "date": "2026-12-10",
+   "source_category": "升學資訊",
+   "school": "cysh",
+   "school_name": "嘉中",
+   "url": "https://www.cysh.cy.edu.tw/p/406-1008-137377,r386.php",
+   "category": "升學",
+   "first_seen": "2026-12-10T10:36:04+08:00",
+   "detail_status": "parsed",
+   "detail_attempts": 1,
+   "summary_version": "extractive-v4",
+   "snippet_tried": true,
+   "tokens": {
+    "v": 1,
+    "title": [
+     "交大",
+     "申請入學",
+     "#admission",
+     "#enrollment"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "學測",
+       "#national",
+       "#enrollment"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 1,
+      "t": [
+       "#enrollment"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 2,
+      "t": [
+       "家長"
+      ],
+      "k": [
+       "audience",
+       "required",
+       "fee",
+       "allow"
+      ]
+     },
+     {
+      "s": 3,
+      "t": [
+       "#enrollment",
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [
+       "#enrollment"
+      ],
+      "k": [
+       "audience",
+       "method"
+      ]
+     }
+    ]
+   }
+  },
   {
    "id": "cysh-137376",
    "title": "檢送彰師大進修學院推廣教育課程課程簡章，請同仁參閱。",
