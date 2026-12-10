@@ -2,7 +2,9 @@
 """嘉中、嘉女公告清理（手動工作流程 announcement-prune.yml 執行）。
 
 1. recheck：回過一次 404 的公告頁，隔 20 小時以上再確認一次（link_health 兩次才算下架）。
-2. prune：確認下架的公告從公開資料移除，ID 記到 removed-announcements.json（之後列表又出現也不收），
+   sweep：讀過內文的舊公告也輪流抽查連結（學校事後刪掉的頁面，原本沒人再查）；回 404 記第一次。
+2. prune：確認下架的公告從公開資料移除，ID 與標題、日期、分類記到 removed-announcements.json
+   （留標題，之後列表又出現也不收；這個檔案依學校分流，只有嘉中留在公開倉庫），
    並產生「清空」紀錄，讓會員資料庫裡的內文一併清掉。
 3. condense：過期公告重讀一次原文，交給 tools/condense-expired.js 改寫成不含時間的整理版。
 
@@ -29,6 +31,8 @@ DETAIL_ROOT = ROOT / "docs" / "data" / "details"
 SCHOOLS = {"cysh", "cygsh"}
 CONDENSE_VERSION = 2  # tools/condense-expired.js VERSION; version 1 notices are condensed again
 NO_DATE_EXPIRY_DAYS = 365
+SWEEP_INTERVAL_DAYS = 7  # 同一則公告的連結，一週內不重複抽查
+KEPT_FIELDS = ("title", "date", "category", "source_category")  # 下架後留下的欄位（不含內文、網址）
 
 
 def _school(item):
@@ -52,6 +56,16 @@ def recheck_targets(items, now, cap):
         if last is None or (now - last).total_seconds() / 3600 >= MIN_HOURS_BETWEEN:
             rows.append(item)
     rows.sort(key=lambda i: str(i.get("link_missing_at") or ""))
+    return rows[:cap]
+
+
+def sweep_targets(items, now, cap):
+    """Notices read before that nobody re-checks: never-checked first (newest first), then the oldest check."""
+    cutoff = (now - timedelta(days=SWEEP_INTERVAL_DAYS)).date().isoformat()
+    rows = [i for i in items if _school(i) in SCHOOLS and i.get("url") and not is_gone(i)
+            and not int(i.get("link_missing_checks") or 0) and str(i.get("link_checked_at") or "") < cutoff]
+    rows.sort(key=lambda i: str(i.get("date") or i.get("first_seen") or ""), reverse=True)
+    rows.sort(key=lambda i: str(i.get("link_checked_at") or ""))  # stable: keeps newest-first inside each group
     return rows[:cap]
 
 
@@ -121,8 +135,10 @@ def record_removed(items, now_iso):
     known = {str(r.get("id") or "") for r in rows}
     for item in items:
         if item.get("id") and item["id"] not in known:
-            rows.append({"id": item["id"], "school": _school(item), "reason": item.get("removed_reason") or "official_page_gone",
-                         "removed_at": now_iso[:10]})
+            row = {"id": item["id"], "school": _school(item), "reason": item.get("removed_reason") or "official_page_gone",
+                   "removed_at": now_iso[:10]}
+            row.update({k: item[k] for k in KEPT_FIELDS if item.get(k)})
+            rows.append(row)
     REMOVED_PATH.write_text(json.dumps({"schema_version": 1, "removed": rows}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
@@ -144,6 +160,7 @@ def wipe_records(items):
 
 def main():
     recheck_cap = min(600, max(0, int(os.environ.get("RECHECK_CAP", "400"))))
+    sweep_cap = min(1200, max(0, int(os.environ.get("SWEEP_CAP") or "300")))
     condense_cap = min(400, max(0, int(os.environ.get("CONDENSE_CAP", "300"))))
     attachment_cap = min(60, max(0, int(os.environ.get("ATTACHMENT_PDF_CAP", "30"))))
     delay = max(1.5, float(CONFIG.get("request_delay_sec", 1.5)))
@@ -168,6 +185,20 @@ def main():
         except Exception as error:  # a timeout proves nothing
             if http_status(error) in GONE_HTTP_STATUS:
                 record_missing(item, now_iso)
+        time.sleep(delay)
+
+    swept = first_missing = 0
+    for item in sweep_targets(items, now, sweep_cap):
+        swept += 1
+        try:
+            r = session.get(item["url"], timeout=CONFIG["timeout_sec"])
+            if r.status_code in GONE_HTTP_STATUS:
+                record_missing(item, now_iso)  # first 404: recheck confirms it 20+ hours later
+                first_missing += 1
+            elif r.ok:
+                item["link_checked_at"] = now.date().isoformat()
+        except Exception:  # a timeout proves nothing; the notice comes up again next time
+            pass
         time.sleep(delay)
 
     # RETRY_FAILED=1: expired notices that could not be read get one more try; a second failure
@@ -218,7 +249,8 @@ def main():
     atomic_write_text(DATA_PATH, json.dumps(recent_doc, ensure_ascii=False, indent=1))
     atomic_write_text(ARCHIVE_PATH, json.dumps(archive_doc, ensure_ascii=False, indent=1))
     build_school_shards(recent_doc, archive_doc, ROOT / "docs" / "data" / "schools")
-    print(f"PRUNE rechecked={checked} confirmed_gone={gone} alive_again={alive} removed={len(removed)} "
+    print(f"PRUNE rechecked={checked} confirmed_gone={gone} alive_again={alive} swept={swept} first_missing={first_missing} "
+          f"removed={len(removed)} "
           f"condense_read={read}/{len(targets)} retried={retried} recovered={recovered} unreachable={unreachable}")
     return 0
 
