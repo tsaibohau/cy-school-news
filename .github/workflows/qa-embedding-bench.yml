@@ -77,6 +77,8 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
+      # 同時最多 6 個 job：帳號的並行名額和正式排程（scrape-hourly 等）共用，不能把它們卡住。
+      max-parallel: 6
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.matrix) }}
     name: ${{ matrix.method }} ${{ matrix.shard }}/${{ matrix.shards }}
