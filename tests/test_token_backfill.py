@@ -114,4 +114,33 @@ finally:
 text = log.getvalue()
 assert "TOKEN_SCOPE=all" in text and "PER_SCHOOL_CAP=40" in text, text
 assert "secret" not in text and "https://" not in text and "cygsh" not in text, text
+# 2026-12-10：token 補建間隔 0.5 秒（不能再低）；伺服器忙或連不上時另外停 30 秒。
+class BusySession:
+    headers = {}
+
+    def get(self, url, timeout=None):
+        raise b.requests.ConnectionError("busy")
+
+
+sleeps = []
+os.environ.update({"BACKFILL_MODE": "tokens", "DETAIL_BACKFILL_CAP": "5", "ATTACHMENT_PDF_CAP": "0",
+                   "TOKEN_REQUEST_DELAY_SEC": "0.1"})
+b.DATA_PATH, b.ARCHIVE_PATH = tmp / "a.json", tmp / "b.json"
+b.load_fetch_state = lambda: {}
+b.build_school_shards = lambda *a, **k: None
+b.record_detail_fetch_failure = lambda item, **k: None
+b.requests.Session, b.time.sleep = BusySession, sleeps.append
+try:
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        assert b.main() == 0
+finally:
+    for name, value in saved.items():
+        setattr(b, name, value)
+    b.requests.Session, b.time.sleep = saved_session, saved_sleep
+    for key in ("BACKFILL_MODE", "DETAIL_BACKFILL_CAP", "ATTACHMENT_PDF_CAP", "TOKEN_REQUEST_DELAY_SEC"):
+        os.environ.pop(key, None)
+assert sleeps == [30, 0.5, 30, 0.5], sleeps
+assert b.server_busy(b.requests.HTTPError(response=type("R", (), {"status_code": 503})()))
+assert not b.server_busy(b.requests.HTTPError(response=type("R", (), {"status_code": 404})()))
+
 print("token backfill tests passed")
