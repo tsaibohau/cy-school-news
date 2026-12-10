@@ -70,7 +70,35 @@
   }
   function findTerms(value, choices) { return (choices || []).filter(function (term) { return termIn(value, term); })
     .sort(function (a, b) { return compact(b).length - compact(a).length; }); }
+  /* Verb-object words students turn around in a question: 「書怎麼還」 means 還書, 「假要怎麼請」
+     means 請假, 「書可以借多久」 means 借書. Without this the question words are stripped and the
+     rest glues into a non-word (書還), which matches nothing. Only a one-character object at the
+     start of the question is turned around, and only when verb+object is a known word (synonym
+     database or search taxonomy) and object+verb is not. */
+  var KNOWN_WORDS = (function () {
+    var set = {};
+    function add(term) { term = compact(term); if (term.length === 2) set[term] = true; }
+    RULES.forEach(function (rule) { (rule.row.terms || []).forEach(add); });
+    if (Synonyms) {
+      (Synonyms.SAME || []).forEach(function (group) { group.forEach(add); });
+      Object.keys(Synonyms.INCLUDES || {}).forEach(function (k) { add(k); (Synonyms.INCLUDES[k] || []).forEach(add); });
+    }
+    return set;
+  })();
+  var REPHRASE_LEAD = /^(?:請問一下|請問|想問一下|想問|我想問)?/;
+  var REPHRASE_RE = /^([一-鿿])(要|該|應該|得|可以|能|能不能|可不可以|需要|是)?(要怎麼|要如何|要怎樣|怎麼|如何|怎樣|去哪裡|去哪|在哪裡|在哪)?([一-鿿])(.*)$/;
+  function rephrase(query) {
+    var text = clean(query), lead = (text.match(REPHRASE_LEAD) || [""])[0], body = text.slice(lead.length).replace(/^(?:那個|我的|那)/, "");
+    var m = body.match(REPHRASE_RE);
+    if (!m || (!m[2] && !m[3])) return text;
+    var object = m[1], modal = m[2] || "", ask = m[3] || "", verb = m[4], rest = m[5] || "";
+    if (!KNOWN_WORDS[verb + object] || KNOWN_WORDS[object + verb]) return text;
+    /* 「書(要)怎麼還」→「怎麼還書」；「書可以借多久」→「借書可以借多久」；「書可以還嗎」→「還書可以嗎」. */
+    if (ask) return lead + ask.replace(/^要(?=怎|如)/, "") + verb + object + rest;
+    return lead + verb + object + modal + (/^[嗎呢吧啊？?！!。\s]*$/.test(rest) ? "" : verb) + rest;
+  }
   function queryPlan(query) {
+    query = rephrase(query);
     var cacheKey = clean(query), cached = planCache[cacheKey];
     if (cached) return cached;
     var original = compact(query), value = original, topics = [], actions = [], matched = [], termMatches = [], facets = [];
@@ -441,6 +469,6 @@
     return rows.filter(function (row) { return row.score >= floor; });
   }
   function taxonomyTopics() { return taxonomy.topics || []; }
-  return { compact: compact, concepts: concepts, taxonomyTopics: taxonomyTopics, findTerms: findTerms, terms: terms, matches: matches, queryPlan: queryPlan,
+  return { compact: compact, rephrase: rephrase, concepts: concepts, taxonomyTopics: taxonomyTopics, findTerms: findTerms, terms: terms, matches: matches, queryPlan: queryPlan,
     announcementScore: announcementScore, cutoff: cutoff, rank: rank, select: select, taxonomyVersion: taxonomy.version };
 });
