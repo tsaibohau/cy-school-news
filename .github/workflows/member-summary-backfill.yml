@@ -1,0 +1,64 @@
+name: 補回嘉中公告摘要（手動）
+
+# 2026-12-10：內文同步曾經把資料庫裡的摘要清空（#152 已修）。舊公告的內文只存在資料庫裡，
+# 這個工作流程讀回嘉中的內文，用爬蟲原本的摘要程式（含個資過濾）重新產生摘要，只換摘要欄位；
+# 內文、版本、摘錄都不動。不讀學校網站，不改 repo。只能手動觸發，沒有排程。
+on:
+  workflow_dispatch:
+    inputs:
+      max:
+        description: "這一輪最多讀幾則公告"
+        required: false
+        default: "4000"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: member-summary-backfill
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: 讀回嘉中內文並產生摘要（log 只有數字）
+        env:
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY || secrets.SUPABASE_PUBLISHABLE_KEY }}
+          MAX_NOTICES: ${{ inputs.max }}
+        run: |
+          case "$MAX_NOTICES" in ''|*[!0-9]*) echo "::error::max must be a number"; exit 1 ;; esac
+          python tools/member_summary_backfill.py .member-summary-sync --max "$MAX_NOTICES"
+
+      - name: 送到受保護資料庫
+        env:
+          ANNOUNCEMENT_CONTENT_SYNC_TOKEN: ${{ secrets.ANNOUNCEMENT_CONTENT_SYNC_TOKEN }}
+          ANNOUNCEMENT_CONTENT_SYNC_URL: ${{ vars.ANNOUNCEMENT_CONTENT_SYNC_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY || secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$ANNOUNCEMENT_CONTENT_SYNC_TOKEN" ] || [ -z "$ANNOUNCEMENT_CONTENT_SYNC_URL" ] || [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "ANNOUNCEMENT_CONTENT_SYNC_NOT_CONFIGURED"; exit 1
+          fi
+          shopt -s nullglob
+          failed=0
+          for batch in .member-summary-sync/batch-*.json; do
+            response_file="$(mktemp)"
+            http_status="$(curl --silent --show-error --output "$response_file" --write-out "%{http_code}" --request POST "$ANNOUNCEMENT_CONTENT_SYNC_URL" \
+              --header "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+              --header "x-announcement-content-sync-token: $ANNOUNCEMENT_CONTENT_SYNC_TOKEN" \
+              --header "content-type: application/json" \
+              --data-binary "@$batch")"
+            response_body="$(tr -d '\n' < "$response_file")"
+            rm -f "$response_file"
+            echo "announcement-content-sync batch=$(basename "$batch") status=$http_status response=$response_body"
+            case "$http_status" in 2??) ;; *) failed=1; break ;; esac
+          done
+          exit "$failed"
