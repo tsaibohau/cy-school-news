@@ -38,7 +38,10 @@ DATA_FILES = ("announcements.json", "archive.json")
 # Qwen 常把「比賽的結果」猜成競賽（使用者確認 50 則時最大的問題）。猜成競賽、但標題明顯是結果時改成榮譽榜。
 # 只看標題、不重新推論：規則一改，舊的猜測直接重算，所以版本號 FIX_VERSION 要跟著改。
 # h2（2026-12-09）：使用者決定教師研習歸教職員，Qwen 猜研習活動、但對象明顯是老師時改成教職員。
-FIX_VERSION = "h2"
+# h3（2026-12-10）：Claude 讀嘉中 2,460 則內文後比對，Qwen 主分類只對 58%。依最常見的錯法補規則：
+#   資安通報、會計、政風、人事、職缺 → 教職員；外部比賽 → 競賽；外校營隊講座 → 研習活動；
+#   大學招生 → 升學（不是本校招生）；教學研討會、增能 → 教職員。
+FIX_VERSION = "h3"
 HONOR_STRONG = re.compile(
     r"榮獲|恭賀|狂賀|恭喜|賀[！!~～\s]|^[【\[(（★\s]*賀|勇奪|奪得|奪下|再創佳績|佳績|大放異彩|"
     r"得獎名單|獲獎名單|得獎公告|獲獎公告|錄取名單|頒獎典禮|放榜")
@@ -46,18 +49,39 @@ HONOR_WEAK = re.compile(
     r"名單|榜單|頒獎|金牌|銀牌|銅牌|冠軍|亞軍|季軍|榜首|捷報|第[一二三四五六七八九十\d]+名(?!額)|佳作|特優|優等|甲等|"
     r"入圍|晉級|得獎|獲獎|錄取|優異|亮眼")
 HONOR_BLOCK = re.compile(r"報名|辦法|簡章|計畫|徵件|徵稿|徵選|規程|賽程|規則|說明會")
-TEACHER = re.compile(r"教師|老師|教職員|教育人員|校長|公\(差\)假|公差假|行政人員|輔導人員")
+TEACHER = re.compile(r"教師|老師|教職員|教育人員|校長|公\(差\)假|公差假|行政人員|輔導人員|(?<!校外)教學|研討會|增能|教案|共備|專業社群")
 STUDENT = re.compile(r"學生|同學|師生|高中生|國中生|青少年|家長|親子|營隊|冬令營|夏令營")
+STAFF_OFFICE = re.compile(r"資安|主計|會計|政風|人事|出納")
+STAFF_TITLE = re.compile(r"漏洞|資安(?:事件|通報|訊息|預警)|會計月報|決算|預算|政風|出席費|稿費|採購|招標|職缺|約聘|約用|"
+                         r"代理教師|代課教師|教師甄選|在職專班|公務人員")
+CONTEST = re.compile(r"比賽|大賽|競賽|徵件|徵文|徵稿|選拔|盃")
+ACTIVITY = re.compile(r"營隊|(?<!武)營(?![業運養造])|講座|研習|工作坊|博覽會|展覽|特展|體驗|參訪|參觀|講堂|演講")
+UNIVERSITY = re.compile(r"大學|科技大學|科大|學系|學士|專班|四技|二專|二技|碩士|留學")
+ADMISSION = re.compile(r"招生|入學|甄試|甄選|申請|說明會|博覽會|升學|學習歷程")
+OWN_SCHOOL = re.compile(r"本校|國中|新生|免試|續招|編班|轉學")
+NOT_STUDENT = re.compile(r"推廣教育|推廣部|學分班|證照班|研究班|進修|校友|系友|寄宿家庭")
 
 
 def fix_category(category, item):
-    """Qwen 的答案加上規則修正：比賽結果「競賽 → 榮譽榜」、給老師的「研習活動 → 教職員」。"""
+    """Qwen 的答案加上規則修正（只看標題與處室，不重新推論）。"""
     title = str(item.get("title") or "")
+    office = str(item.get("source_category") or "")
+    for_staff = (STAFF_OFFICE.search(office) or STAFF_TITLE.search(title)) and not STUDENT.search(title)
+    if category in ("行政公告", "一般") and for_staff:
+        return "教職員"
+    if category == "一般" and not NOT_STUDENT.search(title):
+        if UNIVERSITY.search(title) and ADMISSION.search(title) and not OWN_SCHOOL.search(title):
+            return "升學"
+        if CONTEST.search(title):
+            category = "競賽"   # 下面再看是不是比賽結果
+        elif ACTIVITY.search(title):
+            return "教職員" if TEACHER.search(title) and not STUDENT.search(title) else "研習活動"
+    if category == "招生編班" and UNIVERSITY.search(title) and not OWN_SCHOOL.search(title):
+        return "升學"
     if category == "競賽":
         if HONOR_STRONG.search(title) or (HONOR_WEAK.search(title) and not HONOR_BLOCK.search(title)):
             return "榮譽榜"
     elif category == "研習活動":
-        office = str(item.get("source_category") or "")
         if (TEACHER.search(title) or TEACHER.search(office)) and not STUDENT.search(title):
             return "教職員"
     return category
