@@ -144,7 +144,33 @@ for t in ["測試高中辦理 AI 融入教學教師增能工作坊", "邀請貴�
 assert qa.fix_category("研習活動", {"title": "SEL 工作坊", "source_category": "教師研習"}) == "教職員", "office counts"
 for t in ["寒假體驗營招募學生", "師生共學工作坊", "邀請高中生參加講座", "科學營隊"]:
     assert fx(t, "研習活動") == "研習活動", t
-assert fx("教師增能研習", "一般") == "一般", "teacher words only correct Qwen's 研習活動"
+assert fx("教師增能研習", "一般") == "教職員", "h3: 一般 裡給老師的研習也改成教職員"
+# h3（2026-12-10，使用者同意）：依 Claude 讀內文的比對結果補規則（標題都是編的）
+def fo(title, cat, office=""):
+    return qa.fix_category(cat, {"title": title, "source_category": office})
+
+
+for t, cat in [("某軟體高風險安全漏洞預警", "行政公告"), ("公告某月份會計月報", "行政公告"), ("某年度決算", "一般"),
+               ("【政風宣導】選舉期間行政中立", "行政公告"), ("修正出席費及稿費支給要點", "行政公告"),
+               ("某高中徵求代理教師", "一般"), ("某校約用人員職缺", "一般")]:
+    assert fo(t, cat) == "教職員", t
+assert fo("資料表下載", "一般", "出納組") == "教職員", "office counts"
+assert fo("防疫宣導", "行政公告") == "行政公告"
+assert fo("學生資安研習營", "研習活動") == "研習活動", "students keep their category"
+for t in ["某某大學夏日體驗營", "某協會一日大學生職涯探索講座", "某博物館特展參觀", "名人演講"]:
+    assert fo(t, "一般") == "研習活動", t
+assert fo("全國某某教師增能工作坊", "一般") == "教職員"
+for t in ["某大學某學系招生說明會", "國際留學博覽會", "某科技大學單獨招生", "某大學原住民專班招生"]:
+    assert fo(t, "一般") == "升學", t
+    assert fo(t, "招生編班") == "升學", t
+assert fo("本校科學班招生簡章", "招生編班") == "招生編班", "own school keeps 招生編班"
+assert fo("某大學附設國中新生入學", "招生編班") == "招生編班"
+assert fo("全國作文比賽辦法", "一般") == "競賽"
+assert fo("某某盃比賽得獎名單", "一般") == "榮譽榜", "contest words then honor words"
+assert fo("交通安全宣導", "一般") == "一般"
+for t in ["某大學推廣教育學分班招生", "某大學傑出校友選拔推薦", "某大學華語研習班徵選寄宿家庭"]:
+    assert fo(t, "一般") == "一般", t
+assert fo("高二校外教學參訪路線票選結果", "研習活動") == "研習活動", "校外教學 is for students"
 
 # 10. 修正規則改版：舊的猜測用原本的答案重算，不重新推論
 items2 = [{"id": "aaa-5", "school": "aaa", "title": "賀本校同學勇奪金牌", "date": "2026-12-05"}]
