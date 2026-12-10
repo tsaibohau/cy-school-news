@@ -59,24 +59,26 @@ function buildDocs(indexRows, details, titles) {
   });
 }
 
-async function main() {
-  const out = process.argv[2];
-  if (!out) { lib.say("error"); process.exit(2); }
-  fs.mkdirSync(out, { recursive: true });
-  const rpc = client(config());
+/* The 嘉中 rows of the member index (null when the service does not answer). */
+async function fetchIndex(rpc) {
   let index = [];
   for (let offset = 0; ; offset += PAGE_SIZE) {
     const page = await rpc.call("member_announcement_index", { page_size: PAGE_SIZE, page_offset: offset });
-    if (!Array.isArray(page)) { lib.say("error", "index_rows", index.length); process.exit(1); }
+    if (!Array.isArray(page)) return null;
     index = index.concat(page);
     if (page.length < PAGE_SIZE) break;
   }
-  const indexRows = index.filter(r => r && String(r.announcement_id || "").startsWith("cysh-"));
+  return index.filter(r => r && String(r.announcement_id || "").startsWith("cysh-"));
+}
+
+/* Detail records of the given 嘉中 ids: { details, condensed }. A missing record is simply absent. */
+async function fetchDetails(rpc, ids) {
   const details = {};
   let next = 0, condensed = 0;
   async function worker() {
-    while (next < indexRows.length) {
-      const id = indexRows[next++].announcement_id;
+    while (next < ids.length) {
+      const id = ids[next++];
+      if (!String(id).startsWith("cysh-")) continue;
       await sleep(SPACING_MS);
       const rows = await rpc.call("member_announcement_detail", { target_announcement_id: id });
       const detail = Array.isArray(rows) && rows[0] && rows[0].detail;
@@ -87,6 +89,17 @@ async function main() {
     }
   }
   await Promise.all(Array.from({ length: WORKERS }, worker));
+  return { details, condensed };
+}
+
+async function main() {
+  const out = process.argv[2];
+  if (!out) { lib.say("error"); process.exit(2); }
+  fs.mkdirSync(out, { recursive: true });
+  const rpc = client(config());
+  const indexRows = await fetchIndex(rpc);
+  if (!indexRows) { lib.say("error", "index_rows", 0); process.exit(1); }
+  const { details, condensed } = await fetchDetails(rpc, indexRows.map(r => r.announcement_id));
   const docs = buildDocs(indexRows, details, publicTitles());
   const memberIndex = {};
   for (const r of indexRows) memberIndex[r.announcement_id] = { summary: r.summary || "", snippet: r.snippet || "", source_hash: r.source_hash || "" };
@@ -101,4 +114,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(e => { lib.say("error"); process.exit(1); });
-module.exports = { buildDocs, publicTitles };
+module.exports = { buildDocs, publicTitles, config, client, fetchIndex, fetchDetails };

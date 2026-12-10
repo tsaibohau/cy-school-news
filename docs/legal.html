@@ -12,7 +12,7 @@
   <section class="hero compact-hero">
     <p class="eyebrow">DATA &amp; RIGHTS</p>
     <h1>資料、隱私與權利說明</h1>
-    <p>最後更新：2026-10-27。本頁是技術與使用說明，不是法律意見。</p>
+    <p>最後更新：2026-12-11。本頁是技術與使用說明，不是法律意見。</p>
   </section>
   <section class="panel">
     <h2>服務性質與資料來源</h2>
@@ -38,6 +38,16 @@
     <p>本站目前只顯示嘉義高中與嘉義女中的公開公告。輔仁高中與北港高中來源均已停用，不會出現在公開介面、搜尋、問答、提醒或後續一般抓取中；既有歷史資料僅保留作內部稽核，不作公開展示。</p>
     <p>帳號資料以權限控管及資料列層級安全規則隔離，但技術控制不等於法律審查。私密申訴、完整登入識別刪除流程、各來源書面同意或完整權利確認，以及臺灣法律專業審查仍未完成。逐來源紀錄見<a href="source-rights-audit.md">公告來源與權利稽核</a>。</p>
     <p>參考法規：<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?PCode=I0050021" rel="noopener" target="_blank">個人資料保護法</a>、<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=J0070017" rel="noopener" target="_blank">著作權法</a>、<a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?flno=358&amp;pcode=C0000001" rel="noopener" target="_blank">刑法第 358 條</a>。</p>
+  </section>
+  <section class="panel">
+    <h2>問校務的語意搜尋與第三方元件</h2>
+    <p>「問校務」第一次打開時，瀏覽器會在你的裝置上載入一個小型開放權重的語意搜尋模型，用來找出意思相近的嘉義高中公開資料（問題不會離開你的裝置）。這會一次性多下載約 40 MB（模型約 24 MB、WebAssembly 執行環境約 14 MB、嘉義高中資料向量約 5 MB），之後存在瀏覽器快取；只有打開「問校務」才會下載，開啟網站或看公告不會。開啟「省流量」模式、連線很慢、瀏覽器太舊或載入失敗時，問校務會改用原本的關鍵字搜尋。語意搜尋只用在嘉義高中的公開資料。</p>
+    <ul>
+      <li>模型：<a href="https://huggingface.co/BAAI/bge-small-zh-v1.5" rel="noopener" target="_blank">BAAI bge-small-zh-v1.5</a>（MIT 授權；ONNX int8 轉換版來自 <a href="https://huggingface.co/Xenova/bge-small-zh-v1.5" rel="noopener" target="_blank">Xenova/bge-small-zh-v1.5</a>）。授權全文隨模型檔放在 <a href="models/Xenova/bge-small-zh-v1.5/LICENSE">models/Xenova/bge-small-zh-v1.5/LICENSE</a>。</li>
+      <li><a href="https://github.com/huggingface/transformers.js" rel="noopener" target="_blank">transformers.js</a> 4.3.2（Apache-2.0），由 jsDelivr 提供固定版本。</li>
+      <li><a href="https://github.com/microsoft/onnxruntime" rel="noopener" target="_blank">onnxruntime-web</a> 1.31.0-dev.20260914-8d85527a0（MIT；WebAssembly 執行環境），由 jsDelivr 提供固定版本。</li>
+      <li><a href="https://github.com/nk2028/opencc-js" rel="noopener" target="_blank">opencc-js</a> 1.4.2（MIT；繁簡轉換，含 OpenCC 詞典，Apache-2.0），由 jsDelivr 提供固定版本。</li>
+    </ul>
   </section>
   <p><a href="./">返回嘉義校訊</a></p>
 </main>

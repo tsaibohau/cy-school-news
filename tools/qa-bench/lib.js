@@ -226,6 +226,8 @@ const LOG_WORDS = new Set([
   "status", "ok", "unsupported", "incomplete", "error", "skipped", "smoke", "real", "bench", "cost", "vectors_cached",
   "model_MB", "passages", "dim", "index_int8_MB", "embed_s", "embed_s_wall", "query_ms_p50", "query_ms_p95", "shards", "runtime_s",
   "docs", "questions", "missing_gold", "invalid", "corpus", "details", "failures", "index_rows", "condensed", "shard", "done",
+  "vectors", "written", "changed", "reused", "removed", "bytes", "built", "e2e", "current", "cited", "cited_or_related", "answered", "answered_cited", "first_source", "cfg", "first", "weight", "k", "limit", "pointer", "query_ms_p50", "query_ms_p95",
+  ...Array.from({ length: 40 }, (_, i) => "cfg" + (i + 1)), "sources", "mix",
   "baseline_answer_ms_p50", "baseline_answer_ms_p95", "app_items", "gold_not_in_app", "[redacted]", "-", "—", "#", "##", "###", ":---", "---:", "|", "=",
 ]);
 const NUMERIC = /^[-+]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[-+]?\d+)?%?$|^[-—–:|=#.,/()]*$/;
