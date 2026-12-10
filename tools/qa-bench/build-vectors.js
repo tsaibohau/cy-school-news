@@ -74,28 +74,29 @@ async function buildEntries({ rows, titles, existing, fetchDetails, embedMany, d
   }
   const { details } = rebuild.length ? await fetchDetails(rebuild.map(w => w.row.announcement_id)) : { details: {} };
   const built = [], texts = [], owner = [];
-  let missing = 0, kept = 0;
+  let failed = 0, kept = 0, empty = 0;
   for (const w of rebuild) {
     const id = w.row.announcement_id, detail = details[id] || null;
-    if (!detail && !(w.row.summary || w.row.snippet)) {
+    if (!detail) {
+      failed++;
       /* No record this time: keep the old vectors if there are any. */
       const old = existing.get(id);
-      if (old) { built.push({ id, hash: old.hash, quant: old.quant }); kept++; } else missing++;
-      continue;
+      if (old) { built.push({ id, hash: old.hash, quant: old.quant }); kept++; continue; }
     }
     const blocks = lib.documentBlocks({ id, detail, summary: w.row.summary, snippet: w.row.snippet });
     const passages = lib.chunkDocument(w.title || (detail && detail.title) || "", blocks);
-    if (!passages.length) { missing++; continue; }
+    /* A document with no title and no text has nothing to find: it is simply not indexed. */
+    if (!passages.length) { empty++; continue; }
     const entry = { id, hash: w.hash, passages };
     built.push(entry);
     passages.forEach(p => { texts.push(p); owner.push(entry); });
   }
-  if (rebuild.length && (missing + kept) > Math.max(20, rebuild.length * 0.1)) throw new Error("TOO_MANY_MISSING");
+  if (rebuild.length && failed > Math.max(20, rebuild.length * 0.1)) throw new Error("TOO_MANY_MISSING");
   const t0 = performance.now();
   const vectors = texts.length ? await embedAll(embedMany, texts, progress) : [];
   vectors.forEach((v, i) => { if (v.length !== dim) throw new Error("DIM"); (owner[i].quant = owner[i].quant || []).push(Sem.quantize(v)); });
   const entries = [...reuse.map(w => ({ id: w.row.announcement_id, hash: w.hash, quant: existing.get(w.row.announcement_id).quant })), ...built.filter(e => e.quant)];
-  return { entries, stats: { docs: entries.length, reused: reuse.length, changed: rebuild.length - missing - kept, missing, kept, passages_embedded: texts.length, embed_s: (performance.now() - t0) / 1000 } };
+  return { entries, stats: { docs: entries.length, reused: reuse.length, changed: rebuild.length - empty - kept, failed, empty, kept, passages_embedded: texts.length, embed_s: (performance.now() - t0) / 1000 } };
 }
 
 /* Entries → files { name: Buffer|string } (deterministic: documents sorted by id inside a shard). */
@@ -145,12 +146,18 @@ async function main() {
     progress: (done, total) => lib.say("vectors", "passages", done, "/", total),
   });
   const { files, manifest } = toFiles(result.entries, dim);
-  if (manifest.docs < rows.length * 0.9) { lib.say("error", "docs", manifest.docs); process.exit(1); }
+  /* Documents without any text are not indexed, so the count can be below the row count; a big drop against the last build is a bad run. */
+  if (manifest.docs < 1000 || (existing.size && manifest.docs < existing.size * 0.8)) { lib.say("error", "docs", manifest.docs); process.exit(1); }
   const w = writeFiles(out, files);
   const s = result.stats;
-  lib.say("vectors", "docs", s.docs, "reused", s.reused, "changed", s.changed, "removed", Math.max(0, existing.size - s.reused - s.changed - s.kept),
+  lib.say("vectors", "docs", s.docs, "reused", s.reused, "changed", s.changed, "removed", Math.max(0, existing.size - s.reused - s.changed - s.kept - s.empty),
     "passages", manifest.passages, "embed_s", s.embed_s.toFixed(1), "bytes", w.bytes, "written", w.written, "runtime_s", ((Date.now() - started) / 1000).toFixed(0));
 }
 
-if (require.main === module) main().catch(() => { lib.say("error"); process.exit(1); });
+/* The reason goes to a file the workflow uploads (stack text only: no question, title or id is ever in an error here), never to the log. */
+if (require.main === module) main().catch(e => {
+  try { fs.writeFileSync(process.env.QA_VECTORS_ERROR_FILE || "qa-vectors-error.txt", String(e && e.stack || e).slice(0, 4000)); } catch (_) { /* nothing to add */ }
+  lib.say("error");
+  process.exit(1);
+});
 module.exports = { CHUNKING, SHARDS, docHash, corpusHash, loadExisting, embedAll, buildEntries, toFiles, writeFiles };

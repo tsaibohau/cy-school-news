@@ -87,10 +87,14 @@ async function makeFiles() {
   const rows2 = rows.map(r => r.announcement_id === "cysh-2" ? Object.assign({}, r, { source_hash: "h2-new", summary: "請假新規定" }) : r);
   const inc = await build.buildEntries({ rows: rows2, titles, existing, dim: DIM,
     embedMany: async texts => { embedded.push(...texts); return texts.map(fakeVec); },
-    fetchDetails: async ids => { read2.push(...ids); return { details: {} }; } });
+    fetchDetails: async ids => { read2.push(...ids); return { details: { "cysh-2": { announcement_id: "cysh-2", blocks: [{ text: "請假新規定內容" }] } } }; } });
   assert.deepEqual(read2, ["cysh-2"], "only the document whose source_hash changed is fetched");
   assert.ok(embedded.length >= 1 && embedded.every(t => t.includes("請假")), "only its passages are embedded");
   assert.equal(inc.stats.reused, 2);
+  /* a fetch that fails keeps the old vectors instead of dropping the document */
+  const failedFetch = await build.buildEntries({ rows: rows2, titles, existing, dim: DIM, embedMany: async () => { throw new Error("must not embed"); }, fetchDetails: async () => ({ details: {} }) });
+  assert.equal(failedFetch.entries.length, 3);
+  assert.equal(failedFetch.stats.kept, 1);
   assert.equal(inc.entries.length, 3);
   const unchanged = await build.buildEntries({ rows, titles, existing, dim: DIM, embedMany: async () => { throw new Error("must not embed"); }, fetchDetails: async ids => { assert.equal(ids.length, 0); return { details: {} }; } });
   assert.equal(unchanged.stats.changed, 0);

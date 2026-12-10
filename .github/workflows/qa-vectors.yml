@@ -45,7 +45,17 @@ jobs:
         working-directory: tools/qa-bench
         run: npm ci --no-audit --no-fund
       - name: 增量重建嘉中段落向量（log 只有數字）
+        env:
+          QA_VECTORS_ERROR_FILE: ${{ runner.temp }}/qa-vectors-error.txt
         run: node tools/qa-bench/build-vectors.js docs/data/qa-vectors
+      # 失敗原因只放在 artifact（錯誤堆疊，不含內文），不印在公開 log。
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-vectors-error
+          path: ${{ runner.temp }}/qa-vectors-error.txt
+          retention-days: 7
+          if-no-files-found: ignore
       - name: 只提交 docs/data/qa-vectors/
         env:
           BRANCH: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_branch || github.ref_name }}

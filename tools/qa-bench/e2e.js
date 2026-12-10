@@ -65,7 +65,7 @@ function summarizeCited(questions, outcomes) {
 
 /* Grid for the combination rule: RRF weight, how many semantic documents go first, and the pointer answer's minimum similarity. Picked on dev only. */
 const DEFAULT_CONFIGS = [];
-for (const pointer of [0, 0.55, 0.65]) for (const [first, weight] of [[0, 1], [0, 2], [1, 2], [2, 4]]) DEFAULT_CONFIGS.push({ name: "cfg" + (DEFAULT_CONFIGS.length + 1), first, weight, k: 60, pointer });
+for (const pointer of [0.55, 0.6, 0.65]) for (const [first, weight] of [[0, 0.5], [0, 1]]) DEFAULT_CONFIGS.push({ name: "cfg" + (DEFAULT_CONFIGS.length + 1), first, weight, k: 60, pointer });
 
 function runAll({ QA, questions, items, detailsAll, asOf, semanticFor, configs }) {
   const runs = { current: {} };

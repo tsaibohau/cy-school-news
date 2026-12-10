@@ -3362,7 +3362,7 @@
     /* 問校務的語意檢索：第一次打開「問校務」分頁才開始載入（transformers.js、模型約 24 MB、WASM 約 14 MB、嘉中段落向量約 5 MB），
        首頁與公告列表完全不受影響。載入前、載入失敗、離線、省流量或舊瀏覽器：semanticLookup 回傳 null，照舊只用關鍵字引擎。
        只用在嘉中範圍（向量檔只含嘉中公開內容）。權重／門檻是在開發題組（dev）上選的，見 tools/qa-bench/e2e.js。 */
-    var SEMANTIC_TUNING = { first: 0, weight: 1, k: 60, limit: 20, pointer: 0 };
+    var SEMANTIC_TUNING = { first: 0, weight: 0.5, k: 60, limit: 20, pointer: 0.6 };
     var semanticState = null;
     function startSemantic() {
       if (semanticState) return semanticState;
