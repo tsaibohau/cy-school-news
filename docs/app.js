@@ -2914,8 +2914,14 @@
       var text = String(title || "").replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu, "")
         .replace(/^\s*(?:【[^】]{1,10}】|\[[^\]]{1,10}\]|轉知[:：]?|\(活動轉知\))\s*/g, "")
         .replace(/^\s*\d{3}\s*[-－]\s*[12]\s*/, "").replace(/^\s*\d{3}\s*學年度?(?:第[一二12]學期)?\s*/, "").trim();
-      var cut = text.split(/[，,。：:「」『』（）()]/)[0].trim() || text;
-      return cut.length > 14 ? cut.slice(0, 13) + "…" : cut;
+      /* 「「2027長庚大學高中生寒假營隊」活動資訊。」: the first non-empty part, not the whole string. */
+      var cut = text.split(/[，,。：:「」『』（）()]/).map(function (part) { return part.trim(); }).filter(Boolean)[0] || text;
+      return cut;
+    }
+    /* The chip shows a short label; the question sent is the whole topic, never a cut-off 「…」. */
+    function announcementChip(title) {
+      var topic = shortAnnouncementTitle(title);
+      return { label: topic.length > 14 ? topic.slice(0, 13) + "…" : topic, question: topic.slice(0, 40) + "有什麼要注意？" };
     }
     /* 推薦問題依使用者而變：快到的截止日、關注的主題與關鍵字、與年級班級相關的最新公告、最近問過的問題 */
     function renderAssistantExamples() {
@@ -2965,7 +2971,7 @@
         var age = (Date.parse(today) - Date.parse(day)) / 86400000;
         return rel && rel.tier === "strong" && age >= 0 && age <= 30;
       }).sort(function (a, b) { return String(b.date || b.first_seen || "").localeCompare(String(a.date || a.first_seen || "")); })[0];
-      if (strong) { var short = shortAnnouncementTitle(strong.title); add(short, short + "有什麼要注意？"); }
+      if (strong) { var chip = announcementChip(strong.title); add(chip.label, chip.question); }
       var last = assistantHistory()[0];
       if (last) add("再問：" + (last.length > 10 ? last.slice(0, 9) + "…" : last), last);
       mine.forEach(function (item) { delete item.__chipRel; });
