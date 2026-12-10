@@ -1488,6 +1488,7 @@
   /* Which documents to read in full before answering (their text is fetched one by one):
      the best-ranked handbook chapters and notices, plus the 獎懲 chapters for a penalty question. */
   function readList(question, items, options) {
+    if (SearchQuery && SearchQuery.rephrase) question = SearchQuery.rephrase(question);
     useCorpus(items);
     var docs = (items || []).filter(isSchoolDoc), notices = (items || []).filter(function (item) { return item && !isSchoolDoc(item); });
     var per = options && options.deep ? 15 : 6, seen = {}, out = [];
@@ -1660,6 +1661,12 @@
       if (c.indexOf(t) !== -1) score += 5;
       else for (var i = 0; i + 2 <= t.length; i++) if (c.indexOf(t.slice(i, i + 2)) !== -1) score += 1;
     });
+    /* An item labelled with the asked word (「五、還  書：開館時間，讀者皆可還書。」 for 還書) is the clause
+       about it; one that only mentions it at the end (「…仍未還書者，記週末輔導」) is not. */
+    var label = compact((String(clause).replace(LIST_ITEM, "").match(/^([^：:。，,]{1,12})[：:]/) || [])[1] || "");
+    if (score && label && terms.literal.some(function (t) { return t.length >= 2 && label === t; })) score += 8;
+    /* 「借書要帶什麼」: the clause on what to show (證件：學生憑學生證) answers it. */
+    if (score && /帶什麼|準備什麼|需要什麼|要帶|攜帶/.test(query) && /證件|憑|攜帶|持/.test(clause)) score += 4;
     if (/幾點|時間|多久|何時|什麼時候|幾天|期限|開放|開館/.test(query) && /\d{1,2}[:：]\d{2}|[上下]午[一二三四五六七八九十\d]+時|[一二三四五六七八九十兩\d]+\s*(?:週|天|日|分鐘|小時|次|冊)/.test(clause)) score += 4;
     if (POLAR_ASK.test(query) && /不得|禁止|不可|嚴禁|不准|關機|應|須|得|准|始可|限/.test(clause)) score += /不得|禁止|嚴禁|不准|以關機為原則|應關機|皆不得|不可/.test(clause) ? 5 : 3;
     /* 「滑手機會怎樣」 is not answered by the line on how phones are kept during exams, unless exams were asked. */
@@ -2604,7 +2611,10 @@
      The question as typed is kept when the corrected one finds nothing either. */
   function answerForScope(query, items, details, options) {
     /* 「你知道明天段考嗎」 asks about 段考, not about 「你知道」. */
-    var typed = clean(query).replace(/^(?:請問一下|請問|小訊[，,、\s]*)?(?:你|妳)(?:知道|知不知道|曉得|曉不曉得)(?=.{2,})/, "").replace(/^請問(?=.{2,})/, ""), fixed = Typo && !smallTalk(typed) ? Typo.fix(typed) : { query: typed, fixes: [] };
+    var typed = clean(query).replace(/^(?:請問一下|請問|小訊[，,、\s]*)?(?:你|妳)(?:知道|知不知道|曉得|曉不曉得)(?=.{2,})/, "").replace(/^請問(?=.{2,})/, "");
+    /* 「書怎麼還」 is asked as 「怎麼還書」 (search-query.js rephrase), so it is not read as 「書還」. */
+    if (SearchQuery && SearchQuery.rephrase) typed = SearchQuery.rephrase(typed);
+    var fixed = Typo && !smallTalk(typed) ? Typo.fix(typed) : { query: typed, fixes: [] };
     var result = null;
     /* A word that really is in some notice's title (校對, 成績校對) is not a typo. */
     if (fixed.fixes.length) {
@@ -3084,7 +3094,9 @@
     }
     /* C. Nothing says what to do: say so plainly; a penalty is only the side note. */
     var idish = /證/.test(subject.words[0] || "");
-    var ask = found.office ? "通常可以到" + found.office + "詢問" : idish ? "可以先問導師或教務處" : "可以先問導師或相關處室";
+    /* 還書 → 圖書館 (OFFICE_RULES) when no page named the office. */
+    var ruleOffice = (OFFICE_RULES.filter(function (row) { return row.re.test(query); })[0] || {}).office;
+    var ask = found.office ? "通常可以到" + found.office + "詢問" : ruleOffice ? "可以先問導師或" + ruleOffice : idish ? "可以先問導師或教務處" : "可以先問導師或相關處室";
     var none = scope + "的資料裡沒有寫" + howtoThing(query, subject) + "，" + ask + "。";
     var aside3 = noticeAside(); if (aside3) also.unshift(aside3);
     /* The penalty answer the layers found stays as a labelled side note (not for something lost: that rule is about another act). */
