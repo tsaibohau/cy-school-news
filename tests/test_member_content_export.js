@@ -25,6 +25,20 @@ try {
     }],
   }));
 
+  /* 公開資料沒有摘要也沒有內文的公告不送（送了會把資料庫裡的摘要覆蓋成空白）；
+     有內文的，摘要從內文補。 */
+  const projected = { id: "cysh-old", title: "舊公告", category: "競賽" };
+  const withDetailSummary = { id: "cysh-sum", title: "有摘要的內文", detail_ref: "data/details/cysh/cysh-sum.json", detail_revision: "rev-sum" };
+  fs.writeFileSync(path.join(dataRoot, "archive.json"), JSON.stringify({ items: [projected, withDetailSummary] }));
+  fs.writeFileSync(path.join(detailRoot, "cysh-sum.json"), JSON.stringify({
+    announcement_id: "cysh-sum", provenance: "official_article", source_hash: "rev-sum", blocks: [], attachments: [],
+    summary: { text: "營隊一月底舉行，請向輔導室報名。", status: "ok", version: 4 },
+  }));
+  const mixed = Exporter.buildRows(root);
+  assert.deepEqual(mixed.map((row) => row.announcement_id).sort(), ["cysh-music", "cysh-sum"], "a notice with nothing to send is skipped");
+  assert.equal(mixed.find((row) => row.announcement_id === "cysh-sum").summary, "營隊一月底舉行，請向輔導室報名。");
+  fs.writeFileSync(path.join(dataRoot, "archive.json"), JSON.stringify({ items: [] }));
+
   const rows = Exporter.buildRows(root);
   assert.equal(rows.length, 1);
   assert.equal(rows[0].source_hash, "rev-attachment");
