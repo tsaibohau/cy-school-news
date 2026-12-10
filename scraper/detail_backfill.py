@@ -254,6 +254,18 @@ def select_token_targets(items, cap, schools=None, per_school=0):
     return _round_robin(rows)[:cap]
 
 
+MIN_TOKEN_DELAY_SEC = 0.5
+BUSY_BACKOFF_SEC = 30
+BUSY_STATUSES = {429, 500, 502, 503, 504}
+
+
+def server_busy(error) -> bool:
+    """429/5xx or a dropped connection: the school's server is struggling, so the run slows down."""
+    response = getattr(error, "response", None)
+    status = getattr(response, "status_code", None)
+    return status in BUSY_STATUSES or isinstance(error, (requests.ConnectionError, requests.Timeout))
+
+
 def main():
     mode = str(os.environ.get("BACKFILL_MODE", "detail")).strip().lower() or "detail"
     if mode not in {"detail", "ocr", "tokens"}:
@@ -264,6 +276,10 @@ def main():
     # The manual token backfill reads more pages in one run (still one at a time, request_delay_sec apart).
     cap = min(400 if token_mode else 12, max(1, int(os.environ.get("DETAIL_BACKFILL_CAP", cap_default))))
     delay = max(1.5, float(CONFIG.get("request_delay_sec", 1.5)))
+    if token_mode:
+        # 2026-12-10 使用者決定：手動的 token 補建輪流讀各校，每所學校很久才輪到一次，
+        # 間隔縮短到 0.5 秒（仍一次一個請求）；伺服器回忙碌或錯誤時另外停 BUSY_BACKOFF_SEC。
+        delay = max(MIN_TOKEN_DELAY_SEC, float(os.environ.get("TOKEN_REQUEST_DELAY_SEC", str(MIN_TOKEN_DELAY_SEC))))
     recent_doc = json.loads(DATA_PATH.read_text(encoding="utf-8"))
     archive_doc = json.loads(ARCHIVE_PATH.read_text(encoding="utf-8"))
     items = recent_doc.get("items", []) + archive_doc.get("items", [])
@@ -318,6 +334,8 @@ def main():
         except Exception as error:
             record_detail_fetch_failure(item, error=error, now_iso=fetched_at)
             failures[type(error).__name__] = failures.get(type(error).__name__, 0) + 1
+            if token_mode and server_busy(error):
+                time.sleep(BUSY_BACKOFF_SEC)
         time.sleep(delay)
     if failures:
         print("[warn] detail backfill failed: " + ", ".join(

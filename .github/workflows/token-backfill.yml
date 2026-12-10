@@ -3,7 +3,8 @@ name: 公告 token 補建（手動）
 # Run by hand. Re-reads notices that have no segment labels yet (newest first), so 問校務 can
 # match questions segment by segment: 嘉中、嘉女 by default, every school with readable article
 # pages when schools=all (at most per_school notices from one school per run, schools in turn).
-# Requests stay one at a time with the usual request_delay_sec pause; this workflow has no
+# Requests stay one at a time, 0.5 s apart (TOKEN_REQUEST_DELAY_SEC, never lower), with a 30 s pause
+# whenever a school's server answers busy or drops the connection; this workflow has no
 # schedule. Body text goes only to the protected database; the public files get the labels
 # (topics, kinds, dates, grades), never the text, and other schools' entries (labels included)
 # move to the private restricted-data storage. Logs print counts only.
