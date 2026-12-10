@@ -24,6 +24,7 @@ from calendar_adapter import (discover_calendar_attachments, extract_pdf_text,
                               calendar_quality_gate)
 from calendar_schema import normalize_event, validate_events, source_status
 from school_registry import SCHOOLS
+import log_counts
 
 ROOT = Path(__file__).resolve().parent.parent
 EVENTS_PATH = ROOT / "scraper" / "events.json"
@@ -349,6 +350,8 @@ def notify() -> int:
     if not topic:
         print("[info] 未設定 NTFY_TOPIC,略過推播")
         return 0
+    # 公開 repo 的 Actions log 只印數字：不印學校、事件標題或例外訊息（訊息含推播網址）。
+    sent = 0
     for e in todays:
         title = f'[{e.get("school", "嘉校")}] 今日行事曆'
         try:
@@ -358,9 +361,11 @@ def notify() -> int:
                 headers={"Title": title.encode("utf-8"), "Tags": "calendar"},
                 timeout=15,
             )
-            print(f"[info] 已推播:{e.get('school', '')} {e['title']}")
+            sent += 1
         except Exception as ex:
-            print(f"[warn] 推播失敗:{ex}", file=sys.stderr)
+            log_counts.add_error("calendar push failed", ex)
+    print(f"[info] 已推播 {sent} 則行事曆事件")
+    log_counts.flush()
     return 0
 
 

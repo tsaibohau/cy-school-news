@@ -43,6 +43,7 @@ from bs4 import BeautifulSoup
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from scrape import UA, extract_items, list_page_urls, page_category_name  # noqa: E402
+import log_counts  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = json.loads((ROOT / "scraper" / "config.json").read_text(encoding="utf-8"))
@@ -91,6 +92,15 @@ def fetch(session, url):
         return resp.text, ""
     except Exception as e:
         return None, str(e)
+
+
+def err_kind(err: str) -> str:
+    """fetch() 的錯誤字串常含網址；log 只印種類，原字串只留在報告資料裡。"""
+    return "HTTP404" if err == "404" else "FetchError"
+
+
+def status_text(row: dict, ok_text: str) -> str:
+    return ("404" if row["err"] == "404" else "抓取失敗") if row["err"] else ok_text
 
 
 def parse_nav(soup, base):
@@ -363,7 +373,7 @@ def main():
             seen.add(url)
             row = evaluate(session, school, url, unit, pid, (unit, pid) in known)
             rows.append(row)
-            status = row["err"] or f"{row['count']} 筆 {row['name']}"
+            status = status_text(row, f"{row['count']} 筆 {row['name']}")
             print(f"[{school['short']}] 403-{unit}-{pid}: {status}")
 
         # 2) 網站導覽頁:收集 403 / 412 連結、大綱階層與行事曆
@@ -392,17 +402,17 @@ def main():
                         nav_412.append((url, u2, f"412-{u2}-{pid412}",
                                         outline_path(outline, labels, text)))
         elif nav_url:
-            print(f"[warn] 導覽頁抓取失敗 {nav_url}: {nav_err}", file=sys.stderr)
+            log_counts.add("discover nav page failed", err_kind(nav_err))
 
         for url, u2, cid, path in nav_403:
             row = evaluate(session, school, url, u2, cid, (u2, cid) in known, path)
             rows.append(row)
-            status = row["err"] or "{} 筆".format(row["count"])
+            status = status_text(row, "{} 筆".format(row["count"]))
             print(f"[{school['short']}] 導覽 403-{u2}-{cid}({path}): {status}")
         for url, u2, cid, path in nav_412:
             row = evaluate(session, school, url, u2, cid, False, path)
             extras.append(row)
-            status = row["err"] or "{} 筆".format(row["count"])
+            status = status_text(row, "{} 筆".format(row["count"]))
             print(f"[{school['short']}] 導覽 {cid}({path}): {status}")
 
         # 3) 首頁頁籤 → 對應的分類頁(ID 不連續,掃區間找不到,只能從頁籤反查)
@@ -421,11 +431,11 @@ def main():
                                f"首頁頁籤 > {label}")
                 row["tab_label"] = label
                 rows.append(row)
-                status = row["err"] or "{} 筆".format(row["count"])
+                status = status_text(row, "{} 筆".format(row["count"]))
                 tabs.append((label, nbr, status))
                 print(f"[{school['short']}] 首頁頁籤「{label}」→ 403-{unit}-{nbr}: {status}")
         else:
-            print(f"[warn] 首頁抓取失敗 {home_url}: {home_err}", file=sys.stderr)
+            log_counts.add("discover home page failed", err_kind(home_err))
 
         # 4) 指定處室頁:看它自己的子選單有沒有專屬公告頁
         depts = []
@@ -433,7 +443,7 @@ def main():
             dept_html, dept_err = fetch(session, dept_url)
             time.sleep(DELAY)
             if not dept_html:
-                print(f"[warn] 處室頁抓取失敗 {dept_url}: {dept_err}", file=sys.stderr)
+                log_counts.add("discover department page failed", err_kind(dept_err))
                 continue
             dept_soup = BeautifulSoup(dept_html, "html.parser")
             dept_name = page_category_name(dept_soup)
@@ -445,7 +455,7 @@ def main():
                                f"{dept_name} > {text}")
                 row["dept"] = dept_name
                 depts.append(row)
-                status = row["err"] or "{} 筆".format(row["count"])
+                status = status_text(row, "{} 筆".format(row["count"]))
                 print(f"[{school['short']}] {dept_name} 子選單 {cid}({text}): {status}")
 
         common = pick_samples(rows + extras + depts)
@@ -529,6 +539,7 @@ def main():
 
     REPORT_PATH.write_text("\n".join(lines), encoding="utf-8")
     total = sum(len(d["rows"]) + len(d["extras"]) for d in results.values())
+    log_counts.flush()
     print(f"[info] 共評估 {total} 個頁面,報告已寫入 {REPORT_PATH}")
     return 0
 

@@ -39,6 +39,7 @@ const report = { as_of: cases.as_of, train: evaluate("train"), validation: evalu
 if (process.argv.includes("--json")) console.log(JSON.stringify(report, null, 2));
 else for (const result of [report.train, report.validation]) {
   console.log(`${result.split}: ${result.passed}/${result.total}, accuracy=${result.accuracy.toFixed(3)}`);
-  for (const row of result.rows.filter(row => !row.pass)) console.log(`  FAIL ${row.query} -> ${row.source_ids.join(",") || "none"}`);
+  // Public Actions log: case numbers only, never queries, announcement IDs or titles (run with --json locally for details).
+  result.rows.forEach((row, index) => { if (!row.pass) console.log(`  FAIL case #${index + 1} (${row.source_ids.length} sources)`); });
 }
 if (process.argv.includes("--strict") && (report.train.passed !== report.train.total || report.validation.passed !== report.validation.total)) process.exitCode = 1;

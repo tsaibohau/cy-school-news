@@ -22,6 +22,8 @@ from urllib.parse import urlparse
 
 import requests
 
+import log_counts
+
 ROOT = Path(__file__).resolve().parent.parent
 NEW_ITEMS = ROOT / "scraper" / "new_items.json"
 NOTIFICATION_OUTBOX = ROOT / "scraper" / "notification_outbox.json"
@@ -190,7 +192,7 @@ def _post(t: str, body: str, title: str, click: str = "") -> None:
         response.raise_for_status()
     except Exception as e:
         # Request exceptions often embed their URL; topic names are secrets.
-        print(f"[warn] ntfy 推播失敗 ({type(e).__name__})", file=sys.stderr)
+        log_counts.add_error("ntfy push failed", e)
     time.sleep(0.3)
 
 
@@ -218,7 +220,8 @@ def main() -> int:
         try:
             subs = json.loads(SUBSCRIPTIONS.read_text(encoding="utf-8"))
         except Exception as e:
-            print(f"[warn] subscriptions.json 讀取失敗,略過個人訂閱:{e}", file=sys.stderr)
+            print(f"[warn] subscriptions.json 讀取失敗,略過個人訂閱:{log_counts.error_kind(e)}",
+                  file=sys.stderr)
 
     if len(items) > SUMMARY_THRESHOLD:
         # 防洪:改推一則彙總到主主題;個人關鍵字命中的(使用者點名要的)仍逐則推
@@ -249,4 +252,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        exit_code = main()
+    finally:
+        log_counts.flush()  # 推播失敗只印「錯誤種類=次數」
+    sys.exit(exit_code)

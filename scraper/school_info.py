@@ -31,6 +31,8 @@ from html import unescape
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
+import log_counts
+
 ROOT = Path(__file__).resolve().parent.parent
 INDEX_ROOT = ROOT / "docs" / "data" / "school-info"
 TW_TZ = timezone(timedelta(hours=8))
@@ -517,7 +519,7 @@ def discover(school_id: str = "cysh", cap: int | None = None, deadline: float | 
                                           for line in site_text_lines(home)})
             else:
                 index["roots"] = home_roots(school, home)
-            print(f"[info] 校園資訊 {school_id}: 從首頁選單找到 {len(index['roots'])} 個起點頁")
+            log_counts.add("school info", "roots_found", len(index["roots"]), level="info")
         school = dict(school, roots=index["roots"])
     todo = pick_pages(index, school, max(0, cap), datetime.now(TW_TZ))
     session = requests.Session()
@@ -530,7 +532,7 @@ def discover(school_id: str = "cysh", cap: int | None = None, deadline: float | 
     failures_in_row = 0
     for page_id in todo:
         if deadline is not None and time.time() >= deadline:
-            print(f"[info] 校園資訊 {school_id}: 本次時間用完，其餘下次再抓")
+            log_counts.add("school info", "stopped_at_deadline", level="info")
             break
         if failures_in_row >= 3:  # the site is down or blocking us; try again next run
             break
@@ -547,7 +549,7 @@ def discover(school_id: str = "cysh", cap: int | None = None, deadline: float | 
             else:
                 summary["failed"] += 1
                 failures_in_row += 1
-            print(f"[warn] 校園資訊 {url}: {exc}", file=sys.stderr)
+            log_counts.add_error("school info page failed", exc)
             time.sleep(delay)
             continue
         process_page(school_id, school, index, page_id, html, session=session,
@@ -562,9 +564,9 @@ def discover(school_id: str = "cysh", cap: int | None = None, deadline: float | 
         status = school_handbook.update(index, school_id, school["short"], session,
                                         lambda sess, url: scrape.fetch(sess, url, config_school),
                                         delay=delay, now=datetime.now(TW_TZ), force=force_docs)
-        print(f"[info] 學生手冊 {school_id}: {status}")
+        log_counts.add("handbook update", str(status), level="info")
     except Exception as exc:  # keep the previous chapters; try again next run
-        print(f"[warn] 學生手冊 {school_id}: {exc}", file=sys.stderr)
+        log_counts.add_error("handbook update failed", exc)
     try:
         import school_rules
         if school_id in school_rules.RULES:
@@ -572,22 +574,25 @@ def discover(school_id: str = "cysh", cap: int | None = None, deadline: float | 
             status = school_rules.update(index, school_id, school["short"], session, delay=delay,
                                          now=datetime.now(TW_TZ), force=force_rules,
                                          limit=school_rules.MAX_FILES_PER_RUN if force_rules else int(os.environ.get("SCHOOL_RULES_CAP", "6")))
-            print(f"[info] 學生規定 {school_id}: {status}")
+            print(f"[info] 學生規定: {status}")  # status holds counts only
     except Exception as exc:  # keep the previous rules; try again next run
-        print(f"[warn] 學生規定 {school_id}: {exc}", file=sys.stderr)
+        log_counts.add_error("school rules update failed", exc)
     try:
         import school_services
         status = school_services.update(index, school_id, session,
                                         lambda sess, url: scrape.fetch(sess, url, config_school),
                                         delay=delay, now=datetime.now(TW_TZ))
-        print(f"[info] 網路服務入口 {school_id}: {status}")
+        log_counts.add("service portal update", str(status), level="info")
     except Exception as exc:
-        print(f"[warn] 網路服務入口 {school_id}: {exc}", file=sys.stderr)
+        log_counts.add_error("service portal update failed", exc)
     index["last_run_at"] = now_iso()
     write_public(school_id, school, index)
     ok = sum(1 for v in index["pages"].values() if v.get("status") == "ok")
     pending = sum(1 for v in index["pages"].values() if v.get("status") == "pending")
-    print(f"[info] 校園資訊 {school_id}: 本次 {summary['fetched']} 頁，收錄 {ok} 頁，待抓 {pending} 頁")
+    # 公開 repo 的 Actions log 只印數字：各校加總後在結尾印一行，不印學校代碼。
+    log_counts.add("school info pages", "fetched", summary["fetched"], level="info")
+    log_counts.add("school info pages", "ok", ok, level="info")
+    log_counts.add("school info pages", "pending", pending, level="info")
     return summary
 
 
@@ -623,7 +628,8 @@ if __name__ == "__main__":
             try:
                 discover(school_id, deadline=deadline)
             except Exception as exc:  # never block the hourly announcement update
-                print(f"[warn] 校園資訊 {school_id} 更新失敗: {exc}", file=sys.stderr)
+                log_counts.add_error("school info update failed", exc)
+        log_counts.flush()
     elif command == "seed" and len(sys.argv) > 3:
         build_from_cache(sys.argv[2], sys.argv[3])
     else:

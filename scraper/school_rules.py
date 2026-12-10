@@ -17,11 +17,11 @@ from __future__ import annotations
 
 import hashlib
 import re
-import sys
 import time
 from datetime import datetime, timedelta
 from urllib.parse import urlsplit
 
+import log_counts
 from school_handbook import index_keywords, now_iso, normalize_radicals, write_details
 
 CHECK_DAYS = 30
@@ -205,7 +205,7 @@ def update(index: dict, school_id: str, short: str, session, *, delay: float, no
         except Exception as exc:  # keep the previous text; try again next time
             entry["error"] = str(exc)[:120]
             counts["failed"] += 1
-            print(f"[warn] 學生規定 {school_id} {doc['name']}: {exc}", file=sys.stderr)
+            log_counts.add_error("school rule file failed", exc)
             time.sleep(delay)
             continue
         entry.pop("error", None)
