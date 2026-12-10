@@ -3,21 +3,14 @@ name: 問校務語意向量（嘉中）
 # 重建嘉中段落向量（問校務的語意搜尋用），寫到 docs/data/qa-vectors/。
 # 只讀嘉中（cysh-）的公開內文（member_announcement_* 公開讀取介面），不讀學校網站，不用任何 secret。
 # 增量：只有 source_hash 或標題改變的文件才重新取內文、重新計算向量。
-# log 只印數字，不印題目、標題、公告 id 或內文。沒有排程：抓取兩校公告完成後接著跑，或手動觸發。
+# log 只印數字，不印題目、標題、公告 id 或內文。沒有自己的排程：抓取兩校公告（含每天排程啟動的那一個）完成後接著跑，或手動觸發。
 on:
   workflow_dispatch:
   workflow_run:
-    workflows: ["抓取兩校公告"]
+    # 排程抓取是「排程啟動兩校公告抓取」用 workflow_call 呼叫「抓取兩校公告」，事件只算在外層名稱上，兩個都要列。
+    workflows: ["抓取兩校公告", "排程啟動兩校公告抓取"]
     types: [completed]
     branches: [main]
-  # 只在這個功能分支改到建檔程式時跑一次（用來在合併前產生第一份向量）。
-  push:
-    branches: [claude/qa-semantic-search]
-    paths:
-      - "tools/qa-bench/build-vectors.js"
-      - "tools/qa-bench/node-embedder.js"
-      - "docs/qa-semantic.js"
-      - ".github/workflows/qa-vectors.yml"
 
 permissions:
   contents: write
