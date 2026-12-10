@@ -1022,6 +1022,19 @@
         renderReminderPush();
         renderLegacyImport();
       }
+      /* 訪客：公開「會員摘要」開著時載入嘉中公告的摘要（資料庫只回嘉中），畫面重畫出「看內文」與摘要。 */
+      function loadGuestContent() {
+        if (!auth.getPublicCapabilities) return;
+        auth.getPublicCapabilities().then(function (capabilities) {
+          if (!capabilities.member_content) return;
+          if (state.data) renderAll();
+          return deferredMemberIndex(auth).then(function (rows) {
+            if (hasSignedInAccount()) return;
+            state.memberContent = {}; rows.forEach(function (row) { if (row && row.announcement_id) state.memberContent[row.announcement_id] = row; });
+            if (state.data) { state.data.items.forEach(applyMemberContent); renderAll(); }
+          });
+        }).catch(function () { state.memberContent = {}; });
+      }
       function restoreAnonymous() {
         syncGeneration += 1;
         activeSyncAdapter = null;
@@ -1036,12 +1049,7 @@
         state.memberContent = {};
         publishState(anonymousState, "anonymous");
         showAnonymousShell();
-        if (auth.getPublicCapabilities) auth.getPublicCapabilities().then(function (capabilities) {
-          if (capabilities.member_content) return deferredMemberIndex(auth).then(function (rows) {
-            state.memberContent = {}; rows.forEach(function (row) { if (row && row.announcement_id) state.memberContent[row.announcement_id] = row; });
-            if (state.data) { state.data.items.forEach(applyMemberContent); renderAll(); }
-          });
-        }).catch(function () { state.memberContent = {}; });
+        loadGuestContent();
         if (state.data) fetchData(true);
       }
       function sync(uid, authRetry) {
@@ -1219,7 +1227,7 @@
           }
           if (!(typeof uid === "string" && uid)) {
             showAnonymousShell();
-            if (auth.getPublicCapabilities) auth.getPublicCapabilities().catch(function () {});
+            loadGuestContent();
           }
         });
       }
@@ -2192,7 +2200,8 @@
         (member
           ? '<div class="card-actions"><button type="button" class="card-action" data-detail-id="' + esc(it.id) + '">看內文</button><button type="button" class="card-action" data-add-task="' + esc(it.id) + '">加入待辦</button>' + googleCalendarLink(it) +
             (unread ? '<button type="button" class="card-action mark-read" data-read-id="' + esc(it.id) + '">標記已讀</button>' : '') + '</div>'
-          : '<div class="card-actions"><a class="card-action" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">前往校網原文 ↗</a></div>') +
+          : '<div class="card-actions">' + (canReadContent() ? '<button type="button" class="card-action" data-detail-id="' + esc(it.id) + '">看內文</button>' : '') +
+            '<a class="card-action" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">前往校網原文 ↗</a></div>') +
         '</article>';
     }
 
