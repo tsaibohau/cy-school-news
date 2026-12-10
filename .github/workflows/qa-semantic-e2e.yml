@@ -3,7 +3,7 @@ name: 問校務語意搜尋端到端評估（手動／分支）
 # 比較「現在的關鍵字引擎」和「加上語意檢索」的最終答案：200 題裡，答案有引用到正確來源的比例（依 split／style／kind）。
 # 用的是網站實際載入的模型檔與向量檔格式（docs/models、docs/qa-semantic.js），在 Actions 的 Node 裡跑。
 # 只讀嘉中的公開內文；不讀學校網站，不改 repo，不用任何 secret。log 只印數字與固定標籤。
-# 沒有排程：手動觸發，或推到 claude/qa-semantic-search 分支改到評估程式時執行。
+# 沒有排程：只能手動觸發。
 on:
   workflow_dispatch:
     inputs:
@@ -17,15 +17,6 @@ on:
         required: false
         default: ""
         type: string
-  push:
-    branches: [claude/qa-semantic-search]
-    paths:
-      - "tools/qa-bench/e2e.js"
-      - "tools/qa-bench/node-embedder.js"
-      - "tools/qa-bench/build-vectors.js"
-      - "docs/assistant-qa.js"
-      - "docs/qa-semantic.js"
-      - ".github/workflows/qa-semantic-e2e.yml"
 
 permissions:
   contents: read
