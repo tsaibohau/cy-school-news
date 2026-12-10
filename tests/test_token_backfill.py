@@ -27,6 +27,29 @@ assert "cysh-4" in ids, "old label version is redone"
 assert ids[0] in ("cysh-1", "cygsh-1") and set(ids[:2]) == {"cysh-1", "cygsh-1"}, ids
 assert len(b.select_token_targets(items, 1)) == 1
 
+# 其他學校（schools=all）：同樣的挑選規則、輪流挑學校、每校上限。學校代碼都是編的。
+more = [{"id": f"aaa-{n}", "school": "aaa", "url": f"https://x/a{n}", "first_seen": f"2026-10-{n + 10:02d}"}
+        for n in range(5)] + [{"id": "bbb-1", "school": "bbb", "url": "https://x/b1", "first_seen": "2026-09-01"}]
+picked = [i["id"] for i in b.select_token_targets(items + more, 50, {"aaa", "bbb", "cysh"}, per_school=2)]
+assert picked.count("aaa-4") == 1 and "aaa-3" in picked and "aaa-2" not in picked, "newest 2 per school"
+assert "bbb-1" in picked and "cygsh-1" not in picked and "pksh-1" not in picked, picked
+assert sorted(picked) == sorted(["aaa-4", "aaa-3", "bbb-1", "cysh-1", "cysh-4"]), picked
+assert [i["id"] for i in b.select_token_targets(items, 10)] == ids, "default stays 嘉中、嘉女"
+assert b.token_schools("qa") == {"cysh", "cygsh"}
+everyone = b.token_schools("all")
+assert "cysh" in everyone and len(everyone) >= 2
+enabled_ids = {s["id"] for s in b.CONFIG["schools"] if s.get("enabled") is not False}
+assert everyone <= enabled_ids, "disabled sources are never read"
+import adapters as _adapters  # noqa: E402
+for school in b.CONFIG["schools"]:
+    if school.get("enabled") is not False and not _adapters.get_adapter(school).fetch_articles:
+        assert school["id"] not in everyone, "a school without readable article pages is left out"
+try:
+    b.token_schools("everything")
+    raise AssertionError("unknown scope must fail")
+except RuntimeError:
+    pass
+
 # 公開的 Actions 紀錄只能有數字：讀失敗時不印公告編號、標題或網址。
 import contextlib  # noqa: E402
 import io  # noqa: E402
@@ -69,4 +92,26 @@ finally:
 text = log.getvalue()
 assert "ConnectionError=2" in text, text
 assert "secret" not in text and "編的標題" not in text and "https://" not in text, text
+assert "TOKEN_SCOPE=qa SCHOOLS=2 PER_SCHOOL_CAP=none" in text, text
+
+# schools=all：log 只有數字，沒有學校代碼；沒給每校上限時用 40。
+os.environ.update({"TOKEN_SCHOOLS": "all", "TOKEN_PER_SCHOOL_CAP": "0"})
+b.DATA_PATH, b.ARCHIVE_PATH = tmp / "a.json", tmp / "b.json"
+b.load_fetch_state = lambda: {}
+b.build_school_shards = lambda *a, **k: None
+b.record_detail_fetch_failure = lambda item, **k: None
+b.requests.Session, b.time.sleep = FailingSession, (lambda s: None)
+log = io.StringIO()
+try:
+    with contextlib.redirect_stdout(log), contextlib.redirect_stderr(log):
+        assert b.main() == 0
+finally:
+    for name, value in saved.items():
+        setattr(b, name, value)
+    b.requests.Session, b.time.sleep = saved_session, saved_sleep
+    for key in ("TOKEN_SCHOOLS", "TOKEN_PER_SCHOOL_CAP", "BACKFILL_MODE", "DETAIL_BACKFILL_CAP", "ATTACHMENT_PDF_CAP"):
+        os.environ.pop(key, None)
+text = log.getvalue()
+assert "TOKEN_SCOPE=all" in text and "PER_SCHOOL_CAP=40" in text, text
+assert "secret" not in text and "https://" not in text and "cygsh" not in text, text
 print("token backfill tests passed")
