@@ -400,6 +400,8 @@
   var TITLE_RESULT = /名單|結果|得獎|獲獎|榮獲|錄取|榜單|決審|賀[!！：:]|狂賀|恭喜/;
   var TITLE_INFO = /活動資訊|報名資訊|相關資訊|簡章|表件|實施計畫|時間表|時程/;
   var ASKS_RESULT = /結果|名單|得獎|獲獎|錄取|榜單|誰|名次|成績/;
+  /* A notice that is itself a list of students (得獎名單、錄取名單、榜單). */
+  var ROSTER_TITLE = /名單|榜單|錄取|得獎|獲獎/;
   function anchorCoverage(row, anchorTokens) {
     var pieces = unique([].concat.apply([], anchorTokens.filter(function (t) { return t.length >= 4; }).map(grams)));
     if (!pieces.length) return 0;
@@ -1177,11 +1179,14 @@
       school_name:item.school_name||"", url:item.url||"", date:item.date||item.first_seen||"",
       category:item.category||"", validity:row.validity||validityFor({item:item,detail:row.detail||null},options) };
   }
-  function personalDataAnswer(query, ranked, options) {
+  function personalDataAnswer(query, ranked, options, rosterOnly) {
     ranked.forEach(function(row){row.validity=validityFor(row,options);});
     var top = ranked[0] && ranked[0].item, topDay = top ? shortDay(String(top.date || top.first_seen || "").slice(0, 10)) : "";
+    var where = top && top.title ? "「" + clean(top.title).slice(0, 40) + "」" : "";
     return { status:"answered", query:query, privacy_limited:true,
-      summary:"這個問題可能涉及可識別的學生或個人資料；本站不整理、不轉述名單或個人紀錄。" + (top && top.title ? "相關公告是" + (topDay ? " " + topDay + " 的" : "") + "「" + clean(top.title).slice(0, 40) + "」，請點開官方公告自己查看。" : ""),
+      summary: rosterOnly && where
+        ? "找到的是" + (topDay ? " " + topDay + " 的" : "") + where + "，這是一份名單；本站不轉述名單上的學生資料，請點開官方公告自己查看。"
+        : "這個問題可能涉及可識別的學生或個人資料；本站不整理、不轉述名單或個人紀錄。" + (where ? "相關公告是" + (topDay ? " " + topDay + " 的" : "") + where + "，請點開官方公告自己查看。" : ""),
       answer_lines:["請直接開啟下方官方公告核對；若資料有誤、已逾保存目的或需要更正，請聯絡原發布學校。"],
       limitation:"為降低個資再次散布風險，問校務只提供必要的官方入口，不顯示姓名、學號、健康、獎懲或其他個人紀錄。",
       confidence:"high",plan:questionPlan(query),evidence:[],sources:ranked.slice(0,4).map(function(row){return safeSource(row,options);}),validity_warnings:[] };
@@ -3899,7 +3904,7 @@
   }
   /* 「你查的是得獎名單」「不是這個」「找錯了」: the user says the last answer missed. Re-ask the
      previous question without what was shown, and without result lists unless it asked for them. */
-  var CORRECTION = /^(?:你|妳)?(?:查|找|給|回|答)(?:的|得|了)?(?:是|都是)|不是(?:這個|這則|我要的|這樣|問這個)|答非所問|找錯|查錯|搞錯|弄錯|錯了|不對|牛頭不對馬嘴|沒回答到|我是問|我問的是/;
+  var CORRECTION = /^(?:你|妳)?(?:查|找|給|回|答)(?:的|得|了)?(?:是|都是)|^(?:可是|但是?|那)?(?:我)?(?:不是要|要的不是|沒有要|不要(?:這個|這則|名單|結果|得獎))|不是(?:這個|這則|我要的|這樣|問這個)|答非所問|找錯|查錯|搞錯|弄錯|錯了|不對|牛頭不對馬嘴|沒回答到|我是問|我問的是/;
   function correction(question, previous) {
     var q = clean(question);
     if (!previous || !previous.query || !CORRECTION.test(q)) return null;
@@ -5104,6 +5109,12 @@
     /* 「得獎名單什麼時候公布」 is a schedule question, but a notice that is itself the list is only pointed to. */
     if (PERSONAL_DATA_QUERY.test(query) && ranked[0] && TITLE_RESULT.test(clean(ranked[0].item.title || "")) ) return personalDataAnswer(query, ranked, options);
     if (PERSONAL_DATA_QUERY.test(query)) ranked = ranked.filter(function (row) { return !TITLE_RESULT.test(clean(row.item.title || "")); });
+    /* 只說主題（「音樂比賽」）、沒有問結果也沒有問時間地點方法：用報名、簡章、時程回答，得獎名單不引用；只剩名單時只給入口，不把名單內文（學生姓名）貼出來。 */
+    if (!ASKS_RESULT.test(query) && ranked.length && !plan.intents.length && !plan.answer_slot) {
+      var isResult = function (row) { return TITLE_RESULT.test(clean(row.item.title || "")); };
+      if (ranked.some(function (row) { return !isResult(row); })) ranked = ranked.filter(function (row) { return !isResult(row); });
+      else if (ROSTER_TITLE.test(clean(ranked[0].item.title || ""))) return personalDataAnswer(query, ranked, options, true);
+    }
     if (!ranked.length) return { status: "insufficient", query: query, summary: insufficientSummary([], options && options.asOf, query, options && options.scopeLabel), evidence: [], sources: [], related: [] };
     ranked.forEach(function (row) { row.validity = validityFor(row, options); });
     var currentSensitive = Validity && Validity.requiresCurrentStatus(query);
