@@ -640,7 +640,70 @@
     if (options && options.tokenSubject) asked.topics = Tokens.tokenizeQuestion(options.tokenSubject).topics;
     return asked;
   }
+  /* 語意檢索（qa-semantic.js）：options.semantic = semanticPlan(ids) 時，embedding 找到的文件也進候選，
+     再與關鍵字排名合併（見 fuseSemantic）。沒有 options.semantic 時，行為和以前完全相同。 */
+  var SEMANTIC_DEFAULT = { first: 0, weight: 1, k: 60, limit: 20, pointer: 0 };
+  /* ids: 文件編號（相似度高到低）；scores：對應的相似度（可省略）。tuning.pointer＝指標答案要求的最低相似度（0＝不用指標答案）。 */
+  function semanticPlan(ids, tuning, scores) {
+    var t = Object.assign({}, SEMANTIC_DEFAULT, tuning || {}), rankOf = {}, list = [], scoreOf = {};
+    (Array.isArray(ids) ? ids : []).forEach(function (id, i) {
+      id = String(id || "");
+      if (id && !Object.prototype.hasOwnProperty.call(rankOf, id) && list.length < t.limit) { rankOf[id] = list.length; list.push(id); if (scores && Number.isFinite(scores[i])) scoreOf[id] = scores[i]; }
+    });
+    return { ids: list, rank: rankOf, scores: scoreOf, first: t.first, weight: t.weight, k: t.k, pointer: t.pointer };
+  }
+  /* 關鍵字引擎答不出來、但語意檢索有把握時：不編內容，指向最接近的官方資料（標題與它自己的摘要），請使用者點開確認。 */
+  function semanticPointer(query, items, details, options, result) {
+    var plan = options && options.semantic;
+    if (!plan || !plan.pointer || !result || result.status === "answered" || result.mode === "chat" || result.crisis) return result;
+    var byId = {};
+    (items || []).forEach(function (item) { if (item && item.id) byId[String(item.id)] = item; });
+    var picked = plan.ids.map(function (id) { return byId[id]; }).filter(Boolean).slice(0, 3);
+    if (!picked.length) return result;
+    var top = picked[0];
+    if (!(plan.scores[String(top.id)] >= plan.pointer)) return result;
+    var title = clean(top.title || "官方資料").split("›").pop().trim(), note = clean(top.summary || top.snippet || "");
+    if (note.length > 90) note = note.slice(0, 89) + "…";
+    function source(item) {
+      var url = /^https:///.test(String(item.url || "")) ? item.url : "";
+      return { id: item.id, kind: url && (item.kind === "school_info" || item.kind === "school_handbook") ? "service" : "", title: clean(item.title || "官方資料"), url: url, school_id: item.school_id || item.school || "", school_name: item.school_name || "",
+        date: String(item.date || item.first_seen || "").slice(0, 10), note: "依語意比對找到" };
+    }
+    var out = Object.assign({}, result, { status: "answered", mode: "semantic_pointer", query: query, evidence: [], key_points: [], also: [],
+      summary: "依問題的意思，最接近的官方資料是「" + title + "」" + (note ? "：" + note : "") + "。這是比對語意找到的，細節請點開原文確認。",
+      sources: [source(top)], related: picked.slice(1).map(function (item) { var s = source(item); return { id: s.id, title: s.title, date: s.date, school_name: s.school_name, url: s.url, note: "" }; }),
+      limitation: "這份資料是依語意相近找到的，不一定直接回答你的問題；內容以官方原文為準。", plan: questionPlan(query) });
+    try { out.reply = conversational(out); } catch (_) { /* the summary stands on its own */ }
+    return out;
+  }
+  /* Keyword rows and semantic rows are merged by weighted reciprocal rank; the semantic top `first` documents go first. */
+  function fuseSemantic(lexRows, semRows, plan) {
+    var k = plan.k, w = plan.weight, entries = {}, order = [];
+    function entry(row) { var id = String(row.item.id); if (!entries[id]) { entries[id] = { row: row }; order.push(id); } return entries[id]; }
+    lexRows.forEach(function (row, i) { entry(row).lex = i; });
+    semRows.forEach(function (row) { entry(row).sem = row.sem; });
+    order.forEach(function (id) {
+      var e = entries[id];
+      e.fused = (e.lex !== undefined ? 1 / (k + e.lex + 1) : 0) + (e.sem !== undefined ? w / (k + e.sem + 1) : 0);
+      if (e.sem !== undefined && e.sem < plan.first) e.fused += 10;
+    });
+    var topLex = lexRows.length ? lexRows[0].score : 0;
+    return order.map(function (id) { return entries[id]; }).sort(function (a, b) {
+      return b.fused - a.fused || (b.row.score - a.row.score);
+    }).map(function (e) {
+      /* A document found by meaning alone has a low keyword score; later steps compare scores, so it is lifted to the lead's level. */
+      if (!e.row.lexOk && topLex && e.row.score < topLex) e.row.score = topLex;
+      return e.row;
+    });
+  }
   function rank(query, items, details, options) {
+    var plan = options && options.semantic && options.semantic.rank ? options.semantic : null;
+    if (!plan) return rankKeyword(query, items, details, options, null);
+    var ctx = { sem: plan, semRows: [] };
+    var lexRows = rankKeyword(query, items, details, options, ctx);
+    return fuseSemantic(lexRows, ctx.semRows, plan);
+  }
+  function rankKeyword(query, items, details, options, ctx) {
     query = normalizeVariants(stripSchoolNames(clean(query)));
     var asOf = options && /^\d{4}-\d{2}-\d{2}$/.test(String(options.asOf || "")) ? options.asOf : new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Taipei" });
     var queryTokens = tokens(query), anchorTokens = anchors(query), literalTokens=literalAnchors(query), wanted = intent(query), detailMap = details || {}, slot = answerSlot(query);
@@ -657,9 +720,11 @@
     metadataRows.forEach(function (row) { metadataById[row.item.id] = row; });
     var askedTokens = askedTokensFor(query, options);
     var gate = topicGate(query, corpusStats);
-    var ranked = sourceItems.map(function (item) {
+    var semMap = ctx && ctx.sem ? ctx.sem.rank : null;
+    var rankedAll = sourceItems.map(function (item) {
       /* The school took this notice down: it can no longer be an answer. */
       if (detailMap[item.id] && detailMap[item.id].parse_status === "removed") return null;
+      var semRank = semMap && Object.prototype.hasOwnProperty.call(semMap, item.id) ? semMap[item.id] : undefined, lex = true;
       var metadataRow = metadataById[item.id];
       var metadataScore = metadataRow ? metadataRow.score : SearchQuery.announcementScore(item, query);
       /* Token labels: one segment with the asked topic and the asked kind beats a title that
@@ -672,7 +737,7 @@
       var reviewedScore=scoreText(reviewedText,queryTokens,8);
       /* The title carries what was asked even though the search terms (which drop words like 能) found nothing. */
       var coverNow = gate ? gate.cover(item.title || "") : 0;
-      if(!metadataScore&&!reviewedScore){if(coverNow>=0.6)metadataScore=20;else return null;}
+      if(!metadataScore&&!reviewedScore){if(coverNow>=0.6)metadataScore=20;else if(semRank===undefined)return null;else{metadataScore=20;lex=false;}}
       var titleScore = scoreText(item.title || "", queryTokens, 9);
       var overviewScore = scoreText(overview(item), queryTokens, 3);
       var body = detailText(detailMap[item.id]);
@@ -689,7 +754,7 @@
          and one whose title carries it beats one that only mentions it. */
       var gateBonus = 0;
       if (gate) {
-        if (!gate.test(PROGRAM_ASK.test(query) ? clean(item.title || "") : clean(item.title || "") + " " + combined + " " + keywordText + " " + reviewedText)) return null;
+        if (!gate.test(PROGRAM_ASK.test(query) ? clean(item.title || "") : clean(item.title || "") + " " + combined + " " + keywordText + " " + reviewedText)) { if (semRank === undefined) return null; lex = false; }
         var titleCover = gate.cover(item.title || "");
         gateBonus = titleCover >= 0.6 ? 350 + Math.round(titleCover * 200) : titleCover > 0 ? 60 : 0;
         /* Among notices that cover the specific words alike, the one whose title is the kind asked (比賽 = 競賽) comes first. */
@@ -718,8 +783,11 @@
       if (wanted.indexOf("date") !== -1 && titleTime(titleText)) intentBonus += 120;
       /* 學測什麼時候 asks about the real exam, not a cram school's mock exam. */
       if (/學測|統測|分科測驗|會考/.test(query) && !/模擬|模考|擬真/.test(query) && /模擬考|模考|擬真/.test(titleText)) intentBonus -= 300;
-      return { item:item,detail:detailMap[item.id]||null,text:combined,token:tokenHit,score:tokenScore+metadataScore+reviewedScore+reviewedBonus+titleScore+overviewScore+Math.min(bodyScore,80)+intentBonus+slotBonus+gateBonus+timeliness(item,query,asOf)-exclusivePenalty(query,item.title||""),anchorScore:anchorScore,gateCover:coverNow,reviewedMatch:reviewedScore>0,reviewedCoverage:reviewedCoverage,reviewedAnchorHits:reviewedAnchorHits,reviewedLongest:reviewedLongest,search_validity:metadataRow&&metadataRow.validity };
-    }).filter(function (row) { return row && row.score >= 8 && (!anchorTokens.length || row.anchorScore > 0 || row.gateCover >= 0.6 || row.reviewedMatch || anchorCoverage(row, anchorTokens) >= 0.6); }).sort(function (a, b) {
+      return { item:item,detail:detailMap[item.id]||null,text:combined,token:tokenHit,score:tokenScore+metadataScore+reviewedScore+reviewedBonus+titleScore+overviewScore+Math.min(bodyScore,80)+intentBonus+slotBonus+gateBonus+timeliness(item,query,asOf)-exclusivePenalty(query,item.title||""),anchorScore:anchorScore,gateCover:coverNow,reviewedMatch:reviewedScore>0,reviewedCoverage:reviewedCoverage,reviewedAnchorHits:reviewedAnchorHits,reviewedLongest:reviewedLongest,search_validity:metadataRow&&metadataRow.validity,lex:lex,sem:semRank };
+    }).filter(Boolean);
+    rankedAll.forEach(function (row) { row.lexOk = row.lex && row.score >= 8 && (!anchorTokens.length || row.anchorScore > 0 || row.gateCover >= 0.6 || row.reviewedMatch || anchorCoverage(row, anchorTokens) >= 0.6); });
+    if (ctx) ctx.semRows = rankedAll.filter(function (row) { return row.sem !== undefined; });
+    var ranked = rankedAll.filter(function (row) { return row.lexOk; }).sort(function (a, b) {
       return b.score - a.score || String(b.item.date || b.item.first_seen || "").localeCompare(String(a.item.date || a.item.first_seen || ""));
     });
     if (!ranked.length) return ranked;
@@ -2735,7 +2803,7 @@
     var urgent = crisis(query);
     if (urgent === "self_harm" || urgent === "self_harm_other") return crisisAnswer(urgent, query, null);
     if (urgent) return crisisAnswer(urgent, query, answerUnguarded(query, items, details, options));
-    return answerUnguarded(query, items, details, options);
+    return semanticPointer(query, items, details, options, answerUnguarded(query, items, details, options));
   }
   function answerUnguarded(query, items, details, options) {
     options = options || {};
@@ -5185,7 +5253,7 @@
       as_of: asOfDay, answer_lines: lines, limitation: titleOnly ? "公告內文沒有直接回答這題，細節在公告附件或原文連結，請點開公告查看。" : evidenceLimitation(evidence, sources, plan, validityWarnings), confidence: validityWarnings.length ? "medium" : (lines.length >= 2 ? "high" : "medium"),
       plan: plan, evidence: evidence, sources: sources, validity_warnings: unique(validityWarnings) };
   }
-  return { crisis: crisis, crisisAnswer: crisisAnswer, topicScore: topicScore, topicGate: topicGate, pieceStats: pieceStats, tokens: tokens, anchors: anchors, literalAnchors:literalAnchors, intent: intent, answerSlot:answerSlot, subjectTerms:subjectTerms, questionPlan: questionPlan, detailText: detailText, detailSegments:detailSegments, rank: rank, readList: readList, asksPenalty: asksPenalty, penaltyDocs: penaltyDocs,
+  return { crisis: crisis, crisisAnswer: crisisAnswer, topicScore: topicScore, topicGate: topicGate, pieceStats: pieceStats, tokens: tokens, anchors: anchors, literalAnchors:literalAnchors, intent: intent, answerSlot:answerSlot, subjectTerms:subjectTerms, questionPlan: questionPlan, detailText: detailText, detailSegments:detailSegments, rank: rank, semanticPlan: semanticPlan, readList: readList, asksPenalty: asksPenalty, penaltyDocs: penaltyDocs,
     smoothEvidence: smoothEvidence, quoteUnits: quoteUnits, answerLines: answerLines, evidenceLimitation: evidenceLimitation, composeSummary: composeSummary,
     isPersonalDataQuery:personalDataQuery, ruleClauses: ruleClauses, ruleAnswer: ruleAnswer, serviceLinks: serviceLinks, documentLinks: documentLinks, timetableAnswer: timetableAnswer, conversational: conversational, tidyClause: tidyClause, resolveFollowUp: resolveFollowUp, correction: correction, comparePlan: comparePlan, compareResults: compareResults, turnSummary: turnSummary, referenceFollowUp: referenceFollowUp, smallTalk: smallTalk, wantsLink: wantsLink, answerLinks: answerLinks, scoreClause: scoreClause, ruleTerms: ruleTerms, withHeadings: withHeadings, keyPoints: keyPoints, browsePlan: browsePlan, datePlan: datePlan, dateTarget: dateTarget, titleDates: titleDates, titleDeadline: titleDeadline,answer: answer };
 });

@@ -1,0 +1,2408 @@
+{
+ "version": 1,
+ "created": "2026-12-11",
+ "school": "cysh",
+ "questions": [
+  {
+   "id": "q001",
+   "q": "書怎麼還",
+   "gold": [
+    "cysh-handbook-115-40"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "借書規定第五點還書：開館時間皆可還"
+  },
+  {
+   "id": "q002",
+   "q": "圖書館一次可以借幾本",
+   "gold": [
+    "cysh-handbook-115-40"
+   ],
+   "kind": "handbook",
+   "style": "lexical",
+   "split": "dev",
+   "note": "借書規定第七點借閱冊數五冊"
+  },
+  {
+   "id": "q003",
+   "q": "書借兩週不夠可以延嗎",
+   "gold": [
+    "cysh-handbook-115-40"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "借書規定第八點可續借一次"
+  },
+  {
+   "id": "q004",
+   "q": "考試前一週能借書嗎",
+   "gold": [
+    "cysh-handbook-115-40"
+   ],
+   "kind": "handbook",
+   "style": "lexical",
+   "split": "test",
+   "note": "借書規定第三點考前一週暫停借書"
+  },
+  {
+   "id": "q005",
+   "q": "書弄丟要賠嗎",
+   "gold": [
+    "cysh-handbook-115-40",
+    "cysh-handbook-115-41"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "借書規定第十點、閱覽規定第五點損壞賠償"
+  },
+  {
+   "id": "q006",
+   "q": "圖書館開放時間",
+   "gold": [
+    "cysh-handbook-115-41"
+   ],
+   "kind": "handbook",
+   "style": "lexical",
+   "split": "dev",
+   "note": "閱覽規定第九點週一至五8:00-17:30"
+  },
+  {
+   "id": "q007",
+   "q": "圖書館可以喝飲料嗎",
+   "gold": [
+    "cysh-handbook-115-41"
+   ],
+   "kind": "handbook",
+   "style": "lexical",
+   "split": "test",
+   "note": "閱覽規定第六點入館不得攜帶飲料"
+  },
+  {
+   "id": "q008",
+   "q": "段考那天圖書館有開嗎",
+   "gold": [
+    "cysh-handbook-115-41"
+   ],
+   "kind": "handbook",
+   "style": "lexical",
+   "split": "dev",
+   "note": "閱覽規定第九點段考等全校活動不開放"
+  },
+  {
+   "id": "q009",
+   "q": "晚上留校讀書可以到幾點",
+   "gold": [
+    "cysh-handbook-115-42",
+    "cysh-handbook-115-29",
+    "cysh-info-1293"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "自修室開放至晚上十時；陽明學苑晚自習至10時"
+  },
+  {
+   "id": "q010",
+   "q": "自修室座位要先預約嗎",
+   "gold": [
+    "cysh-handbook-115-42",
+    "cysh-136544"
+   ],
+   "kind": "handbook",
+   "style": "lexical",
+   "split": "test",
+   "note": "自修室管理規定第四點須預約報到；預約系統公告"
+  },
+  {
+   "id": "q011",
+   "q": "放假日可以來學校K書嗎",
+   "gold": [
+    "cysh-handbook-115-42"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "自修室國定例假日8時至22時開放"
+  },
+  {
+   "id": "q012",
+   "q": "已經畢業了還能回來讀書嗎",
+   "gold": [
+    "cysh-handbook-115-42"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "自修室使用對象含應屆參加分科測驗畢業生"
+  },
+  {
+   "id": "q013",
+   "q": "沒住宿也能去宿舍那邊晚自習嗎",
+   "gold": [
+    "cysh-handbook-115-29",
+    "cysh-info-1293"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "非住宿生申請陽明學苑自修室管理規則"
+  },
+  {
+   "id": "q014",
+   "q": "下雨天晚上自習室有開嗎",
+   "gold": [
+    "cysh-handbook-115-29",
+    "cysh-info-1293"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "陽明學苑自修室下雨天暫停開放"
+  },
+  {
+   "id": "q015",
+   "q": "請假幾天要校長核准",
+   "gold": [
+    "cysh-handbook-115-12",
+    "cysh-handbook-115-45",
+    "cysh-135888"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "請假要點第四點、進修部第十條准假權限"
+  },
+  {
+   "id": "q016",
+   "q": "早上生病沒辦法去學校要先打給誰",
+   "gold": [
+    "cysh-handbook-115-12",
+    "cysh-handbook-115-45",
+    "cysh-135888"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "請假要點第五點8:50前家長電話聯繫導師"
+  },
+  {
+   "id": "q017",
+   "q": "喪假可以請幾天",
+   "gold": [
+    "cysh-handbook-115-12",
+    "cysh-handbook-115-45",
+    "cysh-135888"
+   ],
+   "kind": "handbook",
+   "style": "lexical",
+   "split": "dev",
+   "note": "請假要點第十點喪假7日或5日"
+  },
+  {
+   "id": "q018",
+   "q": "身心調適假一學期可以請幾天",
+   "gold": [
+    "cysh-handbook-115-12",
+    "cysh-handbook-115-45",
+    "cysh-135888"
+   ],
+   "kind": "handbook",
+   "style": "lexical",
+   "split": "test",
+   "note": "請假要點第十一點一學期3日為限"
+  },
+  {
+   "id": "q019",
+   "q": "心情很差不想上學可以請假嗎",
+   "gold": [
+    "cysh-handbook-115-12",
+    "cysh-handbook-115-45",
+    "cysh-135888"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "身心調適假規定"
+  },
+  {
+   "id": "q020",
+   "q": "病假超過幾天要附診斷證明",
+   "gold": [
+    "cysh-handbook-115-12",
+    "cysh-handbook-115-45",
+    "cysh-135888"
+   ],
+   "kind": "handbook",
+   "style": "lexical",
+   "split": "dev",
+   "note": "請假要點第八點病假證明文件"
+  },
+  {
+   "id": "q021",
+   "q": "颱風天到不了學校算缺課嗎",
+   "gold": [
+    "cysh-handbook-115-12"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "請假要點第十二點災防假"
+  },
+  {
+   "id": "q022",
+   "q": "請假要去哪裡請",
+   "gold": [
+    "cysh-handbook-115-12"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "請假要點第三點使用學生線上請假系統"
+  },
+  {
+   "id": "q023",
+   "q": "幾點前要進教室",
+   "gold": [
+    "cysh-handbook-115-17"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "作息時間規定第六點第一節上課前抵達"
+  },
+  {
+   "id": "q024",
+   "q": "午休時間幾點到幾點",
+   "gold": [
+    "cysh-handbook-115-17",
+    "cysh-handbook-115-19"
+   ],
+   "kind": "handbook",
+   "style": "lexical",
+   "split": "test",
+   "note": "作息表12:35-13:10；午休實施要點"
+  },
+  {
+   "id": "q025",
+   "q": "老師進教室後多久沒到算曠課",
+   "gold": [
+    "cysh-handbook-115-17"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "作息規定第五點上課後10分鐘起算曠課"
+  },
+  {
+   "id": "q026",
+   "q": "放學後那節課一定要留嗎",
+   "gold": [
+    "cysh-handbook-115-17"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "作息表註：無參加輔導課即可放學"
+  },
+  {
+   "id": "q027",
+   "q": "中午睡覺時間可以去借書嗎",
+   "gold": [
+    "cysh-handbook-115-19",
+    "cysh-handbook-115-40"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "午休要點第六項；借書規定午休時間可借書"
+  },
+  {
+   "id": "q028",
+   "q": "午休想外出要怎麼請假",
+   "gold": [
+    "cysh-handbook-115-19"
+   ],
+   "kind": "handbook",
+   "style": "lexical",
+   "split": "dev",
+   "note": "午休要點第三項臨時外出請假證明"
+  },
+  {
+   "id": "q029",
+   "q": "可以穿拖鞋到學校嗎",
+   "gold": [
+    "cysh-handbook-115-13"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "服儀規定肆：不得穿拖鞋進出校園"
+  },
+  {
+   "id": "q030",
+   "q": "制服跟體育服可以混著穿嗎",
+   "gold": [
+    "cysh-handbook-115-13"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "服儀規定參：制服與運動服混搭"
+  },
+  {
+   "id": "q031",
+   "q": "冬天外面可以加自己的外套嗎",
+   "gold": [
+    "cysh-handbook-115-13"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "服儀規定伍：上下學可彈性外加保暖外套"
+  },
+  {
+   "id": "q032",
+   "q": "禮拜六回學校要穿什麼",
+   "gold": [
+    "cysh-handbook-115-13"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "服儀規定捌：假日返校穿著或出示學生證"
+  },
+  {
+   "id": "q033",
+   "q": "上課睡覺會怎樣",
+   "gold": [
+    "cysh-handbook-115-20"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "校園秩序管理細則：上課打瞌睡屬妨害教學秩序"
+  },
+  {
+   "id": "q034",
+   "q": "翻牆出去被抓到會怎樣",
+   "gold": [
+    "cysh-handbook-115-14",
+    "cysh-handbook-115-20"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "獎懲規定十五、十六點越牆；秩序細則"
+  },
+  {
+   "id": "q035",
+   "q": "撿到錢交出去有獎勵嗎",
+   "gold": [
+    "cysh-handbook-115-14"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "獎懲規定十二點拾物不昧記小功"
+  },
+  {
+   "id": "q036",
+   "q": "記滿三支大過還能畢業嗎",
+   "gold": [
+    "cysh-handbook-115-14",
+    "cysh-handbook-115-01",
+    "cysh-handbook-115-02",
+    "cysh-handbook-115-43"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "獎懲相抵未滿三大過准予畢業"
+  },
+  {
+   "id": "q037",
+   "q": "考試忘記帶學生證會被記嗎",
+   "gold": [
+    "cysh-handbook-115-09",
+    "cysh-handbook-115-14",
+    "cysh-handbook-115-47",
+    "cysh-handbook-115-16"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "考試要點、獎懲規定：未帶學生證記警告"
+  },
+  {
+   "id": "q038",
+   "q": "被記警告可以銷過嗎",
+   "gold": [
+    "cysh-handbook-115-15",
+    "cysh-handbook-115-14",
+    "cysh-handbook-115-46"
+   ],
+   "kind": "handbook",
+   "style": "lexical",
+   "split": "test",
+   "note": "改過銷過實施要點"
+  },
+  {
+   "id": "q039",
+   "q": "小過要做幾小時勞動服務才能消掉",
+   "gold": [
+    "cysh-handbook-115-15"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "銷過要點(九)小過一次服務6小時"
+  },
+  {
+   "id": "q040",
+   "q": "考試作弊被記的過能消嗎",
+   "gold": [
+    "cysh-handbook-115-15",
+    "cysh-handbook-115-09",
+    "cysh-handbook-115-47"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "銷過要點四：考試舞弊不得申請銷過"
+  },
+  {
+   "id": "q041",
+   "q": "週末輔導是禮拜六幾點",
+   "gold": [
+    "cysh-handbook-115-16"
+   ],
+   "kind": "handbook",
+   "style": "lexical",
+   "split": "dev",
+   "note": "週末生活輔導實施要點：週六上午9時"
+  },
+  {
+   "id": "q042",
+   "q": "騎腳踏車載人會被處罰嗎",
+   "gold": [
+    "cysh-handbook-115-16"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "週輔要點：交通工具雙載"
+  },
+  {
+   "id": "q043",
+   "q": "上課偷吃東西會怎樣",
+   "gold": [
+    "cysh-handbook-115-16"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "週輔要點：未經同意上課飲食"
+  },
+  {
+   "id": "q044",
+   "q": "段考遲到幾分鐘就不能進去考",
+   "gold": [
+    "cysh-handbook-115-09",
+    "cysh-handbook-115-47"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "考試要點第五點遲到15/10分鐘；進修部5分鐘"
+  },
+  {
+   "id": "q045",
+   "q": "考試可以戴智慧手錶嗎",
+   "gold": [
+    "cysh-handbook-115-09"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "考試要點第七點穿戴式裝置不准攜入"
+  },
+  {
+   "id": "q046",
+   "q": "段考作弊會被記什麼",
+   "gold": [
+    "cysh-handbook-115-09",
+    "cysh-handbook-115-47"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "考試要點第十、十一點記大過、零分"
+  },
+  {
+   "id": "q047",
+   "q": "段考請病假可以補考嗎",
+   "gold": [
+    "cysh-handbook-115-10",
+    "cysh-handbook-115-01",
+    "cysh-handbook-115-02",
+    "cysh-handbook-115-43",
+    "cysh-handbook-115-44",
+    "cysh-handbook-115-45",
+    "cysh-135888"
+   ],
+   "kind": "handbook",
+   "style": "lexical",
+   "split": "test",
+   "note": "補考辦法第三點；評量辦法第六條"
+  },
+  {
+   "id": "q048",
+   "q": "生病沒考到後來再考分數會打折嗎",
+   "gold": [
+    "cysh-handbook-115-10",
+    "cysh-handbook-115-44"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "補考辦法第七點病假超過60分部分乘0.5"
+  },
+  {
+   "id": "q049",
+   "q": "段考沒請假直接沒去會怎樣",
+   "gold": [
+    "cysh-handbook-115-02",
+    "cysh-handbook-115-10",
+    "cysh-handbook-115-44"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "評量補充規定：未經准假缺考零分"
+  },
+  {
+   "id": "q050",
+   "q": "平常考試佔學期成績多少",
+   "gold": [
+    "cysh-handbook-115-02",
+    "cysh-handbook-115-44"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "評量補充規定日常考查佔30%"
+  },
+  {
+   "id": "q051",
+   "q": "老師把我分數打錯怎麼辦",
+   "gold": [
+    "cysh-handbook-115-02"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "評量補充規定第五、六點成績更正申請"
+  },
+  {
+   "id": "q052",
+   "q": "低收入戶學費能少繳嗎",
+   "gold": [
+    "cysh-handbook-115-07",
+    "cysh-132397",
+    "cysh-135900",
+    "cysh-135901",
+    "cysh-2294"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "學雜費減免注意事項；特殊身分減免公告"
+  },
+  {
+   "id": "q053",
+   "q": "班上前三名有學費優待嗎",
+   "gold": [
+    "cysh-handbook-115-07"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "學雜費減免：各班學期成績前三名"
+  },
+  {
+   "id": "q054",
+   "q": "校內清寒獎助學金怎麼申請",
+   "gold": [
+    "cysh-handbook-115-08",
+    "cysh-132790",
+    "cysh-134362",
+    "cysh-134567"
+   ],
+   "kind": "handbook",
+   "style": "lexical",
+   "split": "dev",
+   "note": "獎助學金申請注意事項；各學期清寒獎助學金公告"
+  },
+  {
+   "id": "q055",
+   "q": "很多天沒去學校會被休學嗎",
+   "gold": [
+    "cysh-handbook-115-18",
+    "cysh-handbook-115-44"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "連續未到校超過七日視為休學"
+  },
+  {
+   "id": "q056",
+   "q": "可以在學校養貓嗎",
+   "gold": [
+    "cysh-handbook-115-20"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "校園秩序細則：未經同意蓄養寵物"
+  },
+  {
+   "id": "q057",
+   "q": "上課可以滑手機嗎",
+   "gold": [
+    "cysh-handbook-115-21",
+    "cysh-info-1287"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "校園行動載具使用規定四(三)"
+  },
+  {
+   "id": "q058",
+   "q": "手機可以在教室插電充電嗎",
+   "gold": [
+    "cysh-handbook-115-21",
+    "cysh-info-1287",
+    "cysh-handbook-115-20"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "行動載具規定禁止以學校設備充電；秩序細則"
+  },
+  {
+   "id": "q059",
+   "q": "被霸凌要找誰",
+   "gold": [
+    "cysh-handbook-115-25",
+    "cysh-info-4861",
+    "cysh-info-5101"
+   ],
+   "kind": "handbook",
+   "style": "lexical",
+   "split": "test",
+   "note": "校園霸凌防制規定；反霸凌電話信箱"
+  },
+  {
+   "id": "q060",
+   "q": "覺得處分不公平可以申訴嗎",
+   "gold": [
+    "cysh-handbook-115-39",
+    "cysh-info-1760",
+    "cysh-handbook-115-14"
+   ],
+   "kind": "handbook",
+   "style": "lexical",
+   "split": "dev",
+   "note": "學生申訴實施要點；獎懲規定二十點"
+  },
+  {
+   "id": "q061",
+   "q": "校內比賽拿第一可以記什麼",
+   "gold": [
+    "cysh-handbook-115-30"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "學生獎勵標準表校內比賽第一名"
+  },
+  {
+   "id": "q062",
+   "q": "三年都沒請過假有獎嗎",
+   "gold": [
+    "cysh-handbook-115-36",
+    "cysh-info-4681",
+    "cysh-handbook-115-45",
+    "cysh-135888"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "全勤獎資格；進修部全勤規定"
+  },
+  {
+   "id": "q063",
+   "q": "體育獎章怎麼申請",
+   "gold": [
+    "cysh-handbook-115-37"
+   ],
+   "kind": "handbook",
+   "style": "lexical",
+   "split": "test",
+   "note": "體育獎章頒發要點第三條"
+  },
+  {
+   "id": "q064",
+   "q": "班級模範生怎麼選",
+   "gold": [
+    "cysh-handbook-115-34",
+    "cysh-info-4679"
+   ],
+   "kind": "handbook",
+   "style": "lexical",
+   "split": "dev",
+   "note": "班級模範生選拔要點"
+  },
+  {
+   "id": "q065",
+   "q": "被記過還可以當班長嗎",
+   "gold": [
+    "cysh-handbook-115-31"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "班級幹部組織要點第3條前學期無小過"
+  },
+  {
+   "id": "q066",
+   "q": "想創一個新社團要怎麼辦",
+   "gold": [
+    "cysh-handbook-115-38",
+    "cysh-info-405"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "社團活動補充規定參：十五人以上發起"
+  },
+  {
+   "id": "q067",
+   "q": "校務會議學生代表怎麼選",
+   "gold": [
+    "cysh-handbook-115-27"
+   ],
+   "kind": "handbook",
+   "style": "lexical",
+   "split": "test",
+   "note": "校務會議學生代表選舉辦法"
+  },
+  {
+   "id": "q068",
+   "q": "高二可以換組嗎",
+   "gold": [
+    "cysh-handbook-115-05"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "編班及轉班群作業規定：轉班群時間"
+  },
+  {
+   "id": "q069",
+   "q": "學習歷程課程學習成果一學期上傳幾件",
+   "gold": [
+    "cysh-handbook-115-04"
+   ],
+   "kind": "handbook",
+   "style": "lexical",
+   "split": "dev",
+   "note": "建置學習歷程補充規定五(三)至多8件"
+  },
+  {
+   "id": "q070",
+   "q": "學校可以檢查我的書包嗎",
+   "gold": [
+    "cysh-handbook-115-26"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "校園安全檢查規定"
+  },
+  {
+   "id": "q071",
+   "q": "幾分才算及格",
+   "gold": [
+    "cysh-handbook-115-01",
+    "cysh-handbook-115-43",
+    "cysh-handbook-115-44"
+   ],
+   "kind": "handbook",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "學習評量辦法第八條60分及格"
+  },
+  {
+   "id": "q072",
+   "q": "嘉大獸醫營",
+   "gold": [
+    "cysh-137157"
+   ],
+   "kind": "announcement",
+   "style": "lexical",
+   "split": "dev",
+   "note": "嘉義大學獸醫學系第十四屆獸醫營轉知"
+  },
+  {
+   "id": "q073",
+   "q": "寒假有沒有跟動物醫生有關的營隊",
+   "gold": [
+    "cysh-137157"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "嘉大獸醫營轉知公告"
+  },
+  {
+   "id": "q074",
+   "q": "台大管院營隊什麼時候",
+   "gold": [
+    "cysh-137063"
+   ],
+   "kind": "announcement",
+   "style": "lexical",
+   "split": "test",
+   "note": "臺大管理學院營隊116/1/25-29"
+  },
+  {
+   "id": "q075",
+   "q": "海大海洋科學營",
+   "gold": [
+    "cysh-137139"
+   ],
+   "kind": "announcement",
+   "style": "lexical",
+   "split": "dev",
+   "note": "海洋大學2027海洋科學營"
+  },
+  {
+   "id": "q076",
+   "q": "中興大學化學系的寒假活動",
+   "gold": [
+    "cysh-137138"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "中興化學營轉知"
+  },
+  {
+   "id": "q077",
+   "q": "政大哲學營報名",
+   "gold": [
+    "cysh-137343"
+   ],
+   "kind": "announcement",
+   "style": "lexical",
+   "split": "test",
+   "note": "第九屆Eureka政大哲學營"
+  },
+  {
+   "id": "q078",
+   "q": "有沒有給高中生的中醫體驗活動",
+   "gold": [
+    "cysh-137067"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "臺大傳統醫學研究社華佗營"
+  },
+  {
+   "id": "q079",
+   "q": "臺師大科技營",
+   "gold": [
+    "cysh-137211",
+    "cysh-137336"
+   ],
+   "kind": "announcement",
+   "style": "lexical",
+   "split": "dev",
+   "note": "第十三屆臺師大科技營（兩則轉知）"
+  },
+  {
+   "id": "q080",
+   "q": "慈濟寒假志工營",
+   "gold": [
+    "cysh-137363",
+    "cysh-137371"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "慈青寒假志工體驗營（兩則）"
+  },
+  {
+   "id": "q081",
+   "q": "逢甲交通物流的一日營隊",
+   "gold": [
+    "cysh-137228",
+    "cysh-137229"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "逢甲運輸與物流學系營隊（兩則）"
+  },
+  {
+   "id": "q082",
+   "q": "AI人工智慧營",
+   "gold": [
+    "cysh-135483",
+    "cysh-135646",
+    "cysh-137209",
+    "cysh-137342",
+    "cysh-135568",
+    "cysh-135724",
+    "cysh-136870",
+    "cysh-136890",
+    "cysh-137064",
+    "cysh-137140"
+   ],
+   "kind": "announcement",
+   "style": "lexical",
+   "split": "test",
+   "note": "應用商業管理協會/晴佳AI人工智慧營"
+  },
+  {
+   "id": "q083",
+   "q": "想練上台說話有營隊嗎",
+   "gold": [
+    "cysh-137064",
+    "cysh-137281",
+    "cysh-135483",
+    "cysh-135568",
+    "cysh-135646",
+    "cysh-135724",
+    "cysh-136870",
+    "cysh-137205",
+    "cysh-136890",
+    "cysh-137140",
+    "cysh-137209"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "口語表達溝通營（兩則）"
+  },
+  {
+   "id": "q084",
+   "q": "寒假醫學相關營隊",
+   "gold": [
+    "cysh-137161",
+    "cysh-137195",
+    "cysh-137213",
+    "cysh-137067",
+    "cysh-136879",
+    "cysh-136881"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "2027寒假醫學營隊轉知"
+  },
+  {
+   "id": "q085",
+   "q": "校園流感疫苗什麼時候打",
+   "gold": [
+    "cysh-129215",
+    "cysh-136515",
+    "cysh-136597",
+    "cysh-136837"
+   ],
+   "kind": "announcement",
+   "style": "lexical",
+   "split": "dev",
+   "note": "各年度校園流感疫苗公告"
+  },
+  {
+   "id": "q086",
+   "q": "新生健檢注意事項",
+   "gold": [
+    "cysh-135966",
+    "cysh-136222"
+   ],
+   "kind": "announcement",
+   "style": "lexical",
+   "split": "test",
+   "note": "115年新生健康檢查注意事項"
+  },
+  {
+   "id": "q087",
+   "q": "冬天的制服外套去哪裡買",
+   "gold": [
+    "cysh-136705",
+    "cysh-136706",
+    "cysh-135849"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "冬季校服選購事宜"
+  },
+  {
+   "id": "q088",
+   "q": "這幾週營養午餐吃什麼",
+   "gold": [
+    "cysh-136914",
+    "cysh-137173"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "新嘉里家寶團膳菜單"
+  },
+  {
+   "id": "q089",
+   "q": "1campus app怎麼登入",
+   "gold": [
+    "cysh-129888",
+    "cysh-130499"
+   ],
+   "kind": "announcement",
+   "style": "lexical",
+   "split": "dev",
+   "note": "校務系統1campus手機app說明"
+  },
+  {
+   "id": "q090",
+   "q": "學測應考注意事項",
+   "gold": [
+    "cysh-130645",
+    "cysh-134177"
+   ],
+   "kind": "announcement",
+   "style": "lexical",
+   "split": "test",
+   "note": "大考事項學測應考注意事項"
+  },
+  {
+   "id": "q091",
+   "q": "英聽要去哪報名繳費",
+   "gold": [
+    "cysh-136491",
+    "cysh-137020"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "英聽校內報名與繳費須知"
+  },
+  {
+   "id": "q092",
+   "q": "分科測驗校內報名",
+   "gold": [
+    "cysh-131582",
+    "cysh-135530"
+   ],
+   "kind": "announcement",
+   "style": "lexical",
+   "split": "dev",
+   "note": "分科測驗校內報名公告"
+  },
+  {
+   "id": "q093",
+   "q": "繁星校內排名怎麼比",
+   "gold": [
+    "cysh-131586",
+    "cysh-134975"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "大學繁星推薦校內比序辦法"
+  },
+  {
+   "id": "q094",
+   "q": "台大特殊選才校內報名",
+   "gold": [
+    "cysh-136854"
+   ],
+   "kind": "announcement",
+   "style": "lexical",
+   "split": "test",
+   "note": "116年台大特殊選才及希望入學校內報名"
+  },
+  {
+   "id": "q095",
+   "q": "國中想報考嘉中科學班要怎麼報",
+   "gold": [
+    "cysh-39383",
+    "cysh-71029",
+    "cysh-102924",
+    "cysh-130646",
+    "cysh-134163",
+    "cysh-131003",
+    "cysh-134416",
+    "cysh-info-664"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "科學班甄選簡章、開放報名公告、招生辦法"
+  },
+  {
+   "id": "q096",
+   "q": "會考要考幾題對才有PR97",
+   "gold": [
+    "cysh-135657",
+    "cysh-135660"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "會考各科PR97對應答對題數"
+  },
+  {
+   "id": "q097",
+   "q": "自主學習成果發表會報名",
+   "gold": [
+    "cysh-135764"
+   ],
+   "kind": "announcement",
+   "style": "lexical",
+   "split": "dev",
+   "note": "115年自主學習成果發表會報名資訊"
+  },
+  {
+   "id": "q098",
+   "q": "高一怎麼選社團",
+   "gold": [
+    "cysh-136634",
+    "cysh-handbook-115-38"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "社團博覽會暨社團選填志願通知"
+  },
+  {
+   "id": "q099",
+   "q": "校慶擺攤的位置在哪",
+   "gold": [
+    "cysh-135041"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "校慶園遊會攤位位置圖"
+  },
+  {
+   "id": "q100",
+   "q": "高二教室在哪一棟",
+   "gold": [
+    "cysh-135955",
+    "cysh-136298"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "115學年教室配置圖"
+  },
+  {
+   "id": "q101",
+   "q": "暑期輔導同意書",
+   "gold": [
+    "cysh-121019",
+    "cysh-131866",
+    "cysh-135406"
+   ],
+   "kind": "announcement",
+   "style": "lexical",
+   "split": "test",
+   "note": "各年暑期輔導實施計畫/要點/同意書"
+  },
+  {
+   "id": "q102",
+   "q": "舊課本什麼時候可以退",
+   "gold": [
+    "cysh-9033",
+    "cysh-129214",
+    "cysh-136499",
+    "cysh-132901"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "教科書驗退書時間公告"
+  },
+  {
+   "id": "q103",
+   "q": "就學貸款資格",
+   "gold": [
+    "cysh-127348"
+   ],
+   "kind": "announcement",
+   "style": "lexical",
+   "split": "dev",
+   "note": "113學年度學生就學貸款資格及利息"
+  },
+  {
+   "id": "q104",
+   "q": "想做自己的專題有經費補助嗎",
+   "gold": [
+    "cysh-89287"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "旭陵圓夢計畫（含申請書下載）"
+  },
+  {
+   "id": "q105",
+   "q": "周大觀抗癌圓夢助學金",
+   "gold": [
+    "cysh-134204"
+   ],
+   "kind": "announcement",
+   "style": "lexical",
+   "split": "test",
+   "note": "周大觀抗癌圓夢助學金轉知"
+  },
+  {
+   "id": "q106",
+   "q": "優秀原住民學生獎學金",
+   "gold": [
+    "cysh-136639"
+   ],
+   "kind": "announcement",
+   "style": "lexical",
+   "split": "dev",
+   "note": "優秀原住民學生獎學金公告"
+  },
+  {
+   "id": "q107",
+   "q": "台大給嘉中清寒生的獎助學金",
+   "gold": [
+    "cysh-136589"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "台大嘉中希望入學暨家境清寒獎助學金"
+  },
+  {
+   "id": "q108",
+   "q": "蕭水波獎學金",
+   "gold": [
+    "cysh-132818",
+    "cysh-136520"
+   ],
+   "kind": "announcement",
+   "style": "lexical",
+   "split": "test",
+   "note": "蕭水波先生優秀清寒獎學金"
+  },
+  {
+   "id": "q109",
+   "q": "115上高一高二期末考時間表",
+   "gold": [
+    "cysh-137292",
+    "cysh-136632"
+   ],
+   "kind": "announcement",
+   "style": "lexical",
+   "split": "dev",
+   "note": "115-1高一高二期末考時間表"
+  },
+  {
+   "id": "q110",
+   "q": "高三這學期最後一次大考試哪天",
+   "gold": [
+    "cysh-137291",
+    "cysh-136243",
+    "cysh-136632"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "115-1高三期末考時間表"
+  },
+  {
+   "id": "q111",
+   "q": "115上第一次期中考時間表",
+   "gold": [
+    "cysh-136688"
+   ],
+   "kind": "announcement",
+   "style": "lexical",
+   "split": "test",
+   "note": "115-1第一次期中考時間表"
+  },
+  {
+   "id": "q112",
+   "q": "高三第四次模考幾號",
+   "gold": [
+    "cysh-137289"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "115-1高三第四次模擬考時間表"
+  },
+  {
+   "id": "q113",
+   "q": "打新冠疫苗要符合什麼條件",
+   "gold": [
+    "cysh-133965",
+    "cysh-134539",
+    "cysh-135205",
+    "cysh-136087",
+    "cysh-136934"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "COVID-19疫苗公費接種對象公告"
+  },
+  {
+   "id": "q114",
+   "q": "怎麼預防被蚊子傳染的病",
+   "gold": [
+    "cysh-132986",
+    "cysh-135022",
+    "cysh-135477",
+    "cysh-info-1416"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "登革熱宣導與防治公告"
+  },
+  {
+   "id": "q115",
+   "q": "想去日本讀大學要考什麼",
+   "gold": [
+    "cysh-127098",
+    "cysh-132500",
+    "cysh-134444",
+    "cysh-134467",
+    "cysh-135975"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "日本留學試驗EJU轉知"
+  },
+  {
+   "id": "q116",
+   "q": "AMC數學測驗",
+   "gold": [
+    "cysh-135516"
+   ],
+   "kind": "announcement",
+   "style": "lexical",
+   "split": "dev",
+   "note": "2026澳洲AMC數學分級能力測驗"
+  },
+  {
+   "id": "q117",
+   "q": "英國的數學挑戰賽在學校考嗎",
+   "gold": [
+    "cysh-136645"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "UKMT-SMC英國數學信託高級挑戰"
+  },
+  {
+   "id": "q118",
+   "q": "校運成績公告",
+   "gold": [
+    "cysh-137105",
+    "cysh-info-925"
+   ],
+   "kind": "announcement",
+   "style": "lexical",
+   "split": "test",
+   "note": "115學年度校運成績公告"
+  },
+  {
+   "id": "q119",
+   "q": "HyRead電子書怎麼用",
+   "gold": [
+    "cysh-129988"
+   ],
+   "kind": "announcement",
+   "style": "lexical",
+   "split": "dev",
+   "note": "圖書館HyRead ebook電子書公告"
+  },
+  {
+   "id": "q120",
+   "q": "圖書館平板可以借回家嗎",
+   "gold": [
+    "cysh-129981"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "圖書館平板電腦借用流程"
+  },
+  {
+   "id": "q121",
+   "q": "圖書館場地借用流程",
+   "gold": [
+    "cysh-129980"
+   ],
+   "kind": "announcement",
+   "style": "lexical",
+   "split": "test",
+   "note": "圖書館場地借用流程公告"
+  },
+  {
+   "id": "q122",
+   "q": "教室電燈壞了怎麼報修",
+   "gold": [
+    "cysh-130928",
+    "cysh-134568"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "線上報修流程說明"
+  },
+  {
+   "id": "q123",
+   "q": "舊的電梯卡押金可以退嗎",
+   "gold": [
+    "cysh-135699"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "舊型電梯磁扣退還押金通知"
+  },
+  {
+   "id": "q124",
+   "q": "文化禮金怎麼領",
+   "gold": [
+    "cysh-136510"
+   ],
+   "kind": "announcement",
+   "style": "lexical",
+   "split": "dev",
+   "note": "文化部13-22歲文化禮金"
+  },
+  {
+   "id": "q125",
+   "q": "男生兵籍調查要上網填嗎",
+   "gold": [
+    "cysh-136591"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "97年次徵兵及齡男子兵籍調查線上申報"
+  },
+  {
+   "id": "q126",
+   "q": "作業可以用ChatGPT寫嗎",
+   "gold": [
+    "cysh-134074",
+    "cysh-135736"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "生成式AI注意事項、人工智慧使用和學習指引"
+  },
+  {
+   "id": "q127",
+   "q": "網球場旁邊那條路為什麼不能開車",
+   "gold": [
+    "cysh-135495"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "網球場旁道路坍陷修繕車輛管制"
+  },
+  {
+   "id": "q128",
+   "q": "健康中心義診時間",
+   "gold": [
+    "cysh-132856",
+    "cysh-136493"
+   ],
+   "kind": "announcement",
+   "style": "lexical",
+   "split": "test",
+   "note": "聖馬爾定復健科醫師到校義診"
+  },
+  {
+   "id": "q129",
+   "q": "交通車乘坐注意事項",
+   "gold": [
+    "cysh-134652"
+   ],
+   "kind": "announcement",
+   "style": "lexical",
+   "split": "dev",
+   "note": "學生交通車乘坐注意事項影片"
+  },
+  {
+   "id": "q130",
+   "q": "怎麼推薦學長當傑出校友",
+   "gold": [
+    "cysh-136737",
+    "cysh-133599",
+    "cysh-info-712"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "第17屆傑出校友遴選；遴選作業要點"
+  },
+  {
+   "id": "q131",
+   "q": "暑假家長聯繫函",
+   "gold": [
+    "cysh-132417",
+    "cysh-135812"
+   ],
+   "kind": "announcement",
+   "style": "lexical",
+   "split": "test",
+   "note": "暑假家屬/家長聯繫函"
+  },
+  {
+   "id": "q132",
+   "q": "申請上大學後想放棄要怎麼退費",
+   "gold": [
+    "cysh-135577",
+    "cysh-131582",
+    "cysh-135530"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "高三畢業提醒：取消報名、退費"
+  },
+  {
+   "id": "q133",
+   "q": "夜間部怎麼報名入學",
+   "gold": [
+    "cysh-114190",
+    "cysh-131353",
+    "cysh-133997"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "進修部免試入學單獨招生簡章"
+  },
+  {
+   "id": "q134",
+   "q": "高瞻雙語班甄選簡章",
+   "gold": [
+    "cysh-122169",
+    "cysh-131909",
+    "cysh-131911"
+   ],
+   "kind": "announcement",
+   "style": "lexical",
+   "split": "dev",
+   "note": "114學年度高瞻雙語班甄選簡章"
+  },
+  {
+   "id": "q135",
+   "q": "在嘉中可以同時拿加拿大高中文憑嗎",
+   "gold": [
+    "cysh-55693",
+    "cysh-55706",
+    "cysh-128906",
+    "cysh-129063",
+    "cysh-128970",
+    "cysh-128907",
+    "cysh-129234",
+    "cysh-129714",
+    "cysh-62295"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "臺加雙聯學制簡章與說明會"
+  },
+  {
+   "id": "q136",
+   "q": "嘉義大學暑期先修課程",
+   "gold": [
+    "cysh-135442"
+   ],
+   "kind": "announcement",
+   "style": "lexical",
+   "split": "test",
+   "note": "國立嘉義大學115年暑期大學先修課程"
+  },
+  {
+   "id": "q137",
+   "q": "大考身障考生要附什麼診斷證明",
+   "gold": [
+    "cysh-132388",
+    "cysh-135802"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "身心障礙考生應考服務診斷證明書格式"
+  },
+  {
+   "id": "q138",
+   "q": "新生特殊身分減免學雜費",
+   "gold": [
+    "cysh-132397",
+    "cysh-135900",
+    "cysh-135901"
+   ],
+   "kind": "announcement",
+   "style": "lexical",
+   "split": "dev",
+   "note": "115-1高一新生特殊身分減免學雜費申請說明"
+  },
+  {
+   "id": "q139",
+   "q": "新生制服要去哪訂",
+   "gold": [
+    "cysh-132504",
+    "cysh-135849"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "新生制服訂購注意事項；校服購買說明"
+  },
+  {
+   "id": "q140",
+   "q": "台灣手語上課地點",
+   "gold": [
+    "cysh-130905",
+    "cysh-132857",
+    "cysh-134054",
+    "cysh-136360"
+   ],
+   "kind": "announcement",
+   "style": "lexical",
+   "split": "test",
+   "note": "本土語文台灣手語開設情形與上課地點"
+  },
+  {
+   "id": "q141",
+   "q": "高三考完學測還能留在學校讀分科嗎",
+   "gold": [
+    "cysh-135172",
+    "cysh-135577",
+    "cysh-handbook-115-42"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "應屆高三分科自修班實施規範"
+  },
+  {
+   "id": "q142",
+   "q": "學習歷程收訖明細確認",
+   "gold": [
+    "cysh-10942",
+    "cysh-131625",
+    "cysh-133406",
+    "cysh-134745",
+    "cysh-136999",
+    "cysh-handbook-115-03",
+    "cysh-handbook-115-04",
+    "cysh-129755",
+    "cysh-133880"
+   ],
+   "kind": "announcement",
+   "style": "lexical",
+   "split": "dev",
+   "note": "學習歷程收訖明細確認通知"
+  },
+  {
+   "id": "q143",
+   "q": "兩廳院青年會員",
+   "gold": [
+    "cysh-137013"
+   ],
+   "kind": "announcement",
+   "style": "lexical",
+   "split": "test",
+   "note": "國家兩廳院青年會員廳院青免費申辦"
+  },
+  {
+   "id": "q144",
+   "q": "有教寫程式的免費計畫嗎",
+   "gold": [
+    "cysh-135488"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "YTP少年圖靈計畫"
+  },
+  {
+   "id": "q145",
+   "q": "社團評鑑成績",
+   "gold": [
+    "cysh-135053",
+    "cysh-136549"
+   ],
+   "kind": "announcement",
+   "style": "lexical",
+   "split": "dev",
+   "note": "社團動態/靜態評鑑成績公告"
+  },
+  {
+   "id": "q146",
+   "q": "學校網路IP怎麼設定",
+   "gold": [
+    "cysh-1437"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "網路IP與DNS設定方式說明"
+  },
+  {
+   "id": "q147",
+   "q": "4月20號停電網路會不會斷",
+   "gold": [
+    "cysh-135039",
+    "cysh-134918",
+    "cysh-info-5104"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "4/20停電施工與網路暫停服務公告"
+  },
+  {
+   "id": "q148",
+   "q": "高二暑假作業考國文的答案",
+   "gold": [
+    "cysh-136585"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "115-1高二暑假作業考試國文科試卷詳解"
+  },
+  {
+   "id": "q149",
+   "q": "高三重補修報名",
+   "gold": [
+    "cysh-19048",
+    "cysh-131952",
+    "cysh-135417",
+    "cysh-info-1333"
+   ],
+   "kind": "announcement",
+   "style": "lexical",
+   "split": "test",
+   "note": "各年高三重補修報名公告"
+  },
+  {
+   "id": "q150",
+   "q": "富邦的助學金怎麼申請",
+   "gold": [
+    "cysh-136838"
+   ],
+   "kind": "announcement",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "富邦慈善基金會用愛心做朋友2.0助學活動"
+  },
+  {
+   "id": "q151",
+   "q": "學生證掉了怎麼辦",
+   "gold": [
+    "cysh-info-577",
+    "cysh-10291"
+   ],
+   "kind": "info",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "註冊組文件申請頁：一卡通數位學生證補發申請書"
+  },
+  {
+   "id": "q152",
+   "q": "畢業證書不見了可以再拿嗎",
+   "gold": [
+    "cysh-info-577",
+    "cysh-1270"
+   ],
+   "kind": "info",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "註冊組：畢業證明書補發申請表"
+  },
+  {
+   "id": "q153",
+   "q": "英文成績單怎麼申請",
+   "gold": [
+    "cysh-info-577",
+    "cysh-1271"
+   ],
+   "kind": "info",
+   "style": "lexical",
+   "split": "dev",
+   "note": "註冊組：英文證明申請書"
+  },
+  {
+   "id": "q154",
+   "q": "外面租房子有問題可以問誰",
+   "gold": [
+    "cysh-info-586"
+   ],
+   "kind": "info",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "教官室賃居生服務頁"
+  },
+  {
+   "id": "q155",
+   "q": "受傷去看醫生能申請保險嗎",
+   "gold": [
+    "cysh-info-829"
+   ],
+   "kind": "info",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "衛生組學生團體保險：健康中心辦理理賠"
+  },
+  {
+   "id": "q156",
+   "q": "在學校受傷很嚴重怎麼送醫",
+   "gold": [
+    "cysh-info-1414"
+   ],
+   "kind": "info",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "衛生組緊急傷病送醫處理辦法"
+  },
+  {
+   "id": "q157",
+   "q": "林正常運動績優獎學金",
+   "gold": [
+    "cysh-info-4313"
+   ],
+   "kind": "info",
+   "style": "lexical",
+   "split": "test",
+   "note": "體育組運動績優獎學金頁：每名六千元"
+  },
+  {
+   "id": "q158",
+   "q": "游泳池在學校哪裡",
+   "gold": [
+    "cysh-info-95"
+   ],
+   "kind": "info",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "校園平面圖：大雅路校門進入左方"
+  },
+  {
+   "id": "q159",
+   "q": "請假家長證明書哪裡下載",
+   "gold": [
+    "cysh-info-202"
+   ],
+   "kind": "info",
+   "style": "lexical",
+   "split": "dev",
+   "note": "生輔組頁：請假與銷過表單下載"
+  },
+  {
+   "id": "q160",
+   "q": "學校特約醫院有哪些",
+   "gold": [
+    "cysh-info-1418"
+   ],
+   "kind": "info",
+   "style": "lexical",
+   "split": "test",
+   "note": "健康中心特約醫院頁"
+  },
+  {
+   "id": "q161",
+   "q": "得了傳染病要在家休息嗎",
+   "gold": [
+    "cysh-info-1416"
+   ],
+   "kind": "info",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "傳染病防治實施辦法"
+  },
+  {
+   "id": "q162",
+   "q": "外掃區分配在哪看",
+   "gold": [
+    "cysh-info-472",
+    "cysh-134410",
+    "cysh-136311"
+   ],
+   "kind": "info",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "清掃工作專區；各學期清掃區域分配公告"
+  },
+  {
+   "id": "q163",
+   "q": "空汙很嚴重還要上戶外課嗎",
+   "gold": [
+    "cysh-info-479"
+   ],
+   "kind": "info",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "空氣品質警示及防護措施專區"
+  },
+  {
+   "id": "q164",
+   "q": "嘉中是哪一年創校的",
+   "gold": [
+    "cysh-info-89",
+    "cysh-info-1320",
+    "cysh-info-246"
+   ],
+   "kind": "info",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "嘉中簡介：創立於1924年"
+  },
+  {
+   "id": "q165",
+   "q": "校歌為什麼改版",
+   "gold": [
+    "cysh-info-92"
+   ],
+   "kind": "info",
+   "style": "lexical",
+   "split": "dev",
+   "note": "嘉中校歌頁：校歌改版說明"
+  },
+  {
+   "id": "q166",
+   "q": "學校代表的樹是哪一種",
+   "gold": [
+    "cysh-info-93"
+   ],
+   "kind": "info",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "嘉中校樹：雨豆樹"
+  },
+  {
+   "id": "q167",
+   "q": "學校總共有多少社團",
+   "gold": [
+    "cysh-info-245"
+   ],
+   "kind": "info",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "學校特色：目前有58個社團"
+  },
+  {
+   "id": "q168",
+   "q": "為什麼嘉中叫內閣搖籃",
+   "gold": [
+    "cysh-info-245"
+   ],
+   "kind": "info",
+   "style": "lexical",
+   "split": "test",
+   "note": "學校特色頁"
+  },
+  {
+   "id": "q169",
+   "q": "學校校地面積多大",
+   "gold": [
+    "cysh-info-4649",
+    "cysh-info-89",
+    "cysh-info-246"
+   ],
+   "kind": "info",
+   "style": "lexical",
+   "split": "dev",
+   "note": "校地總面積104,341平方公尺"
+  },
+  {
+   "id": "q170",
+   "q": "家長會捐款帳戶",
+   "gold": [
+    "cysh-info-212"
+   ],
+   "kind": "info",
+   "style": "lexical",
+   "split": "test",
+   "note": "家長會頁：捐款帳戶"
+  },
+  {
+   "id": "q171",
+   "q": "嘉義市校友會怎麼入會",
+   "gold": [
+    "cysh-info-1144",
+    "cysh-info-715"
+   ],
+   "kind": "info",
+   "style": "lexical",
+   "split": "dev",
+   "note": "校友入會線上申請；嘉義市校友會頁含入會申請書"
+  },
+  {
+   "id": "q172",
+   "q": "特教生期中考可以申請不同考場嗎",
+   "gold": [
+    "cysh-info-5128"
+   ],
+   "kind": "info",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "特殊需求學生服務：期中考特殊試場申請"
+  },
+  {
+   "id": "q173",
+   "q": "覺得自己可能有學習障礙要找誰",
+   "gold": [
+    "cysh-info-5120"
+   ],
+   "kind": "info",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "疑似特殊教育需求學生提報轉介鑑定流程"
+  },
+  {
+   "id": "q174",
+   "q": "學校有心理師嗎",
+   "gold": [
+    "cysh-info-790"
+   ],
+   "kind": "info",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "輔導室簡介：專任輔導人員心理師一人"
+  },
+  {
+   "id": "q175",
+   "q": "想看學長姊的備審要去哪看",
+   "gold": [
+    "cysh-info-821"
+   ],
+   "kind": "info",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "升學輔導雲端資料夾"
+  },
+  {
+   "id": "q176",
+   "q": "大學營隊資訊在哪查",
+   "gold": [
+    "cysh-info-800",
+    "cysh-info-4674"
+   ],
+   "kind": "info",
+   "style": "lexical",
+   "split": "test",
+   "note": "升學輔導：大學營隊資訊"
+  },
+  {
+   "id": "q177",
+   "q": "有什麼網站可以查大學科系",
+   "gold": [
+    "cysh-info-4674"
+   ],
+   "kind": "info",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "重要升學網站：ColleGo等"
+  },
+  {
+   "id": "q178",
+   "q": "學習歷程作品怎麼寫比較好",
+   "gold": [
+    "cysh-info-4673"
+   ],
+   "kind": "info",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "學習歷程檔案撰寫：作伙學手冊"
+  },
+  {
+   "id": "q179",
+   "q": "去溪邊玩水要注意什麼",
+   "gold": [
+    "cysh-info-595",
+    "cysh-info-932"
+   ],
+   "kind": "info",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "防溺水教育宣導；水域安全專區"
+  },
+  {
+   "id": "q180",
+   "q": "社團辦活動要借場地填什麼表",
+   "gold": [
+    "cysh-info-405"
+   ],
+   "kind": "info",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "社團活動組表件下載：活動企劃暨場地申請表"
+  },
+  {
+   "id": "q181",
+   "q": "學校有國際教育旅行嗎",
+   "gold": [
+    "cysh-info-4785",
+    "cysh-info-1140"
+   ],
+   "kind": "info",
+   "style": "lexical",
+   "split": "dev",
+   "note": "社團活動組國際教育旅行：日本、馬來西亞"
+  },
+  {
+   "id": "q182",
+   "q": "科學班一年收幾個人",
+   "gold": [
+    "cysh-info-664"
+   ],
+   "kind": "info",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "科學班招生辦法：20-30名"
+  },
+  {
+   "id": "q183",
+   "q": "科學班是跟哪些大學合作",
+   "gold": [
+    "cysh-info-669",
+    "cysh-info-661",
+    "cysh-info-879",
+    "cysh-info-877"
+   ],
+   "kind": "info",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "科學班組織架構：嘉義大學、中正大學"
+  },
+  {
+   "id": "q184",
+   "q": "美術班哪一年開始的",
+   "gold": [
+    "cysh-info-513",
+    "cysh-info-89"
+   ],
+   "kind": "info",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "美術班緣起：79學年度成立；嘉中簡介"
+  },
+  {
+   "id": "q185",
+   "q": "音樂班什麼時候成立",
+   "gold": [
+    "cysh-info-522",
+    "cysh-info-89"
+   ],
+   "kind": "info",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "音樂班簡介：民國86年；嘉中簡介"
+  },
+  {
+   "id": "q186",
+   "q": "夜校白天可以上班嗎",
+   "gold": [
+    "cysh-info-1369"
+   ],
+   "kind": "info",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "進修部簡介：夜間上課白天可工作"
+  },
+  {
+   "id": "q187",
+   "q": "有免費的線上課程可以自學嗎",
+   "gold": [
+    "cysh-info-4761"
+   ],
+   "kind": "info",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "自主學習專區線上學習資源"
+  },
+  {
+   "id": "q188",
+   "q": "雨豆青年志工團怎麼加入",
+   "gold": [
+    "cysh-info-476"
+   ],
+   "kind": "info",
+   "style": "lexical",
+   "split": "test",
+   "note": "雨豆志工專區組織章程第四條"
+  },
+  {
+   "id": "q189",
+   "q": "想寫信給校長要寄到哪",
+   "gold": [
+    "cysh-info-1147"
+   ],
+   "kind": "info",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "與泰哥有約：校長室電子郵件窗口"
+  },
+  {
+   "id": "q190",
+   "q": "工讀生申請條件",
+   "gold": [
+    "cysh-info-973",
+    "cysh-129292",
+    "cysh-91362"
+   ],
+   "kind": "info",
+   "style": "lexical",
+   "split": "dev",
+   "note": "訓育組學生工讀獎助金頁與實施要點"
+  },
+  {
+   "id": "q191",
+   "q": "身心障礙生可以申請電梯嗎",
+   "gold": [
+    "cysh-info-5128"
+   ],
+   "kind": "info",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "特殊需求學生服務：生活輔導電梯申請"
+  },
+  {
+   "id": "q192",
+   "q": "學雜費繳款查詢",
+   "gold": [
+    "cysh-info-5084"
+   ],
+   "kind": "info",
+   "style": "lexical",
+   "split": "test",
+   "note": "網路系統服務：學雜費繳款查詢連結"
+  },
+  {
+   "id": "q193",
+   "q": "在學校跌倒要找哪個單位理賠",
+   "gold": [
+    "cysh-info-829"
+   ],
+   "kind": "info",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "健康中心辦理保險諮詢及理賠"
+  },
+  {
+   "id": "q194",
+   "q": "接到怪電話說要解除分期怎麼辦",
+   "gold": [
+    "cysh-info-4862"
+   ],
+   "kind": "info",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "生輔組反詐騙資訊"
+  },
+  {
+   "id": "q195",
+   "q": "體育組業務有哪些",
+   "gold": [
+    "cysh-info-1354",
+    "cysh-info-918"
+   ],
+   "kind": "info",
+   "style": "lexical",
+   "split": "dev",
+   "note": "體育組業務與職掌"
+  },
+  {
+   "id": "q196",
+   "q": "進修部以前叫什麼",
+   "gold": [
+    "cysh-info-1369"
+   ],
+   "kind": "info",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "進修部簡介沿革"
+  },
+  {
+   "id": "q197",
+   "q": "游泳池幾月開放",
+   "gold": [
+    "cysh-info-922"
+   ],
+   "kind": "info",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "體育組場館使用：室外游泳池4/1-10/31開放"
+  },
+  {
+   "id": "q198",
+   "q": "校外的人可以隨便進學校嗎",
+   "gold": [
+    "cysh-info-1396"
+   ],
+   "kind": "info",
+   "style": "paraphrase",
+   "split": "dev",
+   "note": "維護校園安全實施要點：校外人士登記換證"
+  },
+  {
+   "id": "q199",
+   "q": "嘉中學校願景是什麼",
+   "gold": [
+    "cysh-info-1135"
+   ],
+   "kind": "info",
+   "style": "lexical",
+   "split": "test",
+   "note": "校長室學校願景：創新、卓越、競爭力"
+  },
+  {
+   "id": "q200",
+   "q": "學校有辦面試練習嗎",
+   "gold": [
+    "cysh-info-4670",
+    "cysh-135095",
+    "cysh-125046"
+   ],
+   "kind": "info",
+   "style": "paraphrase",
+   "split": "test",
+   "note": "升學輔導活動：全校模擬面試；模擬面試分組通知"
+  }
+ ]
+}

@@ -3359,6 +3359,36 @@
         return CrossSchool.answer(group, { today: taipeiToday(), schoolId: preferredSchoolId() || (scope && scope.id !== "all" && !isRegionScope(scope.id) ? scope.id : ""), query: question });
       });
     }
+    /* 問校務的語意檢索：第一次打開「問校務」分頁才開始載入（transformers.js、模型約 24 MB、WASM 約 14 MB、嘉中段落向量約 5 MB），
+       首頁與公告列表完全不受影響。載入前、載入失敗、離線、省流量或舊瀏覽器：semanticLookup 回傳 null，照舊只用關鍵字引擎。
+       只用在嘉中範圍（向量檔只含嘉中公開內容）。權重／門檻是在開發題組（dev）上選的，見 tools/qa-bench/e2e.js。 */
+    /* pointer 0.6 → 0.65（2026-12-11）：瀏覽器實測時 0.63 的語意指標把「小過要做幾小時勞動服務」指到不相干的公務員服勤辦法。
+       dev：0.65 的引用率 0.634（0.6 時 0.663，現行 0.525），但答出來的那些，引用正確的比例較高；寧可少指也不要亂指。 */
+    var SEMANTIC_TUNING = { first: 0, weight: 0.5, k: 60, limit: 20, pointer: 0.65 };
+    var semanticState = null;
+    function startSemantic() {
+      if (semanticState) return semanticState;
+      semanticState = new Promise(function (resolve) {
+        if (window.CyNewsSemantic) { resolve(window.CyNewsSemantic); return; }
+        var script = document.createElement("script");
+        script.src = "qa-semantic.js?v=2";
+        script.onload = function () { resolve(window.CyNewsSemantic || null); };
+        script.onerror = function () { resolve(null); };
+        document.head.appendChild(script);
+      }).then(function (api) {
+        if (!api || typeof api.browserController !== "function") return null;
+        var controller = api.browserController();
+        controller.start();
+        return controller;
+      }).catch(function () { return null; });
+      return semanticState;
+    }
+    function semanticLookup(question, scope, urgent) {
+      if (urgent || !scope || scope.id !== "cysh" || !semanticState) return Promise.resolve(null);
+      return semanticState.then(function (controller) {
+        return controller && controller.isReady() ? controller.search(question, 20) : null;
+      }).catch(function () { return null; });
+    }
     function askAssistant(question, waitedFull) {
       /* 完整資料只等一次：等完還不完整（下載中換了學校之類），就用手上的資料回答。
          無條件重試會變成不停的 Promise 迴圈，分頁卡住、記憶體一路漲到當掉。 */
@@ -3444,6 +3474,9 @@
         /* Handbook chapters and notices are picked separately (rules are not crowded out by
            notices), and a penalty question always reads the 獎懲 chapters (CyNewsAssistantQA.readList). */
         var listOnly = window.CyNewsAssistantQA.browsePlan && window.CyNewsAssistantQA.browsePlan(question);
+        /* 語意檢索（已載入好才用；沒載好、失敗、非嘉中範圍就維持純關鍵字）：找到的文件也進候選。 */
+        return semanticLookup(question, scope, urgent).then(function (found) {
+        if (found && window.CyNewsAssistantQA.semanticPlan) options.semantic = window.CyNewsAssistantQA.semanticPlan(found.ids, SEMANTIC_TUNING, found.scores);
         var candidates = listOnly ? [] : window.CyNewsAssistantQA.readList(question, items, options).map(function (item) { return { item: item }; });
         return Promise.all(candidates.map(function (row) { return assistantDetail(row.item); })).then(function (records) {
           var details = {};
@@ -3455,6 +3488,7 @@
           renderAssistantExamples();
           if (el.assistantStatus) el.assistantStatus.textContent = "";
           return result;
+        });
         });
         });
       }).catch(function () {
@@ -4200,7 +4234,7 @@
       el.tabSub.setAttribute("aria-current", tab === "sub" ? "page" : "false");
       if (el.tabAdmin) el.tabAdmin.setAttribute("aria-current", tab === "admin" ? "page" : "false");
       if (today) { loadOfficialEvents(); loadCalendarStatus(); loadTimetables(); renderToday(); }
-      if (assistant) { renderAssistantGreeting(); if (el.assistantQuestion && !("ontouchstart" in window)) el.assistantQuestion.focus(); }
+      if (assistant) { startSemantic(); renderAssistantGreeting(); if (el.assistantQuestion && !("ontouchstart" in window)) el.assistantQuestion.focus(); }
       if (timetable && el.standaloneTimetable) {
         el.standaloneTimetable.innerHTML = '<p class="empty">正在讀取課表…</p>';
         loadTimetables().then(function () { el.standaloneTimetable.innerHTML = timetableHTML(); });

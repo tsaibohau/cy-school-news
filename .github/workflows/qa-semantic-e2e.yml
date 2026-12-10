@@ -1,0 +1,95 @@
+name: 問校務語意搜尋端到端評估（手動／分支）
+
+# 比較「現在的關鍵字引擎」和「加上語意檢索」的最終答案：200 題裡，答案有引用到正確來源的比例（依 split／style／kind）。
+# 用的是網站實際載入的模型檔與向量檔格式（docs/models、docs/qa-semantic.js），在 Actions 的 Node 裡跑。
+# 只讀嘉中的公開內文；不讀學校網站，不改 repo，不用任何 secret。log 只印數字與固定標籤。
+# 沒有排程：手動觸發，或推到 claude/qa-semantic-search 分支改到評估程式時執行。
+on:
+  workflow_dispatch:
+    inputs:
+      split:
+        description: "dev（調整合併方式，不碰 test）或 all（最後量一次 test）"
+        required: false
+        default: "dev"
+        type: string
+      configs:
+        description: "合併方式設定（JSON 陣列；留空用預設的 dev 網格）"
+        required: false
+        default: ""
+        type: string
+  push:
+    branches: [claude/qa-semantic-search]
+    paths:
+      - "tools/qa-bench/e2e.js"
+      - "tools/qa-bench/node-embedder.js"
+      - "tools/qa-bench/build-vectors.js"
+      - "docs/assistant-qa.js"
+      - "docs/qa-semantic.js"
+      - ".github/workflows/qa-semantic-e2e.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qa-semantic-e2e
+  cancel-in-progress: false
+
+env:
+  CORPUS_DIR: .qa-bench-cache/corpus
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: tools/qa-bench/package-lock.json
+      - name: 單元測試（假的 embedder）
+        run: |
+          node tests/test_qa_bench.js
+          node tests/test_qa_semantic.js
+      - id: day
+        run: echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      - id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.CORPUS_DIR }}
+          key: qa-bench-corpus-v1-${{ steps.day.outputs.day }}
+      - name: 讀嘉中公告、網頁與學生手冊（log 只有數字）
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: node tools/qa-bench/corpus.js "$CORPUS_DIR"
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.CORPUS_DIR }}
+          key: qa-bench-corpus-v1-${{ steps.day.outputs.day }}
+      - name: 安裝 transformers.js（package-lock 固定版本）
+        working-directory: tools/qa-bench
+        run: npm ci --no-audit --no-fund
+      # 向量：以 repo 裡已有的 docs/data/qa-vectors 為底做增量重建（寫到暫存資料夾，不提交），確保評估用的就是同一套建檔程式與檔案格式。
+      - name: 建向量（增量，log 只有數字）
+        run: |
+          mkdir -p .qa-bench-cache/vectors
+          if [ -d docs/data/qa-vectors ]; then cp -r docs/data/qa-vectors/. .qa-bench-cache/vectors/; fi
+          node tools/qa-bench/build-vectors.js .qa-bench-cache/vectors
+      - name: 端到端評估（log 只有數字與固定標籤）
+        env:
+          SPLIT: ${{ inputs.split || 'dev' }}
+          CONFIGS: ${{ inputs.configs }}
+        run: |
+          mkdir -p out
+          ARGS=(--vectors .qa-bench-cache/vectors)
+          if [ "$SPLIT" != "all" ]; then ARGS+=(--split "$SPLIT"); fi
+          if [ -n "$CONFIGS" ]; then ARGS+=(--configs "$CONFIGS"); fi
+          node tools/qa-bench/e2e.js "$CORPUS_DIR" out/e2e.json "${ARGS[@]}"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-semantic-e2e-results
+          path: out/
+          retention-days: 30
+          if-no-files-found: ignore

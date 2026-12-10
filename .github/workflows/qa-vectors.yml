@@ -1,0 +1,83 @@
+name: 問校務語意向量（嘉中）
+
+# 重建嘉中段落向量（問校務的語意搜尋用），寫到 docs/data/qa-vectors/。
+# 只讀嘉中（cysh-）的公開內文（member_announcement_* 公開讀取介面），不讀學校網站，不用任何 secret。
+# 增量：只有 source_hash 或標題改變的文件才重新取內文、重新計算向量。
+# log 只印數字，不印題目、標題、公告 id 或內文。沒有排程：抓取兩校公告完成後接著跑，或手動觸發。
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["抓取兩校公告"]
+    types: [completed]
+    branches: [main]
+  # 只在這個功能分支改到建檔程式時跑一次（用來在合併前產生第一份向量）。
+  push:
+    branches: [claude/qa-semantic-search]
+    paths:
+      - "tools/qa-bench/build-vectors.js"
+      - "tools/qa-bench/node-embedder.js"
+      - "docs/qa-semantic.js"
+      - ".github/workflows/qa-vectors.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: qa-vectors
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # 抓取失敗那一輪不必重建。
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: tools/qa-bench/package-lock.json
+      - name: 單元測試（假的 embedder）
+        run: node tests/test_qa_semantic.js
+      - name: 安裝 transformers.js（package-lock 固定版本）
+        working-directory: tools/qa-bench
+        run: npm ci --no-audit --no-fund
+      - name: 增量重建嘉中段落向量（log 只有數字）
+        env:
+          QA_VECTORS_ERROR_FILE: ${{ runner.temp }}/qa-vectors-error.txt
+        run: node tools/qa-bench/build-vectors.js docs/data/qa-vectors
+      # 失敗原因只放在 artifact（錯誤堆疊，不含內文），不印在公開 log。
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-vectors-error
+          path: ${{ runner.temp }}/qa-vectors-error.txt
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: 只提交 docs/data/qa-vectors/
+        env:
+          BRANCH: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_branch || github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs/data/qa-vectors
+          if git diff --cached --quiet; then
+            echo "向量沒有變動"
+            exit 0
+          fi
+          git commit -m "更新問校務語意向量（嘉中）"
+          # 重建期間若有人合併 PR 或抓取機器人推了新資料，直接 push 會被拒：先接上最新的分支再推，最多三次。
+          # 這個提交只動 docs/data/qa-vectors/，rebase 衝突時以這次重建的向量為準。
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${BRANCH}"; then exit 0; fi
+            echo "push 被拒（第 $attempt 次），接上最新的 ${BRANCH} 後重試"
+            if ! git pull --rebase -X theirs origin "${BRANCH}"; then
+              git rebase --abort || true
+              echo "::error::無法接上最新的 ${BRANCH}"
+              exit 1
+            fi
+            sleep $((attempt * 5))
+          done
+          exit 1
