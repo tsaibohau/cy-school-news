@@ -9,7 +9,7 @@ const app = read("app.js"), index = read("index.html"), css = read("style.css");
 assert.match(app, /tab: "latest",/, "visitors start on the announcement list");
 /* 2026-10-31: everyone with 問校務 (members and guests) lands on it; a hint points to the sidebar. */
 assert.match(app, /function landOnAssistant\(\) \{\s*if \(state\.userPickedTab \|\| \(state\.tab !== "latest" && state\.tab !== "home"\)\) return;\s*if \(!window\.CyNewsCapabilities \|\| !window\.CyNewsCapabilities\.has\("assistant"\)\) return;/);
-assert.match(app, /document\.addEventListener\("cy-capabilities-applied", function \(\) \{ try \{ landOnAssistant\(\); \} catch \(_\) \{\} \}\)/, "guests land on 問校務 once public features load");
+assert.match(app, /document\.addEventListener\("cy-capabilities-applied", function \(\) \{ try \{ refreshGuestNotice\(\); landOnAssistant\(\); \} catch \(_\) \{\} \}\)/, "guests land on 問校務 once public features load");
 assert.match(read("capability-layer.js"), /dispatchEvent\(new CustomEvent\("cy-capabilities-applied"\)\)/);
 assert.match(read("capability-layer.js"), /if \(closest\(node, "#viewAssistant"\)\) return;/, "問校務 lists stay visible to guests");
 assert.match(index, /id="sidebarHint" class="sidebar-hint" role="note" hidden>[\s\S]*data-hint-open[\s\S]*data-hint-close/);

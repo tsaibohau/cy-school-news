@@ -627,8 +627,7 @@
         if (el.publicAccountSignUp) el.publicAccountSignUp.hidden = false;
         if (el.publicAccountLogout) el.publicAccountLogout.hidden = true;
         if (el.publicAccountEntry) el.publicAccountEntry.dataset.state = "anonymous";
-        if (el.publicAccessTitle) el.publicAccessTitle.textContent = "未登入可查看公告索引";
-        if (el.publicAccessLead) el.publicAccessLead.textContent = "公告內文不對非會員提供，登入後即可閱讀。";
+        refreshGuestNotice();
         if (el.publicAccessStatus) el.publicAccessStatus.textContent = "";
         if (el.tabAdmin) el.tabAdmin.hidden = true;
         if (el.tabTimetable) el.tabTimetable.hidden = true;
@@ -1023,6 +1022,19 @@
         renderReminderPush();
         renderLegacyImport();
       }
+      /* 訪客：公開「會員摘要」開著時載入嘉中公告的摘要（資料庫只回嘉中），畫面重畫出「看內文」與摘要。 */
+      function loadGuestContent() {
+        if (!auth.getPublicCapabilities) return;
+        auth.getPublicCapabilities().then(function (capabilities) {
+          if (!capabilities.member_content) return;
+          if (state.data) renderAll();
+          return deferredMemberIndex(auth).then(function (rows) {
+            if (hasSignedInAccount()) return;
+            state.memberContent = {}; rows.forEach(function (row) { if (row && row.announcement_id) state.memberContent[row.announcement_id] = row; });
+            if (state.data) { state.data.items.forEach(applyMemberContent); renderAll(); }
+          });
+        }).catch(function () { state.memberContent = {}; });
+      }
       function restoreAnonymous() {
         syncGeneration += 1;
         activeSyncAdapter = null;
@@ -1037,12 +1049,7 @@
         state.memberContent = {};
         publishState(anonymousState, "anonymous");
         showAnonymousShell();
-        if (auth.getPublicCapabilities) auth.getPublicCapabilities().then(function (capabilities) {
-          if (capabilities.member_content) return deferredMemberIndex(auth).then(function (rows) {
-            state.memberContent = {}; rows.forEach(function (row) { if (row && row.announcement_id) state.memberContent[row.announcement_id] = row; });
-            if (state.data) { state.data.items.forEach(applyMemberContent); renderAll(); }
-          });
-        }).catch(function () { state.memberContent = {}; });
+        loadGuestContent();
         if (state.data) fetchData(true);
       }
       function sync(uid, authRetry) {
@@ -1220,7 +1227,7 @@
           }
           if (!(typeof uid === "string" && uid)) {
             showAnonymousShell();
-            if (auth.getPublicCapabilities) auth.getPublicCapabilities().catch(function () {});
+            loadGuestContent();
           }
         });
       }
@@ -1859,11 +1866,11 @@
     /* ── 篩選與比對 ── */
     function itemText(it) {
       /* 含自動分類名稱:訂「段考」也能命中整個「段考考試」分類 */
-      return (it.title + " " + (hasSignedInAccount() ? (it.summary || "") + " " + (it.snippet || "") : "") + " " +
+      return (it.title + " " + (canReadContent() ? (it.summary || "") + " " + (it.snippet || "") : "") + " " +
         (it.category || "") + " " + (it.source_category || "")).toLowerCase();
     }
     function applyMemberContent(it) {
-      if (!it || !hasSignedInAccount()) return it;
+      if (!it || !canReadContent()) return it;
       var member = state.memberContent[String(it.id)] || null;
       if (!member) return it;
       it.summary = member.summary || "";
@@ -1871,11 +1878,11 @@
       it.detail_revision = member.source_hash || "";
       return it;
     }
-    /* Guests search titles only. The stripped copy is made once per notice, so search caches
+    /* Without content access, search reads titles only. The stripped copy is made once per notice, so search caches
        keyed by the notice object (fields, scores) keep working across keystrokes. */
     var guestCopies = typeof WeakMap !== "undefined" ? new WeakMap() : null;
     function searchableItem(it) {
-      if (hasSignedInAccount()) return it;
+      if (canReadContent()) return it;
       var copy = guestCopies && guestCopies.get(it);
       if (!copy) {
         copy = Object.assign({}, it, { summary: "", snippet: "", calendar_events: [], detail_ref: "", detail_available: false });
@@ -1951,7 +1958,7 @@
       return String(it.date || "").slice(0, 10) || (it.first_seen || "").slice(0, 10) || "—";
     }
     function displaySnippet(it) {
-      if (!hasSignedInAccount()) return "";
+      if (!canReadContent()) return "";
       return String(it && (it.summary || it.snippet) || "").replace(/\s+/g, " ").trim()
         .replace(/^作者\s*[：:]\s*.*?\s+發[佈布]日期\s*[：:]\s*\d{4}-\d{2}-\d{2}(?:\s+最後更新日期\s*[：:]\s*\d{4}-\d{2}-\d{2})?\s*/, "");
     }
@@ -2193,7 +2200,8 @@
         (member
           ? '<div class="card-actions"><button type="button" class="card-action" data-detail-id="' + esc(it.id) + '">看內文</button><button type="button" class="card-action" data-add-task="' + esc(it.id) + '">加入待辦</button>' + googleCalendarLink(it) +
             (unread ? '<button type="button" class="card-action mark-read" data-read-id="' + esc(it.id) + '">標記已讀</button>' : '') + '</div>'
-          : '<div class="card-actions"><a class="card-action" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">前往校網原文 ↗</a></div>') +
+          : '<div class="card-actions">' + (canReadContent() ? '<button type="button" class="card-action" data-detail-id="' + esc(it.id) + '">看內文</button>' : '') +
+            '<a class="card-action" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">前往校網原文 ↗</a></div>') +
         '</article>';
     }
 
@@ -2232,20 +2240,20 @@
     function openDetail(id) {
       var item = detailItem(id);
       if (!item || !el.detailDialog || !window.CyNewsDetailUI) return;
-      if (!hasSignedInAccount()) {
+      if (!canReadContent()) {
         el.detailTitle.textContent = displayTitle(item);
         el.detailMeta.textContent = (item.school_name || "官方公告") + " · " + displayDate(item);
         showDetailDialog();
-        detailFallback(item, "公告內文僅提供給已核准會員；你仍可前往校網查看原始公告。");
+        detailFallback(item, "公告內文目前未開放；你仍可前往校網查看原始公告。");
         return;
       }
       el.detailTitle.textContent = displayTitle(item);
       el.detailMeta.textContent = (item.school_name || "官方公告") + " · " + displayDate(item);
-      el.detailBody.innerHTML = '<p class="detail-state">正在載入會員內容…</p>';
+      el.detailBody.innerHTML = '<p class="detail-state">正在載入公告內文…</p>';
       showDetailDialog();
       var generation = ++state.detailRequestGeneration;
       if (!accountAuth || typeof accountAuth.getMemberAnnouncementDetail !== "function") {
-        detailFallback(item, "會員內容服務暫時無法使用，請改看官方來源。");
+        detailFallback(item, "公告內文服務暫時無法使用，請改看官方來源。");
         return;
       }
       var cacheKey = "member:" + item.id + "@" + String(item.detail_revision || "");
@@ -2262,7 +2270,7 @@
           state.detailCache[cacheKey] = record;
           el.detailBody.innerHTML = window.CyNewsDetailUI.render(record);
         })
-        .catch(function () { if (generation === state.detailRequestGeneration) detailFallback(item, "會員摘要如下；完整原文請前往官方來源。"); });
+        .catch(function () { if (generation === state.detailRequestGeneration) detailFallback(item, "摘要如下；完整原文請前往官方來源。"); });
     }
     function renderImportant() {
       if (!el.importantList) return;
@@ -4022,6 +4030,22 @@
     function hasSignedInAccount() {
       return !!(state.accountUser && typeof state.accountUser.id === "string" && state.accountUser.id && state.accountAccess && state.accountAccess.status === "approved");
     }
+    /* 公告內文：核准會員，或主要管理員開了公開「會員摘要」時的訪客（2026-12-10 擁有者決定開放嘉中）。
+       哪些學校的內文讀得到由資料庫決定：訪客只拿得到嘉中（can_view_school_content），其他學校維持封鎖。 */
+    /* 訪客看到的說明跟著公開開關走（開關在畫面出來之後才載到，所以載到時再更新一次）。 */
+    function refreshGuestNotice() {
+      if (!el.publicAccountEntry || el.publicAccountEntry.dataset.state !== "anonymous") return;
+      var open = canReadContent();
+      if (el.publicAccessTitle) el.publicAccessTitle.textContent = open ? "免登入閱讀嘉中公告" : "未登入可查看公告索引";
+      if (el.publicAccessLead) el.publicAccessLead.textContent = open
+        ? "嘉中公告的內文不用登入就能看，內容以校網原文為準；登入後可使用行事曆、提醒等個人功能。"
+        : "公告內文目前未開放，登入後即可閱讀。";
+    }
+    function canReadContent() {
+      if (hasSignedInAccount()) return true;
+      var capabilities = window.CyNewsCapabilities;
+      return !!(capabilities && typeof capabilities.has === "function" && capabilities.has("member_content"));
+    }
     function canEditCalendar() {
       return hasSignedInAccount() && (!window.CyNewsCapabilities || window.CyNewsCapabilities.has("calendar"));
     }
@@ -4040,7 +4064,7 @@
       switchTab("assistant");
       showSidebarHint();
     }
-    if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("cy-capabilities-applied", function () { try { landOnAssistant(); } catch (_) {} });
+    if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("cy-capabilities-applied", function () { try { refreshGuestNotice(); landOnAssistant(); } catch (_) {} });
     /* 第一次進到問校務時提醒一次：公告總庫和其他功能在左上角的側欄。 */
     var LS_SIDEBAR_HINT = "cy-news-sidebar-hint";
     function showSidebarHint() {
