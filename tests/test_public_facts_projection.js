@@ -44,4 +44,11 @@ assert.equal(projection.deadlines.length, 1);
 assert.equal(projection.deadlines[0].date, "2026-10-28");
 assert.ok(projection.focusItems.some((row) => row.title === "高二校外教學家長同意書"), "a near deadline for my grade is a focus item");
 
+// 公告清理的連結紀錄要留下來（2026-12-10：沒留 link_checked_at，抽查每次都從同一批重查）
+const linkState = Projection.projectItem({ id: "cysh-3", school: "cysh", title: "測試", url: "u", link_checked_at: "2026-12-10",
+  link_missing_checks: 1, link_missing_at: "2026-12-10T14:00:00+08:00", body_text: "不公開" });
+assert.equal(linkState.link_checked_at, "2026-12-10");
+assert.equal(linkState.link_missing_checks, 1);
+assert.equal(linkState.body_text, undefined);
+
 console.log("Public facts projection tests passed");
