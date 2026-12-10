@@ -36,6 +36,12 @@ assert.equal(C.factsOf("依據元智大學115年10月20日元資字第1150001號
 let r = C.compose({ query: "可以染頭髮嗎", source: "學生手冊〈服儀規定〉", text: "一、學生不得染髮、燙髮。" });
 assert.match(r.text, /^(?:不行|不可以|這個不行)/);
 assert.deepEqual(r.bullets, ["學生不得染髮、燙髮。"]);
+/* 可／不可只看跟問題同一件事的句子：「家長證明不得重複使用」「不得事後補請」不是「不能請假」。 */
+r = C.compose({ query: "心情很差不想上學可以請假嗎", source: "學生手冊〈學生請假要點〉", text: "七、各種請假必須檢附有關證明文件或家長證明，且家長證明不得重複使用或塗改。身心調適假：到校前請身心調適假者，應於請假當日學校規定到校時間前，由家長或實際照顧者先行通知學校，並於請假期滿返校後，依學校規定完成請假程序。不得事後補請，但情況特殊者，學校得同意事後補請身心調適假。" });
+assert.doesNotMatch(r.text, /^(?:不行|不可以|這個不行)/, "an unrelated 不得 does not deny the leave");
+assert.match(r.text, /^(?:可以|行)/);
+r = C.compose({ query: "上課可以用手機嗎", source: "學生手冊", text: "學生攜帶之行動載具，上課期間皆不得使用，應關機。" });
+assert.match(r.text, /^(?:不行|不可以|這個不行)/);
 r = C.compose({ query: "手機可以帶嗎", source: "學生手冊", text: "學生攜帶之行動載具應自行妥善保管，上課期間應關機。" });
 assert.match(r.text, /^(?:可以，但有條件|可以，只是要照規矩來|行，不過)/);
 r = C.compose({ query: "一定要穿制服嗎", source: "學生手冊", text: "學生到校應穿著制服或運動服。" });

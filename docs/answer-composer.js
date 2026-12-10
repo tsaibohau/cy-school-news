@@ -78,6 +78,21 @@
   function overlap(sentence, query) { var q = grams(query), n = 0; Object.keys(grams(sentence)).forEach(function (g) { if (q[g]) n++; }); return n; }
   /* A sentence that carries a date or a labelled field says more than one that does not. */
   function informative(sentence) { return (times(sentence).length ? 1 : 0) + (/[^，。]{2,6}[：:]\S/.test(sentence) ? 1 : 0); }
+  /* 「可以…嗎」的可／不可，只看跟問題講同一件事的句子：「家長證明不得重複使用」不代表不能請假。
+     同一件事＝和問題共用至少兩個實詞字（問句的「可以、嗎、不、想」這類字不算）；問題的實詞不到兩個時，一個就夠。 */
+  var JUDGE_WORDS = /可不可以|能不能|准不准|要不要|需不需要|是不是|一定要|可以|能否|是否|請問|嗎|呢/g;
+  var STOP_CHARS = /[不的我很會要有在了是想能也都就還和與及或嗎呢吧啊喔？?，,。！!\s]/g;
+  function contentChars(query) {
+    var t = String(query || "").replace(JUDGE_WORDS, "").replace(STOP_CHARS, ""), o = {};
+    for (var i = 0; i < t.length; i++) if (/[一-鿿]/.test(t[i])) o[t[i]] = true;
+    return Object.keys(o);
+  }
+  function aboutQuery(sentence, chars) {
+    if (!chars) return true;
+    var need = Math.min(2, chars.length), n = 0;
+    for (var i = 0; i < chars.length && n < need; i++) if (sentence.indexOf(chars[i]) !== -1) n++;
+    return n >= need;
+  }
   function queryWithoutTitle(query, title) {
     var tg = gramSet(title), t = String(query), keep = [];
     for (var i = 0; i < t.length; i++) {
@@ -110,6 +125,8 @@
       if (score > best) { best = score; first = s.replace(/[。；;]$/, ""); }
     });
     /* Facts come from comma clauses: 「1/25至1/27舉行，報名至12/10止」 holds a time and a deadline. */
+    var chars = query ? contentChars(query) : null;
+    if (chars && !chars.length) chars = null;
     var clauses = [];
     rows.forEach(function (row) { stripConnectives(row).split(/[，,](?!\d{3})/).forEach(function (c) { if (clean(c).length >= 2) clauses.push(clean(c)); }); });
     clauses.forEach(function (row) {
@@ -123,12 +140,13 @@
       if (!out.required && req && !/公告|本校|函|辦理/.test(req[1])) out.required = req[1].replace(/[，,]?(?:並|及|等)$/, "");
       var aud = s.match(AUDIENCE);
       if (!out.audience && aud) out.audience = clean(aud[1] || aud[2]);
-      if (out.allow === null && DENY.test(s)) out.allow = false;
-      else if (out.allow === null && ALLOW.test(s)) out.allow = true;
+      var relevant = aboutQuery(s, chars) || (first && first.indexOf(s) !== -1);
+      if (out.allow === null && relevant && DENY.test(s)) out.allow = false;
+      else if (out.allow === null && relevant && ALLOW.test(s)) out.allow = true;
       if (MUST.test(s)) out.must = true;
     });
-    rows.forEach(function (row) { var s = stripConnectives(row); if (!out.penalty && PENALTY.test(s)) out.penalty = s.replace(/[。；;]$/, ""); if (MUST.test(s)) out.must = true; if (out.allow === null && DENY.test(s)) out.allow = false; });
-    out.strongDeny = STRONG_DENY.test(rows.join(""));
+    rows.forEach(function (row) { var s = stripConnectives(row), relevant = aboutQuery(s, chars) || s.replace(/[。；;]$/, "") === first; if (!out.penalty && PENALTY.test(s)) out.penalty = s.replace(/[。；;]$/, ""); if (MUST.test(s)) out.must = true; if (out.allow === null && relevant && DENY.test(s)) out.allow = false; });
+    out.strongDeny = STRONG_DENY.test(rows.filter(function (row) { var s = stripConnectives(row); return aboutQuery(s, chars) || s.replace(/[。；;]$/, "") === first; }).join(""));
     out.lead = first || (rows[0] ? stripConnectives(rows[0]).replace(/[。；;]$/, "") : "");
     (extra || []).forEach(function (point) {
       var v = clean(point && point.value);
