@@ -122,13 +122,25 @@ function validRecord(row) {
     JSON.stringify(conformDetail(row.detail, row.announcement_id, row.source_hash)) === JSON.stringify(row.detail);
 }
 
+/* 2026-12-10：公開資料（public-metadata-projection）本來就不含摘要。以前每則公告都送出，沒讀到內文的
+   就送空白摘要，而資料庫的 upsert 會直接覆蓋摘要（只有 detail 會保留舊的），結果嘉中 3,301 則的摘要
+   全被清空，搜尋與問校務等於沒用內文。現在：摘要沒有就從這次讀到的內文補；摘要、摘錄、內文都沒有的
+   公告這次不送，資料庫裡原本的內容保持不動。 */
+function detailSummary(detail) {
+  const summary = detail && detail.summary;
+  return summary && typeof summary === "object" ? String(summary.text || "") : "";
+}
+
 function buildRows(root) {
   return readCorpus(root).map((item) => {
     const detail = loadProtectedDetail(root, item);
+    const summary = String(item.summary || "") || detailSummary(detail);
+    const snippet = String(item.snippet || "");
+    if (!summary && !snippet && !detail) return null;
     return conformRow(sanitizeForDatabase({
       announcement_id: String(item.id || ""),
-      summary: String(item.summary || ""),
-      snippet: String(item.snippet || ""),
+      summary,
+      snippet,
       detail,
       source_hash: String((detail && detail.source_hash) || item.detail_revision || ""),
     }));
