@@ -1,0 +1,53 @@
+name: Qwen 猜測匯出（只限嘉中，給人工複查）
+
+# 從私有儲存讀 qwen/annotations.json.gz，只挑出公開學校（docs/restricted-files.json 的 public_schools，
+# 目前只有嘉中）的「編號＋分類」，存成這次執行的附件（保留 1 天），給管理員複查 Qwen 的猜測。
+# 其他學校的列在執行機上就丟掉，不進附件、不進 log；附件不含標題（嘉中標題本來就在公開 repo）。
+# 只手動執行，沒有排程；不連學校伺服器、不提交任何檔案、不改私有儲存。
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# 和 Qwen 先猜分類同一個群組：不在它寫檔的時候讀。
+concurrency:
+  group: qwen-annotate
+  cancel-in-progress: false
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: 測試匯出程式
+        run: python tests/test_qwen_export_public.py
+
+      - name: 下載私有儲存
+        env:
+          ANNOUNCEMENT_CONTENT_SYNC_TOKEN: ${{ secrets.ANNOUNCEMENT_CONTENT_SYNC_TOKEN }}
+          ANNOUNCEMENT_CONTENT_SYNC_URL: ${{ vars.ANNOUNCEMENT_CONTENT_SYNC_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY || secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: python scraper/restricted_sync.py download --dest "$RUNNER_TEMP/restricted-in"
+
+      - name: 只匯出嘉中
+        run: |
+          set -euo pipefail
+          python tools/qwen_export_public.py \
+            --annotations "$RUNNER_TEMP/restricted-in/qwen/annotations.json.gz" \
+            --out "$RUNNER_TEMP/qwen-public/qwen-public-guesses.json"
+          rm -rf "$RUNNER_TEMP/restricted-in"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qwen-public-guesses
+          path: ${{ runner.temp }}/qwen-public/qwen-public-guesses.json
+          retention-days: 1
+          if-no-files-found: error
