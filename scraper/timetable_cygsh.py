@@ -120,7 +120,7 @@ def discover(*, session=None, delay=1.5, force=False):
     existing = read_existing()
     now = datetime.now(TW_TZ)
     if not force and not due(existing, now):
-        print("[info] 嘉女課表一週內已更新，略過")
+        print("[info] 課表系統一週內已更新，略過")
         return 0
     try:
         if session is None:
@@ -134,7 +134,7 @@ def discover(*, session=None, delay=1.5, force=False):
         terms = term_options(html)
         classes = class_options(html)
         if not terms or len(classes) < MIN_CLASSES:
-            print("[warn] 嘉女課表系統的學期或班級清單不完整；保留前一份資料")
+            print("[warn] 課表系統的學期或班級清單不完整；保留前一份資料")
             return 0
         term = sorted(terms, key=lambda v: (int(v.split(",")[0]), int(v.split(",")[1])))[-1]
         year, semester = (int(x) for x in term.split(","))
@@ -145,7 +145,7 @@ def discover(*, session=None, delay=1.5, force=False):
             r.raise_for_status()
             slots = parse_class_table(r.content)
             if not slots:
-                print(f"[warn] 嘉女 {name} 班課表解析不到內容；保留前一份資料")
+                print("[warn] 有 1 個班級課表解析不到內容；保留前一份資料")
                 return 0
             out.append({"class_name": name, "slots": slots})
             digest.update(json.dumps(slots, ensure_ascii=False, sort_keys=True).encode("utf-8"))
@@ -160,9 +160,9 @@ def discover(*, session=None, delay=1.5, force=False):
         others = [r for r in existing["timetables"] if r.get("school_id") != SCHOOL_ID]
         OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
         OUTPUT_PATH.write_text(json.dumps({"schema_version": 1, "timetables": others + [row]}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print(f"[info] 嘉女 {year}-{semester} {len(out)} 個班級課表 → {OUTPUT_PATH}")
+        print(f"[info] {year}-{semester} {len(out)} 個班級課表 → {OUTPUT_PATH}")
     except Exception as exc:
-        print(f"[warn] 嘉女課表來源暫時無法讀取：{type(exc).__name__}；保留前一份資料", file=sys.stderr)
+        print(f"[warn] 課表系統暫時無法讀取：{type(exc).__name__}；保留前一份資料", file=sys.stderr)
     return 0
 
 

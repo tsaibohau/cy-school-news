@@ -30,6 +30,7 @@ import adapters as source_adapters
 
 from detail_parser import parse_article_detail
 from category_scorer import score_category
+import log_counts
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = json.loads((ROOT / "scraper" / "config.json").read_text(encoding="utf-8"))
@@ -454,7 +455,7 @@ class IschoolSiteNewsAdapter(source_adapters.Adapter):
             try:
                 current_html = fetch(session, next_url, school)
             except Exception as e:
-                print(f"[warn] iSchool 分頁略過 {next_url}: {e}", file=sys.stderr)
+                log_counts.add_error("ischool next page failed", e)
                 break
             visited_pages.add(next_url)
             current_url = next_url
@@ -779,8 +780,7 @@ def fetch(session: requests.Session, url: str, school: dict | None = None,
         ca_bundle = _tls_fallback_bundle(school)
         if not ca_bundle:
             raise
-        print(f"[info] {school['id']}: 使用 {school['tls_verify_fallback']} 重新驗證 TLS",
-              file=sys.stderr)
+        log_counts.add("TLS fallback used", str(school["tls_verify_fallback"]), level="info")
         resp = send(verify=ca_bundle)
     resp.raise_for_status()
     return decode_response(resp)
@@ -951,7 +951,7 @@ def repair_legacy_dates(session, school: dict, by_id: dict, adapter, now_iso: st
         try:
             html = fetch(session, it["url"], school)
         except Exception as e:
-            print(f"[warn] 日期修復略過 {it['url']}: {fetch_error_class(e)}", file=sys.stderr)
+            log_counts.add_error("legacy date repair failed", e)
             it["date_repair_attempts"] = int(it.get("date_repair_attempts") or 0) + 1
             if it["date_repair_attempts"] >= 3:
                 it["date"], it["date_source"] = "", ""   # 官方頁連續取不到：不顯示猜測的日期
@@ -971,7 +971,8 @@ def repair_legacy_dates(session, school: dict, by_id: dict, adapter, now_iso: st
         fetched_this_run.add(it["id"])
         time.sleep(delay)
     left = len(targets) - min(len(targets), budget)
-    print(f"[info] {school['short']}: 舊日期修復 {repaired} 則,剩餘 {left} 則待確認")
+    log_counts.add("legacy date repair", "repaired", repaired, level="info")
+    log_counts.add("legacy date repair", "pending", left, level="info")
     return repaired
 
 
@@ -1065,10 +1066,14 @@ def main() -> int:
         print(f"[info] 深度回補模式:每個分類最多翻 {DEEP_CRAWL_MAX_PAGES} 頁,"
               f"截止日 {DEEP_CRAWL_CUTOFF};忽略分級抓取全部來源")
 
+    # 公開 repo 的 Actions log 只印數字：不印學校代碼、網址、標題、公告編號或例外訊息。
+    run_totals = {"schools": 0, "disabled": 0, "pages": 0, "fetched": 0, "cold": 0,
+                  "collected": 0, "new": 0}
     for school in CONFIG["schools"]:
         if school.get("enabled") is False:
-            print(f"[warn] 跳過已停用來源 {school['id']}: {school.get('status', 'disabled')}")
+            run_totals["disabled"] += 1
             continue
+        run_totals["schools"] += 1
         adapter = source_adapters.get_adapter(school)
         collected = {}
         scan_pages = list(school.get("scan_pages", []))
@@ -1082,9 +1087,8 @@ def main() -> int:
             try:
                 html = adapter.fetch_page(session, page_url, school, fetch)
             except Exception as e:
-                source_status = record_source_status(fetch_state, school["id"], page_url, now_iso, e)
-                print(f"[warn] 略過 {page_url}: {e}", file=sys.stderr)
-                print(f"[warn] 來源狀態 {school['id']}: {source_status['error_class']}", file=sys.stderr)
+                record_source_status(fetch_state, school["id"], page_url, now_iso, e)
+                log_counts.add_error("list page failed", e)
                 time.sleep(delay)
                 continue
             record_source_status(fetch_state, school["id"], page_url, now_iso)
@@ -1110,7 +1114,7 @@ def main() -> int:
                     try:
                         deep_html = fetch(session, deep_url)
                     except Exception as e:
-                        print(f"[warn] 深度頁略過 {deep_url}: {e}", file=sys.stderr)
+                        log_counts.add_error("deep page failed", e)
                         time.sleep(delay)
                         break
                     time.sleep(delay)
@@ -1153,7 +1157,7 @@ def main() -> int:
                         it["date_tried"] = True
                 fetched_this_run.add(it["id"])
             except Exception as e:
-                print(f"[warn] 內文抓取失敗 {it['url']}: {e}", file=sys.stderr)
+                log_counts.add_error("detail fetch failed", e)
                 it["snippet"] = ""
                 record_detail_fetch_failure(it, error=e, now_iso=now_iso)
             time.sleep(delay)
@@ -1189,17 +1193,22 @@ def main() -> int:
             g["school_name"] = school["short"]
             g["list_page"] = (f'{school["base"]}/p/403-{school["unit"]}'
                               f'-{g["cat_ref"]}-1.php')
-            print(f"[warn] 覆蓋率缺口 {school['short']} 分類 r{g['cat_ref']}:"
-                  f"首頁有 {g['count']} 則未收錄,例:{g['example_title'][:30]} "
-                  f"→ 可加入 {g['list_page']}", file=sys.stderr)
         all_gaps += gaps
 
         if not hot_only:
             repair_legacy_dates(session, school, by_id, adapter, now_iso, delay, fetched_this_run)
 
-        print(f"[info] {school['short']}: 抓取 {len(entries) - skipped_cold}/{len(entries)} 頁"
-              f"(略過 cold {skipped_cold} 頁),共 {len(collected)} 筆,"
-              f"其中新項目 {len(new_for_school)} 筆")
+        run_totals["pages"] += len(entries)
+        run_totals["fetched"] += len(entries) - skipped_cold
+        run_totals["cold"] += skipped_cold
+        run_totals["collected"] += len(collected)
+        run_totals["new"] += len(new_for_school)
+
+    if run_totals["disabled"]:
+        print(f"[warn] 跳過已停用來源 {run_totals['disabled']} 個")
+    print(f"[info] {run_totals['schools']} 個來源:抓取 {run_totals['fetched']}/{run_totals['pages']} 頁"
+          f"(略過 cold {run_totals['cold']} 頁),共 {run_totals['collected']} 筆,"
+          f"其中新項目 {run_totals['new']} 筆")
 
     # 逐步補齊舊資料:每次最多挑幾筆缺日期或缺摘要的既有項目,抓文章頁補齊。
     # 排程改成每小時後,補齊只在少數班次執行,避免每小時都多打幾十個請求。
@@ -1260,7 +1269,7 @@ def main() -> int:
                 continue
             html = fetch(session, it["url"], item_school)
         except Exception as e:
-            print(f"[warn] 補抓失敗 {it['url']}: {e}", file=sys.stderr)
+            log_counts.add_error("backfill fetch failed", e)
             if detail_needed:
                 record_detail_fetch_failure(it, error=e, now_iso=now_iso)
             time.sleep(delay)
@@ -1297,6 +1306,7 @@ def main() -> int:
         print(f"[info] 補齊:本次處理 {done} 筆,補日期 {filled_dates} 筆、"
               f"補摘要 {filled_snippets} 筆、修復標題 {repaired_titles} 筆,"
               f"剩餘 {len(pending) - done} 筆待補")
+    log_counts.flush()  # 失敗只印「錯誤種類=次數」的摘要
 
     items = list(by_id.values())
     settled = settle_date_status(items)
@@ -1370,5 +1380,9 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        exit_code = main()
+    finally:
+        log_counts.flush()
+    sys.exit(exit_code)
 

@@ -13,6 +13,7 @@ from html import unescape
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
+import log_counts
 from timetable_adapter import extract_pdf_pages, parse_timetable_pages
 
 
@@ -120,7 +121,8 @@ def discover(*, academic_year=None, semester=None, session=None):
                 index = session.get(index_url, timeout=20)
                 index.raise_for_status()
             except Exception as exc:
-                print(f"[warn] 課表索引暫時無法讀取：{index_url} ({exc})", file=sys.stderr)
+                # 公開 log 只印「錯誤種類=次數」，不印網址或例外訊息。
+                log_counts.add_error("timetable index failed", exc)
                 continue
             article = find_current_timetable_article(
                 index.text,
@@ -130,6 +132,7 @@ def discover(*, academic_year=None, semester=None, session=None):
             )
             if article:
                 articles.append(article)
+        log_counts.flush()
 
         if not articles:
             print("[info] 尚未找到本學期官方班級課表；保留前一份資料")
@@ -174,7 +177,7 @@ def discover(*, academic_year=None, semester=None, session=None):
         OUTPUT_PATH.write_text(json.dumps(output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"[info] {len(classes)} 個班級課表 → {OUTPUT_PATH}")
     except Exception as exc:
-        print(f"[warn] 課表來源暫時無法驗證：{exc}；保留前一份資料", file=sys.stderr)
+        print(f"[warn] 課表來源暫時無法驗證：{log_counts.error_kind(exc)}；保留前一份資料", file=sys.stderr)
     return 0
 
 

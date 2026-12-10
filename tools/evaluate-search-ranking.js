@@ -51,7 +51,8 @@ if (process.argv.includes("--json")) console.log(JSON.stringify(report, null, 2)
 else {
   for (const result of [report.train, report.validation]) {
     console.log(`${result.split}: ${result.passed}/${result.total}, accuracy=${result.accuracy.toFixed(3)}, MRR=${result.mrr.toFixed(3)}`);
-    result.rows.filter(row => !row.pass).forEach(row => console.log(`  FAIL ${row.query} -> ${row.top_id || "none"} ${row.top_title || ""}`));
+    // Public Actions log: case numbers only, never queries, announcement IDs or titles (run with --json locally for details).
+    result.rows.forEach((row, index) => { if (!row.pass) console.log(`  FAIL case #${index + 1} (${row.result_count} results)`); });
   }
 }
 
