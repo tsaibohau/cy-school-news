@@ -347,6 +347,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .tag-cygsh { color: var(--cygsh); background: var(--cygsh-bg); }
 .tag-fjsh { color: var(--gold); background: var(--chip-bg); }
 .tag-cat { color: var(--muted); background: transparent; border: 1px solid var(--line); font-weight: 500; }
+.tag-cat-second { border-style: dashed; opacity: .85; }
 .relevance-note { color: var(--accent); font-size: 12px; font-weight: 700; }
 .new-dot {
   display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 4px;

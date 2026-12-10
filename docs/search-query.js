@@ -151,11 +151,11 @@
     /* Signing in fills summary/snippet into the same notice object: a cached entry made before
        that is rebuilt. */
     var cached = fieldCache && fieldCache.get(item);
-    if (cached && cached.__summary === item.summary && cached.__snippet === item.snippet) return cached;
+    if (cached && cached.__summary === item.summary && cached.__snippet === item.snippet && cached.__category === item.category) return cached;
     var fields = {
       title: compact(item.title),
       /* A school page's most frequent index words describe what it is about, like a title. */
-      primary: compact([item.title, item.category, item.source_category].concat(Array.isArray(item.keywords) ? item.keywords.slice(0, 8) : []).filter(Boolean).join(" ")),
+      primary: compact([item.title, item.category, item.source_category].concat(Array.isArray(item.categories) ? item.categories.slice(1, 2) : [],Array.isArray(item.keywords) ? item.keywords.slice(0, 8) : []).filter(Boolean).join(" ")),
       /* keywords: index words of a school page or handbook chapter (no body text). */
       supporting: compact([item.summary, item.snippet].concat(Array.isArray(item.keywords) ? item.keywords : [],
         Array.isArray(item.attachment_names) ? item.attachment_names : []).filter(Boolean).join(" "))
@@ -163,6 +163,7 @@
     if (fieldCache && item && typeof item === "object") {
       Object.defineProperty(fields, "__summary", { value: item.summary });
       Object.defineProperty(fields, "__snippet", { value: item.snippet });
+      Object.defineProperty(fields, "__category", { value: item.category });
       fieldCache.set(item, fields);
     }
     return fields;

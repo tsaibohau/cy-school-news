@@ -1867,7 +1867,7 @@
     function itemText(it) {
       /* 含自動分類名稱:訂「段考」也能命中整個「段考考試」分類 */
       return (it.title + " " + (canReadContent() ? (it.summary || "") + " " + (it.snippet || "") : "") + " " +
-        (it.category || "") + " " + (it.source_category || "")).toLowerCase();
+        (it.category || "") + " " + (Array.isArray(it.categories) ? it.categories.join(" ") : "") + " " + (it.source_category || "")).toLowerCase();
     }
     function applyMemberContent(it) {
       if (!it || !canReadContent()) return it;
@@ -1914,12 +1914,15 @@
     }
     function latestItems() {
       if (!state.data) return [];
+      /* 嘉中公告的主＋次分類（category-labels.js）蓋過關鍵字規則的分類；還沒載到就用原本的。 */
+      if (window.CyNewsCategoryLabels) window.CyNewsCategoryLabels.applyAll(state.data.items);
       /* 首屏快照只有最新 ~300 則：搜尋、篩選分類、改排序要看完整資料，先在背景載入，載完會自動重畫。 */
       if (needsFullData() && (state.q || state.cat !== "all" || state.sort !== "newest")) loadFullData();
       var candidates = state.data.items.filter(function (it) {
         if (!visibleSchool(it)) return false;
         if (state.school !== "all" && it.school !== state.school) return false;
-        if (state.cat !== "all" && it.category !== state.cat) return false;
+        if (state.cat !== "all" && it.category !== state.cat &&
+            !(Array.isArray(it.categories) && it.categories.indexOf(state.cat) !== -1)) return false;
         /* 資安通報、會計、人事等教職員公告不出現在「全部分類」；點「教職員」或搜尋仍找得到。 */
         if (state.cat === "all" && !state.q && it.category === "教職員") return false;
         return true;
@@ -2190,6 +2193,7 @@
         '<div class="card-meta">' +
         '<span class="tag ' + schoolClass + '">' + esc(it.school_name) + '</span>' +
         '<span class="tag tag-cat">' + esc(it.category) + '</span>' +
+        (Array.isArray(it.categories) && it.categories[1] ? '<span class="tag tag-cat tag-cat-second">' + esc(it.categories[1]) + '</span>' : '') +
         (member && relevanceLabel ? '<span class="relevance-note">與你相關 · ' + esc(relevanceLabel) + '</span>' : '') +
         '<span class="card-date">' + esc(displayDate(it)) + '</span>' +
         (isUnread(it) ? '<span class="new-dot" title="未讀公告">新</span>' : "") +
@@ -4543,6 +4547,7 @@
     setupAccountSync();
     fetchData(false, { revalidate: true }).then(finishInitialLoading).then(function () {
       window.__cyNewsFirstPaintDone = true;
+      if (window.CyNewsCategoryLabels) window.CyNewsCategoryLabels.load().then(function () { if (state.data) renderAll(); });
       if (window.__cyNewsRegisterSW) window.__cyNewsRegisterSW();
       /* 問校務引擎先載（它比完整資料小很多，且先到才能回答），完成後在背景補齊完整公告。 */
       var loadRest = function () {
