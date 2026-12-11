@@ -1,0 +1,180 @@
+/* 外觀風格（設定 → 外觀風格）。預設（沒有 data-theme）就是 style.css 的經典紙本，跟著手機深淺色。
+   其他風格寫在 <html data-theme="…">：html[data-theme] 比 :root 更具體，所以手機是深色模式時也會蓋過去。
+   顏色都經過對比檢查（tests/test_themes.js）：內文、次要文字 ≥ 4.5:1。 */
+
+/* ── 夜讀：固定深色（同 style.css 的深色模式），晚上看不刺眼 ── */
+html[data-theme="ink"] {
+  color-scheme: dark;
+  --paper: #1A1714;
+  --paper-deep: #15120F;
+  --card: #23201B;
+  --ink: #ECE3D2;
+  --muted: #A89B88;
+  --control-line: #857868;
+  --line: #3A3329;
+  --line-soft: #2F2A22;
+  --seal: #E2735F;
+  --seal-soft: #3F2520;
+  --seal-fill: #B8503F;
+  --seal-fill-2: #A84535;
+  --on-seal: #FBF4EA;
+  --accent: #7FCDBF;
+  --accent-2: #9ADCCF;
+  --accent-soft: #1F3833;
+  --sun: #E8B45A;
+  --sun-soft: #3A2E1A;
+  --sun-ink: #E8B45A;
+  --lift: 0 12px 28px -12px rgba(0, 0, 0, .7);
+  --gold: #C9A35E;
+  --cysh: #8FB2D6;
+  --cysh-bg: #1F2A35;
+  --cygsh: #D896A9;
+  --cygsh-bg: #352229;
+  --chip-bg: #2C2720;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
+  --meander: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M0 7.5H11.5V.5H3.5V5H8V3' fill='none' stroke='%23E2735F' stroke-width='1'/%3E%3C/svg%3E");
+}
+html[data-theme="ink"] body { background-image: radial-gradient(ellipse at 12% 0%, rgba(201, 163, 94, .06), transparent 55%); }
+html[data-theme="ink"] .home-action-primary { background: var(--seal-soft); color: var(--ink); border-color: var(--line); }
+html[data-theme="ink"] .home-action-primary small { color: var(--muted); }
+
+/* ── 清新白：白底、無襯線字、圓角大一點，沒有紙紋 ── */
+html[data-theme="fresh"] {
+  color-scheme: light;
+  --paper: #F6F7F9;
+  --paper-deep: #ECEFF3;
+  --card: #FFFFFF;
+  --ink: #1C2430;
+  --muted: #56606E;
+  --control-line: #8A94A3;
+  --line: #DDE2E8;
+  --line-soft: #EBEEF2;
+  --seal: #C23B2E;
+  --seal-soft: #FBE7E4;
+  --seal-fill: #C23B2E;
+  --seal-fill-2: #D4533C;
+  --on-seal: #FFFFFF;
+  --accent: #0E7385;
+  --accent-2: #0A5F6E;
+  --accent-soft: #DFF2F4;
+  --sun: #F2A93B;
+  --sun-soft: #FDF0D9;
+  --sun-ink: #7F4C00;
+  --lift: 0 12px 26px -14px rgba(20, 40, 70, .28);
+  --gold: #806328;
+  --cysh: #2C5D8F;
+  --cysh-bg: #E3ECF6;
+  --cygsh: #A23B5E;
+  --cygsh-bg: #F7E3EA;
+  --chip-bg: #EEF1F5;
+  --shadow: 0 1px 2px rgba(20, 40, 70, .06), 0 6px 18px rgba(20, 40, 70, .06);
+  --radius: 14px;
+  --serif: -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --sans: var(--serif);
+  --meander: none;
+}
+
+/* ── 嘉中藍：藍白校色 ── */
+html[data-theme="campus"] {
+  color-scheme: light;
+  --paper: #EEF2F7;
+  --paper-deep: #E1E8F0;
+  --card: #FFFFFF;
+  --ink: #14243A;
+  --muted: #4B5C71;
+  --control-line: #7D8CA0;
+  --line: #D3DCE7;
+  --line-soft: #E6ECF3;
+  --seal: #1F4E79;
+  --seal-soft: #DCE7F2;
+  --seal-fill: #1F4E79;
+  --seal-fill-2: #2B66A0;
+  --on-seal: #FFFFFF;
+  --accent: #1D6A86;
+  --accent-2: #15536B;
+  --accent-soft: #DDEFF5;
+  --sun: #E0A43A;
+  --sun-soft: #FBEFD8;
+  --sun-ink: #74490A;
+  --lift: 0 12px 26px -14px rgba(20, 45, 80, .3);
+  --gold: #85662A;
+  --cysh: #1F4E79;
+  --cysh-bg: #DCE7F2;
+  --cygsh: #9C3D5A;
+  --cygsh-bg: #F2E1E5;
+  --chip-bg: #E6ECF3;
+  --shadow: 0 1px 2px rgba(20, 45, 80, .06), 0 6px 20px rgba(20, 45, 80, .07);
+  --serif: -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --sans: var(--serif);
+  --meander: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M0 7.5H11.5V.5H3.5V5H8V3' fill='none' stroke='%231F4E79' stroke-width='1'/%3E%3C/svg%3E");
+}
+
+/* ── 大字清晰：白底黑字、高對比、字放大 ── */
+html[data-theme="contrast"] {
+  color-scheme: light;
+  --paper: #FFFFFF;
+  --paper-deep: #F0F0F0;
+  --card: #FFFFFF;
+  --ink: #000000;
+  --muted: #333333;
+  --control-line: #000000;
+  --line: #6B6B6B;
+  --line-soft: #BDBDBD;
+  --seal: #A3001B;
+  --seal-soft: #FFE5E9;
+  --seal-fill: #A3001B;
+  --seal-fill-2: #A3001B;
+  --on-seal: #FFFFFF;
+  --accent: #00527F;
+  --accent-2: #00527F;
+  --accent-soft: #E1F0FA;
+  --sun: #9A5B00;
+  --sun-soft: #FFF1D6;
+  --sun-ink: #5C3600;
+  --lift: none;
+  --gold: #6B4E12;
+  --cysh: #0B3D6B;
+  --cysh-bg: #E3ECF6;
+  --cygsh: #7A1F3D;
+  --cygsh-bg: #F7E3EA;
+  --chip-bg: #F0F0F0;
+  --shadow: none;
+  --serif: -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --sans: var(--serif);
+  --meander: none;
+}
+/* 字放大：只放大閱讀的文字（整頁縮放會讓手機畫面左右超出） */
+html[data-theme="contrast"] body { font-size: 17px; }
+html[data-theme="contrast"] .card-title { font-size: 18px; }
+html[data-theme="contrast"] .card-snippet, html[data-theme="contrast"] .hint, html[data-theme="contrast"] .count-line,
+html[data-theme="contrast"] .agenda-item p, html[data-theme="contrast"] .today-item-meta, html[data-theme="contrast"] .task-item-meta { font-size: 15px; }
+html[data-theme="contrast"] .chat-reply .assistant-lead, html[data-theme="contrast"] .chat-para, html[data-theme="contrast"] .chat-user p { font-size: 18.5px; }
+html[data-theme="contrast"] .detail-paragraph, html[data-theme="contrast"] .detail-list { font-size: 17.5px; }
+html[data-theme="contrast"] .daily-brief-text p { font-size: 17.5px; }
+html[data-theme="contrast"] .assistant-examples button { font-size: 15.5px; }
+html[data-theme="contrast"] .agenda-item h4, html[data-theme="contrast"] .important-card strong { font-size: 17px; }
+html[data-theme="contrast"] a { text-decoration-thickness: 2px; }
+html[data-theme="contrast"] :focus-visible { outline: 3px solid #000 !important; outline-offset: 2px; }
+
+/* 沒有紙紋的風格，背景就是素色 */
+html[data-theme="fresh"] body, html[data-theme="campus"] body, html[data-theme="contrast"] body { background-image: none; }
+/* 淺色風格在手機深色模式下，主要按鈕維持淺色版本 */
+html[data-theme="fresh"] .home-action-primary, html[data-theme="campus"] .home-action-primary, html[data-theme="contrast"] .home-action-primary {
+  border-color: transparent; color: #FFFFFF;
+  background: linear-gradient(140deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #000));
+}
+html[data-theme="fresh"] .home-action-primary small, html[data-theme="campus"] .home-action-primary small, html[data-theme="contrast"] .home-action-primary small { color: rgba(255, 255, 255, .9); }
+
+/* ── 設定 → 外觀風格 ── */
+.theme-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-top: 10px; }
+.theme-option {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 44px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--ink);
+  font: inherit; text-align: left; cursor: pointer;
+}
+.theme-option[aria-checked="true"] { border-color: var(--seal); box-shadow: 0 0 0 2px var(--seal); }
+.theme-option:focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
+.theme-option strong { font-size: 14.5px; }
+.theme-option small { color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+.theme-swatch { display: flex; gap: 4px; }
+.theme-swatch i { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .15); }
