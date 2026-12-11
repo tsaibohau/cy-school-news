@@ -127,6 +127,7 @@ def is_garbage_line(line: str, *, aggressive: bool = True) -> bool:
         return False
     if _PAGE_NUMBER_RE.fullmatch(s):
         return True
+    s = s.replace(" | ", " ")  # table cell separators (PDF / xlsx rows) are not noise
     cjk = len(re.findall(f"[{_HAN}]", s))
     alnum = len(re.findall(r"[A-Za-z0-9]", s))
     if len(s) >= 4 and (cjk + alnum) / len(s) < 0.4:

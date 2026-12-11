@@ -48,6 +48,43 @@ def make_text_pdf() -> bytes:
     return stream.getvalue()
 
 
+def make_table_pdf() -> bytes:
+    """Invented 3-column table: the plain text layer runs the cells together."""
+    from pypdf import PdfWriter
+    from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
+    writer = PdfWriter()
+    page = writer.add_blank_page(width=500, height=300)
+    font = DictionaryObject({
+        NameObject("/Type"): NameObject("/Font"),
+        NameObject("/Subtype"): NameObject("/Type1"),
+        NameObject("/BaseFont"): NameObject("/Helvetica"),
+    })
+    page[NameObject("/Resources")] = DictionaryObject({
+        NameObject("/Font"): DictionaryObject({NameObject("/F1"): writer._add_object(font)}),
+    })
+    rows = [("Class", "Area", "Note"), ("101", "Gate B", "Sweep leaves"),
+            ("102", "Hall 1F", "Mop floor"), ("103", "Garden", "Pick up litter")]
+    ops = []
+    for index, cells in enumerate(rows):
+        y = 250 - index * 30
+        for x, cell in zip((20, 180, 340), cells):
+            ops.append(f"BT /F1 12 Tf {x} {y} Td ({cell}) Tj ET")
+    content = DecodedStreamObject()
+    content.set_data("\n".join(ops).encode("ascii"))
+    page[NameObject("/Contents")] = writer._add_object(content)
+    stream = BytesIO()
+    writer.write(stream)
+    return stream.getvalue()
+
+
+class FakeLayoutPage:
+    def __init__(self, layout: str):
+        self.layout = layout
+
+    def extract_text(self, extraction_mode: str = "plain"):
+        return self.layout
+
+
 def make_docx() -> bytes:
     return zip_bytes({
         "word/document.xml": '<?xml version="1.0"?><w:document xmlns:w="urn:w"><w:body><w:p><w:r><w:t>報名表請送交學務處訓育組</w:t></w:r></w:p></w:body></w:document>'
@@ -78,6 +115,23 @@ assert text_pdf["parse_status"] == "parsed"
 assert "Verified deadline 2026-09-01" in text_pdf["text"]
 assert text_pdf["page_count"] == 1
 assert text_pdf["content_sha256"]
+assert " | " not in text_pdf["text"], "a prose page keeps the plain text layer"
+assert text_pdf["parser_version"] == "attachment-text-v4"
+table_pdf = extract_embedded_text(make_table_pdf(), ".pdf")
+assert table_pdf["parse_status"] == "parsed"
+assert "101 | Gate B | Sweep leaves" in table_pdf["text"], table_pdf["text"]
+assert "Class | Area | Note" in table_pdf["text"], table_pdf["text"]
+from attachment_parser import _pdf_table_text  # noqa: E402
+spaced = _pdf_table_text(FakeLayoutPage(
+    "國   立   嘉   義   高   中   運   動   會\n"
+    "項目      第一名      第二名      第三名\n"
+    "100公尺   甲 0 生     乙 0 生     丙 0 生\n"
+    "200公尺   丁 0 生     戊 0 生     己 0 生\n"
+    "1      2      3      4      5      6      7\n"))
+assert spaced.splitlines()[0] == "國立嘉義高中運動會", "letter-spaced title is joined"
+assert "項目 | 第一名 | 第二名 | 第三名" in spaced
+assert "1 | 2 | 3 | 4 | 5 | 6 | 7" in spaced, "a row of digits stays a row"
+assert _pdf_table_text(FakeLayoutPage("一般說明文字第一行\n一般說明文字第二行\n")) is None
 assert "學務處訓育組" in extract_embedded_text(make_docx(), ".docx")["text"]
 assert "學務處訓育組" in extract_embedded_text(make_xlsx(), ".xlsx")["text"]
 assert "學務處訓育組" in extract_embedded_text(make_pptx(), ".pptx")["text"]

@@ -18,13 +18,13 @@ from io import BytesIO
 from urllib.parse import urlparse
 from xml.etree import ElementTree as ET
 
-from text_cleanup import clean_pages, clean_text
+from text_cleanup import clean_pages, clean_text, unwrap_lines
 
 DEFAULT_MAX_PAGES = 80
 DEFAULT_MAX_CHARS = 120_000
 DEFAULT_MAX_BYTES = 8 * 1024 * 1024
 DEFAULT_MAX_UNCOMPRESSED_BYTES = 24 * 1024 * 1024
-PARSER_VERSION = "attachment-text-v3"  # v3: text_cleanup (punctuation, leader dots, wrapped lines)
+PARSER_VERSION = "attachment-text-v4"  # v4: PDF table pages keep cells apart (" | "); v3: text_cleanup
 SUPPORTED_TEXT_EXTENSIONS = {"pdf", "docx", "xlsx", "pptx"}
 OCR_EXTENSIONS = {"jpg", "jpeg", "png", "gif", "webp"}
 
@@ -190,9 +190,53 @@ def _extract_pdf(data: bytes, max_pages: int, max_chars: int) -> tuple[str, int]
     reader = PdfReader(BytesIO(data))
     if len(reader.pages) > max_pages:
         raise OverflowError(str(len(reader.pages)))
-    pages = [(page.extract_text() or "").strip() for page in reader.pages]
-    pages = [page for page in clean_pages(pages) if page.strip()]
+    pages, tables = [], []
+    for page in reader.pages:
+        table = _pdf_table_text(page)
+        tables.append(table is not None)
+        pages.append(table if table is not None else (page.extract_text() or "").strip())
+    # Table rows must not be glued together, so only prose pages are unwrapped.
+    pages = [page if table else "\n".join(unwrap_lines(page.splitlines()))
+             for page, table in zip(clean_pages(pages, unwrap=False), tables)]
+    pages = [page for page in pages if page.strip()]
     return _clean_lines(pages, max_chars), len(reader.pages)
+
+
+_PDF_CELL_GAP_RE = re.compile(r" {3,}")
+_PDF_ONE_HAN_RE = re.compile(r"[㐀-鿿豈-﫿][，。、；：,.;:!?！？]?")
+
+
+def _pdf_layout_cells(line: str) -> list[str]:
+    return [cell for cell in _PDF_CELL_GAP_RE.split(line.strip()) if cell]
+
+
+def _pdf_table_text(page) -> str | None:
+    """Text of a table page with ' | ' between cells (the xlsx row format), else None.
+
+    The plain text layer drops the gaps between columns, so a row such as
+    "1  101  椰林大道  軍械室旁男女廁" reads as one run of words. The layout text keeps
+    those gaps; a page counts as a table when at least 3 lines (and 30% of its lines)
+    have 3 or more cells. Lines that are mostly one Chinese character per cell (letter-spaced
+    titles, lyrics under a score) are joined back instead of being split into cells; digits
+    never count, so a row of dates stays a row.
+    """
+    try:
+        layout = page.extract_text(extraction_mode="layout") or ""
+    except Exception:
+        return None
+    lines = [line for line in layout.splitlines() if line.strip()]
+    rows = [line for line in lines if len(_pdf_layout_cells(line)) >= 3]
+    if len(rows) < 3 or len(rows) < 0.3 * len(lines):
+        return None
+    out = []
+    for line in lines:
+        cells = _pdf_layout_cells(line)
+        single = sum(bool(_PDF_ONE_HAN_RE.fullmatch(cell)) for cell in cells)
+        if len(cells) >= 3 and single >= 0.6 * len(cells):
+            out.append("".join(cells))
+        else:
+            out.append(" | ".join(cells))
+    return "\n".join(out).strip()
 
 
 def _apply_ocr(result: dict, data: bytes, extension: str, *, max_chars: int) -> dict:
