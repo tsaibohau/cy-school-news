@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-10T13:37:35+08:00",
+ "generated_at": "2026-12-11T08:03:59+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -2028,27 +2028,49 @@
   "234": {
    "page_id": 234,
    "status": "ok",
-   "checked_at": "2026-10-31T20:12:01+08:00",
+   "checked_at": "2026-12-11T08:03:56+08:00",
    "path": [
     "行政單位",
     "教務處",
     "實驗研究組",
     "國中數學能力競試"
    ],
-   "changed_at": "2026-10-31T20:12:01+08:00",
-   "content_hash": "25eef53d1edfb582ab29976a049a2627f4861cd48c14907f60780539367e4856",
+   "changed_at": "2026-12-11T08:03:56+08:00",
+   "content_hash": "d7c460a59317aba2398096f2dcc2404b5ad3727c0f3645b871e0d3cb29f17a55",
    "doc_links": [],
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-234.json",
-   "detail_revision": "24bd719feace9b15093a6b49deb132544a5cc5ea883694fefdf37f6f9054bbc7",
+   "detail_revision": "c464584d118c8e299faf640ee5cbbe037cc7810d7efe85f2eb0c872ca40ebd47",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "教務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "教務處"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "235": {
    "page_id": 235,
    "status": "ok",
-   "checked_at": "2026-10-31T20:12:03+08:00",
+   "checked_at": "2026-12-11T08:03:58+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -2061,9 +2083,19 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-235.json",
-   "detail_revision": "7804050516b9bddebe205c5b68f01164f921dc4fc37874e5b471a2ecb76db324",
+   "detail_revision": "3328ca42c1e3b52cc939a1704d3948403e40918e288224d4639366f54a4d1774",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處",
+     "考試",
+     "#exam",
+     "#national"
+    ],
+    "segments": []
+   }
   },
   "239": {
    "page_id": 239,
@@ -45294,13 +45326,35 @@
    "url": "https://www.cysh.cy.edu.tw/p/412-1008-234.php",
    "category": "校園資訊",
    "date": "",
-   "updated_at": "2026-10-31",
+   "updated_at": "2026-12-11",
    "attachment_names": [],
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-234.json",
-   "detail_revision": "24bd719feace9b15093a6b49deb132544a5cc5ea883694fefdf37f6f9054bbc7",
-   "detail_status": "parsed"
+   "detail_revision": "c464584d118c8e299faf640ee5cbbe037cc7810d7efe85f2eb0c872ca40ebd47",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "教務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "教務處"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-235",
@@ -45316,8 +45370,18 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-235.json",
-   "detail_revision": "7804050516b9bddebe205c5b68f01164f921dc4fc37874e5b471a2ecb76db324",
-   "detail_status": "empty"
+   "detail_revision": "3328ca42c1e3b52cc939a1704d3948403e40918e288224d4639366f54a4d1774",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處",
+     "考試",
+     "#exam",
+     "#national"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-239",
@@ -85152,5 +85216,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-10T13:37:35+08:00"
+ "last_run_at": "2026-12-11T08:03:59+08:00"
 }
