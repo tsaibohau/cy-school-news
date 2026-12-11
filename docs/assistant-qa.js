@@ -1177,7 +1177,7 @@
     var item=row.item||row;
     return { id:item.id, title:clean(item.title||"官方公告"), school_id:item.school_id||item.school||"",
       school_name:item.school_name||"", url:item.url||"", date:item.date||item.first_seen||"",
-      category:item.category||"", validity:row.validity||validityFor({item:item,detail:row.detail||null},options) };
+      category:item.category||"", condensed:!!item.body_condensed, validity:row.validity||validityFor({item:item,detail:row.detail||null},options) };
   }
   function personalDataAnswer(query, ranked, options, rosterOnly) {
     ranked.forEach(function(row){row.validity=validityFor(row,options);});
@@ -2308,12 +2308,19 @@
   /* Icons and decorative stars copied from a web page (🔔 ★ ▶) are not words. */
   var GLYPH_JUNK = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u25A0-\u25FF\u2190-\u21FF]/gu;
   function stripIconGlyphs(text) { return typeof text === "string" && text.search(GLYPH_JUNK) !== -1 ? text.replace(GLYPH_JUNK, " ").replace(/\s{2,}/g, " ").replace(/\s+([，。；、：！？])/g, "$1").trim() : text; }
+  /* An ended notice keeps its condensed text without any dates (tools/condense-expired.js), which can leave
+     「網路報名系統開放時間：（關閉市賽報名系統）」: a time label with nothing left. Such a line says nothing. */
+  var EMPTY_TIME_LINE = /(?:時間|日期|期間|期限|時程|時段)\s*[：:]\s*(?:[（(][^（）()]*[）)])?\s*[。；;，,]?\s*$/;
   function conversational(result) {
     var out = conversationalRaw(result);
     if (out && result && result.mode !== "chat") {
       if (out.text) out.text = stripIconGlyphs(out.text).replace(/^(?:[^：:\s›]{2,12}\s*›\s*)+[^：:]{2,30}[：:]\s*(?:[一二三四五六七八九十廿卅]+、\s*)?(?=\S)/, "");
       if (out.tail) out.tail = stripIconGlyphs(out.tail);
       if (Array.isArray(out.bullets)) out.bullets = out.bullets.map(stripGlyphs).filter(function (b) { return !b || /[\u4e00-\u9fffA-Za-z0-9]/.test(b); });
+      if (Array.isArray(out.bullets)) out.bullets = out.bullets.filter(function (b) { return !EMPTY_TIME_LINE.test(String(b || "")); });
+      if (Array.isArray(out.paragraphs)) out.paragraphs.forEach(function (part) {
+        if (part && Array.isArray(part.bullets)) part.bullets = part.bullets.filter(function (b) { return !EMPTY_TIME_LINE.test(String(b || "")); });
+      });
     }
     if (!out || result && (result.mode === "chat" || result.mode === "timetable" || result.mode === "notice_howto")) return out;
     if (Array.isArray(out.bullets)) out.bullets = tidyPoints(out.bullets, [out.text]);
