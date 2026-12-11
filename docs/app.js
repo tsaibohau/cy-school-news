@@ -2697,6 +2697,26 @@
     }
     /* One answer = a few plain sentences. Sources, quoted evidence and data notes for every
        answer go to one shared 依據與來源 panel under the conversation. */
+    /* 「看公告原文」: one tap from the answer to the school's own page (up to 3 announcements), instead of
+       opening 參考資料 first. An ended notice is kept here without its dates, so it says where the dates are. */
+    function assistantOriginalLinks(result) {
+      if (!result || result.status !== "answered" || result.mode === "browse") return "";
+      var seen = {};
+      var rows = (result.sources || []).filter(function (item) {
+        var url = String(item && item.url || "");
+        if (!item || item.kind === "service" || item.kind === "calendar" || !/^https:\/\//.test(url) || seen[url]) return false;
+        seen[url] = true;
+        return true;
+      }).slice(0, 3);
+      if (!rows.length) return "";
+      var ended = rows.some(function (item) { return item.condensed || item.body_condensed; });
+      return '<div class="chat-original">' + rows.map(function (item) {
+        var title = displayTitle(item), short = title.length > 16 ? title.slice(0, 16) + "…" : title;
+        var label = rows.length === 1 ? "看公告原文" : "原文：" + short;
+        return '<a class="chat-original-link" href="' + esc(item.url) + '" target="_blank" rel="noopener" title="' + esc(title) + '">' +
+          esc(label) + ' <span aria-hidden="true">↗</span></a>';
+      }).join("") + (ended ? '<p class="chat-original-note">這則活動已結束，站內整理版不列日期；原本的日期請看公告原文。</p>' : "") + '</div>';
+    }
     function assistantSourceButtons(result) {
       return (result.sources || []).slice(0, result.cross_school ? 20 : result.multi_school ? 8 : result.mode === "browse" ? 8 : 5).map(function (item) {
         var validityLabel = window.CyNewsAnnouncementValidity && item.validity ? window.CyNewsAnnouncementValidity.label(item.validity) : "";
@@ -2837,6 +2857,7 @@
         if (reply.source) html += '<p class="chat-source">' + esc(reply.source) + '</p>';
       }
       if (sections.length && reply.tail && !sections.some(function (part) { return part.tail; })) html += '<p class="chat-tail">' + esc(reply.tail) + '</p>';
+      html += assistantOriginalLinks(result);
       if (result && result.status === "answered" && result.mode === "browse" && (result.sources || []).length) html += '<div class="assistant-sources chat-list">' + assistantSourceButtons(result) + '</div>';
       /* 規定 → 行事曆 → 公告：主答案以外，其他地方也找到的，依序列在後面。 */
       var asidesShown = sections.some(function (part) { return part.asides && part.asides.length; });

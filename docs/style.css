@@ -1248,3 +1248,10 @@ body.is-chat .foot { display: none; }
   .home-action:not(:disabled):hover > span, #btnRefresh:hover:not(:disabled) svg { transform: none; }
   .brand-button:hover .seal, .brand-button:focus-visible .seal, .brand-button:active .seal { transform: rotate(-3deg); }
 }
+
+/* 看公告原文: one tap to the school's own page, right under the answer. */
+.chat-original { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; max-width: 36em; }
+.chat-original-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 8px 14px; border: 1px solid var(--control-line, var(--line)); border-radius: 999px; background: var(--card); color: var(--ink); font-size: 14px; line-height: 1.4; text-decoration: none; }
+.chat-original-link:active { transform: scale(.96); filter: brightness(.94); }
+.chat-original-link:focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
+.chat-original-note { flex-basis: 100%; margin: 2px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
