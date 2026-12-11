@@ -2089,16 +2089,35 @@
   }
   /* Entry links to the school's login systems (scraper/school_services.py): 「成績怎麼查」
      → 校務行政系統. Nothing inside those systems is read; only the official link is given. */
-  function serviceLinks(query, items) {
+  /* Questions that mean 「where do I find X」 without naming the system's own words: 「英文期末考考什麼」
+     means the 考試範圍 page, 「圖書館怎麼查書」 the catalogue, 「自修室怎麼預約」 the booking system.
+     `key` is one of the service's own keywords (from the school's 網路服務 page). */
+  var EXAM_WORD = /段考|期中考|期末考|定期考|月考|考試/;
+  /* 「自修室座位要先預約嗎」 asks for the rule; 「自修室怎麼預約」 asks where to do it. */
+  var WHERE_HOW = /怎麼|如何|哪裡|在哪|去哪|哪個|系統|網址|網站|連結|入口/;
+  var SERVICE_INTENTS = [
+    { key: "考試範圍", test: function (q) { return EXAM_WORD.test(q) && !/補考|成績|分數|排名|作弊|請假|缺考|什麼時候|幾號|哪天|日期|時間|幾點|幾月/.test(q) &&
+      /考什麼|考哪|考些什麼|考幾課|哪幾課|範圍|題型|配分|出題|要讀什麼|讀哪/.test(q); } },
+    { key: "館藏", test: function (q) { return /查書|找書|館藏|借閱紀錄|預約書|書.{0,4}續借|續借/.test(q) && WHERE_HOW.test(q) && !/規定|罰|逾期|幾本|幾天|多久/.test(q); } },
+    { key: "自修室", test: function (q) { return /自修室|晚自習/.test(q) && /預約|訂位|座位|登記|報名|系統/.test(q) && WHERE_HOW.test(q); } }
+  ];
+  function serviceLinks(query, items, schoolId) {
     var q = compact(query);
+    var intents = SERVICE_INTENTS.filter(function (intent) { return intent.test(q); }).map(function (intent) { return intent.key; });
     return (items || []).filter(function (item) {
-      return item && item.kind === "school_service" && (item.keywords || []).some(function (k) { k = compact(k); return k.length >= 2 && q.indexOf(k) !== -1; });
+      if (!item || item.kind !== "school_service") return false;
+      var keywords = (item.keywords || []).map(compact);
+      return keywords.some(function (k) { return k.length >= 2 && q.indexOf(k) !== -1; }) ||
+        (!(schoolId && item.school && item.school !== schoolId) && intents.some(function (key) { return keywords.indexOf(key) !== -1; }));
     }).map(function (item) {
+      var keywords = (item.keywords || []).map(compact);
       var hits = (item.keywords || []).filter(function (k) { return q.indexOf(compact(k)) !== -1; });
-      return { item: item, hits: hits.map(compact), weight: hits.reduce(function (n, k) { return n + compact(k).length; }, 0) };
+      var intent = !(schoolId && item.school && item.school !== schoolId) && intents.some(function (key) { return keywords.indexOf(key) !== -1; });
+      var weight = hits.reduce(function (n, k) { return n + compact(k).length; }, 0);
+      return { item: item, hits: hits.map(compact), intent: intent, weight: intent ? Math.max(weight, 8) : weight };
     }).sort(function (a, b) { return b.weight - a.weight; }).slice(0, 2).map(function (row) {
       var item = row.item;
-      return { id: item.id, hits: row.hits, name: clean(item.title).replace(/^網路服務\s*›\s*/, ""), url: item.url, purpose: item.purpose || "", login_required: item.login_required, weight: row.weight };
+      return { id: item.id, hits: row.hits, intent: row.intent, name: clean(item.title).replace(/^網路服務\s*›\s*/, ""), url: item.url, purpose: item.purpose || "", login_required: item.login_required, weight: row.weight };
     });
   }
   var SERVICE_ASK = /查|登入|系統|網址|網站|哪裡|在哪|去哪|怎麼|如何|預約|列印|下載|紀錄/;
@@ -3430,7 +3449,7 @@
         }
       }
     }
-    var services = serviceLinks(query, items);
+    var services = serviceLinks(query, items, options && options.schoolId);
     var documents = result && result.mode !== "timetable" ? documentLinks(query, items, options && options.schoolId) : [];
     /* Three years' 「校運會.pdf」 are one button. */
     var docNames = {};
@@ -3461,7 +3480,9 @@
     if (result && services.length) {
       result.service_links = services;
       /* 「成績怎麼查」「考試範圍在哪看」: the answer is the system itself. */
-      var strong = services[0].weight >= 4 && SERVICE_ASK.test(query) && !noticeAnswersAvailability(query, result, services) && result.mode !== "timetable" && result.list_label !== "行事曆";
+      /* 「考試範圍」 alone is the system's own name: the system is the answer. */
+      var bareName = services[0].weight >= 4 && services[0].hits.indexOf(compact(query).replace(/[？?！!。]/g, "")) !== -1;
+      var strong = (services[0].intent || bareName || services[0].weight >= 4 && SERVICE_ASK.test(query)) && !noticeAnswersAvailability(query, result, services) && result.mode !== "timetable" && (services[0].intent || result.list_label !== "行事曆");
       if (strong || (result.status !== "answered" && (SERVICE_ASK.test(query) || services[0].weight >= 3))) {
         var first = services[0];
         result = Object.assign({}, result, { status: "answered", mode: "service", evidence: [], related: result.related || [], key_points: [],
