@@ -3,7 +3,8 @@
 Only text that can be extracted locally and reproducibly is promoted into the
 protected member-content pipeline. Nothing here calls an AI/LLM service.
 Legacy binary Office files fail closed. Image and scan OCR is optional,
-bounded, and confidence-gated. The caller is responsible for keeping
+bounded, and confidence-gated; in a PDF it also covers single pages that have
+(almost) no text layer. The caller is responsible for keeping
 ``embedded_text`` out of the public metadata projection.
 """
 
@@ -24,7 +25,10 @@ DEFAULT_MAX_PAGES = 80
 DEFAULT_MAX_CHARS = 120_000
 DEFAULT_MAX_BYTES = 8 * 1024 * 1024
 DEFAULT_MAX_UNCOMPRESSED_BYTES = 24 * 1024 * 1024
-PARSER_VERSION = "attachment-text-v4"  # v4: PDF table pages keep cells apart (" | "); v3: text_cleanup
+# A PDF page with fewer CJK / alphanumeric characters than this is treated as a scan or photo.
+MIN_PAGE_CHARS = 20
+_MEANINGFUL_CHAR_RE = re.compile(r"[\u3400-\u9fff\uf900-\ufaffA-Za-z0-9]")
+PARSER_VERSION = "attachment-text-v5"  # v5: OCR single text-poor PDF pages, long PDFs truncated; v4: PDF table pages keep cells apart (" | "); v3: text_cleanup
 SUPPORTED_TEXT_EXTENSIONS = {"pdf", "docx", "xlsx", "pptx"}
 OCR_EXTENSIONS = {"jpg", "jpeg", "png", "gif", "webp"}
 
@@ -182,24 +186,60 @@ def _extract_pptx(data: bytes, max_chars: int) -> str:
         return _clean_lines(clean_text("\n".join(lines), unwrap=False, aggressive=False).splitlines(), max_chars)
 
 
-def _extract_pdf(data: bytes, max_pages: int, max_chars: int) -> tuple[str, int]:
+def _extract_pdf(data: bytes, max_pages: int) -> tuple[list[str], int]:
+    """(cleaned text of each of the first ``max_pages`` pages, total page count)."""
     if not data.startswith(b"%PDF-"):
         raise ValueError("invalid_pdf")
     from pypdf import PdfReader
 
     reader = PdfReader(BytesIO(data))
-    if len(reader.pages) > max_pages:
-        raise OverflowError(str(len(reader.pages)))
+    total = len(reader.pages)
     pages, tables = [], []
-    for page in reader.pages:
+    for index in range(min(total, max_pages)):
+        page = reader.pages[index]
         table = _pdf_table_text(page)
         tables.append(table is not None)
         pages.append(table if table is not None else (page.extract_text() or "").strip())
     # Table rows must not be glued together, so only prose pages are unwrapped.
     pages = [page if table else "\n".join(unwrap_lines(page.splitlines()))
              for page, table in zip(clean_pages(pages, unwrap=False), tables)]
-    pages = [page for page in pages if page.strip()]
-    return _clean_lines(pages, max_chars), len(reader.pages)
+    return pages, total
+
+
+def _meaningful_chars(text: str) -> int:
+    return len(_MEANINGFUL_CHAR_RE.findall(text))
+
+
+def _ocr_sparse_pages(result: dict, data: bytes, pages: list[str]) -> None:
+    """OCR only the text-poor pages and add what was read to ``pages`` in place.
+
+    The text layer is kept as is; OCR output is appended under a "[第N頁 OCR]" line, and only
+    when it reads more than the text layer already had.
+    """
+    sparse = [index for index, page in enumerate(pages) if _meaningful_chars(page) < MIN_PAGE_CHARS]
+    if not sparse:
+        return
+    from local_ocr import OCR_VERSION, ocr_pdf_pages
+
+    ocr = ocr_pdf_pages(data, sparse)
+    result["ocr_attempted"] = ocr["ocr_attempted"]
+    added = []
+    for index, text in sorted(ocr["pages"].items()):
+        if _meaningful_chars(text) <= _meaningful_chars(pages[index]):
+            continue
+        pages[index] = "\n".join(part for part in (pages[index], f"[第{index + 1}頁 OCR]", text) if part)
+        added.append(index + 1)
+    if ocr["skipped"]:
+        result["ocr_pages_skipped"] = ocr["skipped"]
+    if added:
+        result.update({
+            "ocr_pages": added,
+            "ocr_version": OCR_VERSION,
+            "ocr_engine": "tesseract",
+            "ocr_confidence": ocr["ocr_confidence"],
+            "evidence_confidence": "sufficient",
+            "parser_version": f"{PARSER_VERSION}+{OCR_VERSION}",
+        })
 
 
 _PDF_CELL_GAP_RE = re.compile(r" {3,}")
@@ -264,10 +304,16 @@ def extract_embedded_text(data: bytes, extension: str, *, max_pages: int = DEFAU
     try:
         page_count = None
         if ext == "pdf":
-            text, page_count = _extract_pdf(data, max_pages, max_chars)
-            if not text and enable_ocr:
-                result["page_count"] = page_count
-                return _apply_ocr(result, data, ".pdf", max_chars=max_chars)
+            pages, page_count = _extract_pdf(data, max_pages)
+            if page_count > max_pages:
+                result["page_limit"] = True  # only the first max_pages pages were read
+            has_text = any(page.strip() for page in pages)
+            if enable_ocr:
+                if not has_text:
+                    result["page_count"] = page_count
+                    return _apply_ocr(result, data, ".pdf", max_chars=max_chars)
+                _ocr_sparse_pages(result, data, pages)
+            text = _clean_lines([page for page in pages if page.strip()], max_chars)
         elif ext == "docx":
             text = _extract_docx(data, max_chars)
         elif ext == "xlsx":
@@ -291,9 +337,6 @@ def extract_embedded_text(data: bytes, extension: str, *, max_pages: int = DEFAU
         if not text:
             result["reason"] = "ocr_required" if ext == "pdf" else "empty_text_layer"
         return result
-    except OverflowError as exc:
-        return dict(result, text="", parse_status="unsupported", reason="page_limit",
-                    page_count=int(str(exc) or 0))
     except ValueError as exc:
         return dict(result, text="", parse_status="unsupported", reason=str(exc) or "invalid_file")
     except (zipfile.BadZipFile, ET.ParseError, KeyError):
