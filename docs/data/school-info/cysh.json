@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-11T08:03:59+08:00",
+ "generated_at": "2026-12-11T12:15:43+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -2100,7 +2100,7 @@
   "239": {
    "page_id": 239,
    "status": "ok",
-   "checked_at": "2026-10-31T20:12:05+08:00",
+   "checked_at": "2026-12-11T12:15:39+08:00",
    "path": [
     "行政單位",
     "校長室"
@@ -2114,9 +2114,70 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-239.json",
-   "detail_revision": "95aefbf2fd453b941782f7f4dd86c74698a94c56025cd4de119659dfe9070c41",
+   "detail_revision": "0a907b3a32525bfcdac30c20872e76737dd6b09e2b1d01aa08ac48d60484e0fc",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#school_profile"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [
+       "元智"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "教務處"
+      ],
+      "k": [],
+      "d": [
+       "2015-08-10"
+      ]
+     },
+     {
+      "s": 10,
+      "t": [
+       "學務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 11,
+      "t": [
+       "總務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 12,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 21,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "245": {
    "page_id": 245,
@@ -2253,15 +2314,15 @@
   "252": {
    "page_id": 252,
    "status": "ok",
-   "checked_at": "2026-10-31T20:12:08+08:00",
+   "checked_at": "2026-12-11T12:15:42+08:00",
    "path": [
     "行政單位",
     "總務處",
     "庶務組",
     "工作執掌"
    ],
-   "changed_at": "2026-10-31T20:12:08+08:00",
-   "content_hash": "dce5702dc50b7f06d8bb4246f46a84a6e5be83e17cd6c89a37a6f5904f4d60b3",
+   "changed_at": "2026-12-11T12:15:42+08:00",
+   "content_hash": "5f49f9c2f9e76a56b9b7ad3ee39e5cdddcabcb4127cec4b8c6d64643f8bc9b36",
    "doc_links": [],
    "keywords": [
     "分機",
@@ -2270,9 +2331,34 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-252.json",
-   "detail_revision": "26ad63a358bfc48770653c1f92fec6a5d475a1a0ce7ac4b2ee031441e0960219",
+   "detail_revision": "c0070897fbcc7df16cfe97882025e0eeb67d395292fd455509b3f59b48fb4826",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "總務處"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#contact"
+      ],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 16,
+      "t": [
+       "宿舍",
+       "#accommodation"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "254": {
    "page_id": 254,
@@ -45400,8 +45486,69 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-239.json",
-   "detail_revision": "95aefbf2fd453b941782f7f4dd86c74698a94c56025cd4de119659dfe9070c41",
-   "detail_status": "parsed"
+   "detail_revision": "0a907b3a32525bfcdac30c20872e76737dd6b09e2b1d01aa08ac48d60484e0fc",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#school_profile"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [
+       "元智"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "教務處"
+      ],
+      "k": [],
+      "d": [
+       "2015-08-10"
+      ]
+     },
+     {
+      "s": 10,
+      "t": [
+       "學務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 11,
+      "t": [
+       "總務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 12,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 21,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-245",
@@ -45536,7 +45683,7 @@
    "url": "https://www.cysh.cy.edu.tw/p/412-1008-252.php",
    "category": "校園資訊",
    "date": "",
-   "updated_at": "2026-10-31",
+   "updated_at": "2026-12-11",
    "attachment_names": [],
    "keywords": [
     "分機",
@@ -45545,8 +45692,33 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-252.json",
-   "detail_revision": "26ad63a358bfc48770653c1f92fec6a5d475a1a0ce7ac4b2ee031441e0960219",
-   "detail_status": "parsed"
+   "detail_revision": "c0070897fbcc7df16cfe97882025e0eeb67d395292fd455509b3f59b48fb4826",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "總務處"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#contact"
+      ],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 16,
+      "t": [
+       "宿舍",
+       "#accommodation"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-254",
@@ -85216,5 +85388,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-11T08:03:59+08:00"
+ "last_run_at": "2026-12-11T12:15:43+08:00"
 }
