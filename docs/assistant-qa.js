@@ -1745,6 +1745,7 @@
     if (!score) terms.related.forEach(function (t) { if (t.length >= 2 && c.indexOf(t) !== -1 && chapterForms.indexOf(t) === -1) score = Math.max(score, 6); });
     terms.rest.forEach(function (t) {
       if (c.indexOf(t) !== -1) score += t.length >= 4 && chapterName.indexOf(t) !== -1 ? 1 : 5;
+      else if (t.length >= 4 && chapterName.indexOf(t) !== -1) return;
       else for (var i = 0; i + 2 <= t.length; i++) if (c.indexOf(t.slice(i, i + 2)) !== -1) score += 1;
     });
     /* An item labelled with the asked word (「五、還  書：開館時間，讀者皆可還書。」 for 還書) is the clause
@@ -1758,7 +1759,7 @@
     if (/幾點|何時|什麼時候|哪天|幾號|時間/.test(query) && /(?:時間|日期|時段)[：:]/.test(clause)) score += 14;
     /* Asked about 週輔 itself (not 「什麼情況會被記週輔」): the list of acts that earn it is not the answer. */
     if (chapterForms.length && /下列(?:情事|情形|行為)/.test(clause) && !/會被|會記|被記.{0,4}(?:原因|情況)|哪些|什麼情況|什麼行為|為什麼|怎樣會|什麼事/.test(query)) score -= 8;
-    if (POLAR_ASK.test(query) && /不得|禁止|不可|嚴禁|不准|關機|應|須|得|准|始可|限/.test(clause)) score += /不得|禁止|嚴禁|不准|以關機為原則|應關機|皆不得|不可/.test(clause) ? 5 : 3;
+    if (POLAR_ASK.test(query) && /不得|禁止|不可|嚴禁|不准|關機|應|須|需|得|准|始可|限/.test(clause)) score += /不得|禁止|嚴禁|不准|以關機為原則|應關機|皆不得|不可/.test(clause) ? 5 : 3;
     /* 「滑手機會怎樣」 is not answered by the line on how phones are kept during exams, unless exams were asked. */
     if (score && POLAR_ASK.test(query) && /(?:^|[：:]\s*)(?:[（(]?[一二三四五六七八九十\d]+[)）、.]\s*)?(?:平時評量|測驗|定期評量|考試)/.test(clause) && !/考|試|測驗|評量/.test(query)) score -= 6;
     if (/怎麼|如何|申請|辦理|流程|手續/.test(query) && /應|須|申請|填寫|辦理|系統|向|持/.test(clause)) score += 3;
@@ -1776,8 +1777,10 @@
       if (has(g.forms.filter(function (f) { return f !== g.word; }))) score += 7;
       else if (has(g.loose || [])) score += 3;
     });
+    /* 「被記週輔該怎麼辦」 inside 〈週末生活輔導實施要點〉: 週輔 is the penalty already given, not an act to look up. */
+    var aboutChapterOnly = chapterForms.length && groups.every(function (g) { return g.word.length >= 4 && chapterName.indexOf(g.word) !== -1; });
     /* 「…會怎樣」 wants the clause that says the penalty, not the one that defines the act. */
-    if (score && asksPenalty(query)) {
+    if (score && asksPenalty(query) && !aboutChapterOnly) {
       /* A concrete penalty (記小過、零分、週輔) beats a passing mention of 懲處. */
       score += CONCRETE_PENALTY.test(clause) ? 6 : PENALTY_TEXT.test(clause) ? 2 : -6;
       /* A rule for exam time or the dorm answers 「上課用手機」 only when the exam or dorm was asked. */
@@ -1823,6 +1826,8 @@
       (row.item.documents || []).forEach(function (doc) { linkLabels[compact(doc && doc.name || "")] = true; });
       /* A chapter whose own title is about the subject (行動載具 for 手機) beats one that only mentions it. */
       var titleBonus = terms.literal.concat(terms.related).some(function (t) { return t.length >= 2 && compactTitle.indexOf(t) !== -1; }) ? 4 : 0;
+      /* The chapter named after what was asked (〈週末生活輔導實施要點〉 for 週輔) beats a chapter that only mentions it. */
+      if ((terms.groups || []).some(function (g) { return g.word.length >= 4 && compactTitle.indexOf(g.word) !== -1; })) titleBonus = Math.max(titleBonus, 10);
       /* Penalty questions: the 獎懲規定 is the main source; dorm rules apply only to boarders. */
       if (asksPenalty(query)) {
         if (/獎懲規定|獎懲辦法/.test(title)) titleBonus += 6;
@@ -2108,7 +2113,13 @@
   /* Spellings students use for words the notices write another way. */
   /* 「週輔」 is what students call 週末生活輔導 (the handbook's 學生週末生活輔導實施要點). */
   var VARIANTS = [[/奧林匹克/g, "奧林匹亞"], [/地科(?!技)/g, "地球科學"], [/來的及/g, "來得及"],
-    [/[週周]輔(?!導)/g, "週末生活輔導"], [/[週周]末輔導/g, "週末生活輔導"]];
+    [/[週周]輔(?!導)/g, "週末生活輔導"], [/[週周]末輔導/g, "週末生活輔導"],
+    /* Spoken forms (see tests/test_qa_slang.js): 「要幹嘛」 asks what is done; 「被當」 is failing a subject;
+       「兩支小過」 counts 次; 「二段」 is the second 段考; 「曠一節」 is 曠課. */
+    [/要?(?:幹嘛|幹麻|幹啥|做啥)/g, "要做什麼"], [/被當(?![成作做])|當掉|死當/g, "不及格"],
+    [/([一二兩三四五六\d])支(?=警告|小過|大過|嘉獎|小功|大功)/g, "$1次"], [/(警告|小過|大過|嘉獎|小功|大功)([一二兩三四五六\d])支/g, "$1$2次"],
+    [/(^|[^第])([一二三])段考/g, "$1第$2次段考"], [/(^|[^第一二三四五六七八九十\d])([一二三])段(?=範圍|成績|考試|什麼時候|幾號|是|的)/g, "$1第$2次段考"],
+    [/曠(?![課職野日])/g, "曠課"], [/(可以|能|要怎麼|怎麼|如何|去哪)銷(?![過毀售假])/g, "$1銷過"]];
   function normalizeVariants(query) { var q = String(query || ""); VARIANTS.forEach(function (v) { q = q.replace(v[0], v[1]); }); return q; }
   function stripSchoolNames(query) {
     var rest = clean(query.replace(SCHOOL_NAME_RE, " "));
@@ -3254,7 +3265,7 @@
      Either way the answer says so instead of attaching an unrelated notice. */
   function coreAsked(query, stats) {
     /* 「我是高二的」 says who is asking, not what is asked: the data need not mention it. */
-    query = String(query || "").replace(/我(?:現在)?(?:是|讀|念)(?:高|國)[一二三](?:的|生|年級)?(?:學生)?/g, " ").replace(/順便|累積|一些|好像|想說|想問|想知道|看到|不知道|可是|另外|我也|請問|麻煩|有點|其實|因為|所以|但是|然後|還是|或是|應該|是不是|如果|要是|的話|發生|事情|拿來|放進|校規|到校|到學校|可不可以|能不能|會不會/g, " ");
+    query = String(query || "").replace(/我(?:現在)?(?:是|讀|念)(?:高|國)[一二三](?:的|生|年級)?(?:學生)?/g, " ").replace(/順便|累積|一些|好像|想說|想問|想知道|看到|不知道|可是|另外|我也|請問|麻煩|有點|其實|因為|所以|但是|然後|還是|或是|應該|是不是|如果|要是|的話|發生|事情|拿來|放進|校規|到校|到學校|可不可以|能不能|會不會|要做什麼|在做什麼|做什麼|是什麼|該怎麼辦|怎麼辦/g, " ");
     var terms = [], anchors = [], parts = [], genericForms = GATE_STRIP.concat(ALWAYS_GENERIC).map(compact);
     gateWords(query).forEach(function (run) {
       var rest = run;
@@ -5321,5 +5332,5 @@
   }
   return { crisis: crisis, crisisAnswer: crisisAnswer, topicScore: topicScore, topicGate: topicGate, pieceStats: pieceStats, tokens: tokens, anchors: anchors, literalAnchors:literalAnchors, intent: intent, answerSlot:answerSlot, subjectTerms:subjectTerms, questionPlan: questionPlan, detailText: detailText, detailSegments:detailSegments, rank: rank, semanticPlan: semanticPlan, readList: readList, asksPenalty: asksPenalty, penaltyDocs: penaltyDocs,
     smoothEvidence: smoothEvidence, quoteUnits: quoteUnits, answerLines: answerLines, evidenceLimitation: evidenceLimitation, composeSummary: composeSummary,
-    isPersonalDataQuery:personalDataQuery, ruleClauses: ruleClauses, ruleAnswer: ruleAnswer, serviceLinks: serviceLinks, documentLinks: documentLinks, timetableAnswer: timetableAnswer, conversational: conversational, tidyClause: tidyClause, resolveFollowUp: resolveFollowUp, correction: correction, comparePlan: comparePlan, compareResults: compareResults, turnSummary: turnSummary, referenceFollowUp: referenceFollowUp, smallTalk: smallTalk, wantsLink: wantsLink, answerLinks: answerLinks, scoreClause: scoreClause, ruleTerms: ruleTerms, withHeadings: withHeadings, keyPoints: keyPoints, browsePlan: browsePlan, datePlan: datePlan, dateTarget: dateTarget, titleDates: titleDates, titleDeadline: titleDeadline,answer: answer };
+    isPersonalDataQuery:personalDataQuery, ruleClauses: ruleClauses, ruleAnswer: ruleAnswer, normalizeVariants: normalizeVariants, serviceLinks: serviceLinks, documentLinks: documentLinks, timetableAnswer: timetableAnswer, conversational: conversational, tidyClause: tidyClause, resolveFollowUp: resolveFollowUp, correction: correction, comparePlan: comparePlan, compareResults: compareResults, turnSummary: turnSummary, referenceFollowUp: referenceFollowUp, smallTalk: smallTalk, wantsLink: wantsLink, answerLinks: answerLinks, scoreClause: scoreClause, ruleTerms: ruleTerms, withHeadings: withHeadings, keyPoints: keyPoints, browsePlan: browsePlan, datePlan: datePlan, dateTarget: dateTarget, titleDates: titleDates, titleDeadline: titleDeadline,answer: answer };
 });
