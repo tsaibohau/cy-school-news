@@ -72,6 +72,7 @@
   var ALLOW = /(?:^|[^不])(?:得|可(?!攜|能|見|是|愛|惜|謂|靠)|可以|准予|允許|開放)(?=[一-鿿])/;
   /* 「皆不得使用…經老師同意後方可使用」 is a ban with an exception, never 「可以」. */
   var STRONG_DENY = /皆不得|均不得|一律不得|不得使用|不得置於|嚴禁|禁止|不准|應關機|以關機為原則/;
+  var PROCEDURE_BY = /[需須應].{0,16}前(?:完成|提出|辦理|申請|送|繳)/;
   var MUST = /應|須|必須|一律|務必|規定/;
   var PENALTY = /懲處|記(?:警告|申誡|小過|大過|過)|警告|申誡|扣(?:分|減|點)|不予計分|零分|以零分計|不計分|曠課|愛校服務|銷過|取消(?:資格|錄取|參加)|視同(?:放棄|未|曠)|不予(?:受理|核發|補)|補交|罰/;
   function grams(text) { var t = String(text).replace(/[^\u4e00-\u9fff\w]/g, ""), out = {}; for (var i = 0; i + 2 <= t.length; i++) out[t.slice(i, i + 2)] = true; return out; }
@@ -141,6 +142,8 @@
       var aud = s.match(AUDIENCE);
       if (!out.audience && aud) out.audience = clean(aud[1] || aud[2]);
       var relevant = aboutQuery(s, chars) || (first && first.indexOf(s) !== -1);
+      /* 「請假需於當週星期五中午 12 時前完成」: a deadline to do it by means it can be done, on that condition. */
+      if (out.allow === null && relevant && PROCEDURE_BY.test(s) && !DENY.test(s)) { out.allow = true; out.must = true; }
       if (out.allow === null && relevant && DENY.test(s)) out.allow = false;
       else if (out.allow === null && relevant && ALLOW.test(s)) out.allow = true;
       if (MUST.test(s)) out.must = true;
@@ -483,7 +486,8 @@
   function sentenceType(query) {
     var q = clean(query);
     /* 「可以借多久」「幾點」「什麼時候」 ask for information, not yes or no. */
-    if (/多久|幾點|幾天|幾次|幾本|多少|什麼時候|何時|哪天|哪裡|在哪|怎麼|如何|哪些|是什麼/.test(q)) return "narrate";
+    /* 「老師可以因為什麼原因記週輔」「可以做哪些事」 ask what, not whether. */
+    if (/多久|幾點|幾天|幾次|幾本|多少|什麼時候|何時|哪天|哪裡|在哪|怎麼|如何|哪些|哪幾|是什麼|什麼原因|什麼理由|什麼情況|什麼情形|什麼行為|為什麼|為何|因為什麼|做什麼|幹嘛/.test(q)) return "narrate";
     if (/有沒有|有無|有.{0,12}嗎|是否有|還有.{0,8}嗎/.test(q)) return "exist";
     if (/建議|值不值得|要不要(?:報名|參加|去)|該不該|推薦|好不好/.test(q)) return "stance";
     if (/可以|可不可以|能不能|能否|准不准|一定要|要不要|需不需要|是不是|是否|嗎$|嗎[？?]/.test(q)) return "judge";

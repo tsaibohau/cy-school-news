@@ -1664,7 +1664,7 @@
   }
   /* 「抽菸會記幾支過」: the planner leaves unknown words as one phrase; split it on question and
      filler words, and read 「記幾支過」 as 記過. */
-  var RULE_FILLER = /該怎麼辦|怎麼辦|要做什麼|在做什麼|做什麼|要幹嘛|幹嘛|是什麼|如果校規有寫|如果規定有寫|如果|是不是就沒事|是不是就|就沒事|沒被抓到|沒有抓|沒抓到|但(?=老師|教官|導師)|哪裡|哪邊|在哪|去哪|要去|我忘記|忘記帶|忘記|忘了|會發生什麼事情|會發生什麼事|發生什麼事情|發生什麼事|會不會被|會不會|會被|會怎麼樣|會怎樣|怎麼樣|怎樣|怎麼|如何|為什麼|可不可以|可以|能不能|能否|要不要|有沒有|是不是|是否|嗎|呢|吧|啊|幾支|幾次|幾個|多少|會|被|要|的/g;
+  var RULE_FILLER = /因為什麼原因|什麼原因|什麼理由|什麼情況|什麼情形|哪些情況|哪些行為|什麼行為|記學生|該怎麼辦|怎麼辦|要做什麼|在做什麼|做什麼|要幹嘛|幹嘛|是什麼|如果校規有寫|如果規定有寫|如果|是不是就沒事|是不是就|就沒事|沒被抓到|沒有抓|沒抓到|但(?=老師|教官|導師)|哪裡|哪邊|在哪|去哪|要去|我忘記|忘記帶|忘記|忘了|會發生什麼事情|會發生什麼事|發生什麼事情|發生什麼事|會不會被|會不會|會被|會怎麼樣|會怎樣|怎麼樣|怎樣|怎麼|如何|為什麼|可不可以|可以|能不能|能否|要不要|有沒有|是不是|是否|嗎|呢|吧|啊|幾支|幾次|幾個|多少|會|被|要|的/g;
   function ruleTerms(query) {
     query = clean(query).replace(/記(?:幾|一|兩|二|三|多少)(?:支|次|個)?過/g, "記過");
     var plan = SearchQuery && SearchQuery.queryPlan ? SearchQuery.queryPlan(query) : { term_matches: [], remainder_terms: [] };
@@ -1723,6 +1723,8 @@
     }
     return { literal: unique(literal), related: unique(related), rest: unique(rest), groups: groups };
   }
+  /* Asking why or for what something is given (什麼原因、哪些情況會被記), not what it is. */
+  var REASON_ASK = /會被|會記|被記.{0,4}(?:原因|情況)|哪些|哪幾種|什麼情況|什麼情形|什麼行為|什麼原因|什麼理由|因為什麼|為什麼|為何|怎樣會|什麼事|原因/;
   function scoreClause(clause, terms, query, title) {
     /* 「(不含服儀違規…遲到)」 says the rule is NOT about 遲到. */
     var c = compact(String(clause).replace(/[（(]\s*不(?:含|包括|包含)[^)）]*(?:[)）]|$)/g, "")), score = 0;
@@ -1758,7 +1760,11 @@
     /* 「週輔幾點」: the clause labelled 實施時間 is the answer. */
     if (/幾點|何時|什麼時候|哪天|幾號|時間/.test(query) && /(?:時間|日期|時段)[：:]/.test(clause)) score += 14;
     /* Asked about 週輔 itself (not 「什麼情況會被記週輔」): the list of acts that earn it is not the answer. */
-    if (chapterForms.length && /下列(?:情事|情形|行為)/.test(clause) && !/會被|會記|被記.{0,4}(?:原因|情況)|哪些|什麼情況|什麼行為|為什麼|怎樣會|什麼事/.test(query)) score -= 8;
+    if (chapterForms.length && /下列(?:情事|情形|行為)/.test(clause) && !REASON_ASK.test(query)) score -= 8;
+    /* 「老師可以因為什麼原因記週輔」: the list of acts that earn it is the answer, led by its heading. */
+    /* 「週輔可以請假嗎」: the procedure (請假需於…前完成) answers it; 「無故不參加者…處以警告」 is what happens to those who did not. */
+    if (POLAR_ASK.test(query) && !asksPenalty(query) && !REASON_ASK.test(query) && /無故|未完成.{0,6}手續/.test(clause) && /處以|處分|記(?:警告|小過|大過)/.test(clause)) score -= 6;
+    if (chapterForms.length && REASON_ASK.test(query) && /下列(?:情事|情形|行為)/.test(clause)) score += /下列(?:情事|情形|行為)[^。]{0,30}[：:]\s*$/.test(clause) ? 14 : 4;
     if (POLAR_ASK.test(query) && /不得|禁止|不可|嚴禁|不准|關機|應|須|需|得|准|始可|限/.test(clause)) score += /不得|禁止|嚴禁|不准|以關機為原則|應關機|皆不得|不可/.test(clause) ? 5 : 3;
     /* 「滑手機會怎樣」 is not answered by the line on how phones are kept during exams, unless exams were asked. */
     if (score && POLAR_ASK.test(query) && /(?:^|[：:]\s*)(?:[（(]?[一二三四五六七八九十\d]+[)）、.]\s*)?(?:平時評量|測驗|定期評量|考試)/.test(clause) && !/考|試|測驗|評量/.test(query)) score -= 6;
@@ -1843,7 +1849,9 @@
         /* 「忘記帶／沒帶…」: a clause that never speaks of wearing, bringing, replacing or handling (「繡白色，繡於外套右前方」) cannot be the answer. */
         if (base && FORGOT_ASK.test(query) && (!/[帶攜穿著補代臨處登記扣罰懲通知]/.test(clause) || TABLE_CLAUSE.test(clause))) base = 0;
         /* A penalty answer names the act and states the penalty; otherwise say none was found. */
-        if (base && penaltyAsk && !(PENALTY_TEXT.test(ctx) && actHit(ctx))) base = 0;
+        /* 「什麼情況會被記週輔」 inside 〈週末生活輔導實施要點〉: the chapter itself is the penalty asked about. */
+        var ownChapter = (terms.groups || []).length && terms.groups.every(function (g) { return g.word.length >= 4 && compactTitle.indexOf(g.word) !== -1; });
+        if (base && penaltyAsk && !ownChapter && !(PENALTY_TEXT.test(ctx) && actHit(ctx))) base = 0;
         /* The asked subject (手機) must be in the clause or the chapter title; the situation (午休) cannot pick the chapter alone. */
         if (base && anchors.length && anchors.length < (terms.groups || []).length && !anchors.some(function (g) { return g.forms.concat(g.loose || []).some(function (f) { return compact(ctx).indexOf(f) !== -1 || compactTitle.indexOf(f) !== -1; }); })) base = 0;
         var score = base ? base + titleBonus - (row.penaltyDoc ? 0 : position) : 0;
@@ -1912,8 +1920,31 @@
     var chapterWords = [].concat.apply([], (terms.groups || []).filter(function (g) { return g.word.length >= 4 && chapterName.indexOf(g.word) !== -1; }).map(function (g) { return g.forms; }));
     forms = forms.filter(function (f) { return chapterWords.indexOf(f) === -1 && !(chapterWords.length && chapterName.indexOf(f) !== -1); });
     var plain = function (index) { return !boilerplate(all[index], ""); };
-    /* The items under a heading line. */
+    /* The items under a heading line. A long list split into parts (五、…下列情事者： (一)生活常規： 1.… (二)教學秩序…)
+       is answered part by part: each part's name and its first two items, not the first eight items of part one. */
+    var grouped = false;
     if (HEADING_END.test(best.clause)) {
+      var top = listLevel(best.clause), parts = [];
+      for (var k = best.index + 1; k < all.length; k++) {
+        var lv = listLevel(all[k]);
+        /* 「肆、」 (a higher heading) or the next item at the heading's own level ends the list. */
+        if (/^\s*[壹貳參肆伍陸柒捌玖拾]+、/.test(all[k]) || (top >= 0 && lv !== -1 && lv <= top)) break;
+        if (lv === 2 && /[：:]\s*$/.test(all[k])) parts.push({ at: k, name: clean(all[k]).replace(/^[（(][一二三四五六七八九十]+[)）]\s*/, "").replace(/[：:]\s*$/, ""), items: [] });
+        else if (parts.length && lv === 3) parts[parts.length - 1].items.push(clean(all[k]).replace(/^\d+\s*[.、．]\s*/, "").replace(/[。．]$/, ""));
+      }
+      if (parts.length >= 2) {
+        grouped = whole = true;
+        /* Drop the rows ruleAnswer copied after the heading (「如下：」); the parts below replace them. */
+        entries = entries.slice(0, 1); entries[0].at = best.index;
+        parts.forEach(function (part) {
+          taken[part.at] = true;
+          /* One line per part, so the composer keeps it one bullet: 「生活常規（共 15 項），例如「…」「…」。」 */
+          var shown = part.items.slice(0, 2).map(function (t) { t = t.replace(/[（(]以下簡稱[^)）]*[)）]/g, "").replace(/[；;。].*$/, ""); t = t.replace(/\s*[（(][^)）]*[)）]\s*$/, ""); return "「" + (t.length > 30 ? t.slice(0, 29) + "…" : t) + "」"; });
+          entries.push({ at: part.at, text: part.name + (part.items.length ? "（共 " + part.items.length + " 項）" + (shown.length ? "，例如" + shown.join("") : "") : "") + "。" });
+        });
+      }
+    }
+    if (HEADING_END.test(best.clause) && !grouped) {
       var level = listLevel(best.clause);
       for (var i = best.index + 1, n = 0; i < all.length && n < 8; i++, n++) {
         if (level >= 0 && listLevel(all[i]) <= level && listLevel(all[i]) !== -1) break;
@@ -1933,7 +1964,7 @@
       });
     }
     /* What is done to a violator, from the same rule. */
-    if (/怎樣|怎麼樣|發生|後果|下場|會被|會不會|處罰|處分|被罰|違規|沒事/.test(query)) {
+    if (!grouped && /怎樣|怎麼樣|發生|後果|下場|會被|會不會|處罰|處分|被罰|違規|沒事/.test(query)) {
       var found = 0;
       all.forEach(function (clause, index) {
         if (found >= 3 || taken[index] || !plain(index) || !VIOLATION_CLAUSE.test(clause)) return;
