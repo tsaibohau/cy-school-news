@@ -24,6 +24,8 @@ OCR_VERSION = "local-ocr-v2"
 DEFAULT_LANGUAGES = "chi_tra+eng"
 DEFAULT_MIN_CONFIDENCE = 55.0
 DEFAULT_MIN_CHARS = 8
+# OCR page budget per PDF: a PDF with no text layer at all may not be longer than this, and a
+# mixed PDF has at most this many of its text-poor pages OCR'd (the first ones).
 DEFAULT_MAX_PDF_PAGES = 8
 DEFAULT_MAX_CHARS = 120_000
 DEFAULT_MAX_IMAGE_PIXELS = 40_000_000
@@ -309,6 +311,67 @@ def _ocr_image(data: bytes, *, languages: str, max_chars: int,
                            min_confidence=min_confidence, min_chars=min_chars, page_count=1)
 
 
+def _render_page(pymupdf, document, index: int):
+    """One PDF page as a PIL image, or None when it exceeds the pixel limit."""
+    page = document.load_page(index)
+    pixmap = page.get_pixmap(matrix=pymupdf.Matrix(DEFAULT_PAGE_SCALE, DEFAULT_PAGE_SCALE), alpha=False)
+    if pixmap.width * pixmap.height > DEFAULT_MAX_IMAGE_PIXELS:
+        return None
+    from PIL import Image
+    return Image.frombytes("RGB", (pixmap.width, pixmap.height), pixmap.samples)
+
+
+def ocr_pdf_pages(data: bytes, page_indexes: list[int], *, languages: str = DEFAULT_LANGUAGES,
+                  max_pdf_pages: int = DEFAULT_MAX_PDF_PAGES,
+                  min_confidence: float = DEFAULT_MIN_CONFIDENCE,
+                  min_chars: int = DEFAULT_MIN_CHARS,
+                  timeout_sec: int = DEFAULT_PAGE_TIMEOUT_SEC) -> dict:
+    """OCR chosen pages (0-based) of an already downloaded PDF.
+
+    Used for the text-poor pages of a PDF that otherwise has a text layer. Unlike the
+    whole-document path, a page below the confidence gate is dropped, not kept with a warning.
+    Never raises: the caller already has the text layer and must not lose it.
+    ``pages`` maps page index to accepted text.
+    """
+    result = {"pages": {}, "ocr_confidence": 0.0, "ocr_attempted": False,
+              "dropped": 0, "skipped": max(0, len(page_indexes) - max_pdf_pages)}
+    if not page_indexes or not languages_ready(languages):
+        return result
+    try:
+        import pymupdf
+
+        document = pymupdf.open(stream=data, filetype="pdf")
+    except Exception:
+        return result
+    weighted = 0.0
+    total_chars = 0
+    try:
+        with tempfile.TemporaryDirectory(prefix="cynews-ocr-") as directory:
+            for index in page_indexes[:max_pdf_pages]:
+                try:
+                    image = _render_page(pymupdf, document, index)
+                    if image is None:
+                        result["dropped"] += 1
+                        continue
+                    result["ocr_attempted"] = True
+                    text, confidence, chars = _ocr_page(image, Path(directory), f"page-{index + 1}",
+                                                        languages=languages, timeout_sec=timeout_sec)
+                except Exception:  # includes subprocess.TimeoutExpired
+                    result["dropped"] += 1
+                    continue
+                if confidence < min_confidence or len(re.sub(r"\s+", "", text)) < min_chars:
+                    result["dropped"] += 1
+                    continue
+                result["pages"][index] = text
+                weighted += confidence * chars
+                total_chars += chars
+    finally:
+        document.close()
+    if total_chars:
+        result["ocr_confidence"] = round(weighted / total_chars, 2)
+    return result
+
+
 def _ocr_pdf(data: bytes, *, languages: str, max_chars: int, max_pdf_pages: int,
              min_confidence: float, min_chars: int, timeout_sec: int) -> dict:
     import pymupdf
@@ -332,14 +395,11 @@ def _ocr_pdf(data: bytes, *, languages: str, max_chars: int, max_pdf_pages: int,
         attempted = False
         with tempfile.TemporaryDirectory(prefix="cynews-ocr-") as directory:
             for index in range(page_count):
-                page = document.load_page(index)
-                pixmap = page.get_pixmap(matrix=pymupdf.Matrix(DEFAULT_PAGE_SCALE, DEFAULT_PAGE_SCALE), alpha=False)
-                if pixmap.width * pixmap.height > DEFAULT_MAX_IMAGE_PIXELS:
+                image = _render_page(pymupdf, document, index)
+                if image is None:
                     return {"text": "", "parse_status": "unsupported", "reason": "ocr_image_size_limit",
                             "ocr_version": OCR_VERSION, "ocr_attempted": attempted,
                             "page_count": page_count}
-                from PIL import Image
-                image = Image.frombytes("RGB", (pixmap.width, pixmap.height), pixmap.samples)
                 attempted = True
                 try:
                     text, confidence, chars = _ocr_page(image, Path(directory), f"page-{index + 1}",
