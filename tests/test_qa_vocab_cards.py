@@ -61,6 +61,12 @@ def test_tidy_strips_trailing_junk():
     assert card["questions"] == ["可以帶便當嗎？", "幾點開門？", "要帶什麼？"], card
 
 
+def test_tidy_drops_personal_names():
+    card = V.tidy({"terms": ["林小姐", "組長王先生", "分機", "請假單"], "questions": ["林小姐的電話是幾號？", "請假要找誰？"]}, "t")
+    assert card["terms"] == ["分機", "請假單"], card
+    assert card["questions"] == ["請假要找誰？"], card
+
+
 def test_existing_cards_are_tidied_again():
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / "cards.json"
@@ -174,6 +180,7 @@ if __name__ == "__main__":
     test_eligible_and_windows()
     test_tidy()
     test_tidy_strips_trailing_junk()
+    test_tidy_drops_personal_names()
     test_existing_cards_are_tidied_again()
     test_merge_cards_takes_turns()
     test_run_incremental_and_budget()

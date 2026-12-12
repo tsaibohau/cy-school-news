@@ -64,6 +64,8 @@ GENERIC_TERMS = {
     "學校", "學生", "規定", "辦法", "要點", "嘉中", "嘉義高中", "本校", "同學", "老師", "文件", "資料", "相關",
     "問題", "事項", "內容", "注意", "注意事項", "說明", "公告", "規則", "資訊",
 }
+# 個人稱呼（「林小姐」）：聯絡頁上的人名對搜尋沒有幫助，不寫進卡片。
+PERSONAL = re.compile(r"[\u4e00-\u9fff](?:小姐|先生|女士)")
 
 
 def log(*parts):
@@ -117,7 +119,7 @@ def tidy(card, title):
     terms, seen = [], set()
     for t in card.get("terms") or []:
         c = compact(t)
-        if not (2 <= len(c) <= 8) or c in GENERIC_TERMS or c.lower() in seen or c in title_c:
+        if not (2 <= len(c) <= 8) or c in GENERIC_TERMS or c.lower() in seen or c in title_c or PERSONAL.search(c):
             continue
         seen.add(c.lower())
         terms.append(c)
@@ -127,7 +129,7 @@ def tidy(card, title):
         q = re.sub(r"[\s'\"‘’“”,，、。.]+([？?]*)$", r"\1", clean(q))
         q = re.sub(r"([？?])[？?\s'\"‘’“”,，]*$", r"\1", q)
         c = compact(q)
-        if len(c) < 4 or len(q) > 40 or c in seen_q:
+        if len(c) < 4 or len(q) > 40 or c in seen_q or PERSONAL.search(c):
             continue
         seen_q.add(c)
         questions.append(q if re.search(r"[？?]$", q) else q + "？")
