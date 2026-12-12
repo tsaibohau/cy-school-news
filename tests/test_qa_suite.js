@@ -102,3 +102,12 @@ console.log("test_qa_suite ok");
   assert.equal(S.correctness({ expect: "source", gold: ["cysh-handbook-115-39"] }, out), false);
   console.log("test_qa_suite sameRegulation ok");
 }
+
+/* ---- 語意檢索用的問句：換說法不改變 ---- */
+{
+  const QA = require("../docs/assistant-qa.js");
+  const same = ["嘉義高中寒假有輔導嗎", "請問寒假有輔導嗎？", "寒假有輔導嗎", "寒假有輔導嗎?"].map(QA.semanticQuery);
+  assert.ok(same.every(q => q === "寒假有輔導嗎"), "school name, 請問 and the question mark do not change the semantic query");
+  assert.equal(QA.semanticQuery("請問"), "請問", "a question that is only an asking word stays as typed");
+  console.log("test_qa_suite semanticQuery ok");
+}

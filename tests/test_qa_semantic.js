@@ -211,7 +211,8 @@ async function makeFiles() {
   assert.match(app, /if \(assistant\) \{ startSemantic\(\); renderAssistantGreeting\(\);/, "only switching to the 問校務 tab starts it");
   assert.ok(app.indexOf("startSemantic();") > app.indexOf("function switchTab("), "the call is inside switchTab");
   assert.match(app, /scope\.id !== "cysh"[^\n]*semanticState/, "semantic search is limited to the 嘉中 scope");
-  assert.match(app, /controller\.isReady\(\) \? controller\.search\(question, 20\) : null/, "before the model is ready the keyword engine answers at once");
+  assert.match(app, /controller\.isReady\(\) \? controller\.search\(text, 20\) : null/, "before the model is ready the keyword engine answers at once");
+  assert.match(app, /qa\.semanticQuery \? qa\.semanticQuery\(question\) : question/, "semantic search embeds the normalized question (校名、請問、問號 removed)");
   assert.match(app, /options\.semantic = window\.CyNewsAssistantQA\.semanticPlan\(found\.ids, SEMANTIC_TUNING, found\.scores\)/);
   assert.ok(!/__SEMANTIC_TUNING__/.test(app), "tuning placeholder replaced");
   /* the service worker neither precaches nor copies the large files */
@@ -257,7 +258,11 @@ async function makeFiles() {
   const pointerOptions = min => ({ asOf: "2026-10-01", schoolId: "cysh", scopeLabel: "嘉中", semantic: QA.semanticPlan(["cysh-1", "cysh-2"], { pointer: min }, [0.7, 0.6]) });
   const low = QA.answer(query, items, {}, pointerOptions(0.95));
   assert.notEqual(low.mode, "semantic_pointer", "below the similarity floor: no pointer answer");
-  const high = QA.answer(query, items, {}, pointerOptions(0.5));
+  /* An announcement needs a shared specific word too: closeness in meaning alone points only to the school's own rules. */
+  const bare = QA.answer(query, items, {}, pointerOptions(0.5));
+  assert.notEqual(bare.mode, "semantic_pointer", "an announcement with no word of the question is not pointed to");
+  const high = QA.answer("圖書館的書怎麼還回去呢", items, {}, pointerOptions(0.5));
+  assert.equal(high.mode, "semantic_pointer", "with a shared word (圖書館) it is");
   if (high.mode === "semantic_pointer") {
     assert.equal(high.status, "answered");
     assert.equal(high.sources[0].id, "cysh-1");

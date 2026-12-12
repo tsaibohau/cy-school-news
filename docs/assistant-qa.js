@@ -425,6 +425,44 @@
      many titles (學生, 公告, 本校, 學年…) say little about the topic: 「學生證丟了」 must
      not be answered by a 「學生音樂比賽」 notice just because both contain 學生. */
   var GENERIC_SHARE = 0.04, MIN_STATS_ITEMS = 200, statsCache = { items: null, stats: null };
+  /* 進修部 scope. The handbook has day-school and 進修部 versions of the same rules: 進修部 is used when the question
+     says so, or when what it asks about is named only in a 進修部 rule (「適性輔導課」 exists only there). A question
+     that says 進修部 leaves out the day-school rule that has a 進修部 version (學生考試要點 → 進修部學生考試要點). */
+  var EVENING_WORD = /進修|夜間部|夜校/;
+  function ruleStem(title) {
+    return compact(String(title || "").split("›").pop()).replace(RULE_NAME_WORDS, "");
+  }
+  var RULE_NAME_WORDS = /高級中等學校|國立嘉義高級中學|進修部|學生|辦法|規定|要點|補充|實施|事項|規則|細則|管理|作業/g;
+  function eveningScope(query, items) {
+    var q = compact(stripSchoolNames(String(query || "")));
+    if (EVENING_WORD.test(q)) return "asked";
+    var night = [], day = [];
+    (items || []).forEach(function (item) {
+      if (!item || item.kind !== "school_handbook") return;
+      /* Only what a rule is about counts (適性輔導課), not how rules are named (規定、要點). */
+      (/進修部/.test(item.title || "") ? night : day).push(ruleStem(item.title));
+    });
+    if (!night.length) return "";
+    q = q.replace(RULE_NAME_WORDS, " ");
+    for (var i = 0; i + 4 <= q.length; i++) {
+      var piece = q.slice(i, i + 4);
+      if (night.some(function (t) { return t.indexOf(piece) !== -1; }) && !day.some(function (t) { return t.indexOf(piece) !== -1; })) return "only";
+    }
+    return "";
+  }
+  function eveningFilter(query, list, pick) {
+    pick = pick || function (x) { return x; };
+    var scope = eveningScope(query, list.map(pick));
+    if (!scope) return list.filter(function (x) { var it = pick(x); return !(isSchoolDoc(it) && /進修部/.test(it.title || "")); });
+    if (scope !== "asked") return list;
+    var nightStems = list.map(pick).filter(function (it) { return it && it.kind === "school_handbook" && /進修部/.test(it.title || ""); }).map(function (it) { return ruleStem(it.title); });
+    return list.filter(function (x) {
+      var it = pick(x);
+      if (!it || it.kind !== "school_handbook" || /進修部/.test(it.title || "")) return true;
+      var stem = ruleStem(it.title);
+      return !(stem.length >= 2 && nightStems.some(function (n) { return n.indexOf(stem) !== -1; }));
+    });
+  }
   var corpusStats = null;   // statistics of the last full announcement list (rule lookups only see the handbook)
   function useCorpus(items) { var st = pieceStats(items); if (st && st.n >= MIN_STATS_ITEMS) corpusStats = st; return st; }
   function pieceStats(items) {
@@ -645,15 +683,16 @@
   }
   /* 語意檢索（qa-semantic.js）：options.semantic = semanticPlan(ids) 時，embedding 找到的文件也進候選，
      再與關鍵字排名合併（見 fuseSemantic）。沒有 options.semantic 時，行為和以前完全相同。 */
-  var SEMANTIC_DEFAULT = { first: 0, weight: 1, k: 60, limit: 20, pointer: 0 };
-  /* ids: 文件編號（相似度高到低）；scores：對應的相似度（可省略）。tuning.pointer＝指標答案要求的最低相似度（0＝不用指標答案）。 */
+  var SEMANTIC_DEFAULT = { first: 0, weight: 1, k: 60, limit: 20, pointer: 0, school: 0 };
+  /* ids: 文件編號（相似度高到低）；scores：對應的相似度（可省略）。tuning.pointer＝指標答案要求的最低相似度（0＝不用指標答案）；
+     tuning.school＝指向學校自己的規定頁時的最低相似度（規定頁只有一百多份，最接近的一份比在幾千則公告裡最接近的可靠；0＝同 pointer）。 */
   function semanticPlan(ids, tuning, scores) {
     var t = Object.assign({}, SEMANTIC_DEFAULT, tuning || {}), rankOf = {}, list = [], scoreOf = {};
     (Array.isArray(ids) ? ids : []).forEach(function (id, i) {
       id = String(id || "");
       if (id && !Object.prototype.hasOwnProperty.call(rankOf, id) && list.length < t.limit) { rankOf[id] = list.length; list.push(id); if (scores && Number.isFinite(scores[i])) scoreOf[id] = scores[i]; }
     });
-    return { ids: list, rank: rankOf, scores: scoreOf, first: t.first, weight: t.weight, k: t.k, pointer: t.pointer };
+    return { ids: list, rank: rankOf, scores: scoreOf, first: t.first, weight: t.weight, k: t.k, pointer: t.pointer, school: t.school && t.pointer ? Math.min(t.school, t.pointer) : t.pointer };
   }
   /* Words that pick one of a set: a notice about the other one is a different event, however close in meaning
      (「寒假輔導」 is not 「暑輔停課通告」; 「上學期」 is not 「下學期」). */
@@ -674,13 +713,20 @@
   /* 關鍵字引擎答不出來、但語意檢索有把握時：不編內容，指向最接近的官方資料（標題與它自己的摘要），請使用者點開確認。 */
   function semanticPointer(query, items, details, options, result) {
     var plan = options && options.semantic;
-    if (!plan || !plan.pointer || !result || result.status === "answered" || result.mode === "chat" || result.crisis) return result;
+    if (!plan || !plan.pointer || !result || result.status === "answered" || result.mode === "chat" || result.crisis || result.undecided) return result;
     var byId = {};
     (items || []).forEach(function (item) { if (item && item.id) byId[String(item.id)] = item; });
     var picked = plan.ids.map(function (id) { return byId[id]; }).filter(function (item) { return item && !contradicts(query, item.title || ""); }).slice(0, 3);
     if (!picked.length) return result;
     var top = picked[0];
-    if (!(plan.scores[String(top.id)] >= plan.pointer)) return result;
+    /* Support: closeness in meaning alone is enough for a page of the school's rules, not for an announcement;
+       an announcement also has to share a specific word of the question (its title or summary). */
+    if (!isSchoolDoc(top)) {
+      if (corpusStats === null) useCorpus(items);
+      var gate = topicGate(normalizeVariants(stripSchoolNames(clean(query))), corpusStats);
+      if (!gate || !gate.test(clean((top.title || "") + " " + (top.summary || "") + " " + (top.snippet || "")))) return result;
+    }
+    if (!(plan.scores[String(top.id)] >= (isSchoolDoc(top) && plan.school ? plan.school : plan.pointer))) return result;
     var title = clean(top.title || "官方資料").split("›").pop().trim(), note = clean(top.summary || top.snippet || "");
     if (note.length > 90) note = note.slice(0, 89) + "…";
     function source(item) {
@@ -729,7 +775,7 @@
     if (!SearchQuery || !queryTokens.length) return [];
     var sourceItems = Array.isArray(items) ? items : [];
     /* 學生手冊 has day-school and 進修部 versions of the same rules; use 進修部 only when asked. */
-    if (!/進修|夜間部/.test(query)) sourceItems = sourceItems.filter(function (item) { return !(isSchoolDoc(item) && /進修部/.test(item.title || "")); });
+    sourceItems = eveningFilter(query, sourceItems);
     /* Rules quote old dates (「108年修訂」) but do not expire like announcements, so their
        text must not feed the announcement validity check. */
     var metadataDetails = {};
@@ -1570,7 +1616,7 @@
   var PENALTY_WORD = /^(?:處罰|懲處|處分|懲罰|被罰|罰則|記過|記警告|警告|申誡|小過|大過|記小過|記大過|扣分|退學|後果|下場|違規)$/;
   function asksPenalty(query) { return PENALTY_ASK.test(clean(query)); }
   function penaltyDocs(items, query) {
-    var evening = /進修|夜間部/.test(query || "");
+    var evening = !!eveningScope(query, items);
     return (items || []).filter(function (item) {
       var title = clean(item && item.title || "");
       return isSchoolDoc(item) && PENALTY_DOC.test(title) && !/委員會|獎勵標準|績優獎勵/.test(title) && (evening || !/進修部/.test(title));
@@ -1842,6 +1888,11 @@
         return g.forms.some(function (f) { return c.indexOf(f) !== -1; }) || (g.loose || []).some(function (f) { return named.indexOf(f) !== -1; });
       });
     };
+    /* The 獎懲 chapter is the usual home of a penalty, but not when the semantic ranking (which reads the chapters'
+       text) puts another chapter of the rules first: 銷過、申訴、獎勵標準 have chapters of their own. */
+    var plan = ruleSemantic, firstRule = null;
+    if (plan && plan.ids) plan.ids.some(function (id) { var row = ranked.filter(function (r) { return String(r.item.id) === id && isSchoolDoc(r.item) && details[r.item.id]; })[0]; if (row) { firstRule = row.item; return true; } return false; });
+    var semanticElsewhere = !!(firstRule && !/獎懲規定|獎懲辦法/.test(firstRule.title || ""));
     ranked.slice(0, 12).forEach(function (row, position) {
       if (!isSchoolDoc(row.item) || !details[row.item.id]) return;
       var title = clean(row.item.title || ""), compactTitle = compact(title);
@@ -1853,7 +1904,7 @@
       if ((terms.groups || []).some(function (g) { return g.word.length >= 4 && compactTitle.indexOf(g.word) !== -1; })) titleBonus = Math.max(titleBonus, 10);
       /* Penalty questions: the 獎懲規定 is the main source; dorm rules apply only to boarders. */
       if (asksPenalty(query)) {
-        if (/獎懲規定|獎懲辦法/.test(title)) titleBonus += 6;
+        if (/獎懲規定|獎懲辦法/.test(title) && !semanticElsewhere) titleBonus += 6;
         if (/住宿|學苑|宿舍|自修室/.test(title) && !/住宿|宿舍|學苑|晚自習|自修/.test(query)) titleBonus -= 10;
       }
       var clauses = ruleClauses(ruleText(details[row.item.id])), framed = withHeadings(clauses);
@@ -2172,6 +2223,16 @@
   function stripSchoolNames(query) {
     var rest = clean(query.replace(SCHOOL_NAME_RE, " "));
     return compact(rest).length >= 2 ? rest : query;
+  }
+  /* The question as semantic search should see it: the same reading the keyword path uses (school
+     names out, colloquial variants rewritten), without asking words and end punctuation. Paraphrases
+     that only add 「嘉義高中」「請問」「？」 then reach the same documents (app.js embeds this text). */
+  var ASK_WRAPPER = /^(?:請問一下|想請問|請問|我想問|想問|問一下|我想知道|想知道|請告訴我)[，,、\s]*/;
+  function semanticQuery(question) {
+    var raw = clean(String(question || "")).slice(0, 160);
+    var q = normalizeVariants(stripSchoolNames(raw)).replace(/^[的，,、\s]+/, "");
+    var bare = clean(q.replace(ASK_WRAPPER, "").replace(/[？?！!。．.～~\s]+$/, ""));
+    return compact(bare).length >= 2 ? bare : (clean(q) || raw);
   }
   /* Entry links to the school's login systems (scraper/school_services.py): 「成績怎麼查」
      → 校務行政系統. Nothing inside those systems is read; only the official link is given. */
@@ -3142,7 +3203,7 @@
     return out;
   }
   function howtoFind(query, subject, items, details, options, loss) {
-    var docs = (items || []).filter(isSchoolDoc), asksExam = /考|試|測驗|評量/.test(query), forgot = HOWTO_FORGOT.test(query), evening = /進修|夜間部/.test(query);
+    var docs = (items || []).filter(isSchoolDoc), asksExam = /考|試|測驗|評量/.test(query), forgot = HOWTO_FORGOT.test(query), evening = !!eveningScope(query, items);
     var asOf = options && /^\d{4}-\d{2}-\d{2}$/.test(String(options.asOf || "")) ? options.asOf : new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Taipei" });
     /* 愛校服務 is not 校服. */
     /* Every asked word (段考 and 遲到) has to be there. */
@@ -3411,7 +3472,7 @@
         return !main.some(function (t) { return t.forms.concat(Synonyms && Synonyms.concepts ? Synonyms.concepts(t.word).map(compact) : []).some(function (f) { return f.length >= 2 && title.indexOf(f) !== -1; }); }) && where(e) >= 18;
       })) {
         var what = main.map(function (t) { return "「" + t.word + "」"; }).join("、"), scope = options && options.scopeLabel ? options.scopeLabel + "的資料" : "資料";
-        return { status: "insufficient", query: result.query || clean(query), evidence: [], sources: [], related: [], key_points: [], absent_terms: main.map(function (t) { return t.word; }),
+        return { status: "insufficient", query: result.query || clean(query), evidence: [], sources: [], related: [], key_points: [], absent_terms: main.map(function (t) { return t.word; }), dropped: (result.sources || [])[0] || null,
           summary: scope + "裡沒有直接寫到" + what + "，只在別的內容裡順帶提到（〈" + clean(String(((result.sources || [])[0] || {}).title || evNow[0].title || "").split("›").pop()) + "〉），不是在說這件事，所以我不拿它當答案。想確認的話，可以問導師或相關處室。" };
       }
       return result;
@@ -3419,7 +3480,7 @@
     if (!absentMissing) return result;
     var words = missing.map(function (t) { return "「" + t.word + "」"; }).join("、"), where = options && options.scopeLabel ? options.scopeLabel + "的資料" : "資料";
     var incidental = missing.some(everywhere);
-    return { status: "insufficient", query: result.query || clean(query), evidence: [], sources: [], related: [], key_points: [], absent_terms: missing.map(function (t) { return t.word; }),
+    return { status: "insufficient", query: result.query || clean(query), evidence: [], sources: [], related: [], key_points: [], absent_terms: missing.map(function (t) { return t.word; }), dropped: (result.sources || [])[0] || null,
       summary: where + "裡沒有提到" + words + "。" + (incidental ? "只在別的內容裡順帶出現，不是在說這件事，所以我不拿它當答案。" : "") + "想確認的話，可以問導師或相關處室。" };
   }
   /* 「遲到會被記什麼？還有請病假要怎麼辦」: two unrelated questions in one message. Each is answered on its own,
@@ -3484,6 +3545,98 @@
     out.summary = lead + paragraphs.map(function (pg) { return pg.heading + "：" + pg.text; }).join(" ");
     return out;
   }
+  /* The answer ladder, the same for every question: a clause that says the asked thing > the rule
+     chapter that governs the subject > 「沒找到」. When no clause answers but a chapter of the rules is
+     about the subject (its title names it, as chapterAbout reads it), that chapter is pointed to with its
+     pages, and the reply says plainly that no single clause states the detail. Candidates, in order: the
+     chapter a guard just turned down, school-rule rows among the related links, the rule ranking. */
+  function chapterLadder(query, result, items, details, options) {
+    if (!result || result.status === "answered" || result.mode === "chat" || result.crisis || result.mode === "timetable" || personalDataQuery(query)) return result;
+    var byId = {};
+    (items || []).forEach(function (item) { if (item && item.id) byId[String(item.id)] = item; });
+    var seen = {}, candidates = [];
+    function consider(row) {
+      var item = row && byId[String(row.id || "")];
+      if (!item || seen[item.id] || !isSchoolDoc(item)) return;
+      seen[item.id] = true;
+      candidates.push(item);
+    }
+    consider(result.dropped);
+    (result.related || []).forEach(consider);
+    var docs = (items || []).filter(isSchoolDoc);
+    docs = eveningFilter(query, docs);
+    rank(query, docs, details || {}, options).slice(0, 3).forEach(function (row) { consider(row.item); });
+    var pick = candidates.filter(function (item) {
+      var chapter = compact(String(item.title || "").split("›").pop());
+      /* A records or results page (紀錄表、得獎名單) governs nothing: never a chapter to point to unless results are asked. */
+      if (RECORDS_TITLE.test(chapter) && !ASKS_RESULT.test(query)) return false;
+      /* Support: with the semantic ranking at hand, the chapter must also be among the documents closest in meaning. */
+      var plan = options && options.semantic;
+      if (plan && plan.rank && !Object.prototype.hasOwnProperty.call(plan.rank, String(item.id))) return false;
+      return !STAFF_DOC.test(chapter) && !contradicts(query, item.title || "") && chapterAbout(item, query) && subjectInChapter(item, query);
+    })[0];
+    if (!pick) return result;
+    var chapter = clean(String(pick.title || "").split("›").pop());
+    var pages = Array.isArray(pick.page_range) ? "第 " + pick.page_range[0] + (pick.page_range[1] !== pick.page_range[0] ? "–" + pick.page_range[1] : "") + " 頁" : "";
+    var url = /^https:\/\//.test(String(pick.url || "")) ? pick.url : "";
+    var asked = (result.absent_terms || []).length ? "「" + result.absent_terms.join("」「") + "」" : "這一點";
+    return Object.assign({}, result, { status: "answered", mode: "rule_pointer", pointer_kind: pick.kind, ladder: true, evidence: [], key_points: [], related: [],
+      summary: "這件事歸" + (pick.school_name || "學校") + bookName(pick) + "的「" + chapter + "」" + (pages ? "（" + pages + "）" : "") + "管，但我沒找到直接寫到" + asked + "的那一條，請點開原文確認，或問相關處室。",
+      sources: [{ id: pick.id, kind: url ? "service" : "", title: bookName(pick) + " › " + chapter, url: url, school_name: pick.school_name || "", note: pages || bookName(pick) }],
+      limitation: bookName(pick) + "來自學校官網；規定可能修訂，以學校最新公告為準。", plan: questionPlan(query) });
+  }
+  /* The chapter title carries a subject word of the question itself (or a concept of one): 「頭髮」 → 服儀. */
+  function subjectInChapter(item, query) {
+    var chapter = compact(String(item.title || "").split("›").pop());
+    var terms = ruleTerms(query), words = [];
+    terms.literal.concat(terms.rest).forEach(function (t) { words = words.concat([t], Synonyms && Synonyms.concepts ? Synonyms.concepts(t) : [], Synonyms && Synonyms.broader ? Synonyms.broader(t) : []); });
+    words = words.concat(terms.related, subjectWords(query));
+    return words.some(function (w) { w = compact(w); return w.length >= 2 && ALWAYS_GENERIC.indexOf(w) === -1 && !/^(?:規定|辦法|要點|怎麼|如何|可以|時間)$/.test(w) && chapter.indexOf(w) !== -1; });
+  }
+  /* Rules first for a rule question. 「可以…嗎」「會怎樣」「條件」「幾點」「怎麼辦」 ask what the rules say: when the
+     answer so far comes from an announcement, the calendar, a service or a file (or nothing), and a chapter of the
+     school's rules that is about the subject has the clause, that clause is the answer; the earlier answer's
+     sources stay as related links. A question about an activity or a year's notice (營、比賽、簡章、115學年) is not
+     a rule question. */
+  var RULE_ASK = /可以|可不可以|能不能|能否|准不准|允許|禁止|一定要|要不要|需不需要|必須|會怎(?:麼)?樣|會被|處罰|罰|記過|後果|下場|被抓|處分|怎麼處理|懲處|條件|資格|規定|標準|幾次|幾天|多久|幾分|幾點|多少|算|怎麼辦|怎麼請|怎麼申請|要找誰|找誰|去哪|哪裡|流程|手續/;
+  var NOTICE_ASK = /營|比賽|競賽|講座|說明會|簡章|名單|榜|錄取|甄選|招生|報名|1[0-2]\d\s*學年|20\d\d/;
+  function ruleFirst(query, result, items, details, options) {
+    if (!result || result.chat || result.crisis || result.mode === "purchase" || result.mode === "timetable" || result.mode === "chat") return result;
+    if (!RULE_ASK.test(query) || NOTICE_ASK.test(query) || EVENT_ASK.test(query.replace(/社團活動|班級活動|活動課/g, "")) || personalDataQuery(query)) return result;
+    var top = (result.sources || [])[0];
+    if (result.status === "answered" && top && (isSchoolDoc(top) || /^cysh-handbook-|^[a-z]+-info-/.test(String(top.id || "")) || result.ladder)) return result;
+    /* A notice named after exactly what was asked (「圖書館場地借用流程」) is the answer. */
+    var asked = compact(query).replace(/[？?！!。，,]/g, "");
+    if (result.status === "answered" && top && asked.length >= 4 && compact(top.title || "").indexOf(asked) !== -1) return result;
+    var docs = eveningFilter(query, (items || []).filter(isSchoolDoc));
+    var ruled = ruleLayer(query, docs, details, options);
+    var src = ruled && ruled.status === "answered" && (ruled.sources || [])[0];
+    if (!src || !chapterAbout(src, query) || contradicts(query, src.title || "")) return result;
+    var related = (result.sources || []).concat(result.related || []).filter(function (row) { return row && row.id && row.id !== src.id; }).slice(0, 3)
+      .map(function (row) { return { id: row.id, title: row.title, date: String(row.date || "").slice(0, 10), school_name: row.school_name || "", url: row.url || "", note: row.note || "" }; });
+    return Object.assign({}, ruled, { layer: "rule", rule_first: true, related: (ruled.related || []).concat(related).slice(0, 4) });
+  }
+  /* A question about what the school will decide (「下學期會換校長嗎」「會不會改成四天上課」「明年暑假會辦哪些活動」) is
+     answered only by a notice that announces it: the rules say what holds now, the calendar lists what is already
+     planned, and a page close in meaning is no announcement. Without such a notice the answer is that nothing has
+     been announced, with what was found as related links. */
+  var FUTURE_WORD = /下學期|明年|下個月|下學年|未來|以後|今後/;
+  var DECIDE_WORD = /會(?:不會)?(?:換|改|增設|新增|辦|發|開|取消|調整|公布)|改成|增設|什麼時候(?:會)?公布/;
+  function decisionAsk(query) {
+    var q = clean(query);
+    return (FUTURE_WORD.test(q) && DECIDE_WORD.test(q)) || /會不會(?:換|改|增設|新增|發新|取消)/.test(q);
+  }
+  function decisionGuard(query, result, options) {
+    if (!result || result.status !== "answered" || result.chat || result.crisis || !decisionAsk(query)) return result;
+    var top = (result.sources || [])[0], gate = topicGate(query, corpusStats);
+    var notice = top && !isSchoolDoc(top) && !/^calendar:|^doc:/.test(String(top.id || "")) && !/^[a-z]+-(?:info|handbook)-/.test(String(top.id || "")) && result.mode !== "semantic_pointer";
+    if (notice && gate && gate.coversSubject(top.title || "") && gate.cover(top.title || "") >= 0.5) return result;
+    var related = (result.sources || []).concat(result.related || []).filter(function (row) { return row && row.id; }).slice(0, 3)
+      .map(function (row) { return { id: row.id, title: row.title, date: String(row.date || "").slice(0, 10), school_name: row.school_name || "", url: row.url || "", note: "" }; });
+    var asOfDay = options && /^\d{4}-\d{2}-\d{2}$/.test(String(options.asOf || "")) ? options.asOf : new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Taipei" });
+    return { status: "insufficient", query: result.query || query, evidence: [], sources: [], related: related, key_points: [], undecided: true,
+      summary: "學校還沒有公告這件事的決定。" + insufficientSummary(related, asOfDay, query, options && options.scopeLabel) };
+  }
   function answerOnceInner(query, items, details, options) {
     var talk = smallTalk(query);
     if (talk) return smallTalkAnswer(talk, query, options);
@@ -3535,6 +3688,9 @@
         }
       }
     }
+    /* Nothing quoted: the chapter of the rules that governs it comes before a file found by its name, unless a form or
+       file is what was asked for (「借場地填什麼表」). */
+    if (result && result.status !== "answered" && !FILE_ASK.test(query)) result = chapterLadder(query, result, items, details, options);
     var services = serviceLinks(query, items, options && options.schoolId);
     var documents = result && result.mode !== "timetable" ? documentLinks(query, items, options && options.schoolId) : [];
     /* Three years' 「校運會.pdf」 are one button. */
@@ -3599,6 +3755,9 @@
     }
     if (result) result = coverageGuard(query, result, options);
     if (result) result = howtoFix(query, result, items, details, options);
+    if (result) result = chapterLadder(query, result, items, details, options);
+    if (result) result = ruleFirst(query, result, items, details, options);
+    if (result) result = decisionGuard(query, result, options);
     if (result) result.reply = conversational(result);
     if (result) stripResultGlyphs(result);
     /* The calendar or rules found something even though the announcements did not: no 「找不到」 opener. */
@@ -4371,6 +4530,9 @@
     return (page ? "學校網頁" : label) + "提到：" + summary;
   }
   var LAYER_LABELS = { rule: "學校規定", calendar: "行事曆", announcement: "公告" };
+  var FILE_ASK = /表單|[填寫交]什麼表|申請表|申請書|同意書|表格|表件|下載|檔案|文件|簡章|格式|範本|PDF|pdf/;
+  var CLOCK_ASK = /幾點|幾時幾分|什麼時間(?:開始|結束|到)|開到幾/;
+  var CLOCK_TEXT = /\d{1,2}[:：]\d{2}|[上下]午\s*[一二三四五六七八九十\d]+\s*[時點]|[一二三四五六七八九十\d]+\s*點/;
   var HAS_TIME = /\d{1,2}\s*[\/／月]\s*\d{1,2}|\d{1,2}[:：]\d{2}|[一二三四五六七八九十\d]+\s*(?:月|日|號|週|天|點|時|節)|星期|週[一二三四五六日]|開學|結業|學期/;
   /* ---------- 誰是校長／主任／組長：學校網頁上公開的職稱與姓名 ----------
      官網「校長室」「處室簡介」頁寫著「陳元泰 校長」「衛生組長 王大明」；問的是職務的人名，就從學校網頁
@@ -4749,6 +4911,24 @@
       usual_when: { subject: subject, years: known, months: unique(dated.map(function (d) { return Number(d.slice(5, 7)); })), phase: phase, current: current, earlier: parts },
       plan: questionPlan(query), limitation: "日期來自學校行事曆與歷年公告；每年實際日期以學校公告為準。" };
   }
+  /* Support, the same test for every answer quoted from an announcement: a shared word is not enough. When the
+     semantic ranking is at hand, the quoted notice must be among the documents closest in meaning to the question,
+     or its title must carry the question's subject (topicGate: covers the subject words and at least half of the
+     specific words). Otherwise the notice is only a related link and the other layers (rules, calendar, the chapter
+     ladder, the semantic pointer) answer. Without a semantic ranking (offline, before the model loads) nothing changes. */
+  function supported(query, layer, options, asOfDay) {
+    var plan = options && options.semantic;
+    if (!plan || !plan.rank || !layer || layer.status !== "answered" || layer.weak) return layer;
+    var src = (layer.sources || [])[0];
+    if (!src || !src.id || isSchoolDoc(src)) return layer;
+    if (Object.prototype.hasOwnProperty.call(plan.rank, String(src.id))) return layer;
+    var gate = topicGate(query, corpusStats), title = String(src.title || "");
+    if (gate && gate.coversSubject(title) && gate.cover(title) >= 0.5) return layer;
+    var related = [{ id: src.id, title: src.title, date: String(src.date || "").slice(0, 10), school_name: src.school_name || "", url: src.url || "", note: "" }]
+      .concat((layer.related || []).filter(function (row) { return row && row.id !== src.id; })).slice(0, 3);
+    return { status: "insufficient", query: layer.query || query, evidence: [], sources: [], related: related, key_points: [], unsupported: true,
+      summary: insufficientSummary(related, asOfDay, query, options && options.scopeLabel) };
+  }
   function answerCore(query, items, details, options) {
     var asOfDay = options && /^\d{4}-\d{2}-\d{2}$/.test(String(options.asOf || "")) ? options.asOf : new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Taipei" });
     /* 「最近有什麼新消息」 is a list of announcements, not a question for the three layers. */
@@ -4762,6 +4942,8 @@
     var purchase = purchaseAnswer(query, all, details, options);
     if (purchase) return purchase;
     var calendar = calendarLayer(query, all, options, asOfDay);
+    /* The calendar gives days, not clock times: 「社團活動幾點開始」 is not answered by the dates of 社團 periods. */
+    if (calendar && calendar.status === "answered" && calendar.mode === "browse" && CLOCK_ASK.test(query) && !CLOCK_TEXT.test(calendar.summary || "")) calendar = Object.assign({}, calendar, { weak: true });
     var browse = browsePlan(query);
     if (browse && !calendar) return browseAnswer(query, items, browse, options);
     /* A class timetable or a day's schedule is the whole answer. */
@@ -4779,7 +4961,7 @@
     var layers = {
       rule: ruled,
       calendar: calendar,
-      announcement: announcementLayer(query, all, details, options)
+      announcement: supported(query, announcementLayer(query, all, details, options), options, asOfDay)
     };
     /* A school page that is only a list of link titles with dates (得獎名單 …) is no answer when a notice or the calendar has one. */
     if (layers.rule && layers.rule.mode === "rule" && onlyLinkTitles(layers.rule, details) &&
@@ -4939,10 +5121,12 @@
     var inOrder = function (w) { var at = 0; for (var i = 0; i < w.length; i++) { at = chapter.indexOf(w[i], at); if (at === -1) return false; at++; } return true; };
     return !words.length || words.some(function (w) { w = compact(w); return chapter.indexOf(w) !== -1 || (w.length >= 4 && w.length <= 6 && inOrder(w)); });
   }
+  var ruleSemantic = null;   // the semantic ranking of the question being answered, read by ruleAnswer
   function ruleLayer(query, docs, details, options) {
     if (!docs.length) return null;
+    ruleSemantic = options && options.semantic || null;
     var ranked = rank(query, docs, details, options).slice(0, 8);
-    if (!/進修/.test(query)) ranked = ranked.filter(function (row) { return !/進修部/.test(row.item.title || ""); });
+    ranked = eveningFilter(query, ranked, function (row) { return row.item; });
     /* 「遲到會被記過嗎」: the answer is in 〈學生獎懲規定〉 even though its title says nothing about 遲到. */
     if (asksPenalty(query)) {
       var have = {}; ranked.forEach(function (row) { have[row.item.id] = true; });
@@ -5195,7 +5379,7 @@
     var deep = !!(options && options.deep);
     var queryTokens = tokens(query), plan = questionPlan(query), wanted = plan.intents, ranked = rank(query, items, details, options).slice(0, deep ? 20 : 8);
     /* 學生手冊 has day-school and 進修部 versions of the same rules; use 進修部 only when asked. */
-    if (!/進修/.test(query) && ranked.some(function (row) { return !/進修部/.test(row.item.title || ""); })) {
+    if (!eveningScope(query, items) && ranked.some(function (row) { return !/進修部/.test(row.item.title || ""); })) {
       ranked = ranked.filter(function (row) { return !/進修部/.test(row.item.title || ""); });
     }
     /* An activity question is about the one that is on now: among close matches the newer,
@@ -5380,5 +5564,5 @@
   }
   return { crisis: crisis, crisisAnswer: crisisAnswer, topicScore: topicScore, topicGate: topicGate, pieceStats: pieceStats, tokens: tokens, anchors: anchors, literalAnchors:literalAnchors, intent: intent, answerSlot:answerSlot, subjectTerms:subjectTerms, questionPlan: questionPlan, detailText: detailText, detailSegments:detailSegments, rank: rank, semanticPlan: semanticPlan, readList: readList, asksPenalty: asksPenalty, penaltyDocs: penaltyDocs,
     smoothEvidence: smoothEvidence, quoteUnits: quoteUnits, answerLines: answerLines, evidenceLimitation: evidenceLimitation, composeSummary: composeSummary,
-    isPersonalDataQuery:personalDataQuery, ruleClauses: ruleClauses, ruleAnswer: ruleAnswer, normalizeVariants: normalizeVariants, contradicts: contradicts, serviceLinks: serviceLinks, documentLinks: documentLinks, timetableAnswer: timetableAnswer, conversational: conversational, tidyClause: tidyClause, resolveFollowUp: resolveFollowUp, correction: correction, comparePlan: comparePlan, compareResults: compareResults, turnSummary: turnSummary, referenceFollowUp: referenceFollowUp, smallTalk: smallTalk, wantsLink: wantsLink, answerLinks: answerLinks, scoreClause: scoreClause, ruleTerms: ruleTerms, withHeadings: withHeadings, keyPoints: keyPoints, browsePlan: browsePlan, datePlan: datePlan, dateTarget: dateTarget, titleDates: titleDates, titleDeadline: titleDeadline,answer: answer };
+    isPersonalDataQuery:personalDataQuery, ruleClauses: ruleClauses, ruleAnswer: ruleAnswer, normalizeVariants: normalizeVariants, semanticQuery: semanticQuery, contradicts: contradicts, serviceLinks: serviceLinks, documentLinks: documentLinks, timetableAnswer: timetableAnswer, conversational: conversational, tidyClause: tidyClause, resolveFollowUp: resolveFollowUp, correction: correction, comparePlan: comparePlan, compareResults: compareResults, turnSummary: turnSummary, referenceFollowUp: referenceFollowUp, smallTalk: smallTalk, wantsLink: wantsLink, answerLinks: answerLinks, scoreClause: scoreClause, ruleTerms: ruleTerms, withHeadings: withHeadings, keyPoints: keyPoints, browsePlan: browsePlan, datePlan: datePlan, dateTarget: dateTarget, titleDates: titleDates, titleDeadline: titleDeadline,answer: answer };
 });
