@@ -425,6 +425,41 @@
      many titles (學生, 公告, 本校, 學年…) say little about the topic: 「學生證丟了」 must
      not be answered by a 「學生音樂比賽」 notice just because both contain 學生. */
   var GENERIC_SHARE = 0.04, MIN_STATS_ITEMS = 200, statsCache = { items: null, stats: null };
+  /* 進修部 scope. The handbook has day-school and 進修部 versions of the same rules: 進修部 is used when the question
+     says so, or when what it asks about is named only in a 進修部 rule (「適性輔導課」 exists only there). A question
+     that says 進修部 leaves out the day-school rule that has a 進修部 version (學生考試要點 → 進修部學生考試要點). */
+  var EVENING_WORD = /進修|夜間部|夜校/;
+  function ruleStem(title) {
+    return compact(String(title || "").split("›").pop()).replace(/高級中等學校|國立嘉義高級中學|進修部|學生|辦法|規定|要點|補充|實施|事項|規則|細則/g, "");
+  }
+  function eveningScope(query, items) {
+    var q = compact(stripSchoolNames(String(query || "")));
+    if (EVENING_WORD.test(q)) return "asked";
+    var night = [], day = [];
+    (items || []).forEach(function (item) {
+      if (!item || item.kind !== "school_handbook") return;
+      (/進修部/.test(item.title || "") ? night : day).push(compact(String(item.title || "").split("›").pop()));
+    });
+    if (!night.length) return "";
+    for (var i = 0; i + 4 <= q.length; i++) {
+      var piece = q.slice(i, i + 4);
+      if (night.some(function (t) { return t.indexOf(piece) !== -1; }) && !day.some(function (t) { return t.indexOf(piece) !== -1; })) return "only";
+    }
+    return "";
+  }
+  function eveningFilter(query, list, pick) {
+    pick = pick || function (x) { return x; };
+    var scope = eveningScope(query, list.map(pick));
+    if (!scope) return list.filter(function (x) { var it = pick(x); return !(isSchoolDoc(it) && /進修部/.test(it.title || "")); });
+    if (scope !== "asked") return list;
+    var nightStems = list.map(pick).filter(function (it) { return it && it.kind === "school_handbook" && /進修部/.test(it.title || ""); }).map(function (it) { return ruleStem(it.title); });
+    return list.filter(function (x) {
+      var it = pick(x);
+      if (!it || it.kind !== "school_handbook" || /進修部/.test(it.title || "")) return true;
+      var stem = ruleStem(it.title);
+      return !(stem.length >= 2 && nightStems.some(function (n) { return n.indexOf(stem) !== -1; }));
+    });
+  }
   var corpusStats = null;   // statistics of the last full announcement list (rule lookups only see the handbook)
   function useCorpus(items) { var st = pieceStats(items); if (st && st.n >= MIN_STATS_ITEMS) corpusStats = st; return st; }
   function pieceStats(items) {
@@ -736,7 +771,7 @@
     if (!SearchQuery || !queryTokens.length) return [];
     var sourceItems = Array.isArray(items) ? items : [];
     /* 學生手冊 has day-school and 進修部 versions of the same rules; use 進修部 only when asked. */
-    if (!/進修|夜間部/.test(query)) sourceItems = sourceItems.filter(function (item) { return !(isSchoolDoc(item) && /進修部/.test(item.title || "")); });
+    sourceItems = eveningFilter(query, sourceItems);
     /* Rules quote old dates (「108年修訂」) but do not expire like announcements, so their
        text must not feed the announcement validity check. */
     var metadataDetails = {};
@@ -1577,7 +1612,7 @@
   var PENALTY_WORD = /^(?:處罰|懲處|處分|懲罰|被罰|罰則|記過|記警告|警告|申誡|小過|大過|記小過|記大過|扣分|退學|後果|下場|違規)$/;
   function asksPenalty(query) { return PENALTY_ASK.test(clean(query)); }
   function penaltyDocs(items, query) {
-    var evening = /進修|夜間部/.test(query || "");
+    var evening = !!eveningScope(query, items);
     return (items || []).filter(function (item) {
       var title = clean(item && item.title || "");
       return isSchoolDoc(item) && PENALTY_DOC.test(title) && !/委員會|獎勵標準|績優獎勵/.test(title) && (evening || !/進修部/.test(title));
@@ -3159,7 +3194,7 @@
     return out;
   }
   function howtoFind(query, subject, items, details, options, loss) {
-    var docs = (items || []).filter(isSchoolDoc), asksExam = /考|試|測驗|評量/.test(query), forgot = HOWTO_FORGOT.test(query), evening = /進修|夜間部/.test(query);
+    var docs = (items || []).filter(isSchoolDoc), asksExam = /考|試|測驗|評量/.test(query), forgot = HOWTO_FORGOT.test(query), evening = !!eveningScope(query, items);
     var asOf = options && /^\d{4}-\d{2}-\d{2}$/.test(String(options.asOf || "")) ? options.asOf : new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Taipei" });
     /* 愛校服務 is not 校服. */
     /* Every asked word (段考 and 遲到) has to be there. */
@@ -3520,7 +3555,7 @@
     consider(result.dropped);
     (result.related || []).forEach(consider);
     var docs = (items || []).filter(isSchoolDoc);
-    if (!/進修|夜間部/.test(query)) docs = docs.filter(function (item) { return !/進修部/.test(item.title || ""); });
+    docs = eveningFilter(query, docs);
     rank(query, docs, details || {}, options).slice(0, 3).forEach(function (row) { consider(row.item); });
     var pick = candidates.filter(function (item) {
       var chapter = compact(String(item.title || "").split("›").pop());
@@ -5026,7 +5061,7 @@
   function ruleLayer(query, docs, details, options) {
     if (!docs.length) return null;
     var ranked = rank(query, docs, details, options).slice(0, 8);
-    if (!/進修/.test(query)) ranked = ranked.filter(function (row) { return !/進修部/.test(row.item.title || ""); });
+    ranked = eveningFilter(query, ranked, function (row) { return row.item; });
     /* 「遲到會被記過嗎」: the answer is in 〈學生獎懲規定〉 even though its title says nothing about 遲到. */
     if (asksPenalty(query)) {
       var have = {}; ranked.forEach(function (row) { have[row.item.id] = true; });
@@ -5279,7 +5314,7 @@
     var deep = !!(options && options.deep);
     var queryTokens = tokens(query), plan = questionPlan(query), wanted = plan.intents, ranked = rank(query, items, details, options).slice(0, deep ? 20 : 8);
     /* 學生手冊 has day-school and 進修部 versions of the same rules; use 進修部 only when asked. */
-    if (!/進修/.test(query) && ranked.some(function (row) { return !/進修部/.test(row.item.title || ""); })) {
+    if (!eveningScope(query, items) && ranked.some(function (row) { return !/進修部/.test(row.item.title || ""); })) {
       ranked = ranked.filter(function (row) { return !/進修部/.test(row.item.title || ""); });
     }
     /* An activity question is about the one that is on now: among close matches the newer,
