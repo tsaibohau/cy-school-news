@@ -74,9 +74,9 @@ jobs:
       - name: 語意排名（網站同一個模型與向量檔）
         run: node tools/qa-bench/suite.js embed .qa-bench-cache/rank.json --qa docs/assistant-qa.js --qa base/docs/assistant-qa.js
       - name: 跑 base
-        run: node tools/qa-bench/suite.js run "$CORPUS_DIR" out/base.json --rankings .qa-bench-cache/rank.json --qa base/docs/assistant-qa.js
+        run: node tools/qa-bench/suite.js run "$CORPUS_DIR" out/base.json --rankings .qa-bench-cache/rank.json --qa base/docs/assistant-qa.js --jobs 4
       - name: 跑這個 PR
-        run: node tools/qa-bench/suite.js run "$CORPUS_DIR" out/head.json --rankings .qa-bench-cache/rank.json --qa docs/assistant-qa.js
+        run: node tools/qa-bench/suite.js run "$CORPUS_DIR" out/head.json --rankings .qa-bench-cache/rank.json --qa docs/assistant-qa.js --jobs 4
       - name: 比較
         run: node tools/qa-bench/suite.js compare out/base.json out/head.json --md out/suite.md
       - if: always()
