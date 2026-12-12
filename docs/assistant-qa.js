@@ -683,15 +683,16 @@
   }
   /* 語意檢索（qa-semantic.js）：options.semantic = semanticPlan(ids) 時，embedding 找到的文件也進候選，
      再與關鍵字排名合併（見 fuseSemantic）。沒有 options.semantic 時，行為和以前完全相同。 */
-  var SEMANTIC_DEFAULT = { first: 0, weight: 1, k: 60, limit: 20, pointer: 0 };
-  /* ids: 文件編號（相似度高到低）；scores：對應的相似度（可省略）。tuning.pointer＝指標答案要求的最低相似度（0＝不用指標答案）。 */
+  var SEMANTIC_DEFAULT = { first: 0, weight: 1, k: 60, limit: 20, pointer: 0, school: 0 };
+  /* ids: 文件編號（相似度高到低）；scores：對應的相似度（可省略）。tuning.pointer＝指標答案要求的最低相似度（0＝不用指標答案）；
+     tuning.school＝指向學校自己的規定頁時的最低相似度（規定頁只有一百多份，最接近的一份比在幾千則公告裡最接近的可靠；0＝同 pointer）。 */
   function semanticPlan(ids, tuning, scores) {
     var t = Object.assign({}, SEMANTIC_DEFAULT, tuning || {}), rankOf = {}, list = [], scoreOf = {};
     (Array.isArray(ids) ? ids : []).forEach(function (id, i) {
       id = String(id || "");
       if (id && !Object.prototype.hasOwnProperty.call(rankOf, id) && list.length < t.limit) { rankOf[id] = list.length; list.push(id); if (scores && Number.isFinite(scores[i])) scoreOf[id] = scores[i]; }
     });
-    return { ids: list, rank: rankOf, scores: scoreOf, first: t.first, weight: t.weight, k: t.k, pointer: t.pointer };
+    return { ids: list, rank: rankOf, scores: scoreOf, first: t.first, weight: t.weight, k: t.k, pointer: t.pointer, school: t.school && t.pointer ? Math.min(t.school, t.pointer) : t.pointer };
   }
   /* Words that pick one of a set: a notice about the other one is a different event, however close in meaning
      (「寒假輔導」 is not 「暑輔停課通告」; 「上學期」 is not 「下學期」). */
@@ -712,7 +713,7 @@
   /* 關鍵字引擎答不出來、但語意檢索有把握時：不編內容，指向最接近的官方資料（標題與它自己的摘要），請使用者點開確認。 */
   function semanticPointer(query, items, details, options, result) {
     var plan = options && options.semantic;
-    if (!plan || !plan.pointer || !result || result.status === "answered" || result.mode === "chat" || result.crisis) return result;
+    if (!plan || !plan.pointer || !result || result.status === "answered" || result.mode === "chat" || result.crisis || result.undecided) return result;
     var byId = {};
     (items || []).forEach(function (item) { if (item && item.id) byId[String(item.id)] = item; });
     var picked = plan.ids.map(function (id) { return byId[id]; }).filter(function (item) { return item && !contradicts(query, item.title || ""); }).slice(0, 3);
@@ -725,7 +726,7 @@
       var gate = topicGate(normalizeVariants(stripSchoolNames(clean(query))), corpusStats);
       if (!gate || !gate.test(clean((top.title || "") + " " + (top.summary || "") + " " + (top.snippet || "")))) return result;
     }
-    if (!(plan.scores[String(top.id)] >= plan.pointer)) return result;
+    if (!(plan.scores[String(top.id)] >= (isSchoolDoc(top) && plan.school ? plan.school : plan.pointer))) return result;
     var title = clean(top.title || "官方資料").split("›").pop().trim(), note = clean(top.summary || top.snippet || "");
     if (note.length > 90) note = note.slice(0, 89) + "…";
     function source(item) {
@@ -3610,6 +3611,27 @@
       .map(function (row) { return { id: row.id, title: row.title, date: String(row.date || "").slice(0, 10), school_name: row.school_name || "", url: row.url || "", note: row.note || "" }; });
     return Object.assign({}, ruled, { layer: "rule", rule_first: true, related: (ruled.related || []).concat(related).slice(0, 4) });
   }
+  /* A question about what the school will decide (「下學期會換校長嗎」「會不會改成四天上課」「明年暑假會辦哪些活動」) is
+     answered only by a notice that announces it: the rules say what holds now, the calendar lists what is already
+     planned, and a page close in meaning is no announcement. Without such a notice the answer is that nothing has
+     been announced, with what was found as related links. */
+  var FUTURE_WORD = /下學期|明年|下個月|下學年|未來|以後|今後/;
+  var DECIDE_WORD = /會(?:不會)?(?:換|改|增設|新增|辦|發|開|取消|調整|公布)|改成|增設|什麼時候(?:會)?公布/;
+  function decisionAsk(query) {
+    var q = clean(query);
+    return (FUTURE_WORD.test(q) && DECIDE_WORD.test(q)) || /會不會(?:換|改|增設|新增|發新|取消)/.test(q);
+  }
+  function decisionGuard(query, result, options) {
+    if (!result || result.status !== "answered" || result.chat || result.crisis || !decisionAsk(query)) return result;
+    var top = (result.sources || [])[0], gate = topicGate(query, corpusStats);
+    var notice = top && !isSchoolDoc(top) && !/^calendar:|^doc:/.test(String(top.id || "")) && !/^[a-z]+-(?:info|handbook)-/.test(String(top.id || "")) && result.mode !== "semantic_pointer";
+    if (notice && gate && gate.coversSubject(top.title || "") && gate.cover(top.title || "") >= 0.5) return result;
+    var related = (result.sources || []).concat(result.related || []).filter(function (row) { return row && row.id; }).slice(0, 3)
+      .map(function (row) { return { id: row.id, title: row.title, date: String(row.date || "").slice(0, 10), school_name: row.school_name || "", url: row.url || "", note: "" }; });
+    var asOfDay = options && /^\d{4}-\d{2}-\d{2}$/.test(String(options.asOf || "")) ? options.asOf : new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Taipei" });
+    return { status: "insufficient", query: result.query || query, evidence: [], sources: [], related: related, key_points: [], undecided: true,
+      summary: "學校還沒有公告這件事的決定。" + insufficientSummary(related, asOfDay, query, options && options.scopeLabel) };
+  }
   function answerOnceInner(query, items, details, options) {
     var talk = smallTalk(query);
     if (talk) return smallTalkAnswer(talk, query, options);
@@ -3727,6 +3749,7 @@
     if (result) result = howtoFix(query, result, items, details, options);
     if (result) result = chapterLadder(query, result, items, details, options);
     if (result) result = ruleFirst(query, result, items, details, options);
+    if (result) result = decisionGuard(query, result, options);
     if (result) result.reply = conversational(result);
     if (result) stripResultGlyphs(result);
     /* The calendar or rules found something even though the announcements did not: no 「找不到」 opener. */

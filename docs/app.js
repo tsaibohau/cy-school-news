@@ -3389,7 +3389,7 @@
        只用在嘉中範圍（向量檔只含嘉中公開內容）。權重／門檻是在開發題組（dev）上選的，見 tools/qa-bench/e2e.js。 */
     /* pointer 0.6 → 0.65（2026-12-11）：瀏覽器實測時 0.63 的語意指標把「小過要做幾小時勞動服務」指到不相干的公務員服勤辦法。
        dev：0.65 的引用率 0.634（0.6 時 0.663，現行 0.525），但答出來的那些，引用正確的比例較高；寧可少指也不要亂指。 */
-    var SEMANTIC_TUNING = { first: 0, weight: 0.5, k: 60, limit: 20, pointer: 0.65 };
+    var SEMANTIC_TUNING = { first: 0, weight: 0.5, k: 60, limit: 20, pointer: 0.65, school: 0.55 };
     var semanticState = null;
     function startSemantic() {
       if (semanticState) return semanticState;
