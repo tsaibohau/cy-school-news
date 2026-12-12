@@ -2173,6 +2173,16 @@
     var rest = clean(query.replace(SCHOOL_NAME_RE, " "));
     return compact(rest).length >= 2 ? rest : query;
   }
+  /* The question as semantic search should see it: the same reading the keyword path uses (school
+     names out, colloquial variants rewritten), without asking words and end punctuation. Paraphrases
+     that only add 「嘉義高中」「請問」「？」 then reach the same documents (app.js embeds this text). */
+  var ASK_WRAPPER = /^(?:請問一下|想請問|請問|我想問|想問|問一下|我想知道|想知道|請告訴我)[，,、\s]*/;
+  function semanticQuery(question) {
+    var raw = clean(String(question || "")).slice(0, 160);
+    var q = normalizeVariants(stripSchoolNames(raw)).replace(/^[的，,、\s]+/, "");
+    var bare = clean(q.replace(ASK_WRAPPER, "").replace(/[？?！!。．.～~\s]+$/, ""));
+    return compact(bare).length >= 2 ? bare : (clean(q) || raw);
+  }
   /* Entry links to the school's login systems (scraper/school_services.py): 「成績怎麼查」
      → 校務行政系統. Nothing inside those systems is read; only the official link is given. */
   /* Questions that mean 「where do I find X」 without naming the system's own words: 「英文期末考考什麼」
@@ -5380,5 +5390,5 @@
   }
   return { crisis: crisis, crisisAnswer: crisisAnswer, topicScore: topicScore, topicGate: topicGate, pieceStats: pieceStats, tokens: tokens, anchors: anchors, literalAnchors:literalAnchors, intent: intent, answerSlot:answerSlot, subjectTerms:subjectTerms, questionPlan: questionPlan, detailText: detailText, detailSegments:detailSegments, rank: rank, semanticPlan: semanticPlan, readList: readList, asksPenalty: asksPenalty, penaltyDocs: penaltyDocs,
     smoothEvidence: smoothEvidence, quoteUnits: quoteUnits, answerLines: answerLines, evidenceLimitation: evidenceLimitation, composeSummary: composeSummary,
-    isPersonalDataQuery:personalDataQuery, ruleClauses: ruleClauses, ruleAnswer: ruleAnswer, normalizeVariants: normalizeVariants, contradicts: contradicts, serviceLinks: serviceLinks, documentLinks: documentLinks, timetableAnswer: timetableAnswer, conversational: conversational, tidyClause: tidyClause, resolveFollowUp: resolveFollowUp, correction: correction, comparePlan: comparePlan, compareResults: compareResults, turnSummary: turnSummary, referenceFollowUp: referenceFollowUp, smallTalk: smallTalk, wantsLink: wantsLink, answerLinks: answerLinks, scoreClause: scoreClause, ruleTerms: ruleTerms, withHeadings: withHeadings, keyPoints: keyPoints, browsePlan: browsePlan, datePlan: datePlan, dateTarget: dateTarget, titleDates: titleDates, titleDeadline: titleDeadline,answer: answer };
+    isPersonalDataQuery:personalDataQuery, ruleClauses: ruleClauses, ruleAnswer: ruleAnswer, normalizeVariants: normalizeVariants, semanticQuery: semanticQuery, contradicts: contradicts, serviceLinks: serviceLinks, documentLinks: documentLinks, timetableAnswer: timetableAnswer, conversational: conversational, tidyClause: tidyClause, resolveFollowUp: resolveFollowUp, correction: correction, comparePlan: comparePlan, compareResults: compareResults, turnSummary: turnSummary, referenceFollowUp: referenceFollowUp, smallTalk: smallTalk, wantsLink: wantsLink, answerLinks: answerLinks, scoreClause: scoreClause, ruleTerms: ruleTerms, withHeadings: withHeadings, keyPoints: keyPoints, browsePlan: browsePlan, datePlan: datePlan, dateTarget: dateTarget, titleDates: titleDates, titleDeadline: titleDeadline,answer: answer };
 });

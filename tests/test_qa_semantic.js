@@ -211,7 +211,8 @@ async function makeFiles() {
   assert.match(app, /if \(assistant\) \{ startSemantic\(\); renderAssistantGreeting\(\);/, "only switching to the 問校務 tab starts it");
   assert.ok(app.indexOf("startSemantic();") > app.indexOf("function switchTab("), "the call is inside switchTab");
   assert.match(app, /scope\.id !== "cysh"[^\n]*semanticState/, "semantic search is limited to the 嘉中 scope");
-  assert.match(app, /controller\.isReady\(\) \? controller\.search\(question, 20\) : null/, "before the model is ready the keyword engine answers at once");
+  assert.match(app, /controller\.isReady\(\) \? controller\.search\(text, 20\) : null/, "before the model is ready the keyword engine answers at once");
+  assert.match(app, /qa\.semanticQuery \? qa\.semanticQuery\(question\) : question/, "semantic search embeds the normalized question (校名、請問、問號 removed)");
   assert.match(app, /options\.semantic = window\.CyNewsAssistantQA\.semanticPlan\(found\.ids, SEMANTIC_TUNING, found\.scores\)/);
   assert.ok(!/__SEMANTIC_TUNING__/.test(app), "tuning placeholder replaced");
   /* the service worker neither precaches nor copies the large files */

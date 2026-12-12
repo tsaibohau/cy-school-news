@@ -3411,7 +3411,9 @@
     function semanticLookup(question, scope, urgent) {
       if (urgent || !scope || scope.id !== "cysh" || !semanticState) return Promise.resolve(null);
       return semanticState.then(function (controller) {
-        return controller && controller.isReady() ? controller.search(question, 20) : null;
+        /* The same normalized question for every phrasing (校名、請問、問號 do not move the ranking). */
+        var qa = window.CyNewsAssistantQA, text = qa && qa.semanticQuery ? qa.semanticQuery(question) : question;
+        return controller && controller.isReady() ? controller.search(text, 20) : null;
       }).catch(function () { return null; });
     }
     function askAssistant(question, waitedFull) {
