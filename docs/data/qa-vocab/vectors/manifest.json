@@ -1,0 +1,19 @@
+{
+ "version": 1,
+ "model": "Xenova/bge-small-zh-v1.5",
+ "dtype": "int8",
+ "dim": 512,
+ "chunking": "vocab-v2",
+ "vocab": "0d590e87231b",
+ "s2t": "opencc-js@1.4.2 t2cn tw-cn",
+ "docs": 50,
+ "passages": 100,
+ "shards": [
+  {
+   "name": "s0",
+   "docs": 50,
+   "passages": 100,
+   "bytes": 51600
+  }
+ ]
+}
