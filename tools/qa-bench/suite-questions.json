@@ -1,8 +1,8 @@
 {
- "version": 1,
+ "version": 2,
  "created": "2026-12-12",
  "school": "cysh",
- "note": "問校務整體測試的題目（200 題標準題在 questions-cysh.json）。slang：學生口語問法，gold 是學生手冊章節；gen：依手冊 47 章與公告、行事曆主題寫的題目，gold 由模型標註、只當參考；expect=none 表示資料裡沒有答案，應回「找不到」；expect=topic 沒有標準出處，只做形式檢查。",
+ "note": "問校務整體測試的題目（200 題標準題在 questions-cysh.json）。slang：學生口語問法，gold 是學生手冊章節；gen：依手冊 47 章與公告、行事曆主題寫的題目，gold 由模型標註、只當參考；expect=none 表示資料裡沒有答案，應回「找不到」；expect=topic 沒有標準出處，只做形式檢查。 2026-12-12 複核：gen 的 309 題由兩個模型在看不到系統答案的情況下獨立重判（只看題目和 47 章的標題與條文摘要），可接受的出處＝原標註 ∪ 複核認為也能回答的章節（gold_v1 是原標註，review 是複核結果）；題意不完整或複核認為手冊沒有回答的題目不計分（unscored 寫原因）；答案就是某個系統的題目，導向該系統也算對（services）。",
  "questions": [
   {
    "id": "s001",
@@ -822,9 +822,21 @@
    "form": "count",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-01",
+    "cysh-handbook-115-02"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-01"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "01",
+     "02"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g002",
@@ -833,9 +845,21 @@
    "form": "how",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-01",
+    "cysh-handbook-115-02"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-01"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "01",
+     "02"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g003",
@@ -844,20 +868,45 @@
    "form": "what",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-01",
+    "cysh-handbook-115-02"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-01"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "02",
+     "01"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g004",
    "set": "gen",
    "q": "哪些情況會被算成零分？",
    "form": "why_list",
-   "expect": "source",
+   "expect": "topic",
    "gold": [
     "cysh-handbook-115-01"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-01"
+   ],
+   "review": {
+    "self_contained": false,
+    "chapters": [
+     "02",
+     "10",
+     "01"
+    ],
+    "system": ""
+   },
+   "unscored": "題意不完整：沒有說問的是什麼"
   },
   {
    "id": "g005",
@@ -866,9 +915,21 @@
    "form": "yesno",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-01",
+    "cysh-handbook-115-02"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-01"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "02",
+     "01"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g006",
@@ -877,9 +938,21 @@
    "form": "yesno",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-01",
+    "cysh-handbook-115-10"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-01"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "10",
+     "01"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g007",
@@ -890,7 +963,17 @@
    "gold": [
     "cysh-handbook-115-02"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-02"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "02"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g008",
@@ -899,9 +982,21 @@
    "form": "penalty",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-02",
+    "cysh-handbook-115-01"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-02"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "01",
+     "02"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g009",
@@ -910,9 +1005,21 @@
    "form": "how",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-02",
+    "cysh-handbook-115-12"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-02"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "12",
+     "02"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g010",
@@ -921,9 +1028,21 @@
    "form": "why_list",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-02",
+    "cysh-handbook-115-12"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-02"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "12",
+     "02"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g011",
@@ -932,20 +1051,42 @@
    "form": "penalty",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-02",
+    "cysh-handbook-115-11",
+    "cysh-handbook-115-14"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-02"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "11",
+     "14"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g012",
    "set": "gen",
    "q": "作業繳交的截止時間是幾點？",
    "form": "when",
-   "expect": "source",
+   "expect": "topic",
    "gold": [
     "cysh-handbook-115-02"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-02"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [],
+    "system": ""
+   },
+   "unscored": "複核認為學生手冊沒有回答這題"
   },
   {
    "id": "g013",
@@ -954,9 +1095,21 @@
    "form": "when",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-03",
+    "cysh-handbook-115-04"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-03"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "03",
+     "04"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g014",
@@ -965,9 +1118,21 @@
    "form": "where",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-03",
+    "cysh-handbook-115-04"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-03"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "03",
+     "04"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g015",
@@ -976,9 +1141,21 @@
    "form": "count",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-03",
+    "cysh-handbook-115-04"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-03"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "03",
+     "04"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g016",
@@ -987,9 +1164,21 @@
    "form": "how",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-03",
+    "cysh-handbook-115-04"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-03"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "03",
+     "04"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g017",
@@ -998,9 +1187,21 @@
    "form": "yesno",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-03",
+    "cysh-handbook-115-04"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-03"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "03",
+     "04"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g018",
@@ -1009,9 +1210,21 @@
    "form": "penalty",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-03",
+    "cysh-handbook-115-04"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-03"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "03",
+     "04"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g019",
@@ -1020,9 +1233,21 @@
    "form": "how",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-04",
+    "cysh-handbook-115-03"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-04"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "04",
+     "03"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g020",
@@ -1031,9 +1256,21 @@
    "form": "yesno",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-04",
+    "cysh-handbook-115-03"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-04"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "03",
+     "04"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g021",
@@ -1042,9 +1279,21 @@
    "form": "count",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-04",
+    "cysh-handbook-115-03"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-04"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "04",
+     "03"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g022",
@@ -1053,9 +1302,21 @@
    "form": "yesno",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-04",
+    "cysh-handbook-115-03"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-04"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "04",
+     "03"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g023",
@@ -1064,9 +1325,21 @@
    "form": "why_list",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-04",
+    "cysh-handbook-115-03"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-04"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "03",
+     "04"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g024",
@@ -1075,9 +1348,21 @@
    "form": "when",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-04",
+    "cysh-handbook-115-03"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-04"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "04",
+     "03"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g025",
@@ -1086,9 +1371,21 @@
    "form": "what",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-04",
+    "cysh-handbook-115-03"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-04"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "04",
+     "03"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g026",
@@ -1099,7 +1396,17 @@
    "gold": [
     "cysh-handbook-115-05"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-05"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "05"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g027",
@@ -1110,7 +1417,17 @@
    "gold": [
     "cysh-handbook-115-05"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-05"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "05"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g028",
@@ -1121,7 +1438,17 @@
    "gold": [
     "cysh-handbook-115-05"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-05"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "05"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g029",
@@ -1132,7 +1459,17 @@
    "gold": [
     "cysh-handbook-115-05"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-05"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "05"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g030",
@@ -1143,7 +1480,17 @@
    "gold": [
     "cysh-handbook-115-05"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-05"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "05"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g031",
@@ -1154,7 +1501,17 @@
    "gold": [
     "cysh-handbook-115-05"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-05"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "05"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g032",
@@ -1163,9 +1520,21 @@
    "form": "what",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-06",
+    "cysh-handbook-115-04"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-06"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "04",
+     "06"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g033",
@@ -1174,9 +1543,21 @@
    "form": "what",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-06",
+    "cysh-handbook-115-04"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-06"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "06",
+     "04"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g034",
@@ -1185,9 +1566,21 @@
    "form": "where",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-06",
+    "cysh-handbook-115-04"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-06"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "04",
+     "06"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g035",
@@ -1196,9 +1589,21 @@
    "form": "yesno",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-06",
+    "cysh-handbook-115-04"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-06"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "04",
+     "06"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g036",
@@ -1207,9 +1612,20 @@
    "form": "count",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-06",
+    "cysh-handbook-115-04"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-06"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "04"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g037",
@@ -1220,7 +1636,17 @@
    "gold": [
     "cysh-handbook-115-07"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-07"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "07"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g038",
@@ -1231,7 +1657,17 @@
    "gold": [
     "cysh-handbook-115-07"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-07"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "07"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g039",
@@ -1242,7 +1678,17 @@
    "gold": [
     "cysh-handbook-115-07"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-07"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "07"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g040",
@@ -1253,7 +1699,17 @@
    "gold": [
     "cysh-handbook-115-07"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-07"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "07"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g041",
@@ -1264,7 +1720,17 @@
    "gold": [
     "cysh-handbook-115-07"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-07"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "07"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g042",
@@ -1275,7 +1741,17 @@
    "gold": [
     "cysh-handbook-115-07"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-07"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "07"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g043",
@@ -1286,7 +1762,17 @@
    "gold": [
     "cysh-handbook-115-08"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-08"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "08"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g044",
@@ -1297,7 +1783,17 @@
    "gold": [
     "cysh-handbook-115-08"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-08"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "08"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g045",
@@ -1308,7 +1804,17 @@
    "gold": [
     "cysh-handbook-115-08"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-08"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "08"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g046",
@@ -1319,7 +1825,17 @@
    "gold": [
     "cysh-handbook-115-08"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-08"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "08"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g047",
@@ -1330,7 +1846,17 @@
    "gold": [
     "cysh-handbook-115-08"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-08"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "08"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g048",
@@ -1341,7 +1867,17 @@
    "gold": [
     "cysh-handbook-115-08"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-08"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "08"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g049",
@@ -1352,7 +1888,17 @@
    "gold": [
     "cysh-handbook-115-09"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-09"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "09"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g050",
@@ -1361,9 +1907,21 @@
    "form": "yesno",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-09",
+    "cysh-handbook-115-21"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-09"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "09",
+     "21"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g051",
@@ -1372,9 +1930,21 @@
    "form": "penalty",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-09",
+    "cysh-handbook-115-14"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-09"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "09",
+     "14"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g052",
@@ -1385,7 +1955,17 @@
    "gold": [
     "cysh-handbook-115-09"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-09"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "09"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g053",
@@ -1394,9 +1974,22 @@
    "form": "how",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-09",
+    "cysh-handbook-115-10",
+    "cysh-handbook-115-12"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-09"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "10",
+     "12"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g054",
@@ -1405,9 +1998,21 @@
    "form": "why_list",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-09",
+    "cysh-handbook-115-11"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-09"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "09",
+     "11"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g055",
@@ -1418,7 +2023,17 @@
    "gold": [
     "cysh-handbook-115-09"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-09"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "09"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g056",
@@ -1427,9 +2042,21 @@
    "form": "when",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-10",
+    "cysh-handbook-115-02"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-10"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "10",
+     "02"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g057",
@@ -1440,7 +2067,17 @@
    "gold": [
     "cysh-handbook-115-10"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-10"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "10"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g058",
@@ -1449,9 +2086,21 @@
    "form": "count",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-10",
+    "cysh-handbook-115-02"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-10"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "02",
+     "10"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g059",
@@ -1462,7 +2111,17 @@
    "gold": [
     "cysh-handbook-115-10"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-10"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "10"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g060",
@@ -1471,9 +2130,21 @@
    "form": "why_list",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-10",
+    "cysh-handbook-115-12"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-10"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "10",
+     "12"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g061",
@@ -1484,7 +2155,17 @@
    "gold": [
     "cysh-handbook-115-10"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-10"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "10"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g062",
@@ -1495,7 +2176,17 @@
    "gold": [
     "cysh-handbook-115-10"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-10"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "10"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g063",
@@ -1506,7 +2197,17 @@
    "gold": [
     "cysh-handbook-115-11"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-11"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "11"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g064",
@@ -1515,9 +2216,21 @@
    "form": "penalty",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-11",
+    "cysh-handbook-115-14"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-11"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "11",
+     "14"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g065",
@@ -1528,7 +2241,17 @@
    "gold": [
     "cysh-handbook-115-11"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-11"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "11"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g066",
@@ -1539,7 +2262,17 @@
    "gold": [
     "cysh-handbook-115-11"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-11"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "11"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g067",
@@ -1550,18 +2283,40 @@
    "gold": [
     "cysh-handbook-115-11"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-11"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "11"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g068",
    "set": "gen",
    "q": "第一次違規要怎麼處理？",
    "form": "how",
-   "expect": "source",
+   "expect": "topic",
    "gold": [
     "cysh-handbook-115-11"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-11"
+   ],
+   "review": {
+    "self_contained": false,
+    "chapters": [
+     "14",
+     "20"
+    ],
+    "system": ""
+   },
+   "unscored": "題意不完整：沒有說問的是什麼"
   },
   {
    "id": "g069",
@@ -1572,7 +2327,17 @@
    "gold": [
     "cysh-handbook-115-11"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-11"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "11"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g070",
@@ -1581,9 +2346,21 @@
    "form": "yesno",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-12",
+    "cysh-handbook-115-10"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-12"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "12",
+     "10"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g071",
@@ -1594,7 +2371,17 @@
    "gold": [
     "cysh-handbook-115-12"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-12"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "12"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g072",
@@ -1605,7 +2392,17 @@
    "gold": [
     "cysh-handbook-115-12"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-12"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "12"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g073",
@@ -1616,7 +2413,17 @@
    "gold": [
     "cysh-handbook-115-12"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-12"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "12"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g074",
@@ -1627,7 +2434,17 @@
    "gold": [
     "cysh-handbook-115-12"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-12"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "12"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g075",
@@ -1636,9 +2453,21 @@
    "form": "penalty",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-12",
+    "cysh-handbook-115-14"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-12"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "12",
+     "14"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g076",
@@ -1649,7 +2478,17 @@
    "gold": [
     "cysh-handbook-115-12"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-12"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "12"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g077",
@@ -1660,7 +2499,17 @@
    "gold": [
     "cysh-handbook-115-13"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-13"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "13"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g078",
@@ -1671,7 +2520,17 @@
    "gold": [
     "cysh-handbook-115-13"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-13"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "13"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g079",
@@ -1680,9 +2539,21 @@
    "form": "penalty",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-13",
+    "cysh-handbook-115-14"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-13"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "13",
+     "14"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g080",
@@ -1693,7 +2564,17 @@
    "gold": [
     "cysh-handbook-115-13"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-13"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "13"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g081",
@@ -1704,7 +2585,17 @@
    "gold": [
     "cysh-handbook-115-13"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-13"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "13"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g082",
@@ -1715,7 +2606,17 @@
    "gold": [
     "cysh-handbook-115-13"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-13"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "13"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g083",
@@ -1724,9 +2625,21 @@
    "form": "penalty",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-13",
+    "cysh-handbook-115-14"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-13"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "13",
+     "14"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g084",
@@ -1737,7 +2650,17 @@
    "gold": [
     "cysh-handbook-115-14"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-14"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "14"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g085",
@@ -1746,9 +2669,21 @@
    "form": "what",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-14",
+    "cysh-handbook-115-15"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-14"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "14",
+     "15"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g086",
@@ -1757,9 +2692,23 @@
    "form": "penalty",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-14",
+    "cysh-handbook-115-15",
+    "cysh-handbook-115-35"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-14"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "14",
+     "15",
+     "35"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g087",
@@ -1768,9 +2717,21 @@
    "form": "why_list",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-14",
+    "cysh-handbook-115-20"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-14"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "14",
+     "20"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g088",
@@ -1781,7 +2742,20 @@
    "gold": [
     "cysh-handbook-115-14"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-14"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "14"
+    ],
+    "system": "校務行政系統"
+   },
+   "services": [
+    "校務行政系統"
+   ]
   },
   {
    "id": "g089",
@@ -1790,9 +2764,21 @@
    "form": "count",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-14",
+    "cysh-handbook-115-30"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-14"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "14",
+     "30"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g090",
@@ -1801,9 +2787,21 @@
    "form": "how",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-14",
+    "cysh-handbook-115-39"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-14"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "14",
+     "39"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g091",
@@ -1814,7 +2812,17 @@
    "gold": [
     "cysh-handbook-115-15"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-15"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "15"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g092",
@@ -1825,7 +2833,17 @@
    "gold": [
     "cysh-handbook-115-15"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-15"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "15"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g093",
@@ -1836,7 +2854,17 @@
    "gold": [
     "cysh-handbook-115-15"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-15"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "15"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g094",
@@ -1847,7 +2875,17 @@
    "gold": [
     "cysh-handbook-115-15"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-15"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "15"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g095",
@@ -1856,9 +2894,21 @@
    "form": "count",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-15",
+    "cysh-handbook-115-19"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-15"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "15",
+     "19"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g096",
@@ -1869,7 +2919,17 @@
    "gold": [
     "cysh-handbook-115-15"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-15"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "15"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g097",
@@ -1878,9 +2938,21 @@
    "form": "yesno",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-15",
+    "cysh-handbook-115-14"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-15"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "15",
+     "14"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g098",
@@ -1891,7 +2963,17 @@
    "gold": [
     "cysh-handbook-115-16"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-16"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "16"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g099",
@@ -1902,7 +2984,17 @@
    "gold": [
     "cysh-handbook-115-16"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-16"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "16"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g100",
@@ -1913,7 +3005,17 @@
    "gold": [
     "cysh-handbook-115-16"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-16"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "16"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g101",
@@ -1924,7 +3026,17 @@
    "gold": [
     "cysh-handbook-115-16"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-16"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "16"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g102",
@@ -1933,9 +3045,21 @@
    "form": "penalty",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-16",
+    "cysh-handbook-115-14"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-16"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "16",
+     "14"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g103",
@@ -1946,7 +3070,17 @@
    "gold": [
     "cysh-handbook-115-16"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-16"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "16"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g104",
@@ -1957,7 +3091,17 @@
    "gold": [
     "cysh-handbook-115-16"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-16"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "16"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g105",
@@ -1968,7 +3112,17 @@
    "gold": [
     "cysh-handbook-115-17"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-17"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "17"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g106",
@@ -1979,7 +3133,17 @@
    "gold": [
     "cysh-handbook-115-17"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-17"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "17"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g107",
@@ -1988,9 +3152,21 @@
    "form": "when",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-17",
+    "cysh-handbook-115-19"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-17"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "19",
+     "17"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g108",
@@ -1999,9 +3175,21 @@
    "form": "yesno",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-17",
+    "cysh-handbook-115-29"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-17"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "29",
+     "17"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g109",
@@ -2012,7 +3200,17 @@
    "gold": [
     "cysh-handbook-115-17"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-17"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "17"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g110",
@@ -2021,9 +3219,21 @@
    "form": "penalty",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-17",
+    "cysh-handbook-115-14"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-17"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "17",
+     "14"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g111",
@@ -2034,7 +3244,17 @@
    "gold": [
     "cysh-handbook-115-17"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-17"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "17"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g112",
@@ -2045,7 +3265,17 @@
    "gold": [
     "cysh-handbook-115-18"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-18"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "18"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g113",
@@ -2054,9 +3284,21 @@
    "form": "how",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-18",
+    "cysh-handbook-115-12"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-18"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "18",
+     "12"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g114",
@@ -2067,7 +3309,17 @@
    "gold": [
     "cysh-handbook-115-18"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-18"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "18"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g115",
@@ -2078,7 +3330,17 @@
    "gold": [
     "cysh-handbook-115-18"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-18"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "18"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g116",
@@ -2089,7 +3351,17 @@
    "gold": [
     "cysh-handbook-115-18"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-18"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "18"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g117",
@@ -2100,7 +3372,17 @@
    "gold": [
     "cysh-handbook-115-18"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-18"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "18"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g118",
@@ -2111,7 +3393,17 @@
    "gold": [
     "cysh-handbook-115-18"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-18"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "18"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g119",
@@ -2122,7 +3414,17 @@
    "gold": [
     "cysh-handbook-115-19"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-19"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "19"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g120",
@@ -2133,7 +3435,17 @@
    "gold": [
     "cysh-handbook-115-19"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-19"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "19"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g121",
@@ -2144,7 +3456,17 @@
    "gold": [
     "cysh-handbook-115-19"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-19"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "19"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g122",
@@ -2155,7 +3477,17 @@
    "gold": [
     "cysh-handbook-115-19"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-19"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "19"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g123",
@@ -2166,7 +3498,17 @@
    "gold": [
     "cysh-handbook-115-19"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-19"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "19"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g124",
@@ -2175,9 +3517,21 @@
    "form": "penalty",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-19",
+    "cysh-handbook-115-14"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-19"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "19",
+     "14"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g125",
@@ -2186,9 +3540,21 @@
    "form": "how",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-19",
+    "cysh-handbook-115-20"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-19"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "19",
+     "20"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g126",
@@ -2197,9 +3563,21 @@
    "form": "yesno",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-20",
+    "cysh-handbook-115-16"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-20"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "16",
+     "20"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g127",
@@ -2208,9 +3586,20 @@
    "form": "where",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-20",
+    "cysh-handbook-115-16"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-20"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "16"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g128",
@@ -2219,9 +3608,21 @@
    "form": "penalty",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-20",
+    "cysh-handbook-115-14"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-20"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "20",
+     "14"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g129",
@@ -2232,7 +3633,17 @@
    "gold": [
     "cysh-handbook-115-20"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-20"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "20"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g130",
@@ -2243,7 +3654,17 @@
    "gold": [
     "cysh-handbook-115-20"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-20"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "20"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g131",
@@ -2252,9 +3673,21 @@
    "form": "count",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-20",
+    "cysh-handbook-115-14"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-20"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "20",
+     "14"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g132",
@@ -2265,7 +3698,17 @@
    "gold": [
     "cysh-handbook-115-20"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-20"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "20"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g133",
@@ -2276,7 +3719,17 @@
    "gold": [
     "cysh-handbook-115-21"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-21"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "21"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g134",
@@ -2287,7 +3740,17 @@
    "gold": [
     "cysh-handbook-115-21"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-21"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "21"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g135",
@@ -2298,7 +3761,17 @@
    "gold": [
     "cysh-handbook-115-21"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-21"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "21"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g136",
@@ -2309,7 +3782,17 @@
    "gold": [
     "cysh-handbook-115-21"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-21"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "21"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g137",
@@ -2320,7 +3803,17 @@
    "gold": [
     "cysh-handbook-115-21"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-21"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "21"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g138",
@@ -2329,9 +3822,21 @@
    "form": "yesno",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-21",
+    "cysh-handbook-115-09"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-21"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "09",
+     "21"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g139",
@@ -2340,9 +3845,21 @@
    "form": "yesno",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-21",
+    "cysh-handbook-115-19"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-21"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "21",
+     "19"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g140",
@@ -2353,7 +3870,17 @@
    "gold": [
     "cysh-handbook-115-22"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-22"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "22"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g141",
@@ -2364,7 +3891,17 @@
    "gold": [
     "cysh-handbook-115-22"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-22"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "22"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g142",
@@ -2375,7 +3912,17 @@
    "gold": [
     "cysh-handbook-115-22"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-22"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "22"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g143",
@@ -2386,7 +3933,17 @@
    "gold": [
     "cysh-handbook-115-22"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-22"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "22"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g144",
@@ -2397,7 +3954,17 @@
    "gold": [
     "cysh-handbook-115-22"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-22"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "22"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g145",
@@ -2408,7 +3975,17 @@
    "gold": [
     "cysh-handbook-115-23"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-23"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "23"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g146",
@@ -2419,7 +3996,17 @@
    "gold": [
     "cysh-handbook-115-23"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-23"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "23"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g147",
@@ -2430,7 +4017,17 @@
    "gold": [
     "cysh-handbook-115-23"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-23"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "23"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g148",
@@ -2439,9 +4036,21 @@
    "form": "what",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-23",
+    "cysh-handbook-115-22"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-23"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "23",
+     "22"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g149",
@@ -2452,7 +4061,17 @@
    "gold": [
     "cysh-handbook-115-23"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-23"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "23"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g150",
@@ -2463,7 +4082,17 @@
    "gold": [
     "cysh-handbook-115-23"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-23"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "23"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g151",
@@ -2472,9 +4101,21 @@
    "form": "how",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-24",
+    "cysh-handbook-115-22"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-24"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "24",
+     "22"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g152",
@@ -2485,7 +4126,17 @@
    "gold": [
     "cysh-handbook-115-24"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-24"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "24"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g153",
@@ -2496,7 +4147,17 @@
    "gold": [
     "cysh-handbook-115-24"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-24"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "24"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g154",
@@ -2507,29 +4168,63 @@
    "gold": [
     "cysh-handbook-115-24"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-24"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "24"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g155",
    "set": "gen",
    "q": "通報後學校會怎麼處理？",
    "form": "how",
-   "expect": "source",
+   "expect": "topic",
    "gold": [
     "cysh-handbook-115-24"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-24"
+   ],
+   "review": {
+    "self_contained": false,
+    "chapters": [
+     "24"
+    ],
+    "system": ""
+   },
+   "unscored": "題意不完整：沒有說問的是什麼"
   },
   {
    "id": "g156",
    "set": "gen",
    "q": "加害人會被怎樣？",
    "form": "penalty",
-   "expect": "source",
+   "expect": "topic",
    "gold": [
     "cysh-handbook-115-24"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-24"
+   ],
+   "review": {
+    "self_contained": false,
+    "chapters": [
+     "24",
+     "25",
+     "14"
+    ],
+    "system": ""
+   },
+   "unscored": "題意不完整：沒有說問的是什麼"
   },
   {
    "id": "g157",
@@ -2538,9 +4233,21 @@
    "form": "what",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-24",
+    "cysh-handbook-115-23"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-24"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "24",
+     "23"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g158",
@@ -2551,7 +4258,17 @@
    "gold": [
     "cysh-handbook-115-25"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-25"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "25"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g159",
@@ -2562,7 +4279,17 @@
    "gold": [
     "cysh-handbook-115-25"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-25"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "25"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g160",
@@ -2573,7 +4300,17 @@
    "gold": [
     "cysh-handbook-115-25"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-25"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "25"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g161",
@@ -2582,9 +4319,21 @@
    "form": "penalty",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-25",
+    "cysh-handbook-115-14"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-25"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "25",
+     "14"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g162",
@@ -2595,7 +4344,17 @@
    "gold": [
     "cysh-handbook-115-25"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-25"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "25"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g163",
@@ -2606,7 +4365,17 @@
    "gold": [
     "cysh-handbook-115-25"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-25"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "25"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g164",
@@ -2617,7 +4386,17 @@
    "gold": [
     "cysh-handbook-115-26"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-26"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "26"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g165",
@@ -2628,7 +4407,17 @@
    "gold": [
     "cysh-handbook-115-26"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-26"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "26"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g166",
@@ -2639,7 +4428,17 @@
    "gold": [
     "cysh-handbook-115-26"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-26"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "26"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g167",
@@ -2650,7 +4449,17 @@
    "gold": [
     "cysh-handbook-115-26"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-26"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "26"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g168",
@@ -2661,7 +4470,17 @@
    "gold": [
     "cysh-handbook-115-26"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-26"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "26"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g169",
@@ -2670,9 +4489,21 @@
    "form": "penalty",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-26",
+    "cysh-handbook-115-14"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-26"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "26",
+     "14"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g170",
@@ -2683,7 +4514,17 @@
    "gold": [
     "cysh-handbook-115-27"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-27"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "27"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g171",
@@ -2694,7 +4535,17 @@
    "gold": [
     "cysh-handbook-115-27"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-27"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "27"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g172",
@@ -2705,7 +4556,17 @@
    "gold": [
     "cysh-handbook-115-27"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-27"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "27"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g173",
@@ -2716,7 +4577,17 @@
    "gold": [
     "cysh-handbook-115-27"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-27"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "27"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g174",
@@ -2727,7 +4598,17 @@
    "gold": [
     "cysh-handbook-115-27"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-27"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "27"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g175",
@@ -2738,7 +4619,17 @@
    "gold": [
     "cysh-handbook-115-27"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-27"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "27"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g176",
@@ -2749,7 +4640,17 @@
    "gold": [
     "cysh-handbook-115-28"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-28"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "28"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g177",
@@ -2760,7 +4661,17 @@
    "gold": [
     "cysh-handbook-115-28"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-28"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "28"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g178",
@@ -2769,9 +4680,21 @@
    "form": "penalty",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-28",
+    "cysh-handbook-115-14"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-28"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "28",
+     "14"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g179",
@@ -2782,7 +4705,17 @@
    "gold": [
     "cysh-handbook-115-28"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-28"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "28"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g180",
@@ -2793,7 +4726,17 @@
    "gold": [
     "cysh-handbook-115-28"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-28"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "28"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g181",
@@ -2804,7 +4747,17 @@
    "gold": [
     "cysh-handbook-115-28"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-28"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "28"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g182",
@@ -2815,7 +4768,17 @@
    "gold": [
     "cysh-handbook-115-28"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-28"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "28"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g183",
@@ -2824,9 +4787,21 @@
    "form": "yesno",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-29",
+    "cysh-handbook-115-42"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-29"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "29",
+     "42"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g184",
@@ -2835,9 +4810,21 @@
    "form": "how",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-29",
+    "cysh-handbook-115-42"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-29"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "29",
+     "42"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g185",
@@ -2846,9 +4833,21 @@
    "form": "when",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-29",
+    "cysh-handbook-115-42"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-29"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "29",
+     "42"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g186",
@@ -2857,9 +4856,21 @@
    "form": "where",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-29",
+    "cysh-handbook-115-42"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-29"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "29",
+     "42"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g187",
@@ -2868,9 +4879,21 @@
    "form": "yesno",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-29",
+    "cysh-handbook-115-42"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-29"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "29",
+     "42"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g188",
@@ -2879,9 +4902,21 @@
    "form": "count",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-29",
+    "cysh-handbook-115-42"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-29"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "42",
+     "29"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g189",
@@ -2892,7 +4927,17 @@
    "gold": [
     "cysh-handbook-115-30"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-30"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "30"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g190",
@@ -2901,9 +4946,21 @@
    "form": "what",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-30",
+    "cysh-handbook-115-14"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-30"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "30",
+     "14"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g191",
@@ -2914,7 +4971,17 @@
    "gold": [
     "cysh-handbook-115-30"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-30"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "30"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g192",
@@ -2925,7 +4992,17 @@
    "gold": [
     "cysh-handbook-115-30"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-30"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "30"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g193",
@@ -2934,9 +5011,21 @@
    "form": "how",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-30",
+    "cysh-handbook-115-14"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-30"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "30",
+     "14"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g194",
@@ -2947,7 +5036,17 @@
    "gold": [
     "cysh-handbook-115-30"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-30"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "30"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g195",
@@ -2958,7 +5057,17 @@
    "gold": [
     "cysh-handbook-115-31"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-31"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "31"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g196",
@@ -2969,7 +5078,17 @@
    "gold": [
     "cysh-handbook-115-31"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-31"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "31"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g197",
@@ -2980,7 +5099,17 @@
    "gold": [
     "cysh-handbook-115-31"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-31"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "31"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g198",
@@ -2989,9 +5118,21 @@
    "form": "yesno",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-31",
+    "cysh-handbook-115-30"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-31"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "31",
+     "30"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g199",
@@ -3002,7 +5143,17 @@
    "gold": [
     "cysh-handbook-115-31"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-31"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "31"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g200",
@@ -3013,7 +5164,17 @@
    "gold": [
     "cysh-handbook-115-31"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-31"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "31"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g201",
@@ -3024,7 +5185,17 @@
    "gold": [
     "cysh-handbook-115-32"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-32"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "32"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g202",
@@ -3035,7 +5206,17 @@
    "gold": [
     "cysh-handbook-115-32"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-32"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "32"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g203",
@@ -3046,7 +5227,17 @@
    "gold": [
     "cysh-handbook-115-32"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-32"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "32"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g204",
@@ -3057,18 +5248,41 @@
    "gold": [
     "cysh-handbook-115-32"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-32"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "32"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g205",
    "set": "gen",
    "q": "每班要派幾位代表？",
    "form": "count",
-   "expect": "source",
+   "expect": "topic",
    "gold": [
     "cysh-handbook-115-32"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-32"
+   ],
+   "review": {
+    "self_contained": false,
+    "chapters": [
+     "32",
+     "27",
+     "33"
+    ],
+    "system": ""
+   },
+   "unscored": "題意不完整：沒有說問的是什麼"
   },
   {
    "id": "g206",
@@ -3079,7 +5293,17 @@
    "gold": [
     "cysh-handbook-115-32"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-32"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "32"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g207",
@@ -3090,7 +5314,17 @@
    "gold": [
     "cysh-handbook-115-33"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-33"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "33"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g208",
@@ -3101,7 +5335,17 @@
    "gold": [
     "cysh-handbook-115-33"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-33"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "33"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g209",
@@ -3112,7 +5356,17 @@
    "gold": [
     "cysh-handbook-115-33"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-33"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "33"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g210",
@@ -3123,7 +5377,17 @@
    "gold": [
     "cysh-handbook-115-33"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-33"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "33"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g211",
@@ -3134,7 +5398,17 @@
    "gold": [
     "cysh-handbook-115-33"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-33"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "33"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g212",
@@ -3145,7 +5419,17 @@
    "gold": [
     "cysh-handbook-115-33"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-33"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "33"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g213",
@@ -3156,7 +5440,17 @@
    "gold": [
     "cysh-handbook-115-34"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-34"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "34"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g214",
@@ -3167,7 +5461,17 @@
    "gold": [
     "cysh-handbook-115-34"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-34"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "34"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g215",
@@ -3178,7 +5482,17 @@
    "gold": [
     "cysh-handbook-115-34"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-34"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "34"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g216",
@@ -3189,7 +5503,17 @@
    "gold": [
     "cysh-handbook-115-34"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-34"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "34"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g217",
@@ -3200,7 +5524,17 @@
    "gold": [
     "cysh-handbook-115-34"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-34"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "34"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g218",
@@ -3211,7 +5545,17 @@
    "gold": [
     "cysh-handbook-115-34"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-34"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "34"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g219",
@@ -3222,7 +5566,17 @@
    "gold": [
     "cysh-handbook-115-35"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-35"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "35"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g220",
@@ -3233,18 +5587,39 @@
    "gold": [
     "cysh-handbook-115-35"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-35"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "35"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g221",
    "set": "gen",
    "q": "甄選截止日期是哪天？",
    "form": "when",
-   "expect": "source",
+   "expect": "topic",
    "gold": [
     "cysh-handbook-115-35"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-35"
+   ],
+   "review": {
+    "self_contained": false,
+    "chapters": [
+     "35"
+    ],
+    "system": ""
+   },
+   "unscored": "題意不完整：沒有說問的是什麼"
   },
   {
    "id": "g222",
@@ -3255,29 +5630,61 @@
    "gold": [
     "cysh-handbook-115-35"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-35"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "35"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g223",
    "set": "gen",
    "q": "可以自己推薦自己嗎？",
    "form": "yesno",
-   "expect": "source",
+   "expect": "topic",
    "gold": [
     "cysh-handbook-115-35"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-35"
+   ],
+   "review": {
+    "self_contained": false,
+    "chapters": [
+     "35"
+    ],
+    "system": ""
+   },
+   "unscored": "題意不完整：沒有說問的是什麼"
   },
   {
    "id": "g224",
    "set": "gen",
    "q": "甄選要準備哪些資料？",
    "form": "how",
-   "expect": "source",
+   "expect": "topic",
    "gold": [
     "cysh-handbook-115-35"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-35"
+   ],
+   "review": {
+    "self_contained": false,
+    "chapters": [
+     "35"
+    ],
+    "system": ""
+   },
+   "unscored": "題意不完整：沒有說問的是什麼"
   },
   {
    "id": "g225",
@@ -3288,7 +5695,17 @@
    "gold": [
     "cysh-handbook-115-36"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-36"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "36"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g226",
@@ -3299,7 +5716,17 @@
    "gold": [
     "cysh-handbook-115-36"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-36"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "36"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g227",
@@ -3310,7 +5737,17 @@
    "gold": [
     "cysh-handbook-115-36"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-36"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "36"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g228",
@@ -3321,7 +5758,17 @@
    "gold": [
     "cysh-handbook-115-36"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-36"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "36"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g229",
@@ -3332,7 +5779,17 @@
    "gold": [
     "cysh-handbook-115-36"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-36"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "36"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g230",
@@ -3343,7 +5800,17 @@
    "gold": [
     "cysh-handbook-115-36"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-36"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "36"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g231",
@@ -3354,7 +5821,17 @@
    "gold": [
     "cysh-handbook-115-37"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-37"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "37"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g232",
@@ -3365,7 +5842,17 @@
    "gold": [
     "cysh-handbook-115-37"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-37"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "37"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g233",
@@ -3376,7 +5863,17 @@
    "gold": [
     "cysh-handbook-115-37"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-37"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "37"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g234",
@@ -3387,7 +5884,17 @@
    "gold": [
     "cysh-handbook-115-37"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-37"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "37"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g235",
@@ -3398,7 +5905,17 @@
    "gold": [
     "cysh-handbook-115-37"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-37"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "37"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g236",
@@ -3407,9 +5924,21 @@
    "form": "why_list",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-37",
+    "cysh-handbook-115-36"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-37"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "37",
+     "36"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g237",
@@ -3420,7 +5949,17 @@
    "gold": [
     "cysh-handbook-115-38"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-38"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "38"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g238",
@@ -3429,9 +5968,21 @@
    "form": "when",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-38",
+    "cysh-handbook-115-17"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-38"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "38",
+     "17"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g239",
@@ -3442,7 +5993,17 @@
    "gold": [
     "cysh-handbook-115-38"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-38"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "38"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g240",
@@ -3453,7 +6014,17 @@
    "gold": [
     "cysh-handbook-115-38"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-38"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "38"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g241",
@@ -3464,7 +6035,17 @@
    "gold": [
     "cysh-handbook-115-38"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-38"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "38"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g242",
@@ -3475,7 +6056,17 @@
    "gold": [
     "cysh-handbook-115-38"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-38"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "38"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g243",
@@ -3486,7 +6077,17 @@
    "gold": [
     "cysh-handbook-115-39"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-39"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "39"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g244",
@@ -3497,7 +6098,17 @@
    "gold": [
     "cysh-handbook-115-39"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-39"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "39"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g245",
@@ -3508,7 +6119,17 @@
    "gold": [
     "cysh-handbook-115-39"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-39"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "39"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g246",
@@ -3519,7 +6140,17 @@
    "gold": [
     "cysh-handbook-115-39"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-39"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "39"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g247",
@@ -3530,7 +6161,17 @@
    "gold": [
     "cysh-handbook-115-39"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-39"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "39"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g248",
@@ -3541,7 +6182,17 @@
    "gold": [
     "cysh-handbook-115-39"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-39"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "39"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g249",
@@ -3552,7 +6203,17 @@
    "gold": [
     "cysh-handbook-115-40"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-40"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "40"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g250",
@@ -3563,7 +6224,17 @@
    "gold": [
     "cysh-handbook-115-40"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-40"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "40"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g251",
@@ -3574,7 +6245,17 @@
    "gold": [
     "cysh-handbook-115-40"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-40"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "40"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g252",
@@ -3583,9 +6264,21 @@
    "form": "penalty",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-40",
+    "cysh-handbook-115-41"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-40"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "40",
+     "41"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g253",
@@ -3596,7 +6289,17 @@
    "gold": [
     "cysh-handbook-115-40"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-40"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "40"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g254",
@@ -3607,7 +6310,20 @@
    "gold": [
     "cysh-handbook-115-40"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-40"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "40"
+    ],
+    "system": "圖書館館藏查詢"
+   },
+   "services": [
+    "圖書館館藏查詢"
+   ]
   },
   {
    "id": "g255",
@@ -3616,9 +6332,21 @@
    "form": "why_list",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-40",
+    "cysh-handbook-115-41"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-40"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "41",
+     "40"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g256",
@@ -3629,7 +6357,17 @@
    "gold": [
     "cysh-handbook-115-41"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-41"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "41"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g257",
@@ -3640,7 +6378,17 @@
    "gold": [
     "cysh-handbook-115-41"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-41"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "41"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g258",
@@ -3649,9 +6397,21 @@
    "form": "when",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-41",
+    "cysh-handbook-115-40"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-41"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "41",
+     "40"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g259",
@@ -3662,7 +6422,17 @@
    "gold": [
     "cysh-handbook-115-41"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-41"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "41"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g260",
@@ -3673,7 +6443,17 @@
    "gold": [
     "cysh-handbook-115-41"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-41"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "41"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g261",
@@ -3684,7 +6464,17 @@
    "gold": [
     "cysh-handbook-115-41"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-41"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "41"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g262",
@@ -3695,7 +6485,17 @@
    "gold": [
     "cysh-handbook-115-41"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-41"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "41"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g263",
@@ -3704,9 +6504,21 @@
    "form": "yesno",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-42",
+    "cysh-handbook-115-29"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-42"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "42",
+     "29"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g264",
@@ -3715,9 +6527,21 @@
    "form": "when",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-42",
+    "cysh-handbook-115-29"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-42"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "42",
+     "29"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g265",
@@ -3728,7 +6552,17 @@
    "gold": [
     "cysh-handbook-115-42"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-42"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "42"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g266",
@@ -3739,7 +6573,20 @@
    "gold": [
     "cysh-handbook-115-42"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-42"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "42"
+    ],
+    "system": "自修室預約系統"
+   },
+   "services": [
+    "自修室預約系統"
+   ]
   },
   {
    "id": "g267",
@@ -3750,7 +6597,17 @@
    "gold": [
     "cysh-handbook-115-42"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-42"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "42"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g268",
@@ -3759,9 +6616,21 @@
    "form": "count",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-42",
+    "cysh-handbook-115-29"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-42"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "42",
+     "29"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g269",
@@ -3770,9 +6639,21 @@
    "form": "why_list",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-42",
+    "cysh-handbook-115-29"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-42"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "42",
+     "29"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g270",
@@ -3781,9 +6662,21 @@
    "form": "how",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-43",
+    "cysh-handbook-115-44"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-43"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "44",
+     "43"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g271",
@@ -3792,9 +6685,21 @@
    "form": "yesno",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-43",
+    "cysh-handbook-115-01"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-43"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "43",
+     "01"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g272",
@@ -3803,9 +6708,22 @@
    "form": "count",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-43",
+    "cysh-handbook-115-44",
+    "cysh-handbook-115-47"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-43"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "44",
+     "47"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g273",
@@ -3814,9 +6732,22 @@
    "form": "when",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-43",
+    "cysh-handbook-115-47",
+    "cysh-handbook-115-44"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-43"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "47",
+     "44"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g274",
@@ -3825,9 +6756,20 @@
    "form": "what",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-43",
+    "cysh-handbook-115-44"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-43"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "44"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g275",
@@ -3836,9 +6778,21 @@
    "form": "why_list",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-43",
+    "cysh-handbook-115-44"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-43"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "44",
+     "43"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g276",
@@ -3847,9 +6801,22 @@
    "form": "count",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-43",
+    "cysh-handbook-115-47",
+    "cysh-handbook-115-44"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-43"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "47",
+     "44"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g277",
@@ -3858,9 +6825,21 @@
    "form": "what",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-44",
+    "cysh-handbook-115-43"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-44"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "44",
+     "43"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g278",
@@ -3869,9 +6848,21 @@
    "form": "count",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-44",
+    "cysh-handbook-115-43"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-44"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "43",
+     "44"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g279",
@@ -3880,9 +6871,21 @@
    "form": "how",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-44",
+    "cysh-handbook-115-43"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-44"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "43",
+     "44"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g280",
@@ -3891,9 +6894,21 @@
    "form": "penalty",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-44",
+    "cysh-handbook-115-43"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-44"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "43",
+     "44"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g281",
@@ -3902,9 +6917,21 @@
    "form": "where",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-44",
+    "cysh-handbook-115-43"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-44"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "43",
+     "44"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g282",
@@ -3913,9 +6940,21 @@
    "form": "yesno",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-44",
+    "cysh-handbook-115-43"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-44"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "43",
+     "44"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g283",
@@ -3926,7 +6965,17 @@
    "gold": [
     "cysh-handbook-115-45"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-45"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "45"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g284",
@@ -3937,7 +6986,17 @@
    "gold": [
     "cysh-handbook-115-45"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-45"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "45"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g285",
@@ -3946,9 +7005,21 @@
    "form": "count",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-45",
+    "cysh-handbook-115-46"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-45"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "45",
+     "46"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g286",
@@ -3959,7 +7030,17 @@
    "gold": [
     "cysh-handbook-115-45"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-45"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "45"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g287",
@@ -3970,7 +7051,17 @@
    "gold": [
     "cysh-handbook-115-45"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-45"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "45"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g288",
@@ -3979,9 +7070,21 @@
    "form": "penalty",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-45",
+    "cysh-handbook-115-46"
+   ],
+   "split": "test",
+   "gold_v1": [
     "cysh-handbook-115-45"
    ],
-   "split": "test"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "45",
+     "46"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g289",
@@ -3992,7 +7095,17 @@
    "gold": [
     "cysh-handbook-115-46"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-46"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "46"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g290",
@@ -4003,7 +7116,17 @@
    "gold": [
     "cysh-handbook-115-46"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-46"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "46"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g291",
@@ -4014,7 +7137,17 @@
    "gold": [
     "cysh-handbook-115-46"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-46"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "46"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g292",
@@ -4025,7 +7158,17 @@
    "gold": [
     "cysh-handbook-115-46"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-46"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "46"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g293",
@@ -4036,7 +7179,17 @@
    "gold": [
     "cysh-handbook-115-46"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-46"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "46"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g294",
@@ -4047,7 +7200,17 @@
    "gold": [
     "cysh-handbook-115-46"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-46"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "46"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g295",
@@ -4058,7 +7221,17 @@
    "gold": [
     "cysh-handbook-115-47"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-47"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "47"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g296",
@@ -4069,7 +7242,17 @@
    "gold": [
     "cysh-handbook-115-47"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-47"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "47"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g297",
@@ -4080,7 +7263,17 @@
    "gold": [
     "cysh-handbook-115-47"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-47"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "47"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g298",
@@ -4091,7 +7284,17 @@
    "gold": [
     "cysh-handbook-115-47"
    ],
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-47"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "47"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g299",
@@ -4102,7 +7305,17 @@
    "gold": [
     "cysh-handbook-115-47"
    ],
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-47"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "47"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g300",
@@ -4111,9 +7324,21 @@
    "form": "how",
    "expect": "source",
    "gold": [
+    "cysh-handbook-115-47",
+    "cysh-handbook-115-44"
+   ],
+   "split": "dev",
+   "gold_v1": [
     "cysh-handbook-115-47"
    ],
-   "split": "dev"
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "47",
+     "44"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g301",
@@ -5002,10 +8227,22 @@
    "form": "yesno",
    "expect": "source",
    "gold": [
-    "cysh-handbook-115-42"
+    "cysh-handbook-115-42",
+    "cysh-handbook-115-29"
    ],
    "contrast": "寒假",
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-42"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "42",
+     "29"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g403",
@@ -5017,7 +8254,17 @@
     "cysh-handbook-115-28"
    ],
    "contrast": "暑假",
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-28"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "28"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g404",
@@ -5029,7 +8276,17 @@
     "cysh-handbook-115-10"
    ],
    "contrast": "暑假",
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-10"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "10"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g405",
@@ -5041,7 +8298,17 @@
     "cysh-handbook-115-12"
    ],
    "contrast": "寒假",
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-12"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "12"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g406",
@@ -5070,10 +8337,22 @@
    "form": "yesno",
    "expect": "source",
    "gold": [
-    "cysh-handbook-115-10"
+    "cysh-handbook-115-10",
+    "cysh-handbook-115-01"
    ],
    "contrast": "上學期",
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-10"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "01",
+     "10"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g409",
@@ -5082,10 +8361,22 @@
    "form": "what",
    "expect": "source",
    "gold": [
-    "cysh-handbook-115-03"
+    "cysh-handbook-115-03",
+    "cysh-handbook-115-04"
    ],
    "contrast": "下學期",
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-03"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "03",
+     "04"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g410",
@@ -5097,7 +8388,17 @@
     "cysh-handbook-115-10"
    ],
    "contrast": "第一次段考",
-   "split": "dev"
+   "split": "dev",
+   "gold_v1": [
+    "cysh-handbook-115-10"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "10"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g411",
@@ -5129,7 +8430,17 @@
     "cysh-handbook-115-10"
    ],
    "contrast": "第一次段考",
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-10"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [
+     "10"
+    ],
+    "system": ""
+   }
   },
   {
    "id": "g414",
@@ -5196,12 +8507,21 @@
    "set": "gen",
    "q": "高三學生的寒假輔導什麼時候開始？",
    "form": "when",
-   "expect": "source",
+   "expect": "topic",
    "gold": [
     "cysh-handbook-115-16"
    ],
    "contrast": "高三",
-   "split": "test"
+   "split": "test",
+   "gold_v1": [
+    "cysh-handbook-115-16"
+   ],
+   "review": {
+    "self_contained": true,
+    "chapters": [],
+    "system": ""
+   },
+   "unscored": "複核認為學生手冊沒有回答這題"
   }
  ]
 }

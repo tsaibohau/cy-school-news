@@ -153,10 +153,12 @@ const HAS_COUNT = /\d|[一二兩三四五六七八九十]\s*(?:次|天|日|本|�
 const HAS_PLACE = /室|處|組|館|中心|樓|場|教室|穿堂|網站|網頁|系統|連結|https?:|線上|地點|辦公室|沒有寫明地點/;
 const POINTER = /點開看原文|點開原文|最接近的官方資料|就是在講這個/;
 
-function correctness(row, out, aliases) {
+function correctness(row, out, aliases, titles) {
   if (row.expect === "source") {
     const gold = row.gold.concat(...row.gold.map(id => (aliases && aliases[id]) || []));
-    return out.ids.slice(0, 3).some(id => gold.includes(id));
+    if (out.ids.slice(0, 3).some(id => gold.includes(id))) return true;
+    /* 「獎懲紀錄要去哪裡查」: the answer is the system itself. */
+    return !!(row.services && titles && out.ids.slice(0, 3).some(id => row.services.some(name => String(titles[id] || "").includes(name))));
   }
   if (row.expect === "none") return out.status !== "answered";
   if (row.expect === "service") return out.mode === "service" || out.kinds.includes("service");
@@ -178,8 +180,8 @@ function evaluate(rows, outcomes, ctx) {
     if (!r) return;
     if (r.status === "error") { counts.errors++; flag(row, "error"); }
     if (row.variant === "orig") {
-      const ok = correctness(row, r, aliases);
-      if (ok && row.expect === "source" && !correctness(row, r)) counts.same_regulation++;
+      const ok = correctness(row, r, aliases, titles);
+      if (ok && row.expect === "source" && !correctness(row, r, null, titles)) counts.same_regulation++;
       if (ok !== null) {
         const group = row.expect === "none" ? "none" : row.set;
         ["all", "all:" + row.split, "set:" + group, "set:" + group + ":" + row.split].forEach(k => bump(k, ok));
@@ -207,7 +209,7 @@ function evaluate(rows, outcomes, ctx) {
       by.n++;
       if (a.status !== r.status || (a.ids[0] || "") !== (r.ids[0] || "")) {
         inv.changed++; by.changed++; flag(row, "inv_changed");
-        const okA = correctness(base, a, aliases), okB = correctness(base, r, aliases);
+        const okA = correctness(base, a, aliases, titles), okB = correctness(base, r, aliases, titles);
         if (okA === true && okB === false) { inv.broke++; flag(row, "inv_broke"); }
         if (okA === false && okB === true) inv.fixed++;
       }
