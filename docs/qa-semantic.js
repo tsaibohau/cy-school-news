@@ -59,6 +59,26 @@
     return { dim: dim, docIds: docIds, passages: passages, shards: list };
   }
 
+  /* 兩份索引合成一份（同一個模型與維度）：詞彙卡的問句向量（data/qa-vocab/vectors/）當成文件多出來的段落，
+     文件分數照樣取最像的一段。extra 裡的文件主索引沒有時，也一起加進來。 */
+  function mergeIndexes(main, extra) {
+    if (!extra) return main;
+    if (!main || extra.dim !== main.dim) fail("MERGE_DIM");
+    var docIds = main.docIds.slice(), at = {};
+    docIds.forEach(function (id, d) { at[id] = d; });
+    var shards = main.shards.slice();
+    extra.shards.forEach(function (sh) {
+      var docOf = new Uint32Array(sh.passages);
+      for (var p = 0; p < sh.passages; p++) {
+        var id = extra.docIds[sh.docOf[p]];
+        if (!Object.prototype.hasOwnProperty.call(at, id)) { at[id] = docIds.length; docIds.push(id); }
+        docOf[p] = at[id];
+      }
+      shards.push({ scales: sh.scales, vectors: sh.vectors, docOf: docOf, passages: sh.passages });
+    });
+    return { dim: main.dim, docIds: docIds, passages: main.passages + extra.passages, shards: shards };
+  }
+
   /* 文件分數 ＝ 它最像的那一段的分數。回傳 [{ id, score }]，由高到低。 */
   function rankDocuments(index, query, n) {
     var dim = index.dim, best = new Float32Array(index.docIds.length).fill(-Infinity);
@@ -120,17 +140,27 @@
   }
 
   /* ---------- 控制器（瀏覽器與測試共用，依賴都由外面傳入） ---------- */
-  /* opts: base（向量檔網址前綴）、fetchJson(url)、fetchBuffer(url)、loadEmbedder() → { embed(text) → Float32Array, convert(text) }、
+  /* opts: base（向量檔網址前綴）、extraBase（詞彙卡問句的向量，可省略）、fetchJson(url)、fetchBuffer(url)、loadEmbedder() → { embed(text) → Float32Array, convert(text) }、
      model、dtype、onState(state)（只有狀態名稱，沒有任何內容）。 */
   function create(opts) {
     var state = "idle", index = null, embedder = null, starting = null;
     function set(next) { state = next; try { if (opts.onState) opts.onState(next); } catch (_) { /* ignore */ } }
-    function loadVectors() {
-      return opts.fetchJson(opts.base + "manifest.json").then(function (raw) {
+    function loadIndex(base) {
+      return opts.fetchJson(base + "manifest.json").then(function (raw) {
         var m = parseManifest(raw, { model: opts.model || MODEL_ID, dtype: opts.dtype || DTYPE });
         return Promise.all(m.shards.map(function (s) {
-          return Promise.all([opts.fetchJson(opts.base + s.name + ".json"), opts.fetchBuffer(opts.base + s.name + ".bin")]).then(function (pair) { return parseShard(pair[0], pair[1], m.dim); });
+          return Promise.all([opts.fetchJson(base + s.name + ".json"), opts.fetchBuffer(base + s.name + ".bin")]).then(function (pair) { return parseShard(pair[0], pair[1], m.dim); });
         })).then(function (shards) { return indexFromShards(shards, m.dim); });
+      });
+    }
+    /* extraBase：詞彙卡問句的向量（可有可無）。讀不到或格式不合就只用主索引。 */
+    function loadVectors() {
+      var main = loadIndex(opts.base);
+      if (!opts.extraBase) return main;
+      var extra = loadIndex(opts.extraBase).catch(function () { return null; });
+      return Promise.all([main, extra]).then(function (parts) {
+        if (!parts[1]) return parts[0];
+        try { return mergeIndexes(parts[0], parts[1]); } catch (_) { return parts[0]; }
       });
     }
     function start() {
@@ -219,13 +249,13 @@
     cfg = cfg || {};
     function getJson(url) { return root.fetch(url).then(function (r) { if (!r.ok) throw new Error("HTTP"); return r.json(); }); }
     function getBuffer(url) { return root.fetch(url).then(function (r) { if (!r.ok) throw new Error("HTTP"); return r.arrayBuffer(); }); }
-    return create({ base: cfg.base || "data/qa-vectors/", fetchJson: getJson, fetchBuffer: getBuffer, loadEmbedder: browserLoader(cfg), onState: cfg.onState });
+    return create({ base: cfg.base || "data/qa-vectors/", extraBase: cfg.extraBase === undefined ? "data/qa-vocab/vectors/" : cfg.extraBase, fetchJson: getJson, fetchBuffer: getBuffer, loadEmbedder: browserLoader(cfg), onState: cfg.onState });
   }
 
   return {
     MODEL_ID: MODEL_ID, DTYPE: DTYPE, FORMAT_VERSION: FORMAT_VERSION, TRANSFORMERS_URL: TRANSFORMERS_URL, ORT_BASE: ORT_BASE, OPENCC_URL: OPENCC_URL,
     parseManifest: parseManifest, parseShard: parseShard, indexFromShards: indexFromShards, indexFromFiles: indexFromFiles, readVectorDir: readVectorDir,
-    rankDocuments: rankDocuments, quantize: quantize, encodeShard: encodeShard, shardOfId: shardOfId,
+    mergeIndexes: mergeIndexes, rankDocuments: rankDocuments, quantize: quantize, encodeShard: encodeShard, shardOfId: shardOfId,
     create: create, browserCanRun: browserCanRun, browserLoader: browserLoader, browserController: browserController,
   };
 });

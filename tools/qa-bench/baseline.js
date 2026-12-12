@@ -23,7 +23,18 @@ const readItems = f => { try { return JSON.parse(fs.readFileSync(path.join(ROOT,
 
 function taipeiToday() { return new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10); }
 
-function appItems(memberIndex) {
+/* vocab: the 詞彙卡 module and data of the site being run (docs/qa-vocab.js + data/qa-vocab/cysh.json in the same
+   docs folder as the assistant-qa.js under test), or null when that version of the site has none. */
+function siteVocab(docsDir) {
+  const dir = docsDir || path.join(ROOT, "docs");
+  const mod = path.join(dir, "qa-vocab.js"), data = path.join(dir, "data", "qa-vocab", "cysh.json");
+  if (!fs.existsSync(mod) || !fs.existsSync(data)) return null;
+  const Vocab = require(path.resolve(mod));
+  Vocab.setCards(JSON.parse(fs.readFileSync(data, "utf8")));
+  return Vocab;
+}
+
+function appItems(memberIndex, vocab) {
   const seen = new Set();
   const raw = readItems("schools/cysh/current.json").concat(readItems("schools/cysh/archive.json"), readItems("school-info/cysh.json"));
   return raw.filter(item => item && item.id && String(item.school || "cysh") === "cysh" && item.link_status !== "gone" && !seen.has(item.id) && seen.add(item.id))
@@ -31,7 +42,7 @@ function appItems(memberIndex) {
       const copy = Object.assign({}, item);
       const member = memberIndex[item.id];
       if (member) { copy.summary = member.summary || ""; copy.snippet = member.snippet || ""; copy.detail_revision = member.source_hash || ""; }
-      return copy;
+      return vocab ? vocab.apply(copy) : copy;
     });
 }
 
@@ -98,4 +109,4 @@ if (require.main === module) main().catch(e => {
   lib.say("error");
   process.exit(1);
 });
-module.exports = { appItems, appOptions, rankedIds };
+module.exports = { siteVocab, appItems, appOptions, rankedIds };

@@ -2660,15 +2660,25 @@
       var archive = wide ? "data/archive.json" : "data/schools/" + encodeURIComponent(scopeId) + "/archive.json";
       return Promise.all([fetchJsonItems(current), fetchJsonItems(archive)]).then(function (parts) { return parts[0].concat(parts[1]); });
     }
+    /* 詞彙卡（qa-vocab.js）：學生對嘉中手冊章節與學校網頁的說法，只在問校務範圍含嘉中時才讀。讀不到就照舊。 */
+    function loadQaVocab(scopeId) {
+      var members = scopeMembers(scopeId);
+      if (!window.CyNewsQaVocab || (members && members.indexOf("cysh") === -1)) return Promise.resolve(null);
+      return window.CyNewsQaVocab.load().then(function () { return window.CyNewsQaVocab; }, function () { return null; });
+    }
     /* 問校務 searches announcements plus school pages and handbook chapters. */
     function fetchAssistantCorpus(scopeId) {
-      return Promise.all([announcementCorpus(scopeId), fetchSchoolInfo(scopeId)]).then(function (parts) {
-        var seen = {};
+      return Promise.all([announcementCorpus(scopeId), fetchSchoolInfo(scopeId), loadQaVocab(scopeId)]).then(function (parts) {
+        var seen = {}, vocab = parts[2];
         return parts[0].concat(parts[1]).filter(inAssistantScope(scopeId)).filter(function (item) {
           if (!item || !item.id || seen[item.id]) return false;
           seen[item.id] = true;
           return true;
-        }).map(function (item) { return item.kind === "school_info" || item.kind === "school_handbook" ? applyMemberContent(Object.assign({}, item)) : applyMemberContent(item); });
+        }).map(function (item) {
+          if (item.kind !== "school_info" && item.kind !== "school_handbook") return applyMemberContent(item);
+          var copy = applyMemberContent(Object.assign({}, item));
+          return vocab ? vocab.apply(copy) : copy;
+        });
       });
     }
     var AREA_IN_QUESTION = /(臺南|台南|高雄|雲林|嘉義市|嘉義縣)(?:市|縣)?(?:的|地區|區)?(?:學校|高中|高職|各校|每間)(?:的)?/;
@@ -3396,7 +3406,7 @@
       semanticState = new Promise(function (resolve) {
         if (window.CyNewsSemantic) { resolve(window.CyNewsSemantic); return; }
         var script = document.createElement("script");
-        script.src = "qa-semantic.js?v=2";
+        script.src = "qa-semantic.js?v=3";
         script.onload = function () { resolve(window.CyNewsSemantic || null); };
         script.onerror = function () { resolve(null); };
         document.head.appendChild(script);

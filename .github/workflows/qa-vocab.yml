@@ -1,0 +1,129 @@
+name: 問校務詞彙卡（嘉中，手動）
+
+# 讓開源模型 Qwen3-4B 在這台執行機上本地推論，讀嘉中的學生手冊章節與學校網頁，寫出學生會用的說法與問法（詞彙卡），
+# 再用網站同一個語意模型把問句算成向量。結果寫到 docs/data/qa-vocab/（cysh.json＋vectors/），問校務比對時一起看。
+# 只讀嘉中（cysh-）的公開內文（member_announcement_* 公開讀取介面），不讀學校網站，不用任何 secret，不連其他外部服務。
+# 增量：內容沒變的文件沿用舊的卡；手冊每學年改一次，學校網頁很少變，所以只有手動觸發，沒有排程。
+# log 只印數字，不印標題、編號或內容。分支上手動執行＝試跑（照樣產生，但不提交）；只有 main 會提交。
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "最多做幾份（0 = 不限）"
+        required: false
+        default: "0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: qa-vocab
+  cancel-in-progress: false
+
+env:
+  MODEL_URL: https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf
+  MODEL_SHA256: 7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5
+  LLAMA_SDIST_SHA256: 34ed0f9bd9431af045bb63d9324ae620ad0536653740e9bb163a2e1fcb973be6
+
+jobs:
+  cards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: tools/qa-bench/package-lock.json
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: 單元測試（假的 Qwen 與 embedder）
+        run: |
+          python tests/test_qa_vocab_cards.py
+          node tests/test_qa_vocab.js
+
+      - name: 快取 llama.cpp 套件
+        id: wheel-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/qwen-wheels
+          key: llama-cpp-python-0.3.16-generic-${{ runner.os }}-py312-v1
+
+      - name: 編譯 llama.cpp 套件（只有沒快取時）
+        if: steps.wheel-cache.outputs.cache-hit != 'true'
+        env:
+          CMAKE_ARGS: -DGGML_NATIVE=OFF
+        run: |
+          set -euo pipefail
+          echo "llama-cpp-python==0.3.16 --hash=sha256:${LLAMA_SDIST_SHA256}" > "$RUNNER_TEMP/llama-req.txt"
+          pip wheel --no-deps --no-binary llama-cpp-python --require-hashes -r "$RUNNER_TEMP/llama-req.txt" -w ~/.cache/qwen-wheels
+
+      - name: 安裝 llama.cpp 套件
+        run: pip install ~/.cache/qwen-wheels/llama_cpp_python-0.3.16-*.whl
+
+      - name: 快取模型
+        id: model-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/qwen-model
+          key: qwen3-4b-q4km-${{ env.MODEL_SHA256 }}
+
+      - name: 下載模型（只有沒快取時）
+        if: steps.model-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.cache/qwen-model
+          curl -fsSL --retry 3 -o ~/.cache/qwen-model/model.gguf "$MODEL_URL"
+
+      - name: 檢查模型檔
+        run: echo "${MODEL_SHA256}  $HOME/.cache/qwen-model/model.gguf" | sha256sum -c --quiet
+
+      - name: 安裝 transformers.js（package-lock 固定版本）
+        working-directory: tools/qa-bench
+        run: npm ci --no-audit --no-fund
+
+      - name: 讀嘉中手冊與學校網頁（log 只有數字）
+        run: node tools/qa-bench/corpus.js "$RUNNER_TEMP/corpus"
+
+      - name: Qwen 寫詞彙卡（log 只有數字）
+        env:
+          LIMIT: ${{ github.event.inputs.limit || '0' }}
+        run: |
+          set -euo pipefail
+          case "$LIMIT" in ''|*[!0-9]*) echo "::error::limit must be a number"; exit 1 ;; esac
+          python tools/qa_vocab_cards.py --corpus "$RUNNER_TEMP/corpus" \
+            --model-file ~/.cache/qwen-model/model.gguf \
+            --out docs/data/qa-vocab/cysh.json \
+            --budget-minutes 270 --limit "$LIMIT"
+
+      - name: 詞彙卡問句的語意向量（log 只有數字）
+        run: node tools/qa-bench/build-vocab-vectors.js docs/data/qa-vocab/cysh.json docs/data/qa-vocab/vectors
+
+      - name: 只提交 docs/data/qa-vocab/（只有 main）
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs/data/qa-vocab
+          if git diff --cached --quiet; then
+            echo "詞彙卡沒有變動"
+            exit 0
+          fi
+          git commit -m "更新問校務詞彙卡（嘉中）"
+          # 這個提交只動 docs/data/qa-vocab/，rebase 衝突時以這次產生的為準。
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:main"; then exit 0; fi
+            echo "push 被拒（第 $attempt 次），接上最新的 main 後重試"
+            if ! git pull --rebase -X theirs origin main; then
+              git rebase --abort || true
+              echo "::error::無法接上最新的 main"
+              exit 1
+            fi
+            sleep $((attempt * 5))
+          done
+          exit 1

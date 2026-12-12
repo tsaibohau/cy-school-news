@@ -2626,3 +2626,8 @@ Recovery 最終回報：GitHub CI 雖為 failure，但現有 failure 都屬 main
 ### 下一個允許動作
 1. 第五階段：Qwen 離線詞彙卡（使用者 2026-12-12 指示「繼續實行尚未完成的工作」），只用 dev 調整、test 驗證，以 PR 交付。
 2. 補驗證 #162：用真的 Tesseract 跑 `tests/test_local_ocr.py` 與逐頁 OCR 路徑。
+
+## 2026-12-12 #162 逐頁 OCR 實機驗證（雲端主機，Tesseract 5.3.4＋chi_tra）
+- `tests/test_local_ocr.py`（真的 Tesseract、Noto CJK 字型、`scraper/requirements-ocr.txt` 的 PyMuPDF／Pillow）：全部通過。
+- 混合 PDF 實測（第 1 頁有文字層、第 2 頁是掃描圖，內容虛構）：`extract_embedded_text(enable_ocr=True)` 只 OCR 第 2 頁（`ocr_pages [2]`、信心 96.06、`attachment-text-v5+local-ocr-v2`），辨識結果與原文逐字相同，第 1 頁文字層保留；關掉 OCR 時沒有第 2 頁的字。上一筆「#162 尚未用真的 Tesseract 驗證」已關閉。
+- 沒有改程式；驗證腳本只在雲端主機暫存，不提交。

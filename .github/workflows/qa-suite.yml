@@ -17,6 +17,8 @@ on:
       - 'docs/search-query.js'
       - 'docs/search-taxonomy.js'
       - 'docs/qa-semantic.js'
+      - 'docs/qa-vocab.js'
+      - 'docs/data/qa-vocab/**'
       - 'tools/qa-bench/**'
       - 'tests/test_qa_suite.js'
       - '.github/workflows/qa-suite.yml'
@@ -38,13 +40,14 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
-      - name: 取 base 的網站程式（只有 docs/*.js）
+      - name: 取 base 的網站程式（docs/*.js 與它自己的詞彙卡）
         uses: actions/checkout@v5
         with:
           ref: ${{ github.event.pull_request.base.sha || 'main' }}
           path: base
           sparse-checkout: |
             docs/*.js
+            docs/data/qa-vocab/cysh.json
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v5
         with:

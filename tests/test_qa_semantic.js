@@ -218,7 +218,7 @@ async function makeFiles() {
   /* the service worker neither precaches nor copies the large files */
   const shell = (sw.match(/var SHELL = \[[\s\S]*?\];/) || [""])[0];
   assert.ok(shell && !/models\/|qa-vectors|qa-semantic|\.onnx|\.wasm/.test(shell), "SHELL does not precache the model, vectors or semantic code");
-  assert.match(sw, /indexOf\("\/models\/"\) !== -1 \|\| url\.pathname\.indexOf\("\/data\/qa-vectors\/"\) !== -1\) return;/);
+  assert.match(sw, /indexOf\("\/models\/"\) !== -1 \|\| url\.pathname\.indexOf\("\/data\/qa-vectors\/"\) !== -1 \|\| url\.pathname\.indexOf\("\/data\/qa-vocab\/vectors\/"\) !== -1\) return;/);
   assert.ok(sw.indexOf('"/models/"') < sw.indexOf('indexOf("/data/") !== -1'), "the bypass comes before the generic /data/ rule");
 
   /* ---- shipped model files, pinned CDN versions, notices ---- */

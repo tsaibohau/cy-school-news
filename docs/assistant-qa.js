@@ -807,7 +807,8 @@
       var overviewScore = scoreText(overview(item), queryTokens, 3);
       var body = detailText(detailMap[item.id]);
       var bodyScore = scoreText(body, queryTokens, 1);
-      var keywordText = Array.isArray(item.keywords) ? item.keywords.join(" ") : "";
+      /* vocab: the words students use for a school page or handbook chapter (qa-vocab.js 詞彙卡). */
+      var keywordText = (Array.isArray(item.keywords) ? item.keywords.join(" ") : "") + (Array.isArray(item.vocab) ? " " + item.vocab.join(" ") : "");
       var anchorScore = scoreText(clean(item.title || "") + " " + overview(item) + " " + keywordText + " " + body+" "+reviewedText, anchorTokens, 1);
       var reviewedNormalized=compact(reviewedText);
       var reviewedAnchorHits=literalTokens.filter(function(token){return reviewedNormalized.indexOf(token)!==-1;}).length;

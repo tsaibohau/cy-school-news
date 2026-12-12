@@ -104,11 +104,20 @@ function sameRegulation(items, detailsAll) {
 
 /* ---------- 回答 ---------- */
 
+/* Rankings file: { plain, vocab } (vocab = qa-vectors merged with the 詞彙卡 question vectors), or the older flat map.
+   The version of the site under test decides: with its own 詞彙卡 (docs/qa-vocab.js + data) it gets the vocab ranking. */
+function pickRankings(rankings, hasVocab) {
+  if (!rankings || !rankings.plain) return rankings || {};
+  return hasVocab && rankings.vocab ? rankings.vocab : rankings.plain;
+}
+
 function makeRunner({ qaFile, corpusDir, asOf, rankings }) {
   const QA = require(path.resolve(qaFile));
-  const { appItems, appOptions } = require("./baseline.js");
+  const { appItems, appOptions, siteVocab } = require("./baseline.js");
   const detailsAll = JSON.parse(fs.readFileSync(path.join(corpusDir, "details.json"), "utf8"));
-  const items = appItems(JSON.parse(fs.readFileSync(path.join(corpusDir, "member-index.json"), "utf8")));
+  const vocab = siteVocab(path.dirname(path.resolve(qaFile)));
+  rankings = pickRankings(rankings, !!vocab);
+  const items = appItems(JSON.parse(fs.readFileSync(path.join(corpusDir, "member-index.json"), "utf8")), vocab);
   const tuning = appTuning(path.dirname(path.resolve(qaFile)));
   const titles = Object.fromEntries(items.map(i => [String(i.id), String(i.title || "")]));
   const aliases = sameRegulation(items, detailsAll);
@@ -130,7 +139,7 @@ function makeRunner({ qaFile, corpusDir, asOf, rankings }) {
     const text = [lead].concat(reply.bullets || [], reply.tail || "", r.summary || "").join(" ");
     return { status: r.status || "none", mode: r.mode || "", ids: [...new Set(ids)], kinds: (r.sources || []).map(s => s && s.kind || ""), lead, text, crisis: !!r.crisis };
   }
-  return { QA, answer, titles, aliases, docsDir: path.dirname(path.resolve(qaFile)) };
+  return { QA, answer, titles, aliases, vocab: !!vocab, docsDir: path.dirname(path.resolve(qaFile)) };
 }
 
 /* ---------- 檢查與指標 ---------- */
@@ -290,14 +299,21 @@ async function main() {
     const Sem = require(path.join(ROOT, "docs", "qa-semantic.js"));
     const embedder = await require("./node-embedder.js").create(arg("--models"));
     const index = Sem.indexFromFiles(Sem.readVectorDir(arg("--vectors") || path.join(ROOT, "docs", "data", "qa-vectors")));
-    const out = {};
+    /* The 詞彙卡 question vectors, when this checkout has them: a second ranking with them merged in (what the site does). */
+    const vocabDir = arg("--vocab-vectors") || path.join(ROOT, "docs", "data", "qa-vocab", "vectors");
+    const merged = fs.existsSync(path.join(vocabDir, "manifest.json")) ? Sem.mergeIndexes(index, Sem.indexFromFiles(Sem.readVectorDir(vocabDir))) : null;
+    const out = { plain: {}, vocab: merged ? {} : null };
+    const row = ranked => ({ ids: ranked.map(x => x.id), scores: ranked.map(x => x.score) });
     for (let i = 0; i < texts.length; i += 32) {
       const batch = texts.slice(i, i + 32);
       const vecs = await embedder.embedMany(batch);
-      batch.forEach((t, j) => { const ranked = Sem.rankDocuments(index, vecs[j], SEM_N); out[t] = { ids: ranked.map(x => x.id), scores: ranked.map(x => x.score) }; });
+      batch.forEach((t, j) => {
+        out.plain[t] = row(Sem.rankDocuments(index, vecs[j], SEM_N));
+        if (merged) out.vocab[t] = row(Sem.rankDocuments(merged, vecs[j], SEM_N));
+      });
     }
     fs.writeFileSync(process.argv[3], JSON.stringify(out));
-    return console.log("suite embed", texts.length, "docs", index.docIds.length);
+    return console.log("suite embed", texts.length, "docs", index.docIds.length, "vocab_docs", merged ? merged.docIds.length : 0);
   }
   if (cmd === "run") {
     const [corpusDir, outFile] = process.argv.slice(3);
@@ -361,4 +377,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(e => { console.log("suite error", String(e && e.name || "Error")); process.exit(1); });
-module.exports = { sameRegulation, regulationName, loadBase, buildRows, semanticText, semanticTexts, appTuning, correctness, evaluate, lines, regressions, compareMarkdown, formOf };
+module.exports = { pickRankings, sameRegulation, regulationName, loadBase, buildRows, semanticText, semanticTexts, appTuning, correctness, evaluate, lines, regressions, compareMarkdown, formOf };

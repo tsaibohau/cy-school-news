@@ -67,8 +67,8 @@ assert.ok((style.match(/@media \(prefers-color-scheme: dark\)/g) || []).length >
 assert.match(index, /Noto\+Serif\+TC:wght@400;500;700;900/, "the complete readable font family is loaded");
 assert.match(index, /style\.css\?v=125/);
 assert.match(index, /search-taxonomy\.js\?v=56/, "search taxonomy loads before the query parser");
-assert.match(index, /search-query\.js\?v=64/, "semantic search terms load before the application");
-assert.match(index, /search-query\.js\?v=64[\s\S]*announcement-validity-reviewed\.js\?v=52[\s\S]*announcement-validity\.js\?v=53[\s\S]*assistant-qa\.js\?v=104/, "reviewed validity loads before answers");
+assert.match(index, /search-query\.js\?v=65/, "semantic search terms load before the application");
+assert.match(index, /search-query\.js\?v=65[\s\S]*announcement-validity-reviewed\.js\?v=52[\s\S]*announcement-validity\.js\?v=53[\s\S]*assistant-qa\.js\?v=105/, "reviewed validity loads before answers");
 const appVersion = index.match(/src="app\.js\?v=(\d+)"/);
 assert.ok(appVersion, "application script has a numeric cache version");
 const serviceWorker = fs.readFileSync(path.join(root, "docs", "sw.js"), "utf8");
