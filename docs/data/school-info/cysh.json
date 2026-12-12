@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-12T14:47:28+08:00",
+ "generated_at": "2026-12-13T07:17:52+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -3047,7 +3047,7 @@
   "317": {
    "page_id": 317,
    "status": "ok",
-   "checked_at": "2026-10-31T20:12:27+08:00",
+   "checked_at": "2026-12-13T07:17:46+08:00",
    "path": [
     "協同單位",
     "員生社"
@@ -3058,41 +3058,187 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-317.json",
-   "detail_revision": "f2f591fdd664bb19345143dc756fe5f3e53267597615dc8d4a86b6705e83a1df",
+   "detail_revision": "b78519be941843a9c6e2786f34e0ec29e988eb7a36e2258e942160f241cee829",
    "detail_status": "empty",
    "attachments": []
   },
   "325": {
    "page_id": 325,
    "status": "ok",
-   "checked_at": "2026-10-31T20:12:29+08:00",
+   "checked_at": "2026-12-13T07:17:48+08:00",
    "path": [
     "行政單位",
     "學務處",
     "訓育組"
    ],
-   "changed_at": "2026-10-31T20:12:29+08:00",
-   "content_hash": "e2517d93ad95a1c705a1b4d48329380ded8117c110df4924c691dd0a702dac00",
+   "changed_at": "2026-12-13T07:17:48+08:00",
+   "content_hash": "f928fb77fcc33e6f1183b06c3f8b633b07034c0404d3519074befa0278de796f",
    "doc_links": [],
    "keywords": [
     "新生",
-    "校慶",
     "比賽",
+    "校慶",
     "健檢",
-    "班聯會",
     "研習",
     "講座"
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-325.json",
-   "detail_revision": "652b2e0327cc0b7548fe103d120e05ac923ccb4587fc93d0becde38600aa8dd4",
+   "detail_revision": "a38b67bcc3e7e3bd0ad773a17904561804abb18d666234377f82139d6053d2c0",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "學務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 2,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 4,
+      "t": [
+       "運動會",
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 6,
+      "t": [
+       "導師"
+      ],
+      "k": []
+     },
+     {
+      "s": 8,
+      "t": [
+       "開學",
+       "#event"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 12,
+      "t": [
+       "健康檢查",
+       "#health",
+       "#enrollment"
+      ],
+      "k": [
+       "time",
+       "audience"
+      ]
+     },
+     {
+      "s": 14,
+      "t": [
+       "結業式"
+      ],
+      "k": [
+       "time",
+       "method"
+      ]
+     },
+     {
+      "s": 16,
+      "t": [
+       "校慶",
+       "#celebration"
+      ],
+      "k": []
+     },
+     {
+      "s": 18,
+      "t": [
+       "導師"
+      ],
+      "k": []
+     },
+     {
+      "s": 20,
+      "t": [
+       "結業式"
+      ],
+      "k": [
+       "time",
+       "method"
+      ]
+     },
+     {
+      "s": 22,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 24,
+      "t": [
+       "導師"
+      ],
+      "k": []
+     },
+     {
+      "s": 26,
+      "t": [
+       "導師"
+      ],
+      "k": []
+     },
+     {
+      "s": 28,
+      "t": [
+       "結業式"
+      ],
+      "k": [
+       "time",
+       "method"
+      ],
+      "d": [
+       "2025-06-30"
+      ]
+     },
+     {
+      "s": 30,
+      "t": [
+       "#event"
+      ],
+      "k": [],
+      "d": [
+       "2025-06-04"
+      ]
+     }
+    ]
+   }
   },
   "355": {
    "page_id": 355,
    "status": "excluded_section",
-   "checked_at": "2026-10-31T20:12:31+08:00",
+   "checked_at": "2026-12-13T07:17:50+08:00",
    "path": [
     "行政單位",
     "主計室",
@@ -46969,7 +47115,7 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-317.json",
-   "detail_revision": "f2f591fdd664bb19345143dc756fe5f3e53267597615dc8d4a86b6705e83a1df",
+   "detail_revision": "b78519be941843a9c6e2786f34e0ec29e988eb7a36e2258e942160f241cee829",
    "detail_status": "empty"
   },
   {
@@ -46981,21 +47127,167 @@
    "url": "https://www.cysh.cy.edu.tw/p/412-1008-325.php",
    "category": "校園資訊",
    "date": "",
-   "updated_at": "2026-10-31",
+   "updated_at": "2026-12-13",
    "attachment_names": [],
    "keywords": [
     "新生",
-    "校慶",
     "比賽",
+    "校慶",
     "健檢",
-    "班聯會",
     "研習",
     "講座"
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-325.json",
-   "detail_revision": "652b2e0327cc0b7548fe103d120e05ac923ccb4587fc93d0becde38600aa8dd4",
-   "detail_status": "parsed"
+   "detail_revision": "a38b67bcc3e7e3bd0ad773a17904561804abb18d666234377f82139d6053d2c0",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "學務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 2,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 4,
+      "t": [
+       "運動會",
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 6,
+      "t": [
+       "導師"
+      ],
+      "k": []
+     },
+     {
+      "s": 8,
+      "t": [
+       "開學",
+       "#event"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 12,
+      "t": [
+       "健康檢查",
+       "#health",
+       "#enrollment"
+      ],
+      "k": [
+       "time",
+       "audience"
+      ]
+     },
+     {
+      "s": 14,
+      "t": [
+       "結業式"
+      ],
+      "k": [
+       "time",
+       "method"
+      ]
+     },
+     {
+      "s": 16,
+      "t": [
+       "校慶",
+       "#celebration"
+      ],
+      "k": []
+     },
+     {
+      "s": 18,
+      "t": [
+       "導師"
+      ],
+      "k": []
+     },
+     {
+      "s": 20,
+      "t": [
+       "結業式"
+      ],
+      "k": [
+       "time",
+       "method"
+      ]
+     },
+     {
+      "s": 22,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 24,
+      "t": [
+       "導師"
+      ],
+      "k": []
+     },
+     {
+      "s": 26,
+      "t": [
+       "導師"
+      ],
+      "k": []
+     },
+     {
+      "s": 28,
+      "t": [
+       "結業式"
+      ],
+      "k": [
+       "time",
+       "method"
+      ],
+      "d": [
+       "2025-06-30"
+      ]
+     },
+     {
+      "s": 30,
+      "t": [
+       "#event"
+      ],
+      "k": [],
+      "d": [
+       "2025-06-04"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-362",
@@ -86522,5 +86814,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-12T14:47:28+08:00"
+ "last_run_at": "2026-12-13T07:17:52+08:00"
 }
