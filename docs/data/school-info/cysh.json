@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-11T20:11:29+08:00",
+ "generated_at": "2026-12-12T14:47:28+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -2917,7 +2917,7 @@
   "255": {
    "page_id": 255,
    "status": "ok",
-   "checked_at": "2026-10-31T20:12:20+08:00",
+   "checked_at": "2026-12-12T14:47:22+08:00",
    "path": [
     "行政單位",
     "總務處",
@@ -2932,14 +2932,50 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-255.json",
-   "detail_revision": "acfe86444a45bd45f14cbb0931f3d72a0541d191b4568a2fa67d6ed73a0f6dad",
+   "detail_revision": "563b04fed740d34adeed01637900886c7af518257b73729fd53f306f8fd9e107",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "總務處"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "總務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "總務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 13,
+      "t": [],
+      "k": [
+       "required"
+      ]
+     }
+    ]
+   }
   },
   "293": {
    "page_id": 293,
    "status": "excluded_section",
-   "checked_at": "2026-10-31T20:12:22+08:00",
+   "checked_at": "2026-12-12T14:47:24+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -2951,7 +2987,7 @@
   "295": {
    "page_id": 295,
    "status": "ok",
-   "checked_at": "2026-10-31T20:12:25+08:00",
+   "checked_at": "2026-12-12T14:47:26+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -2967,9 +3003,46 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-295.json",
-   "detail_revision": "397c9282b93e10bb375ae6f0a63af28467c4ab326702583f271bcddf41cbf0fb",
+   "detail_revision": "4955fde1248e63a87ba9b6053aa558040d7a080429179bfb23f73ce94b318270",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "教務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "教務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "#national"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "317": {
    "page_id": 317,
@@ -46787,8 +46860,44 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-255.json",
-   "detail_revision": "acfe86444a45bd45f14cbb0931f3d72a0541d191b4568a2fa67d6ed73a0f6dad",
-   "detail_status": "parsed"
+   "detail_revision": "563b04fed740d34adeed01637900886c7af518257b73729fd53f306f8fd9e107",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "總務處"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "總務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "總務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 13,
+      "t": [],
+      "k": [
+       "required"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-295",
@@ -46806,8 +46915,45 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-295.json",
-   "detail_revision": "397c9282b93e10bb375ae6f0a63af28467c4ab326702583f271bcddf41cbf0fb",
-   "detail_status": "parsed"
+   "detail_revision": "4955fde1248e63a87ba9b6053aa558040d7a080429179bfb23f73ce94b318270",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "教務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "教務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "#national"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-317",
@@ -86376,5 +86522,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-11T20:11:29+08:00"
+ "last_run_at": "2026-12-12T14:47:28+08:00"
 }
