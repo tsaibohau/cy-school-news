@@ -1888,6 +1888,11 @@
         return g.forms.some(function (f) { return c.indexOf(f) !== -1; }) || (g.loose || []).some(function (f) { return named.indexOf(f) !== -1; });
       });
     };
+    /* The 獎懲 chapter is the usual home of a penalty, but not when the semantic ranking (which reads the chapters'
+       text) puts another chapter of the rules first: 銷過、申訴、獎勵標準 have chapters of their own. */
+    var plan = ruleSemantic, firstRule = null;
+    if (plan && plan.ids) plan.ids.some(function (id) { var row = ranked.filter(function (r) { return String(r.item.id) === id && isSchoolDoc(r.item) && details[r.item.id]; })[0]; if (row) { firstRule = row.item; return true; } return false; });
+    var semanticElsewhere = !!(firstRule && !/獎懲規定|獎懲辦法/.test(firstRule.title || ""));
     ranked.slice(0, 12).forEach(function (row, position) {
       if (!isSchoolDoc(row.item) || !details[row.item.id]) return;
       var title = clean(row.item.title || ""), compactTitle = compact(title);
@@ -1899,7 +1904,7 @@
       if ((terms.groups || []).some(function (g) { return g.word.length >= 4 && compactTitle.indexOf(g.word) !== -1; })) titleBonus = Math.max(titleBonus, 10);
       /* Penalty questions: the 獎懲規定 is the main source; dorm rules apply only to boarders. */
       if (asksPenalty(query)) {
-        if (/獎懲規定|獎懲辦法/.test(title)) titleBonus += 6;
+        if (/獎懲規定|獎懲辦法/.test(title) && !semanticElsewhere) titleBonus += 6;
         if (/住宿|學苑|宿舍|自修室/.test(title) && !/住宿|宿舍|學苑|晚自習|自修/.test(query)) titleBonus -= 10;
       }
       var clauses = ruleClauses(ruleText(details[row.item.id])), framed = withHeadings(clauses);
@@ -5116,8 +5121,10 @@
     var inOrder = function (w) { var at = 0; for (var i = 0; i < w.length; i++) { at = chapter.indexOf(w[i], at); if (at === -1) return false; at++; } return true; };
     return !words.length || words.some(function (w) { w = compact(w); return chapter.indexOf(w) !== -1 || (w.length >= 4 && w.length <= 6 && inOrder(w)); });
   }
+  var ruleSemantic = null;   // the semantic ranking of the question being answered, read by ruleAnswer
   function ruleLayer(query, docs, details, options) {
     if (!docs.length) return null;
+    ruleSemantic = options && options.semantic || null;
     var ranked = rank(query, docs, details, options).slice(0, 8);
     ranked = eveningFilter(query, ranked, function (row) { return row.item; });
     /* 「遲到會被記過嗎」: the answer is in 〈學生獎懲規定〉 even though its title says nothing about 遲到. */
