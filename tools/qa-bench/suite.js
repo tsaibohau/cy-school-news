@@ -307,6 +307,8 @@ async function main() {
     const t0 = Date.now();
     /* --orig: original questions only (fast local loop); --split dev|test: one split only. */
     const pick = rows.filter(r => (!process.argv.includes("--orig") || r.variant === "orig") && (!arg("--split") || r.split === arg("--split")));
+    /* Parallel shards write their parts next to the output file, so its folder must exist first. */
+    fs.mkdirSync(path.dirname(path.resolve(outFile)), { recursive: true });
     const shard = arg("--shard");
     if (shard) {
       const [i, n] = shard.split("/").map(Number);
