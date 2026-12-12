@@ -430,17 +430,20 @@
      that says 進修部 leaves out the day-school rule that has a 進修部 version (學生考試要點 → 進修部學生考試要點). */
   var EVENING_WORD = /進修|夜間部|夜校/;
   function ruleStem(title) {
-    return compact(String(title || "").split("›").pop()).replace(/高級中等學校|國立嘉義高級中學|進修部|學生|辦法|規定|要點|補充|實施|事項|規則|細則/g, "");
+    return compact(String(title || "").split("›").pop()).replace(RULE_NAME_WORDS, "");
   }
+  var RULE_NAME_WORDS = /高級中等學校|國立嘉義高級中學|進修部|學生|辦法|規定|要點|補充|實施|事項|規則|細則|管理|作業/g;
   function eveningScope(query, items) {
     var q = compact(stripSchoolNames(String(query || "")));
     if (EVENING_WORD.test(q)) return "asked";
     var night = [], day = [];
     (items || []).forEach(function (item) {
       if (!item || item.kind !== "school_handbook") return;
-      (/進修部/.test(item.title || "") ? night : day).push(compact(String(item.title || "").split("›").pop()));
+      /* Only what a rule is about counts (適性輔導課), not how rules are named (規定、要點). */
+      (/進修部/.test(item.title || "") ? night : day).push(ruleStem(item.title));
     });
     if (!night.length) return "";
+    q = q.replace(RULE_NAME_WORDS, " ");
     for (var i = 0; i + 4 <= q.length; i++) {
       var piece = q.slice(i, i + 4);
       if (night.some(function (t) { return t.indexOf(piece) !== -1; }) && !day.some(function (t) { return t.indexOf(piece) !== -1; })) return "only";
@@ -3584,6 +3587,29 @@
     words = words.concat(terms.related, subjectWords(query));
     return words.some(function (w) { w = compact(w); return w.length >= 2 && ALWAYS_GENERIC.indexOf(w) === -1 && !/^(?:規定|辦法|要點|怎麼|如何|可以|時間)$/.test(w) && chapter.indexOf(w) !== -1; });
   }
+  /* Rules first for a rule question. 「可以…嗎」「會怎樣」「條件」「幾點」「怎麼辦」 ask what the rules say: when the
+     answer so far comes from an announcement, the calendar, a service or a file (or nothing), and a chapter of the
+     school's rules that is about the subject has the clause, that clause is the answer; the earlier answer's
+     sources stay as related links. A question about an activity or a year's notice (營、比賽、簡章、115學年) is not
+     a rule question. */
+  var RULE_ASK = /可以|可不可以|能不能|能否|准不准|允許|禁止|一定要|要不要|需不需要|必須|會怎(?:麼)?樣|會被|處罰|罰|記過|後果|下場|被抓|處分|怎麼處理|懲處|條件|資格|規定|標準|幾次|幾天|多久|幾分|幾點|多少|算|怎麼辦|怎麼請|怎麼申請|要找誰|找誰|去哪|哪裡|流程|手續/;
+  var NOTICE_ASK = /營|比賽|競賽|講座|說明會|簡章|名單|榜|錄取|甄選|招生|報名|1[0-2]\d\s*學年|20\d\d/;
+  function ruleFirst(query, result, items, details, options) {
+    if (!result || result.chat || result.crisis || result.mode === "purchase" || result.mode === "timetable" || result.mode === "chat") return result;
+    if (!RULE_ASK.test(query) || NOTICE_ASK.test(query) || EVENT_ASK.test(query) || personalDataQuery(query)) return result;
+    var top = (result.sources || [])[0];
+    if (result.status === "answered" && top && (isSchoolDoc(top) || /^cysh-handbook-|^[a-z]+-info-/.test(String(top.id || "")) || result.ladder)) return result;
+    /* A notice named after exactly what was asked (「圖書館場地借用流程」) is the answer. */
+    var asked = compact(query).replace(/[？?！!。，,]/g, "");
+    if (result.status === "answered" && top && asked.length >= 4 && compact(top.title || "").indexOf(asked) !== -1) return result;
+    var docs = eveningFilter(query, (items || []).filter(isSchoolDoc));
+    var ruled = ruleLayer(query, docs, details, options);
+    var src = ruled && ruled.status === "answered" && (ruled.sources || [])[0];
+    if (!src || !chapterAbout(src, query) || contradicts(query, src.title || "")) return result;
+    var related = (result.sources || []).concat(result.related || []).filter(function (row) { return row && row.id && row.id !== src.id; }).slice(0, 3)
+      .map(function (row) { return { id: row.id, title: row.title, date: String(row.date || "").slice(0, 10), school_name: row.school_name || "", url: row.url || "", note: row.note || "" }; });
+    return Object.assign({}, ruled, { layer: "rule", rule_first: true, related: (ruled.related || []).concat(related).slice(0, 4) });
+  }
   function answerOnceInner(query, items, details, options) {
     var talk = smallTalk(query);
     if (talk) return smallTalkAnswer(talk, query, options);
@@ -3700,6 +3726,7 @@
     if (result) result = coverageGuard(query, result, options);
     if (result) result = howtoFix(query, result, items, details, options);
     if (result) result = chapterLadder(query, result, items, details, options);
+    if (result) result = ruleFirst(query, result, items, details, options);
     if (result) result.reply = conversational(result);
     if (result) stripResultGlyphs(result);
     /* The calendar or rules found something even though the announcements did not: no 「找不到」 opener. */
