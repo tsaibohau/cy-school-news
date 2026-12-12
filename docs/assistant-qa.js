@@ -3597,7 +3597,7 @@
   var NOTICE_ASK = /營|比賽|競賽|講座|說明會|簡章|名單|榜|錄取|甄選|招生|報名|1[0-2]\d\s*學年|20\d\d/;
   function ruleFirst(query, result, items, details, options) {
     if (!result || result.chat || result.crisis || result.mode === "purchase" || result.mode === "timetable" || result.mode === "chat") return result;
-    if (!RULE_ASK.test(query) || NOTICE_ASK.test(query) || EVENT_ASK.test(query) || personalDataQuery(query)) return result;
+    if (!RULE_ASK.test(query) || NOTICE_ASK.test(query) || EVENT_ASK.test(query.replace(/社團活動|班級活動|活動課/g, "")) || personalDataQuery(query)) return result;
     var top = (result.sources || [])[0];
     if (result.status === "answered" && top && (isSchoolDoc(top) || /^cysh-handbook-|^[a-z]+-info-/.test(String(top.id || "")) || result.ladder)) return result;
     /* A notice named after exactly what was asked (「圖書館場地借用流程」) is the answer. */
@@ -3683,6 +3683,9 @@
         }
       }
     }
+    /* Nothing quoted: the chapter of the rules that governs it comes before a file found by its name, unless a form or
+       file is what was asked for (「借場地填什麼表」). */
+    if (result && result.status !== "answered" && !FILE_ASK.test(query)) result = chapterLadder(query, result, items, details, options);
     var services = serviceLinks(query, items, options && options.schoolId);
     var documents = result && result.mode !== "timetable" ? documentLinks(query, items, options && options.schoolId) : [];
     /* Three years' 「校運會.pdf」 are one button. */
@@ -4522,6 +4525,9 @@
     return (page ? "學校網頁" : label) + "提到：" + summary;
   }
   var LAYER_LABELS = { rule: "學校規定", calendar: "行事曆", announcement: "公告" };
+  var FILE_ASK = /表單|[填寫交]什麼表|申請表|申請書|同意書|表格|表件|下載|檔案|文件|簡章|格式|範本|PDF|pdf/;
+  var CLOCK_ASK = /幾點|幾時幾分|什麼時間(?:開始|結束|到)|開到幾/;
+  var CLOCK_TEXT = /\d{1,2}[:：]\d{2}|[上下]午\s*[一二三四五六七八九十\d]+\s*[時點]|[一二三四五六七八九十\d]+\s*點/;
   var HAS_TIME = /\d{1,2}\s*[\/／月]\s*\d{1,2}|\d{1,2}[:：]\d{2}|[一二三四五六七八九十\d]+\s*(?:月|日|號|週|天|點|時|節)|星期|週[一二三四五六日]|開學|結業|學期/;
   /* ---------- 誰是校長／主任／組長：學校網頁上公開的職稱與姓名 ----------
      官網「校長室」「處室簡介」頁寫著「陳元泰 校長」「衛生組長 王大明」；問的是職務的人名，就從學校網頁
@@ -4931,6 +4937,8 @@
     var purchase = purchaseAnswer(query, all, details, options);
     if (purchase) return purchase;
     var calendar = calendarLayer(query, all, options, asOfDay);
+    /* The calendar gives days, not clock times: 「社團活動幾點開始」 is not answered by the dates of 社團 periods. */
+    if (calendar && calendar.status === "answered" && calendar.mode === "browse" && CLOCK_ASK.test(query) && !CLOCK_TEXT.test(calendar.summary || "")) calendar = Object.assign({}, calendar, { weak: true });
     var browse = browsePlan(query);
     if (browse && !calendar) return browseAnswer(query, items, browse, options);
     /* A class timetable or a day's schedule is the whole answer. */
