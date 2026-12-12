@@ -80,3 +80,25 @@ const S = require("../tools/qa-bench/suite.js");
 }
 
 console.log("test_qa_suite ok");
+
+/* ---- 同一份規定：手冊章節和學校網頁上的全文 ---- */
+{
+  const items = [
+    { id: "cysh-handbook-115-39", title: "學生手冊 › 學生申訴實施要點" },
+    { id: "cysh-info-1", title: "學生申訴評議委員會" },
+    { id: "cysh-info-2", title: "相關法規" },
+    { id: "cysh-info-3", title: "年度計畫" },
+    { id: "cysh-info-4", title: "學生申訴實施要點" },
+  ];
+  const details = {
+    "cysh-info-1": { blocks: [{ text: "國立嘉義高級中學學生申訴實施要點 91年第1次校務會議通過" }] },
+    "cysh-info-2": { blocks: [{ text: "行政單位>學務處>相關法規 2026-01-01 國立嘉義高級中學學生申訴實施要點" }] },
+    "cysh-info-3": { blocks: [{ text: "國立嘉義高中115學年度輔導工作計畫一、依據：（一）性別平等教育法。（二）學生申訴實施要點。" }] },
+  };
+  assert.deepEqual(S.sameRegulation(items, details), { "cysh-handbook-115-39": ["cysh-info-1", "cysh-info-4"] },
+    "the page that opens with the regulation and the page with the same title count; a link list and a passing mention do not");
+  const out = { status: "answered", ids: ["cysh-info-1"], mode: "", kinds: [] };
+  assert.equal(S.correctness({ expect: "source", gold: ["cysh-handbook-115-39"] }, out, { "cysh-handbook-115-39": ["cysh-info-1"] }), true);
+  assert.equal(S.correctness({ expect: "source", gold: ["cysh-handbook-115-39"] }, out), false);
+  console.log("test_qa_suite sameRegulation ok");
+}

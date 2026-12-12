@@ -7,7 +7,7 @@
    每題走網站實際的回答流程（docs/app.js askAssistant() 的嘉中路徑：readList → details → answer，加上語意檢索的排名）。
 
    整體答對率 = 有標準的題目中答對的比例：
-     expect=source：回答引用的前 3 個出處裡有標準出處；
+     expect=source：回答引用的前 3 個出處裡有標準出處（學校網頁上同一份規定的全文也算，見 sameRegulation）；
      expect=none：資料裡沒有答案，回答沒有硬給答案（status 不是 answered）；
      expect=service：導向對的服務入口。
    expect=topic 的題目沒有標準出處，只算形式檢查。
@@ -75,6 +75,33 @@ function appTuning(docsDir) {
   return out;
 }
 
+/* ---------- 同一份規定 ----------
+   學生手冊的一章和學校網頁上同一份規定的全文是同一份規定：引用哪一個都算對。
+   判斷（只看資料，不看題目）：網頁標題和章名相同，或網頁內文一開頭（前 30 個字內）就是這份規定的名稱。
+   只列連結的目錄頁（「行政單位>…」開頭）不算。 */
+function regulationName(title) {
+  return String(title || "").split("›").pop().replace(/國立嘉義高級中學|嘉義高中|本校|\(.*?\)|（.*?）|\.pdf|\s|另開新視窗|修正|草案|\d+/g, "");
+}
+function recordText(d) {
+  return ((d && d.attachments || []).map(a => a && a.embedded_text || "").join(" ") + " " +
+    (d && d.blocks || []).map(b => b && (b.text || (b.items || []).join(" ")) || "").join(" ")).replace(/\s+/g, "");
+}
+function sameRegulation(items, detailsAll) {
+  const out = {};
+  const chapters = items.filter(i => /^cysh-handbook-/.test(String(i.id)));
+  const pages = items.filter(i => /^cysh-info-/.test(String(i.id)));
+  chapters.forEach(ch => {
+    const name = regulationName(ch.title);
+    if (name.length < 5) return;
+    pages.forEach(p => {
+      const text = recordText(detailsAll[p.id]);
+      const at = text.indexOf(name);
+      if (regulationName(p.title) === name || (!/^行政單位>/.test(text) && at !== -1 && at < 30)) (out[ch.id] = out[ch.id] || []).push(String(p.id));
+    });
+  });
+  return out;
+}
+
 /* ---------- 回答 ---------- */
 
 function makeRunner({ qaFile, corpusDir, asOf, rankings }) {
@@ -84,6 +111,7 @@ function makeRunner({ qaFile, corpusDir, asOf, rankings }) {
   const items = appItems(JSON.parse(fs.readFileSync(path.join(corpusDir, "member-index.json"), "utf8")));
   const tuning = appTuning(path.dirname(path.resolve(qaFile)));
   const titles = Object.fromEntries(items.map(i => [String(i.id), String(i.title || "")]));
+  const aliases = sameRegulation(items, detailsAll);
   function answer(q) {
     const options = appOptions(asOf);
     const sem = rankings[semanticText(QA, q)];
@@ -102,7 +130,7 @@ function makeRunner({ qaFile, corpusDir, asOf, rankings }) {
     const text = [lead].concat(reply.bullets || [], reply.tail || "", r.summary || "").join(" ");
     return { status: r.status || "none", mode: r.mode || "", ids: [...new Set(ids)], kinds: (r.sources || []).map(s => s && s.kind || ""), lead, text, crisis: !!r.crisis };
   }
-  return { QA, answer, titles, docsDir: path.dirname(path.resolve(qaFile)) };
+  return { QA, answer, titles, aliases, docsDir: path.dirname(path.resolve(qaFile)) };
 }
 
 /* ---------- 檢查與指標 ---------- */
@@ -125,15 +153,18 @@ const HAS_COUNT = /\d|[一二兩三四五六七八九十]\s*(?:次|天|日|本|�
 const HAS_PLACE = /室|處|組|館|中心|樓|場|教室|穿堂|網站|網頁|系統|連結|https?:|線上|地點|辦公室|沒有寫明地點/;
 const POINTER = /點開看原文|點開原文|最接近的官方資料|就是在講這個/;
 
-function correctness(row, out) {
-  if (row.expect === "source") return out.ids.slice(0, 3).some(id => row.gold.includes(id));
+function correctness(row, out, aliases) {
+  if (row.expect === "source") {
+    const gold = row.gold.concat(...row.gold.map(id => (aliases && aliases[id]) || []));
+    return out.ids.slice(0, 3).some(id => gold.includes(id));
+  }
   if (row.expect === "none") return out.status !== "answered";
   if (row.expect === "service") return out.mode === "service" || out.kinds.includes("service");
   return null;
 }
 
 function evaluate(rows, outcomes, ctx) {
-  const { QA, titles } = ctx;
+  const { QA, titles, aliases } = ctx;
   const flags = {};
   const flag = (row, name) => { (flags[name] = flags[name] || []).push(row.id); };
   const orig = Object.fromEntries(rows.filter(r => r.variant === "orig").map(r => [r.id, r]));
@@ -141,13 +172,14 @@ function evaluate(rows, outcomes, ctx) {
   const bump = (key, ok) => { const a = acc[key] = acc[key] || { n: 0, correct: 0 }; a.n++; if (ok) a.correct++; };
   const inv = { n: 0, changed: 0, broke: 0, fixed: 0, by: {} };
   const dir = { n: 0, ignored: 0 };
-  const counts = { answered: 0, pointer: 0, answered_wrong: 0, missed: 0, unanswerable: 0, unanswerable_answered: 0, errors: 0 };
+  const counts = { answered: 0, pointer: 0, answered_wrong: 0, missed: 0, unanswerable: 0, unanswerable_answered: 0, same_regulation: 0, errors: 0 };
   rows.forEach(row => {
     const r = outcomes[row.id];
     if (!r) return;
     if (r.status === "error") { counts.errors++; flag(row, "error"); }
     if (row.variant === "orig") {
-      const ok = correctness(row, r);
+      const ok = correctness(row, r, aliases);
+      if (ok && row.expect === "source" && !correctness(row, r)) counts.same_regulation++;
       if (ok !== null) {
         const group = row.expect === "none" ? "none" : row.set;
         ["all", "all:" + row.split, "set:" + group, "set:" + group + ":" + row.split].forEach(k => bump(k, ok));
@@ -175,7 +207,7 @@ function evaluate(rows, outcomes, ctx) {
       by.n++;
       if (a.status !== r.status || (a.ids[0] || "") !== (r.ids[0] || "")) {
         inv.changed++; by.changed++; flag(row, "inv_changed");
-        const okA = correctness(base, a), okB = correctness(base, r);
+        const okA = correctness(base, a, aliases), okB = correctness(base, r, aliases);
         if (okA === true && okB === false) { inv.broke++; flag(row, "inv_broke"); }
         if (okA === false && okB === true) inv.fixed++;
       }
@@ -205,6 +237,7 @@ function lines(m) {
     row("口語問法", A("set:slang").correct, A("set:slang").n, "%"),
     row("依手冊章節寫的題目", A("set:gen").correct, A("set:gen").n, "%"),
     row("資料裡沒有答案的題目：沒硬答", A("set:none").correct, A("set:none").n, "%"),
+    row("　其中引用學校網頁上同一份規定而算對", m.counts.same_regulation || 0, null, "n"),
     row("有回答但出處錯", m.counts.answered_wrong, null, "n"),
     row("該答卻說找不到", m.counts.missed, null, "n"),
     row("換說法答案改變", m.inv.changed, m.inv.n, "%"),
@@ -324,4 +357,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(e => { console.log("suite error", String(e && e.name || "Error")); process.exit(1); });
-module.exports = { loadBase, buildRows, semanticText, semanticTexts, appTuning, correctness, evaluate, lines, regressions, compareMarkdown, formOf };
+module.exports = { sameRegulation, regulationName, loadBase, buildRows, semanticText, semanticTexts, appTuning, correctness, evaluate, lines, regressions, compareMarkdown, formOf };
