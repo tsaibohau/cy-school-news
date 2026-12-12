@@ -625,6 +625,7 @@
       if (ownSchool && OUTSIDE_TITLE.test(clean(row.item && row.item.title || ""))) return false;
       /* 得獎名單 is not how to write one (「閱讀心得報告怎麼寫」). */
       if (!asksResult && TITLE_RESULT.test(clean(row.item && row.item.title || ""))) return false;
+      if (contradicts(query, row.item && row.item.title || "")) return false;
       return topicScore(row.item && row.item.title || "", query, stats) >= 0.5;
     }).slice(0, 3).map(function (row) {
       var item = row.item, year = Number((periodToken(item.title || "").match(/^\d+/) || [])[0]);
@@ -654,13 +655,29 @@
     });
     return { ids: list, rank: rankOf, scores: scoreOf, first: t.first, weight: t.weight, k: t.k, pointer: t.pointer };
   }
+  /* Words that pick one of a set: a notice about the other one is a different event, however close in meaning
+     (「寒假輔導」 is not 「暑輔停課通告」; 「上學期」 is not 「下學期」). */
+  var CONTRASTS = [
+    [/寒假|寒輔|寒訓|寒休|寒期/, /暑假|暑輔|暑訓|暑期/],
+    [/上學期/, /下學期/],
+    [/第一次段考|一段/, /第二次段考|二段/, /第三次段考|三段/],
+    [/高一/, /高二/, /高三/]
+  ];
+  function contradicts(query, text) {
+    var q = clean(query), t = clean(text);
+    return CONTRASTS.some(function (set) {
+      var asked = set.filter(function (re) { return re.test(q); });
+      if (asked.length !== 1) return false;
+      return !asked[0].test(t) && set.some(function (re) { return re !== asked[0] && re.test(t); });
+    });
+  }
   /* 關鍵字引擎答不出來、但語意檢索有把握時：不編內容，指向最接近的官方資料（標題與它自己的摘要），請使用者點開確認。 */
   function semanticPointer(query, items, details, options, result) {
     var plan = options && options.semantic;
     if (!plan || !plan.pointer || !result || result.status === "answered" || result.mode === "chat" || result.crisis) return result;
     var byId = {};
     (items || []).forEach(function (item) { if (item && item.id) byId[String(item.id)] = item; });
-    var picked = plan.ids.map(function (id) { return byId[id]; }).filter(Boolean).slice(0, 3);
+    var picked = plan.ids.map(function (id) { return byId[id]; }).filter(function (item) { return item && !contradicts(query, item.title || ""); }).slice(0, 3);
     if (!picked.length) return result;
     var top = picked[0];
     if (!(plan.scores[String(top.id)] >= plan.pointer)) return result;
@@ -1063,7 +1080,7 @@
      title (a date such as (7/20-7/21) often answers 何時), whether that is already past,
      and who at school can confirm. Fixed templates only. */
   var OFFICE_RULES = [
-    { office: "教務處", re: /考|成績|選課|選修|微課程|加深加廣|選組|類組|社會組|自然組|轉組|重補修|補考|課表|學測|統測|分科|英聽|英檢|檢定|自主學習|學生證/ },
+    { office: "教務處", re: /寒輔|暑輔|寒假輔導|暑期輔導|暑假輔導|課業輔導|課輔|考|成績|選課|選修|微課程|加深加廣|選組|類組|社會組|自然組|轉組|重補修|補考|課表|學測|統測|分科|英聽|英檢|檢定|自主學習|學生證/ },
     { office: "輔導室", re: /升學|繁星|個人申請|特殊選才|學習歷程|志願|科系|輔導/ },
     { office: "學務處", re: /社團|請假|公假|缺曠|獎懲|銷過|愛校服務|制服|校服|服儀|校慶|運動會|畢業典禮|志工|服務學習|校車|交通車|晚自習|班聯會|營隊|比賽|競賽|獎學金|助學金/ },
     { office: "總務處", re: /學雜費|代辦費|繳費|註冊費|停車|午餐|便當/ },
@@ -5363,5 +5380,5 @@
   }
   return { crisis: crisis, crisisAnswer: crisisAnswer, topicScore: topicScore, topicGate: topicGate, pieceStats: pieceStats, tokens: tokens, anchors: anchors, literalAnchors:literalAnchors, intent: intent, answerSlot:answerSlot, subjectTerms:subjectTerms, questionPlan: questionPlan, detailText: detailText, detailSegments:detailSegments, rank: rank, semanticPlan: semanticPlan, readList: readList, asksPenalty: asksPenalty, penaltyDocs: penaltyDocs,
     smoothEvidence: smoothEvidence, quoteUnits: quoteUnits, answerLines: answerLines, evidenceLimitation: evidenceLimitation, composeSummary: composeSummary,
-    isPersonalDataQuery:personalDataQuery, ruleClauses: ruleClauses, ruleAnswer: ruleAnswer, normalizeVariants: normalizeVariants, serviceLinks: serviceLinks, documentLinks: documentLinks, timetableAnswer: timetableAnswer, conversational: conversational, tidyClause: tidyClause, resolveFollowUp: resolveFollowUp, correction: correction, comparePlan: comparePlan, compareResults: compareResults, turnSummary: turnSummary, referenceFollowUp: referenceFollowUp, smallTalk: smallTalk, wantsLink: wantsLink, answerLinks: answerLinks, scoreClause: scoreClause, ruleTerms: ruleTerms, withHeadings: withHeadings, keyPoints: keyPoints, browsePlan: browsePlan, datePlan: datePlan, dateTarget: dateTarget, titleDates: titleDates, titleDeadline: titleDeadline,answer: answer };
+    isPersonalDataQuery:personalDataQuery, ruleClauses: ruleClauses, ruleAnswer: ruleAnswer, normalizeVariants: normalizeVariants, contradicts: contradicts, serviceLinks: serviceLinks, documentLinks: documentLinks, timetableAnswer: timetableAnswer, conversational: conversational, tidyClause: tidyClause, resolveFollowUp: resolveFollowUp, correction: correction, comparePlan: comparePlan, compareResults: compareResults, turnSummary: turnSummary, referenceFollowUp: referenceFollowUp, smallTalk: smallTalk, wantsLink: wantsLink, answerLinks: answerLinks, scoreClause: scoreClause, ruleTerms: ruleTerms, withHeadings: withHeadings, keyPoints: keyPoints, browsePlan: browsePlan, datePlan: datePlan, dateTarget: dateTarget, titleDates: titleDates, titleDeadline: titleDeadline,answer: answer };
 });
