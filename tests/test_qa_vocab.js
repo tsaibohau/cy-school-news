@@ -103,18 +103,19 @@ const entry = (id, texts) => ({ id, hash: id, quant: texts.map(t => Sem.quantize
   assert.equal(await noMain.start(), false, "the main vectors are still required");
   assert.match(read("docs/qa-semantic.js"), /extraBase: cfg\.extraBase === undefined \? "data\/qa-vocab\/vectors\/"/);
 
-  /* ---- 問句向量建檔：每個問句一段、說法接標題一段；卡片沒變就沿用 ---- */
-  assert.deepEqual(vocabVectors.cardPassages({ terms: ["假日讀書", "週末自習"], questions: ["假日可以來讀書嗎？"] }, "學生手冊 › 自修室管理規定"),
-    ["假日可以來讀書嗎？", "自修室管理規定：假日讀書、週末自習"]);
+  /* ---- 問句向量建檔：章名＋問句接成一段、章名＋說法一段；卡片沒變就沿用 ---- */
+  assert.deepEqual(vocabVectors.cardPassages({ terms: ["假日讀書", "週末自習"], questions: ["假日可以來讀書嗎？", "自修要登記嗎？"] }, "學生手冊 › 自修室管理規定"),
+    ["自修室管理規定：假日可以來讀書嗎？自修要登記嗎？", "自修室管理規定：假日讀書、週末自習"]);
+  assert.deepEqual(vocabVectors.cardPassages({ terms: [], questions: ["假日可以來讀書嗎？"] }, ""), ["假日可以來讀書嗎？"], "no title, no terms");
   const cardSet = { "cysh-handbook-9": { terms: ["假日讀書"], questions: ["假日可以來讀書嗎？", "請假要找誰？"] } };
   const titles = { "cysh-handbook-9": "學生手冊 › 自修室管理規定" };
   let embedded = 0;
   const counting = async texts => { embedded += texts.length; return texts.map(fakeVec); };
   const first = await vocabVectors.buildEntries({ cards: cardSet, titles, existing: new Map(), embedMany: counting, dim: DIM });
-  assert.equal(first.stats.passages_embedded, 3);
+  assert.equal(first.stats.passages_embedded, 2);
   const built = vocabVectors.toFiles(first.entries, DIM, "p1");
-  assert.equal(built.manifest.passages, 3);
-  assert.equal(built.manifest.chunking, "vocab-" + vocabVectors.PASSAGES);
+  assert.equal(built.manifest.passages, 2);
+  assert.equal(built.manifest.chunking, "vocab-v2");
   const existing = new Map(first.entries.map(e => [e.id, { hash: e.hash, quant: e.quant }]));
   embedded = 0;
   const again = await vocabVectors.buildEntries({ cards: cardSet, titles, existing, embedMany: counting, dim: DIM });

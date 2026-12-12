@@ -123,7 +123,9 @@ def tidy(card, title):
         terms.append(c)
     questions, seen_q = [], set()
     for q in card.get("questions") or []:
-        q = clean(q)
+        # 小模型偶爾在問句尾巴留下引號、逗號（「…嗎？',？」）
+        q = re.sub(r"[\s'\"‘’“”,，、。.]+([？?]*)$", r"\1", clean(q))
+        q = re.sub(r"([？?])[？?\s'\"‘’“”,，]*$", r"\1", q)
         c = compact(q)
         if len(c) < 4 or len(q) > 40 or c in seen_q:
             continue
@@ -192,8 +194,14 @@ def write(path, cards):
 
 def run(docs, existing, generate, out, budget_seconds, limit=0, clock=time.monotonic):
     """generate(title, excerpt) → {"terms": [...], "questions": [...]}。回傳 (做了幾份, 失敗幾份, 剩幾份)。"""
-    keep_ids = {d["id"] for d in docs if eligible(d)}
-    cards = {k: v for k, v in existing.items() if k in keep_ids}
+    titles = {d["id"]: d.get("title") for d in docs if eligible(d)}
+    # 舊的卡用現在的整理規則再整理一次（規則改了不必重新推論）；文件不見了就拿掉。
+    cards = {}
+    for k, v in existing.items():
+        if k in titles:
+            card = tidy(v, titles[k])
+            card["h"] = v.get("h", "")
+            cards[k] = card
     todo = plan(docs, existing)
     if limit:
         todo = todo[:limit]
@@ -262,7 +270,14 @@ def main(argv=None):
     existing = load_existing(args.out)
     todo = plan(docs, existing)
     log("eligible", sum(1 for d in docs if eligible(d)), "existing", len(existing), "todo", len(todo))
-    generate = llama_generator(args.model_file, args.threads)
+    # 沒有要做的文件就不載入模型（只把舊的卡重新整理後存檔）。
+    loaded = {}
+
+    def generate(title, excerpt):
+        if "fn" not in loaded:
+            loaded["fn"] = llama_generator(args.model_file, args.threads)
+        return loaded["fn"](title, excerpt)
+
     done, failed, left = run(docs, existing, generate, args.out, args.budget_minutes * 60, args.limit)
     log("done", done, "failed", failed, "left", left)
     return 0

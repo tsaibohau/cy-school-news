@@ -1,7 +1,7 @@
 "use strict";
-/* 詞彙卡的語意向量：docs/data/qa-vocab/cysh.json 每份文件的問句（每題一段）與說法（標題＋說法一段），
+/* 詞彙卡的語意向量：docs/data/qa-vocab/cysh.json 每份文件的問句（章名＋全部問句接成一段）與說法（章名＋說法一段），
    用網站同一個模型（docs/models，先繁轉簡）算成向量，寫到 docs/data/qa-vocab/vectors/（格式同 qa-vectors）。
-   瀏覽器載入後和 qa-vectors 合併（qa-semantic.js mergeIndexes）：卡片的問句是文件多出來的段落。
+   瀏覽器載入後和 qa-vectors 合併（qa-semantic.js mergeIndexes）：卡片是文件多出來的段落。
      node tools/qa-bench/build-vocab-vectors.js [CARDS_FILE] [OUT_DIR]
    增量：卡片內容沒變的文件沿用舊向量。不連網；log 只印數字。 */
 const fs = require("node:fs");
@@ -15,14 +15,18 @@ const lib = require("./lib.js");
 const ROOT = path.resolve(__dirname, "..", "..");
 const DEFAULT_CARDS = path.join(ROOT, "docs", "data", "qa-vocab", "cysh.json");
 const DEFAULT_OUT = path.join(ROOT, "docs", "data", "qa-vocab", "vectors");
-const PASSAGES = "v1";   /* bump when cardPassages() changes */
+const PASSAGES = "v2";   /* bump when cardPassages() changes */
 const SHARDS = 1;
 
-/* 一張卡 → 段落：每個問句一段；說法接在文件標題後面一段（只有說法沒有標題，語意太散）。 */
+/* 一張卡 → 段落：章名＋全部問句接成一段；說法接在章名後面一段。
+   問句不各自成段：短問句的向量幾乎只剩「…會被罰嗎／可以…嗎」的句型，會把同句型的問題拉到錯的章節
+   （dev 實測：每題一段 +7 −5、每題加章名 +5 −2、接成一段 +4 −1）。 */
 function cardPassages(card, title) {
-  const out = (card.questions || []).slice();
   const name = String(title || "").split("›").pop().trim();
-  if (card.terms && card.terms.length) out.push((name ? name + "：" : "") + card.terms.join("、"));
+  const head = name ? name + "：" : "";
+  const qs = card.questions || [];
+  const out = qs.length ? [head + qs.join("")] : [];
+  if (card.terms && card.terms.length) out.push(head + card.terms.join("、"));
   return out;
 }
 

@@ -56,6 +56,22 @@ def test_tidy():
     assert card["questions"] == ["週末可以去讀書嗎？"], card
 
 
+def test_tidy_strips_trailing_junk():
+    card = V.tidy({"terms": [], "questions": ["可以帶便當嗎？',？", "幾點開門", "要帶什麼，"]}, "t")
+    assert card["questions"] == ["可以帶便當嗎？", "幾點開門？", "要帶什麼？"], card
+
+
+def test_existing_cards_are_tidied_again():
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "cards.json"
+        old = {"cysh-info-2": {"h": V.content_hash(DOCS[1]), "terms": ["學生", "選課週"], "questions": ["何時選課？',？"]}}
+        calls = []
+        V.run(DOCS[1:2], old, fake_generate(calls), out, budget_seconds=999)
+        assert calls == [], "nothing changed: no inference"
+        card = json.loads(out.read_text(encoding="utf-8"))["cards"]["cysh-info-2"]
+        assert card == {"terms": ["選課週"], "questions": ["何時選課？"], "h": V.content_hash(DOCS[1])}, card
+
+
 def test_merge_cards_takes_turns():
     merged = V.merge_cards([{"terms": ["一一", "二二"], "questions": ["甲？"]}, {"terms": ["三三", "一一"], "questions": ["乙？"]}])
     assert merged["terms"] == ["一一", "三三", "二二"], merged
@@ -157,6 +173,8 @@ def test_prompt_has_no_suite_words():
 if __name__ == "__main__":
     test_eligible_and_windows()
     test_tidy()
+    test_tidy_strips_trailing_junk()
+    test_existing_cards_are_tidied_again()
     test_merge_cards_takes_turns()
     test_run_incremental_and_budget()
     test_one_failure_does_not_stop()
