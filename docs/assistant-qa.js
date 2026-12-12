@@ -680,6 +680,13 @@
     var picked = plan.ids.map(function (id) { return byId[id]; }).filter(function (item) { return item && !contradicts(query, item.title || ""); }).slice(0, 3);
     if (!picked.length) return result;
     var top = picked[0];
+    /* Support: closeness in meaning alone is enough for a page of the school's rules, not for an announcement;
+       an announcement also has to share a specific word of the question (its title or summary). */
+    if (!isSchoolDoc(top)) {
+      if (corpusStats === null) useCorpus(items);
+      var gate = topicGate(normalizeVariants(stripSchoolNames(clean(query))), corpusStats);
+      if (!gate || !gate.test(clean((top.title || "") + " " + (top.summary || "") + " " + (top.snippet || "")))) return result;
+    }
     if (!(plan.scores[String(top.id)] >= plan.pointer)) return result;
     var title = clean(top.title || "官方資料").split("›").pop().trim(), note = clean(top.summary || top.snippet || "");
     if (note.length > 90) note = note.slice(0, 89) + "…";
@@ -3421,7 +3428,7 @@
         return !main.some(function (t) { return t.forms.concat(Synonyms && Synonyms.concepts ? Synonyms.concepts(t.word).map(compact) : []).some(function (f) { return f.length >= 2 && title.indexOf(f) !== -1; }); }) && where(e) >= 18;
       })) {
         var what = main.map(function (t) { return "「" + t.word + "」"; }).join("、"), scope = options && options.scopeLabel ? options.scopeLabel + "的資料" : "資料";
-        return { status: "insufficient", query: result.query || clean(query), evidence: [], sources: [], related: [], key_points: [], absent_terms: main.map(function (t) { return t.word; }),
+        return { status: "insufficient", query: result.query || clean(query), evidence: [], sources: [], related: [], key_points: [], absent_terms: main.map(function (t) { return t.word; }), dropped: (result.sources || [])[0] || null,
           summary: scope + "裡沒有直接寫到" + what + "，只在別的內容裡順帶提到（〈" + clean(String(((result.sources || [])[0] || {}).title || evNow[0].title || "").split("›").pop()) + "〉），不是在說這件事，所以我不拿它當答案。想確認的話，可以問導師或相關處室。" };
       }
       return result;
@@ -3429,7 +3436,7 @@
     if (!absentMissing) return result;
     var words = missing.map(function (t) { return "「" + t.word + "」"; }).join("、"), where = options && options.scopeLabel ? options.scopeLabel + "的資料" : "資料";
     var incidental = missing.some(everywhere);
-    return { status: "insufficient", query: result.query || clean(query), evidence: [], sources: [], related: [], key_points: [], absent_terms: missing.map(function (t) { return t.word; }),
+    return { status: "insufficient", query: result.query || clean(query), evidence: [], sources: [], related: [], key_points: [], absent_terms: missing.map(function (t) { return t.word; }), dropped: (result.sources || [])[0] || null,
       summary: where + "裡沒有提到" + words + "。" + (incidental ? "只在別的內容裡順帶出現，不是在說這件事，所以我不拿它當答案。" : "") + "想確認的話，可以問導師或相關處室。" };
   }
   /* 「遲到會被記什麼？還有請病假要怎麼辦」: two unrelated questions in one message. Each is answered on its own,
@@ -3493,6 +3500,54 @@
     out.reply = { text: lead, bullets: [], paragraphs: paragraphs };
     out.summary = lead + paragraphs.map(function (pg) { return pg.heading + "：" + pg.text; }).join(" ");
     return out;
+  }
+  /* The answer ladder, the same for every question: a clause that says the asked thing > the rule
+     chapter that governs the subject > 「沒找到」. When no clause answers but a chapter of the rules is
+     about the subject (its title names it, as chapterAbout reads it), that chapter is pointed to with its
+     pages, and the reply says plainly that no single clause states the detail. Candidates, in order: the
+     chapter a guard just turned down, school-rule rows among the related links, the rule ranking. */
+  function chapterLadder(query, result, items, details, options) {
+    if (!result || result.status === "answered" || result.mode === "chat" || result.crisis || result.mode === "timetable" || personalDataQuery(query)) return result;
+    var byId = {};
+    (items || []).forEach(function (item) { if (item && item.id) byId[String(item.id)] = item; });
+    var seen = {}, candidates = [];
+    function consider(row) {
+      var item = row && byId[String(row.id || "")];
+      if (!item || seen[item.id] || !isSchoolDoc(item)) return;
+      seen[item.id] = true;
+      candidates.push(item);
+    }
+    consider(result.dropped);
+    (result.related || []).forEach(consider);
+    var docs = (items || []).filter(isSchoolDoc);
+    if (!/進修|夜間部/.test(query)) docs = docs.filter(function (item) { return !/進修部/.test(item.title || ""); });
+    rank(query, docs, details || {}, options).slice(0, 3).forEach(function (row) { consider(row.item); });
+    var pick = candidates.filter(function (item) {
+      var chapter = compact(String(item.title || "").split("›").pop());
+      /* A records or results page (紀錄表、得獎名單) governs nothing: never a chapter to point to unless results are asked. */
+      if (RECORDS_TITLE.test(chapter) && !ASKS_RESULT.test(query)) return false;
+      /* Support: with the semantic ranking at hand, the chapter must also be among the documents closest in meaning. */
+      var plan = options && options.semantic;
+      if (plan && plan.rank && !Object.prototype.hasOwnProperty.call(plan.rank, String(item.id))) return false;
+      return !STAFF_DOC.test(chapter) && !contradicts(query, item.title || "") && chapterAbout(item, query) && subjectInChapter(item, query);
+    })[0];
+    if (!pick) return result;
+    var chapter = clean(String(pick.title || "").split("›").pop());
+    var pages = Array.isArray(pick.page_range) ? "第 " + pick.page_range[0] + (pick.page_range[1] !== pick.page_range[0] ? "–" + pick.page_range[1] : "") + " 頁" : "";
+    var url = /^https:\/\//.test(String(pick.url || "")) ? pick.url : "";
+    var asked = (result.absent_terms || []).length ? "「" + result.absent_terms.join("」「") + "」" : "這一點";
+    return Object.assign({}, result, { status: "answered", mode: "rule_pointer", pointer_kind: pick.kind, ladder: true, evidence: [], key_points: [], related: [],
+      summary: "這件事歸" + (pick.school_name || "學校") + bookName(pick) + "的「" + chapter + "」" + (pages ? "（" + pages + "）" : "") + "管，但我沒找到直接寫到" + asked + "的那一條，請點開原文確認，或問相關處室。",
+      sources: [{ id: pick.id, kind: url ? "service" : "", title: bookName(pick) + " › " + chapter, url: url, school_name: pick.school_name || "", note: pages || bookName(pick) }],
+      limitation: bookName(pick) + "來自學校官網；規定可能修訂，以學校最新公告為準。", plan: questionPlan(query) });
+  }
+  /* The chapter title carries a subject word of the question itself (or a concept of one): 「頭髮」 → 服儀. */
+  function subjectInChapter(item, query) {
+    var chapter = compact(String(item.title || "").split("›").pop());
+    var terms = ruleTerms(query), words = [];
+    terms.literal.concat(terms.rest).forEach(function (t) { words = words.concat([t], Synonyms && Synonyms.concepts ? Synonyms.concepts(t) : [], Synonyms && Synonyms.broader ? Synonyms.broader(t) : []); });
+    words = words.concat(terms.related, subjectWords(query));
+    return words.some(function (w) { w = compact(w); return w.length >= 2 && ALWAYS_GENERIC.indexOf(w) === -1 && !/^(?:規定|辦法|要點|怎麼|如何|可以|時間)$/.test(w) && chapter.indexOf(w) !== -1; });
   }
   function answerOnceInner(query, items, details, options) {
     var talk = smallTalk(query);
@@ -3609,6 +3664,7 @@
     }
     if (result) result = coverageGuard(query, result, options);
     if (result) result = howtoFix(query, result, items, details, options);
+    if (result) result = chapterLadder(query, result, items, details, options);
     if (result) result.reply = conversational(result);
     if (result) stripResultGlyphs(result);
     /* The calendar or rules found something even though the announcements did not: no 「找不到」 opener. */
@@ -4759,6 +4815,24 @@
       usual_when: { subject: subject, years: known, months: unique(dated.map(function (d) { return Number(d.slice(5, 7)); })), phase: phase, current: current, earlier: parts },
       plan: questionPlan(query), limitation: "日期來自學校行事曆與歷年公告；每年實際日期以學校公告為準。" };
   }
+  /* Support, the same test for every answer quoted from an announcement: a shared word is not enough. When the
+     semantic ranking is at hand, the quoted notice must be among the documents closest in meaning to the question,
+     or its title must carry the question's subject (topicGate: covers the subject words and at least half of the
+     specific words). Otherwise the notice is only a related link and the other layers (rules, calendar, the chapter
+     ladder, the semantic pointer) answer. Without a semantic ranking (offline, before the model loads) nothing changes. */
+  function supported(query, layer, options, asOfDay) {
+    var plan = options && options.semantic;
+    if (!plan || !plan.rank || !layer || layer.status !== "answered" || layer.weak) return layer;
+    var src = (layer.sources || [])[0];
+    if (!src || !src.id || isSchoolDoc(src)) return layer;
+    if (Object.prototype.hasOwnProperty.call(plan.rank, String(src.id))) return layer;
+    var gate = topicGate(query, corpusStats), title = String(src.title || "");
+    if (gate && gate.coversSubject(title) && gate.cover(title) >= 0.5) return layer;
+    var related = [{ id: src.id, title: src.title, date: String(src.date || "").slice(0, 10), school_name: src.school_name || "", url: src.url || "", note: "" }]
+      .concat((layer.related || []).filter(function (row) { return row && row.id !== src.id; })).slice(0, 3);
+    return { status: "insufficient", query: layer.query || query, evidence: [], sources: [], related: related, key_points: [], unsupported: true,
+      summary: insufficientSummary(related, asOfDay, query, options && options.scopeLabel) };
+  }
   function answerCore(query, items, details, options) {
     var asOfDay = options && /^\d{4}-\d{2}-\d{2}$/.test(String(options.asOf || "")) ? options.asOf : new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Taipei" });
     /* 「最近有什麼新消息」 is a list of announcements, not a question for the three layers. */
@@ -4789,7 +4863,7 @@
     var layers = {
       rule: ruled,
       calendar: calendar,
-      announcement: announcementLayer(query, all, details, options)
+      announcement: supported(query, announcementLayer(query, all, details, options), options, asOfDay)
     };
     /* A school page that is only a list of link titles with dates (得獎名單 …) is no answer when a notice or the calendar has one. */
     if (layers.rule && layers.rule.mode === "rule" && onlyLinkTitles(layers.rule, details) &&

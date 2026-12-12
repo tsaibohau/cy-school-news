@@ -258,7 +258,11 @@ async function makeFiles() {
   const pointerOptions = min => ({ asOf: "2026-10-01", schoolId: "cysh", scopeLabel: "嘉中", semantic: QA.semanticPlan(["cysh-1", "cysh-2"], { pointer: min }, [0.7, 0.6]) });
   const low = QA.answer(query, items, {}, pointerOptions(0.95));
   assert.notEqual(low.mode, "semantic_pointer", "below the similarity floor: no pointer answer");
-  const high = QA.answer(query, items, {}, pointerOptions(0.5));
+  /* An announcement needs a shared specific word too: closeness in meaning alone points only to the school's own rules. */
+  const bare = QA.answer(query, items, {}, pointerOptions(0.5));
+  assert.notEqual(bare.mode, "semantic_pointer", "an announcement with no word of the question is not pointed to");
+  const high = QA.answer("圖書館的書怎麼還回去呢", items, {}, pointerOptions(0.5));
+  assert.equal(high.mode, "semantic_pointer", "with a shared word (圖書館) it is");
   if (high.mode === "semantic_pointer") {
     assert.equal(high.status, "answered");
     assert.equal(high.sources[0].id, "cysh-1");
