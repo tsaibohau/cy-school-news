@@ -1,0 +1,5207 @@
+{
+ "version": 1,
+ "created": "2026-12-12",
+ "school": "cysh",
+ "note": "問校務整體測試的題目（200 題標準題在 questions-cysh.json）。slang：學生口語問法，gold 是學生手冊章節；gen：依手冊 47 章與公告、行事曆主題寫的題目，gold 由模型標註、只當參考；expect=none 表示資料裡沒有答案，應回「找不到」；expect=topic 沒有標準出處，只做形式檢查。",
+ "questions": [
+  {
+   "id": "s001",
+   "set": "slang",
+   "q": "被記週輔該怎麼辦",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-16"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s002",
+   "set": "slang",
+   "q": "週輔要做什麼",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-16"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "s003",
+   "set": "slang",
+   "q": "被記愛校要幹嘛",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-14",
+    "cysh-handbook-115-15",
+    "cysh-handbook-115-16"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s004",
+   "set": "slang",
+   "q": "愛校服務要做多久",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-14",
+    "cysh-handbook-115-15",
+    "cysh-handbook-115-16",
+    "cysh-handbook-115-30"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "s005",
+   "set": "slang",
+   "q": "銷過要怎麼銷",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-15"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s006",
+   "set": "slang",
+   "q": "小過可以消掉嗎",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-15"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "s007",
+   "set": "slang",
+   "q": "警告可以銷嗎",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-15"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s008",
+   "set": "slang",
+   "q": "記警告要怎麼銷過",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-15"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "s009",
+   "set": "slang",
+   "q": "被記小過會怎樣",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-14",
+    "cysh-handbook-115-15"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s010",
+   "set": "slang",
+   "q": "大過三支會怎樣",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-14"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s011",
+   "set": "slang",
+   "q": "留校察看是什麼",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-14"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "s012",
+   "set": "slang",
+   "q": "服儀不整會怎樣",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-13",
+    "cysh-handbook-115-14"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s013",
+   "set": "slang",
+   "q": "可以染頭髮嗎",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-13"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "s014",
+   "set": "slang",
+   "q": "可以穿便服來學校嗎",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-13"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s015",
+   "set": "slang",
+   "q": "外套可以穿自己的嗎",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-13"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "s016",
+   "set": "slang",
+   "q": "請事假要怎麼請",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-12"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s017",
+   "set": "slang",
+   "q": "病假要附證明嗎",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-12"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "s018",
+   "set": "slang",
+   "q": "公假怎麼請",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-12"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s019",
+   "set": "slang",
+   "q": "喪假可以請幾天",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-12"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "s020",
+   "set": "slang",
+   "q": "生理假可以請嗎",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-12"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "s021",
+   "set": "slang",
+   "q": "曠課會怎樣",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-12",
+    "cysh-handbook-115-14"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s022",
+   "set": "slang",
+   "q": "曠課太多會怎樣",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-12",
+    "cysh-handbook-115-14",
+    "cysh-handbook-115-02",
+    "cysh-handbook-115-01"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "s023",
+   "set": "slang",
+   "q": "翹課被抓會怎樣",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-12",
+    "cysh-handbook-115-14"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s024",
+   "set": "slang",
+   "q": "遲到幾次會被記",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-14",
+    "cysh-handbook-115-12",
+    "cysh-handbook-115-17"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "s025",
+   "set": "slang",
+   "q": "早退要怎麼辦",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-12"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s026",
+   "set": "slang",
+   "q": "段考請假怎麼補考",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-10",
+    "cysh-handbook-115-09"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "s027",
+   "set": "slang",
+   "q": "段考沒考怎麼辦",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-10"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s028",
+   "set": "slang",
+   "q": "補考成績怎麼算",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-10",
+    "cysh-handbook-115-02"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "s029",
+   "set": "slang",
+   "q": "段考作弊會怎樣",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-09",
+    "cysh-handbook-115-14"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s030",
+   "set": "slang",
+   "q": "考試可以帶手機嗎",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-09",
+    "cysh-handbook-115-21"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s031",
+   "set": "slang",
+   "q": "考試遲到可以進場嗎",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-09"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "s032",
+   "set": "slang",
+   "q": "重補修怎麼報名",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-02",
+    "cysh-handbook-115-01"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s033",
+   "set": "slang",
+   "q": "學期成績怎麼算",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-02",
+    "cysh-handbook-115-01"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "s034",
+   "set": "slang",
+   "q": "幾分及格",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-02",
+    "cysh-handbook-115-01"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s035",
+   "set": "slang",
+   "q": "被當怎麼辦",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-02",
+    "cysh-handbook-115-01"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "s036",
+   "set": "slang",
+   "q": "學分不夠會怎樣",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-02",
+    "cysh-handbook-115-01"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s037",
+   "set": "slang",
+   "q": "學習歷程什麼時候上傳",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-04",
+    "cysh-handbook-115-03"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "s038",
+   "set": "slang",
+   "q": "學歷檔案要傳幾件",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-04",
+    "cysh-handbook-115-03"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s039",
+   "set": "slang",
+   "q": "課程學習成果要給誰認證",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-04",
+    "cysh-handbook-115-03"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "s040",
+   "set": "slang",
+   "q": "可以轉班嗎",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-05"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "s041",
+   "set": "slang",
+   "q": "轉班群怎麼申請",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-05"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s042",
+   "set": "slang",
+   "q": "學雜費可以減免嗎",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-07"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "s043",
+   "set": "slang",
+   "q": "清寒獎學金怎麼申請",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-08"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s044",
+   "set": "slang",
+   "q": "上課可以用手機嗎",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-21",
+    "cysh-handbook-115-11",
+    "cysh-handbook-115-20"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "s045",
+   "set": "slang",
+   "q": "手機被收走怎麼辦",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-21"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s046",
+   "set": "slang",
+   "q": "上課玩手機會怎樣",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-21",
+    "cysh-handbook-115-14"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "s047",
+   "set": "slang",
+   "q": "午休可以去福利社嗎",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-19"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s048",
+   "set": "slang",
+   "q": "午休一定要睡覺嗎",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-19"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "s049",
+   "set": "slang",
+   "q": "幾點放學",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-17"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s050",
+   "set": "slang",
+   "q": "早修幾點開始",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-17"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s051",
+   "set": "slang",
+   "q": "幾點要到校",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-17"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "s052",
+   "set": "slang",
+   "q": "被霸凌要找誰",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-25"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s053",
+   "set": "slang",
+   "q": "被性騷擾怎麼辦",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-24",
+    "cysh-handbook-115-23"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "s054",
+   "set": "slang",
+   "q": "對處分不服怎麼辦",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-39"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s055",
+   "set": "slang",
+   "q": "要怎麼申訴",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-39"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "s056",
+   "set": "slang",
+   "q": "宿舍幾點關門",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-28"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s057",
+   "set": "slang",
+   "q": "住宿生可以帶手機嗎",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-28"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "s058",
+   "set": "slang",
+   "q": "宿舍可以叫外送嗎",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-28",
+    "cysh-handbook-115-11"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s059",
+   "set": "slang",
+   "q": "晚自習可以講話嗎",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-28",
+    "cysh-handbook-115-29",
+    "cysh-handbook-115-42"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "s060",
+   "set": "slang",
+   "q": "自修室怎麼申請",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-29",
+    "cysh-handbook-115-42"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "s061",
+   "set": "slang",
+   "q": "書可以借幾本",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-40"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s062",
+   "set": "slang",
+   "q": "書可以借多久",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-40"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "s063",
+   "set": "slang",
+   "q": "書逾期會怎樣",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-40"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s064",
+   "set": "slang",
+   "q": "圖書館可以吃東西嗎",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-41"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "s065",
+   "set": "slang",
+   "q": "模範生怎麼選",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-34"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s066",
+   "set": "slang",
+   "q": "全勤獎怎麼拿",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-36"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "s067",
+   "set": "slang",
+   "q": "社團可以自己創嗎",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-38"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s068",
+   "set": "slang",
+   "q": "班聯會是做什麼的",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-32"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "s069",
+   "set": "slang",
+   "q": "幹部有哪些",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-31"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s070",
+   "set": "slang",
+   "q": "連續沒來學校會怎樣",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-18"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s071",
+   "set": "slang",
+   "q": "可以騎機車上學嗎",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-20",
+    "cysh-handbook-115-11",
+    "cysh-handbook-115-16"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "s072",
+   "set": "slang",
+   "q": "腳踏車要停哪",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-20",
+    "cysh-handbook-115-11"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s073",
+   "set": "slang",
+   "q": "可以叫外送嗎",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-16",
+    "cysh-handbook-115-11",
+    "cysh-handbook-115-20"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "s074",
+   "set": "slang",
+   "q": "二段考範圍在哪",
+   "expect": "service",
+   "split": "dev"
+  },
+  {
+   "id": "s075",
+   "set": "slang",
+   "q": "被記兩支警告會怎樣",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-14",
+    "cysh-handbook-115-15"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "s076",
+   "set": "slang",
+   "q": "曠一節會怎樣",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-12",
+    "cysh-handbook-115-14",
+    "cysh-handbook-115-01",
+    "cysh-handbook-115-02"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "s077",
+   "set": "slang",
+   "q": "被當要重修嗎",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-02",
+    "cysh-handbook-115-01"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g001",
+   "set": "gen",
+   "q": "段考要幾分才算及格？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-01"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g002",
+   "set": "gen",
+   "q": "學期成績不及格會怎麼辦？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-01"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g003",
+   "set": "gen",
+   "q": "平時成績跟段考成績怎麼算比例？",
+   "form": "what",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-01"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g004",
+   "set": "gen",
+   "q": "哪些情況會被算成零分？",
+   "form": "why_list",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-01"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g005",
+   "set": "gen",
+   "q": "作業沒交會影響學期成績嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-01"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g006",
+   "set": "gen",
+   "q": "學期成績不及格可以補考嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-01"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g007",
+   "set": "gen",
+   "q": "學生學習評量辦法補充規定是什麼？",
+   "form": "what",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-02"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g008",
+   "set": "gen",
+   "q": "報告遲交會扣分還是直接算零分？",
+   "form": "penalty",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-02"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g009",
+   "set": "gen",
+   "q": "因為生病沒做作業要怎麼補交？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-02"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g010",
+   "set": "gen",
+   "q": "哪些情況可以延後繳交作業？",
+   "form": "why_list",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-02"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g011",
+   "set": "gen",
+   "q": "作業抄襲會怎麼處理？",
+   "form": "penalty",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-02"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g012",
+   "set": "gen",
+   "q": "作業繳交的截止時間是幾點？",
+   "form": "when",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-02"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g013",
+   "set": "gen",
+   "q": "學習歷程檔案什麼時候要上傳？",
+   "form": "when",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-03"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g014",
+   "set": "gen",
+   "q": "學習歷程要去哪裡上傳？",
+   "form": "where",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-03"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g015",
+   "set": "gen",
+   "q": "每學期要上傳幾件作品？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-03"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g016",
+   "set": "gen",
+   "q": "學習歷程檔案要怎麼製作？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-03"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g017",
+   "set": "gen",
+   "q": "上傳學習歷程是強制的嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-03"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g018",
+   "set": "gen",
+   "q": "沒上傳學習歷程會被怎樣？",
+   "form": "penalty",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-03"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g019",
+   "set": "gen",
+   "q": "證明文件要怎麼放進學習歷程？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-04"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g020",
+   "set": "gen",
+   "q": "獎狀可以放在學習歷程嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-04"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g021",
+   "set": "gen",
+   "q": "上傳的檔案有大小限制嗎？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-04"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g022",
+   "set": "gen",
+   "q": "學習歷程的檔案上傳後可以修改嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-04"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g023",
+   "set": "gen",
+   "q": "哪些證明不能放進學習歷程？",
+   "form": "why_list",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-04"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g024",
+   "set": "gen",
+   "q": "建置學習歷程的截止日是什麼時候？",
+   "form": "when",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-04"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g025",
+   "set": "gen",
+   "q": "學習歷程建置補充規定的重點是什麼？",
+   "form": "what",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-04"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g026",
+   "set": "gen",
+   "q": "什麼時候可以申請轉班群？",
+   "form": "when",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-05"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g027",
+   "set": "gen",
+   "q": "轉班群要怎麼申請？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-05"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g028",
+   "set": "gen",
+   "q": "編班是依照什麼標準分的？",
+   "form": "why_list",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-05"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g029",
+   "set": "gen",
+   "q": "轉班群申請要去哪裡提出？",
+   "form": "where",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-05"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g030",
+   "set": "gen",
+   "q": "轉班群之前要先跟導師講嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-05"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g031",
+   "set": "gen",
+   "q": "轉班群沒有通過會怎樣？",
+   "form": "penalty",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-05"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g032",
+   "set": "gen",
+   "q": "學習歷程工作小組有哪些人？",
+   "form": "what",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-06"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g033",
+   "set": "gen",
+   "q": "學習歷程工作小組的執掌是什麼？",
+   "form": "what",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-06"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g034",
+   "set": "gen",
+   "q": "工作小組會議在哪裡開？",
+   "form": "where",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-06"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g035",
+   "set": "gen",
+   "q": "學生可以參加工作小組嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-06"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g036",
+   "set": "gen",
+   "q": "工作小組多久開一次會？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-06"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g037",
+   "set": "gen",
+   "q": "學雜費減免要準備什麼證明？",
+   "form": "what",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-07"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g038",
+   "set": "gen",
+   "q": "學雜費減免要怎麼申請？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-07"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g039",
+   "set": "gen",
+   "q": "學雜費減免的截止日是什麼時候？",
+   "form": "when",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-07"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g040",
+   "set": "gen",
+   "q": "低收入戶可以減免學雜費嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-07"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g041",
+   "set": "gen",
+   "q": "減免申請被退件的話要怎麼辦？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-07"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g042",
+   "set": "gen",
+   "q": "哪些情況可以申請學雜費減免？",
+   "form": "why_list",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-07"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g043",
+   "set": "gen",
+   "q": "獎助學金申請條件是什麼？",
+   "form": "what",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-08"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g044",
+   "set": "gen",
+   "q": "獎助學金要去哪裡申請？",
+   "form": "where",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-08"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g045",
+   "set": "gen",
+   "q": "獎助學金什麼時候截止？",
+   "form": "when",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-08"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g046",
+   "set": "gen",
+   "q": "申請獎助學金要繳哪些表件？",
+   "form": "what",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-08"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g047",
+   "set": "gen",
+   "q": "同時申請兩種獎助學金可以嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-08"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g048",
+   "set": "gen",
+   "q": "哪些情況不能領獎助學金？",
+   "form": "why_list",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-08"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g049",
+   "set": "gen",
+   "q": "段考遲到幾分鐘就不能進考場？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-09"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g050",
+   "set": "gen",
+   "q": "考試可以帶手機進考場嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-09"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g051",
+   "set": "gen",
+   "q": "考試作弊會被怎樣？",
+   "form": "penalty",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-09"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g052",
+   "set": "gen",
+   "q": "考試時間到了還可以繼續寫嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-09"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g053",
+   "set": "gen",
+   "q": "段考當天生病要怎麼辦？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-09"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g054",
+   "set": "gen",
+   "q": "哪些行為會被判定為作弊？",
+   "form": "why_list",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-09"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g055",
+   "set": "gen",
+   "q": "考試要帶哪些文具？",
+   "form": "what",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-09"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g056",
+   "set": "gen",
+   "q": "段考被當要什麼時候補考？",
+   "form": "when",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-10"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g057",
+   "set": "gen",
+   "q": "補考要去哪裡報名？",
+   "form": "where",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-10"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g058",
+   "set": "gen",
+   "q": "補考幾分才算及格？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-10"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g059",
+   "set": "gen",
+   "q": "補考可以考幾次？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-10"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g060",
+   "set": "gen",
+   "q": "哪些情況可以申請補考？",
+   "form": "why_list",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-10"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g061",
+   "set": "gen",
+   "q": "補考費用要多少錢？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-10"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g062",
+   "set": "gen",
+   "q": "沒參加補考會怎樣？",
+   "form": "penalty",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-10"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g063",
+   "set": "gen",
+   "q": "學生生活公約是什麼？",
+   "form": "what",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-11"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g064",
+   "set": "gen",
+   "q": "違反生活公約會被怎樣？",
+   "form": "penalty",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-11"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g065",
+   "set": "gen",
+   "q": "生活公約要簽名嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-11"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g066",
+   "set": "gen",
+   "q": "哪些行為違反生活公約？",
+   "form": "why_list",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-11"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g067",
+   "set": "gen",
+   "q": "生活公約在哪裡可以看？",
+   "form": "where",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-11"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g068",
+   "set": "gen",
+   "q": "第一次違規要怎麼處理？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-11"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g069",
+   "set": "gen",
+   "q": "生活公約的每條規定要背嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-11"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g070",
+   "set": "gen",
+   "q": "請病假要不要醫生證明？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-12"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g071",
+   "set": "gen",
+   "q": "請假要什麼時候提出？",
+   "form": "when",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-12"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g072",
+   "set": "gen",
+   "q": "請假單要去哪裡送？",
+   "form": "where",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-12"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g073",
+   "set": "gen",
+   "q": "請假一天可以請幾次？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-12"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g074",
+   "set": "gen",
+   "q": "請喪假可以請幾天？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-12"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g075",
+   "set": "gen",
+   "q": "沒有先請假就缺席會怎樣？",
+   "form": "penalty",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-12"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g076",
+   "set": "gen",
+   "q": "事假要怎麼申請？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-12"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g077",
+   "set": "gen",
+   "q": "校服一定要穿嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-13"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g078",
+   "set": "gen",
+   "q": "頭髮長度有規定嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-13"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g079",
+   "set": "gen",
+   "q": "服儀違規會被怎樣？",
+   "form": "penalty",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-13"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g080",
+   "set": "gen",
+   "q": "哪些服裝不能穿到學校？",
+   "form": "why_list",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-13"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g081",
+   "set": "gen",
+   "q": "服儀檢查是什麼時候？",
+   "form": "when",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-13"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g082",
+   "set": "gen",
+   "q": "耳環可以戴嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-13"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g083",
+   "set": "gen",
+   "q": "染髮會被記過嗎？",
+   "form": "penalty",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-13"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g084",
+   "set": "gen",
+   "q": "記過要幾次才會留校察看？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-14"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g085",
+   "set": "gen",
+   "q": "大過是什麼？",
+   "form": "what",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-14"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g086",
+   "set": "gen",
+   "q": "記小過會影響什麼？",
+   "form": "penalty",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-14"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g087",
+   "set": "gen",
+   "q": "哪些情況會被記過？",
+   "form": "why_list",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-14"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g088",
+   "set": "gen",
+   "q": "獎懲紀錄要去哪裡查？",
+   "form": "where",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-14"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g089",
+   "set": "gen",
+   "q": "一支大功可以抵幾次小過？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-14"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g090",
+   "set": "gen",
+   "q": "獎懲紀錄要怎麼申請更正？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-14"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g091",
+   "set": "gen",
+   "q": "改過銷過要怎麼申請？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-15"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g092",
+   "set": "gen",
+   "q": "小過多久之後可以申請銷過？",
+   "form": "when",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-15"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g093",
+   "set": "gen",
+   "q": "銷過要寫什麼申請書？",
+   "form": "what",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-15"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g094",
+   "set": "gen",
+   "q": "記過可以銷過嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-15"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g095",
+   "set": "gen",
+   "q": "銷過要做幾次服務？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-15"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g096",
+   "set": "gen",
+   "q": "哪些人可以申請改過銷過？",
+   "form": "why_list",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-15"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g097",
+   "set": "gen",
+   "q": "銷過之後紀錄還會留著嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-15"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g098",
+   "set": "gen",
+   "q": "週輔是什麼？",
+   "form": "what",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-16"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g099",
+   "set": "gen",
+   "q": "週輔幾點開始？",
+   "form": "when",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-16"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g100",
+   "set": "gen",
+   "q": "週輔要去哪裡？",
+   "form": "where",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-16"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g101",
+   "set": "gen",
+   "q": "週輔可以請假嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-16"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g102",
+   "set": "gen",
+   "q": "週輔沒去會被記過嗎？",
+   "form": "penalty",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-16"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g103",
+   "set": "gen",
+   "q": "一學期週輔要去幾次？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-16"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g104",
+   "set": "gen",
+   "q": "週末要留校要怎麼申請？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-16"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g105",
+   "set": "gen",
+   "q": "早自習幾點開始？",
+   "form": "when",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-17"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g106",
+   "set": "gen",
+   "q": "幾點前要到校門打卡？",
+   "form": "when",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-17"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g107",
+   "set": "gen",
+   "q": "中午幾點可以出校門？",
+   "form": "when",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-17"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g108",
+   "set": "gen",
+   "q": "晚自習可以不去嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-17"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g109",
+   "set": "gen",
+   "q": "遲到幾分鐘算遲到？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-17"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g110",
+   "set": "gen",
+   "q": "遲到會被怎樣？",
+   "form": "penalty",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-17"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g111",
+   "set": "gen",
+   "q": "上課時間怎麼排？",
+   "form": "what",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-17"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g112",
+   "set": "gen",
+   "q": "連續沒來學校超過七天會怎樣？",
+   "form": "penalty",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-18"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g113",
+   "set": "gen",
+   "q": "連續未到校要怎麼通知學校？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-18"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g114",
+   "set": "gen",
+   "q": "超過七天沒來要找誰聯絡？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-18"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g115",
+   "set": "gen",
+   "q": "連續未到校的處理流程是什麼？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-18"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g116",
+   "set": "gen",
+   "q": "哪些情況會被列為連續未到校？",
+   "form": "why_list",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-18"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g117",
+   "set": "gen",
+   "q": "連續缺席幾天會被通報？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-18"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g118",
+   "set": "gen",
+   "q": "連續未到校的通報要在第幾天做？",
+   "form": "when",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-18"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g119",
+   "set": "gen",
+   "q": "午休時間是幾點到幾點？",
+   "form": "when",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-19"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g120",
+   "set": "gen",
+   "q": "午休可以在哪裡休息？",
+   "form": "where",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-19"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g121",
+   "set": "gen",
+   "q": "午休可以睡覺嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-19"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g122",
+   "set": "gen",
+   "q": "午休可以外出嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-19"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g123",
+   "set": "gen",
+   "q": "午休不能做哪些事？",
+   "form": "why_list",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-19"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g124",
+   "set": "gen",
+   "q": "午休違反規定會被怎樣？",
+   "form": "penalty",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-19"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g125",
+   "set": "gen",
+   "q": "午休區的秩序要怎麼維持？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-19"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g126",
+   "set": "gen",
+   "q": "校園內可以騎車嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-20"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g127",
+   "set": "gen",
+   "q": "腳踏車要停在哪裡？",
+   "form": "where",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-20"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g128",
+   "set": "gen",
+   "q": "校園內大聲喧嘩會被處罰嗎？",
+   "form": "penalty",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-20"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g129",
+   "set": "gen",
+   "q": "哪些行為會被認為破壞校園秩序？",
+   "form": "why_list",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-20"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g130",
+   "set": "gen",
+   "q": "校園內可以吃東西嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-20"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g131",
+   "set": "gen",
+   "q": "違反校園秩序會被記幾次？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-20"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g132",
+   "set": "gen",
+   "q": "校園秩序是誰在管？",
+   "form": "what",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-20"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g133",
+   "set": "gen",
+   "q": "手機被收會怎樣？",
+   "form": "penalty",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-21"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g134",
+   "set": "gen",
+   "q": "手機被收要去哪裡拿回？",
+   "form": "where",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-21"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g135",
+   "set": "gen",
+   "q": "上課可以用手機嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-21"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g136",
+   "set": "gen",
+   "q": "手機被收幾天才還？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-21"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g137",
+   "set": "gen",
+   "q": "哪些情況可以帶平板到學校？",
+   "form": "why_list",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-21"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g138",
+   "set": "gen",
+   "q": "考試時可以戴耳機嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-21"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g139",
+   "set": "gen",
+   "q": "午休可以用平板看影片嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-21"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g140",
+   "set": "gen",
+   "q": "性平委員會是什麼？",
+   "form": "what",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-22"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g141",
+   "set": "gen",
+   "q": "性平委員會要去哪裡申請？",
+   "form": "where",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-22"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g142",
+   "set": "gen",
+   "q": "學生可以參加性平委員會嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-22"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g143",
+   "set": "gen",
+   "q": "性平委員會多久開一次會？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-22"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g144",
+   "set": "gen",
+   "q": "性平委員會要怎麼提案？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-22"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g145",
+   "set": "gen",
+   "q": "性平課是必修的嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-23"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g146",
+   "set": "gen",
+   "q": "性平課一學期要上幾次？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-23"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g147",
+   "set": "gen",
+   "q": "性平教育要怎麼實施？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-23"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g148",
+   "set": "gen",
+   "q": "性平教育的內容有哪些？",
+   "form": "what",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-23"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g149",
+   "set": "gen",
+   "q": "哪些活動算性平教育？",
+   "form": "why_list",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-23"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g150",
+   "set": "gen",
+   "q": "性平教育課程什麼時候上？",
+   "form": "when",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-23"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g151",
+   "set": "gen",
+   "q": "遇到性騷擾要找誰？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-24"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g152",
+   "set": "gen",
+   "q": "性騷擾通報要多久內完成？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-24"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g153",
+   "set": "gen",
+   "q": "性別事件要去哪裡通報？",
+   "form": "where",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-24"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g154",
+   "set": "gen",
+   "q": "哪些行為算性騷擾？",
+   "form": "why_list",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-24"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g155",
+   "set": "gen",
+   "q": "通報後學校會怎麼處理？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-24"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g156",
+   "set": "gen",
+   "q": "加害人會被怎樣？",
+   "form": "penalty",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-24"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g157",
+   "set": "gen",
+   "q": "性別事件防治規定是什麼？",
+   "form": "what",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-24"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g158",
+   "set": "gen",
+   "q": "被霸凌要怎麼通報？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-25"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g159",
+   "set": "gen",
+   "q": "霸凌通報要找誰？",
+   "form": "where",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-25"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g160",
+   "set": "gen",
+   "q": "網路霸凌算校園霸凌嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-25"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g161",
+   "set": "gen",
+   "q": "霸凌會被記什麼？",
+   "form": "penalty",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-25"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g162",
+   "set": "gen",
+   "q": "哪些行為算霸凌？",
+   "form": "why_list",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-25"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g163",
+   "set": "gen",
+   "q": "霸凌處理多久會結案？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-25"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g164",
+   "set": "gen",
+   "q": "學校會檢查書包嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-26"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g165",
+   "set": "gen",
+   "q": "安全檢查是什麼時候做？",
+   "form": "when",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-26"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g166",
+   "set": "gen",
+   "q": "哪些物品會被沒收？",
+   "form": "why_list",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-26"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g167",
+   "set": "gen",
+   "q": "安全檢查的流程是什麼？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-26"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g168",
+   "set": "gen",
+   "q": "安全檢查在哪裡進行？",
+   "form": "where",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-26"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g169",
+   "set": "gen",
+   "q": "拒絕安全檢查會怎樣？",
+   "form": "penalty",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-26"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g170",
+   "set": "gen",
+   "q": "校務會議學生代表怎麼選？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-27"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g171",
+   "set": "gen",
+   "q": "學生代表有幾人？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-27"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g172",
+   "set": "gen",
+   "q": "誰可以當校務會議學生代表？",
+   "form": "why_list",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-27"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g173",
+   "set": "gen",
+   "q": "學生代表選舉什麼時候舉行？",
+   "form": "when",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-27"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g174",
+   "set": "gen",
+   "q": "學生代表選舉在哪裡投票？",
+   "form": "where",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-27"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g175",
+   "set": "gen",
+   "q": "學生代表任期是多久？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-27"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g176",
+   "set": "gen",
+   "q": "住宿生可以晚上外出嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-28"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g177",
+   "set": "gen",
+   "q": "宿舍門禁幾點？",
+   "form": "when",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-28"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g178",
+   "set": "gen",
+   "q": "住宿生違反門禁會怎樣？",
+   "form": "penalty",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-28"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g179",
+   "set": "gen",
+   "q": "宿舍可以養寵物嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-28"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g180",
+   "set": "gen",
+   "q": "宿舍可以用電熱水壺嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-28"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g181",
+   "set": "gen",
+   "q": "住宿生的申請流程是什麼？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-28"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g182",
+   "set": "gen",
+   "q": "哪些物品不能帶進宿舍？",
+   "form": "why_list",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-28"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g183",
+   "set": "gen",
+   "q": "非住宿生可以去自修室嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-29"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g184",
+   "set": "gen",
+   "q": "自修室要怎麼申請？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-29"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g185",
+   "set": "gen",
+   "q": "自修室開放到幾點？",
+   "form": "when",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-29"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g186",
+   "set": "gen",
+   "q": "自修室在哪裡？",
+   "form": "where",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-29"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g187",
+   "set": "gen",
+   "q": "自修室可以吃東西嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-29"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g188",
+   "set": "gen",
+   "q": "自修室有人數限制嗎？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-29"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g189",
+   "set": "gen",
+   "q": "幾次小功可以換一支大功？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-30"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g190",
+   "set": "gen",
+   "q": "學生獎勵標準表是什麼？",
+   "form": "what",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-30"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g191",
+   "set": "gen",
+   "q": "哪些情況可以獲得嘉獎？",
+   "form": "why_list",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-30"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g192",
+   "set": "gen",
+   "q": "期中考第一名會有獎勵嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-30"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g193",
+   "set": "gen",
+   "q": "獎勵要怎麼申請？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-30"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g194",
+   "set": "gen",
+   "q": "獎勵會登記在哪裡？",
+   "form": "where",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-30"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g195",
+   "set": "gen",
+   "q": "班長怎麼選出來？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-31"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g196",
+   "set": "gen",
+   "q": "班級幹部任期多久？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-31"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g197",
+   "set": "gen",
+   "q": "班級幹部要做什麼？",
+   "form": "what",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-31"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g198",
+   "set": "gen",
+   "q": "擔任班級幹部有加分嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-31"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g199",
+   "set": "gen",
+   "q": "班級幹部被撤換的條件是什麼？",
+   "form": "why_list",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-31"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g200",
+   "set": "gen",
+   "q": "班級幹部什麼時候改選？",
+   "form": "when",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-31"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g201",
+   "set": "gen",
+   "q": "班聯會是什麼？",
+   "form": "what",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-32"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g202",
+   "set": "gen",
+   "q": "班聯會會長怎麼選？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-32"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g203",
+   "set": "gen",
+   "q": "班聯會開會在哪裡？",
+   "form": "where",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-32"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g204",
+   "set": "gen",
+   "q": "班聯會每學期開幾次會？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-32"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g205",
+   "set": "gen",
+   "q": "每班要派幾位代表？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-32"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g206",
+   "set": "gen",
+   "q": "班聯會可以提案嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-32"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g207",
+   "set": "gen",
+   "q": "畢聯會是什麼組織？",
+   "form": "what",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-33"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g208",
+   "set": "gen",
+   "q": "畢聯會什麼時候成立？",
+   "form": "when",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-33"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g209",
+   "set": "gen",
+   "q": "畢聯會幹部怎麼產生？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-33"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g210",
+   "set": "gen",
+   "q": "畢聯會可以籌畢業典禮嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-33"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g211",
+   "set": "gen",
+   "q": "畢聯會會長要具備什麼條件？",
+   "form": "why_list",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-33"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g212",
+   "set": "gen",
+   "q": "畢聯會經費從哪裡來？",
+   "form": "what",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-33"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g213",
+   "set": "gen",
+   "q": "班級模範生怎麼選？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-34"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g214",
+   "set": "gen",
+   "q": "模範生選拔什麼時候舉辦？",
+   "form": "when",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-34"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g215",
+   "set": "gen",
+   "q": "模範生需要哪些條件？",
+   "form": "why_list",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-34"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g216",
+   "set": "gen",
+   "q": "模範生有什麼獎勵？",
+   "form": "what",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-34"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g217",
+   "set": "gen",
+   "q": "模範生可以連任嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-34"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g218",
+   "set": "gen",
+   "q": "模範生名額有幾個？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-34"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g219",
+   "set": "gen",
+   "q": "特殊優良學生要什麼條件？",
+   "form": "why_list",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-35"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g220",
+   "set": "gen",
+   "q": "特殊優良學生甄選要去哪裡報名？",
+   "form": "where",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-35"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g221",
+   "set": "gen",
+   "q": "甄選截止日期是哪天？",
+   "form": "when",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-35"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g222",
+   "set": "gen",
+   "q": "特殊優良學生有什麼獎勵？",
+   "form": "what",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-35"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g223",
+   "set": "gen",
+   "q": "可以自己推薦自己嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-35"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g224",
+   "set": "gen",
+   "q": "甄選要準備哪些資料？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-35"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g225",
+   "set": "gen",
+   "q": "全勤獎要全部都不請假嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-36"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g226",
+   "set": "gen",
+   "q": "全勤獎怎麼評定？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-36"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g227",
+   "set": "gen",
+   "q": "全勤獎有幾名？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-36"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g228",
+   "set": "gen",
+   "q": "遲到幾次會影響全勤獎？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-36"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g229",
+   "set": "gen",
+   "q": "全勤獎什麼時候頒發？",
+   "form": "when",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-36"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g230",
+   "set": "gen",
+   "q": "榮譽獎章要什麼條件？",
+   "form": "why_list",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-36"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g231",
+   "set": "gen",
+   "q": "體育獎章要怎麼拿？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-37"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g232",
+   "set": "gen",
+   "q": "體育獎章有幾種等級？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-37"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g233",
+   "set": "gen",
+   "q": "體育獎章怎麼頒發？",
+   "form": "what",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-37"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g234",
+   "set": "gen",
+   "q": "體育獎章什麼時候發？",
+   "form": "when",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-37"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g235",
+   "set": "gen",
+   "q": "體育成績不及格能拿獎章嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-37"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g236",
+   "set": "gen",
+   "q": "哪些項目可以計入獎章？",
+   "form": "why_list",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-37"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g237",
+   "set": "gen",
+   "q": "社團活動可以不參加嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-38"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g238",
+   "set": "gen",
+   "q": "社團活動幾點開始？",
+   "form": "when",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-38"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g239",
+   "set": "gen",
+   "q": "社團可以在哪裡活動？",
+   "form": "where",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-38"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g240",
+   "set": "gen",
+   "q": "新社團要怎麼成立？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-38"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g241",
+   "set": "gen",
+   "q": "社團要準備哪些文件？",
+   "form": "what",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-38"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g242",
+   "set": "gen",
+   "q": "社團經費可以申請嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-38"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g243",
+   "set": "gen",
+   "q": "學生申訴要去哪裡提出？",
+   "form": "where",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-39"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g244",
+   "set": "gen",
+   "q": "申訴期限是幾天？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-39"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g245",
+   "set": "gen",
+   "q": "申訴要怎麼提？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-39"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g246",
+   "set": "gen",
+   "q": "哪些情況可以申訴？",
+   "form": "why_list",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-39"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g247",
+   "set": "gen",
+   "q": "申訴會被受理嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-39"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g248",
+   "set": "gen",
+   "q": "申訴不成立會怎樣？",
+   "form": "penalty",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-39"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g249",
+   "set": "gen",
+   "q": "圖書館可以借幾本書？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-40"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g250",
+   "set": "gen",
+   "q": "借書可以借多久？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-40"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g251",
+   "set": "gen",
+   "q": "借書要去哪裡借？",
+   "form": "where",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-40"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g252",
+   "set": "gen",
+   "q": "書逾期還會被罰款嗎？",
+   "form": "penalty",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-40"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g253",
+   "set": "gen",
+   "q": "借書要帶什麼證件？",
+   "form": "what",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-40"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g254",
+   "set": "gen",
+   "q": "續借要怎麼做？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-40"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g255",
+   "set": "gen",
+   "q": "哪些書不能外借？",
+   "form": "why_list",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-40"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g256",
+   "set": "gen",
+   "q": "圖書館可以吃東西嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-41"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g257",
+   "set": "gen",
+   "q": "閱覽室大聲講話會怎樣？",
+   "form": "penalty",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-41"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g258",
+   "set": "gen",
+   "q": "閱覽室幾點關門？",
+   "form": "when",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-41"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g259",
+   "set": "gen",
+   "q": "閱覽室可以帶飲料嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-41"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g260",
+   "set": "gen",
+   "q": "閱覽區在哪裡？",
+   "form": "where",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-41"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g261",
+   "set": "gen",
+   "q": "圖書館可以用插座充電嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-41"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g262",
+   "set": "gen",
+   "q": "哪些行為會被請出閱覽室？",
+   "form": "why_list",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-41"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g263",
+   "set": "gen",
+   "q": "自修室可以睡覺嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-42"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g264",
+   "set": "gen",
+   "q": "自修室開放時間是幾點？",
+   "form": "when",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-42"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g265",
+   "set": "gen",
+   "q": "教學資料中心自修室在哪裡？",
+   "form": "where",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-42"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g266",
+   "set": "gen",
+   "q": "自修室要怎麼預約？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-42"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g267",
+   "set": "gen",
+   "q": "自修室可以帶電腦進去嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-42"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g268",
+   "set": "gen",
+   "q": "自修室有座位限制嗎？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-42"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g269",
+   "set": "gen",
+   "q": "哪些行為會被請出自修室？",
+   "form": "why_list",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-42"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g270",
+   "set": "gen",
+   "q": "進修部段考怎麼算成績？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-43"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g271",
+   "set": "gen",
+   "q": "進修部評量辦法跟日間部一樣嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-43"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g272",
+   "set": "gen",
+   "q": "進修部學生要考幾次段考？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-43"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g273",
+   "set": "gen",
+   "q": "進修部考試什麼時候？",
+   "form": "when",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-43"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g274",
+   "set": "gen",
+   "q": "進修部成績及格標準是什麼？",
+   "form": "what",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-43"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g275",
+   "set": "gen",
+   "q": "進修部學生補考條件是什麼？",
+   "form": "why_list",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-43"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g276",
+   "set": "gen",
+   "q": "進修部段考一天考幾科？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-43"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g277",
+   "set": "gen",
+   "q": "進修部評量補充規定有什麼？",
+   "form": "what",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-44"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g278",
+   "set": "gen",
+   "q": "進修部補交作業的期限多久？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-44"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g279",
+   "set": "gen",
+   "q": "進修部作業繳交方式是什麼？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-44"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g280",
+   "set": "gen",
+   "q": "進修部作業遲交會怎樣？",
+   "form": "penalty",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-44"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g281",
+   "set": "gen",
+   "q": "進修部作業要在哪裡交？",
+   "form": "where",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-44"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g282",
+   "set": "gen",
+   "q": "進修部可以免交作業嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-44"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g283",
+   "set": "gen",
+   "q": "進修部請假要怎麼請？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-45"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g284",
+   "set": "gen",
+   "q": "進修部可以請病假嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-45"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g285",
+   "set": "gen",
+   "q": "進修部曠課幾次會被退學？",
+   "form": "count",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-45"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g286",
+   "set": "gen",
+   "q": "進修部請假要去哪裡送單？",
+   "form": "where",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-45"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g287",
+   "set": "gen",
+   "q": "進修部哪些原因算公假？",
+   "form": "why_list",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-45"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g288",
+   "set": "gen",
+   "q": "進修部缺席會被怎樣？",
+   "form": "penalty",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-45"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g289",
+   "set": "gen",
+   "q": "適性輔導課是什麼？",
+   "form": "what",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-46"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g290",
+   "set": "gen",
+   "q": "適性輔導課什麼時候上？",
+   "form": "when",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-46"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g291",
+   "set": "gen",
+   "q": "哪些學生要上適性輔導？",
+   "form": "why_list",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-46"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g292",
+   "set": "gen",
+   "q": "適性輔導課可以不上嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-46"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g293",
+   "set": "gen",
+   "q": "適性輔導課在哪裡上？",
+   "form": "where",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-46"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g294",
+   "set": "gen",
+   "q": "適性輔導課怎麼評分？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-46"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g295",
+   "set": "gen",
+   "q": "進修部考試遲到可以進場嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-47"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g296",
+   "set": "gen",
+   "q": "進修部考試作弊會怎樣？",
+   "form": "penalty",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-47"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g297",
+   "set": "gen",
+   "q": "進修部期末考幾點開始？",
+   "form": "when",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-47"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g298",
+   "set": "gen",
+   "q": "進修部考試需要準備什麼？",
+   "form": "what",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-47"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g299",
+   "set": "gen",
+   "q": "進修部考試的座位怎麼排？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-47"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "g300",
+   "set": "gen",
+   "q": "進修部考試缺考要怎麼辦？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-47"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "g301",
+   "set": "gen",
+   "q": "青年百億海外圓夢基金計畫什麼時候截止？",
+   "form": "when",
+   "expect": "topic",
+   "topic": "ann:獎學金",
+   "split": "test"
+  },
+  {
+   "id": "g302",
+   "set": "gen",
+   "q": "青年百億海外圓夢基金要去哪裡申請？",
+   "form": "where",
+   "expect": "topic",
+   "topic": "ann:獎學金",
+   "split": "dev"
+  },
+  {
+   "id": "g303",
+   "set": "gen",
+   "q": "旭陵圓夢計畫審核結果在哪裡看？",
+   "form": "where",
+   "expect": "topic",
+   "topic": "ann:獎學金",
+   "split": "test"
+  },
+  {
+   "id": "g304",
+   "set": "gen",
+   "q": "急難救助辦法要怎麼申請？",
+   "form": "how",
+   "expect": "topic",
+   "topic": "ann:獎學金",
+   "split": "dev"
+  },
+  {
+   "id": "g305",
+   "set": "gen",
+   "q": "體育總會急難救助金要準備什麼資料？",
+   "form": "what",
+   "expect": "topic",
+   "topic": "ann:獎學金",
+   "split": "test"
+  },
+  {
+   "id": "g306",
+   "set": "gen",
+   "q": "金車曙光寒假物資贊助計劃是什麼？",
+   "form": "what",
+   "expect": "topic",
+   "topic": "ann:獎學金",
+   "split": "dev"
+  },
+  {
+   "id": "g307",
+   "set": "gen",
+   "q": "美國國務院華語獎學金研習班要什麼條件？",
+   "form": "what",
+   "expect": "topic",
+   "topic": "ann:獎學金",
+   "split": "test"
+  },
+  {
+   "id": "g308",
+   "set": "gen",
+   "q": "青年百億海外圓夢計畫可以同時申請其他獎學金嗎？",
+   "form": "yesno",
+   "expect": "topic",
+   "topic": "ann:獎學金",
+   "split": "dev"
+  },
+  {
+   "id": "g309",
+   "set": "gen",
+   "q": "高三期末考時間表在哪裡看？",
+   "form": "where",
+   "expect": "topic",
+   "topic": "cal:段考",
+   "split": "test"
+  },
+  {
+   "id": "g310",
+   "set": "gen",
+   "q": "115-1第二次期中考時間表是哪幾天？",
+   "form": "when",
+   "expect": "topic",
+   "topic": "cal:段考",
+   "split": "test"
+  },
+  {
+   "id": "g311",
+   "set": "gen",
+   "q": "高一高二期末考什麼時候考？",
+   "form": "when",
+   "expect": "topic",
+   "topic": "cal:段考",
+   "split": "dev"
+  },
+  {
+   "id": "g312",
+   "set": "gen",
+   "q": "高三第四次模擬考是哪天？",
+   "form": "when",
+   "expect": "topic",
+   "topic": "cal:段考",
+   "split": "test"
+  },
+  {
+   "id": "g313",
+   "set": "gen",
+   "q": "第二次期中考國文解析在哪裡看？",
+   "form": "where",
+   "expect": "topic",
+   "topic": "ann:段考",
+   "split": "dev"
+  },
+  {
+   "id": "g314",
+   "set": "gen",
+   "q": "期中考成績校對什麼時候？",
+   "form": "when",
+   "expect": "topic",
+   "topic": "ann:段考",
+   "split": "test"
+  },
+  {
+   "id": "g315",
+   "set": "gen",
+   "q": "高三第三次複習考寫作解析有出來嗎？",
+   "form": "yesno",
+   "expect": "topic",
+   "topic": "ann:段考",
+   "split": "dev"
+  },
+  {
+   "id": "g316",
+   "set": "gen",
+   "q": "高一班會課測驗解釋的連結在哪裡？",
+   "form": "where",
+   "expect": "topic",
+   "topic": "ann:段考",
+   "split": "test"
+  },
+  {
+   "id": "g317",
+   "set": "gen",
+   "q": "115-1期中考時間表有沒有調整？",
+   "form": "yesno",
+   "expect": "topic",
+   "topic": "cal:段考",
+   "split": "dev"
+  },
+  {
+   "id": "g318",
+   "set": "gen",
+   "q": "115-2高一多元選修線上選課什麼時候開始？",
+   "form": "when",
+   "expect": "topic",
+   "topic": "ann:選課",
+   "split": "test"
+  },
+  {
+   "id": "g319",
+   "set": "gen",
+   "q": "高二多元選修大綱在哪裡看？",
+   "form": "where",
+   "expect": "topic",
+   "topic": "ann:選課",
+   "split": "dev"
+  },
+  {
+   "id": "g320",
+   "set": "gen",
+   "q": "高三加深加廣課程要怎麼選？",
+   "form": "how",
+   "expect": "topic",
+   "topic": "ann:選課",
+   "split": "dev"
+  },
+  {
+   "id": "g321",
+   "set": "gen",
+   "q": "高一微課程選課結果要怎麼查？",
+   "form": "how",
+   "expect": "topic",
+   "topic": "ann:選課",
+   "split": "test"
+  },
+  {
+   "id": "g322",
+   "set": "gen",
+   "q": "自主學習Q&A在哪裡看？",
+   "form": "where",
+   "expect": "topic",
+   "topic": "ann:選課",
+   "split": "dev"
+  },
+  {
+   "id": "g323",
+   "set": "gen",
+   "q": "高一高二自主學習計畫一定要選嗎？",
+   "form": "yesno",
+   "expect": "topic",
+   "topic": "ann:選課",
+   "split": "test"
+  },
+  {
+   "id": "g324",
+   "set": "gen",
+   "q": "116學年度四技二專甄選入學有什麼重大變革？",
+   "form": "what",
+   "expect": "topic",
+   "topic": "ann:升學",
+   "split": "dev"
+  },
+  {
+   "id": "g325",
+   "set": "gen",
+   "q": "116學年度特殊選才招生資訊有哪些學校？",
+   "form": "what",
+   "expect": "topic",
+   "topic": "ann:升學",
+   "split": "test"
+  },
+  {
+   "id": "g326",
+   "set": "gen",
+   "q": "離島及原住民學生保送甄試什麼時候報名？",
+   "form": "when",
+   "expect": "topic",
+   "topic": "ann:升學",
+   "split": "dev"
+  },
+  {
+   "id": "g327",
+   "set": "gen",
+   "q": "身心障礙學生升學大專甄試要怎麼申請？",
+   "form": "how",
+   "expect": "topic",
+   "topic": "ann:升學",
+   "split": "test"
+  },
+  {
+   "id": "g328",
+   "set": "gen",
+   "q": "科技校院申請入學注意事項在哪裡看？",
+   "form": "where",
+   "expect": "topic",
+   "topic": "ann:升學",
+   "split": "dev"
+  },
+  {
+   "id": "g329",
+   "set": "gen",
+   "q": "學習歷程檔案說明講座是什麼時候？",
+   "form": "when",
+   "expect": "topic",
+   "topic": "ann:學習歷程",
+   "split": "test"
+  },
+  {
+   "id": "g330",
+   "set": "gen",
+   "q": "學習歷程時程規劃在哪裡看？",
+   "form": "where",
+   "expect": "topic",
+   "topic": "ann:學習歷程",
+   "split": "test"
+  },
+  {
+   "id": "g331",
+   "set": "gen",
+   "q": "學習歷程收訖明細要怎麼確認？",
+   "form": "how",
+   "expect": "topic",
+   "topic": "ann:學習歷程",
+   "split": "dev"
+  },
+  {
+   "id": "g332",
+   "set": "gen",
+   "q": "高三多元入學說明會的ppt有嗎？",
+   "form": "yesno",
+   "expect": "topic",
+   "topic": "ann:升學",
+   "split": "test"
+  },
+  {
+   "id": "g333",
+   "set": "gen",
+   "q": "地科奧林匹亞全國初選校內甄選有取消嗎？",
+   "form": "yesno",
+   "expect": "topic",
+   "topic": "ann:競賽",
+   "split": "dev"
+  },
+  {
+   "id": "g334",
+   "set": "gen",
+   "q": "數理及資訊學科能力競賽第三區賽的資訊在哪裡？",
+   "form": "where",
+   "expect": "topic",
+   "topic": "ann:競賽",
+   "split": "test"
+  },
+  {
+   "id": "g335",
+   "set": "gen",
+   "q": "APX全國高中數理能力檢定報名什麼時候截止？",
+   "form": "when",
+   "expect": "topic",
+   "topic": "ann:競賽",
+   "split": "dev"
+  },
+  {
+   "id": "g336",
+   "set": "gen",
+   "q": "台灣經濟學奧林匹亞要怎麼報名？",
+   "form": "how",
+   "expect": "topic",
+   "topic": "ann:競賽",
+   "split": "test"
+  },
+  {
+   "id": "g337",
+   "set": "gen",
+   "q": "全國技能競賽南區分區技能競賽簡章在哪裡？",
+   "form": "where",
+   "expect": "topic",
+   "topic": "ann:競賽",
+   "split": "dev"
+  },
+  {
+   "id": "g338",
+   "set": "gen",
+   "q": "全國創新與智慧科技競賽的截止日是什麼時候？",
+   "form": "when",
+   "expect": "topic",
+   "topic": "ann:競賽",
+   "split": "test"
+  },
+  {
+   "id": "g339",
+   "set": "gen",
+   "q": "總統教育獎怎麼遴選？",
+   "form": "how",
+   "expect": "topic",
+   "topic": "ann:競賽",
+   "split": "dev"
+  },
+  {
+   "id": "g340",
+   "set": "gen",
+   "q": "【資格考】科學班聯合學科資格考的範圍是什麼？",
+   "form": "what",
+   "expect": "topic",
+   "topic": "ann:競賽",
+   "split": "dev"
+  },
+  {
+   "id": "g341",
+   "set": "gen",
+   "q": "2027寒假醫學營隊什麼時候報名？",
+   "form": "when",
+   "expect": "topic",
+   "topic": "ann:寒假營隊",
+   "split": "test"
+  },
+  {
+   "id": "g342",
+   "set": "gen",
+   "q": "2027寒假生命科學研習營在哪裡辦？",
+   "form": "where",
+   "expect": "topic",
+   "topic": "ann:寒假營隊",
+   "split": "dev"
+  },
+  {
+   "id": "g343",
+   "set": "gen",
+   "q": "慈青寒假志工體驗營是做什麼的？",
+   "form": "what",
+   "expect": "topic",
+   "topic": "ann:寒假營隊",
+   "split": "test"
+  },
+  {
+   "id": "g344",
+   "set": "gen",
+   "q": "寒假營隊要怎麼報名？",
+   "form": "how",
+   "expect": "topic",
+   "topic": "ann:寒假營隊",
+   "split": "dev"
+  },
+  {
+   "id": "g345",
+   "set": "gen",
+   "q": "寒假AI營是免費的嗎？",
+   "form": "yesno",
+   "expect": "topic",
+   "topic": "ann:寒假營隊",
+   "split": "test"
+  },
+  {
+   "id": "g346",
+   "set": "gen",
+   "q": "冬令營口語表達溝通營是不過夜的嗎？",
+   "form": "yesno",
+   "expect": "topic",
+   "topic": "ann:寒假營隊",
+   "split": "dev"
+  },
+  {
+   "id": "g347",
+   "set": "gen",
+   "q": "大墩陽光冬令營是哪幾天？",
+   "form": "when",
+   "expect": "topic",
+   "topic": "cal:寒假",
+   "split": "test"
+  },
+  {
+   "id": "g348",
+   "set": "gen",
+   "q": "中研講堂基隆場是什麼時候？",
+   "form": "when",
+   "expect": "topic",
+   "topic": "ann:研習",
+   "split": "dev"
+  },
+  {
+   "id": "g349",
+   "set": "gen",
+   "q": "2026高雄科學日在哪裡辦？",
+   "form": "where",
+   "expect": "topic",
+   "topic": "ann:研習",
+   "split": "test"
+  },
+  {
+   "id": "g350",
+   "set": "gen",
+   "q": "臺灣教育科技展在哪裡展出？",
+   "form": "where",
+   "expect": "topic",
+   "topic": "ann:研習",
+   "split": "test"
+  },
+  {
+   "id": "g351",
+   "set": "gen",
+   "q": "南華大學特殊選才線上說明會要報名嗎？",
+   "form": "yesno",
+   "expect": "topic",
+   "topic": "ann:升學",
+   "split": "dev"
+  },
+  {
+   "id": "g352",
+   "set": "gen",
+   "q": "115學年度音樂比賽得獎名單在哪裡看？",
+   "form": "where",
+   "expect": "topic",
+   "topic": "ann:榮譽榜",
+   "split": "test"
+  },
+  {
+   "id": "g353",
+   "set": "gen",
+   "q": "全校作文比賽得獎名單是哪一年的？",
+   "form": "what",
+   "expect": "topic",
+   "topic": "ann:榮譽榜",
+   "split": "dev"
+  },
+  {
+   "id": "g354",
+   "set": "gen",
+   "q": "教室佈置比賽得獎班級公告了嗎？",
+   "form": "yesno",
+   "expect": "topic",
+   "topic": "ann:榮譽榜",
+   "split": "test"
+  },
+  {
+   "id": "g355",
+   "set": "gen",
+   "q": "115學年度親師座談會是哪天？",
+   "form": "when",
+   "expect": "topic",
+   "topic": "ann:活動",
+   "split": "dev"
+  },
+  {
+   "id": "g356",
+   "set": "gen",
+   "q": "嘉義市青少年許願池問卷在哪裡填？",
+   "form": "where",
+   "expect": "topic",
+   "topic": "ann:活動",
+   "split": "test"
+  },
+  {
+   "id": "g357",
+   "set": "gen",
+   "q": "嘉義市國際管樂節是什麼時候？",
+   "form": "when",
+   "expect": "topic",
+   "topic": "ann:活動",
+   "split": "dev"
+  },
+  {
+   "id": "g358",
+   "set": "gen",
+   "q": "嘉義市國際三分鐘影片大賽怎麼報名？",
+   "form": "how",
+   "expect": "topic",
+   "topic": "ann:競賽",
+   "split": "test"
+  },
+  {
+   "id": "g359",
+   "set": "gen",
+   "q": "1600公尺接力決賽成績出了嗎？",
+   "form": "yesno",
+   "expect": "topic",
+   "topic": "ann:活動",
+   "split": "dev"
+  },
+  {
+   "id": "g360",
+   "set": "gen",
+   "q": "進修部轉學考什麼時候報名？",
+   "form": "when",
+   "expect": "topic",
+   "topic": "ann:招生編班",
+   "split": "dev"
+  },
+  {
+   "id": "g361",
+   "set": "gen",
+   "q": "進修部轉學考在哪裡報名？",
+   "form": "where",
+   "expect": "topic",
+   "topic": "ann:招生編班",
+   "split": "test"
+  },
+  {
+   "id": "g362",
+   "set": "gen",
+   "q": "轉學考要具備什麼資格？",
+   "form": "what",
+   "expect": "topic",
+   "topic": "ann:招生編班",
+   "split": "dev"
+  },
+  {
+   "id": "g363",
+   "set": "gen",
+   "q": "大學學科能力測驗報名通知什麼時候？",
+   "form": "when",
+   "expect": "topic",
+   "topic": "cal:大考",
+   "split": "test"
+  },
+  {
+   "id": "g364",
+   "set": "gen",
+   "q": "英聽報名要怎麼報？",
+   "form": "how",
+   "expect": "topic",
+   "topic": "cal:大考",
+   "split": "dev"
+  },
+  {
+   "id": "g365",
+   "set": "gen",
+   "q": "科普閱讀力大賽要怎麼報名？",
+   "form": "how",
+   "expect": "topic",
+   "topic": "ann:競賽",
+   "split": "test"
+  },
+  {
+   "id": "g366",
+   "set": "gen",
+   "q": "心智圖超記憶學習營在哪裡報名？",
+   "form": "where",
+   "expect": "topic",
+   "topic": "ann:寒假營隊",
+   "split": "dev"
+  },
+  {
+   "id": "g367",
+   "set": "gen",
+   "q": "2027寒假人社營在哪裡辦？",
+   "form": "where",
+   "expect": "topic",
+   "topic": "ann:寒假營隊",
+   "split": "test"
+  },
+  {
+   "id": "g368",
+   "set": "gen",
+   "q": "社團法人應用商業管理協會的冬令營是要住宿的嗎？",
+   "form": "yesno",
+   "expect": "topic",
+   "topic": "ann:寒假營隊",
+   "split": "dev"
+  },
+  {
+   "id": "g369",
+   "set": "gen",
+   "q": "高雄醫學大學原住民醫事人員公費生甄試說明會什麼時候？",
+   "form": "when",
+   "expect": "topic",
+   "topic": "ann:升學",
+   "split": "test"
+  },
+  {
+   "id": "g370",
+   "set": "gen",
+   "q": "音樂班升大學榜單在哪裡看？",
+   "form": "where",
+   "expect": "topic",
+   "topic": "ann:榮譽榜",
+   "split": "test"
+  },
+  {
+   "id": "g371",
+   "set": "gen",
+   "q": "下學期段考時間表什麼時候公布？",
+   "form": "when",
+   "expect": "none",
+   "split": "dev"
+  },
+  {
+   "id": "g372",
+   "set": "gen",
+   "q": "明年暑假學校會辦哪些社團活動？",
+   "form": "what",
+   "expect": "none",
+   "split": "test"
+  },
+  {
+   "id": "g373",
+   "set": "gen",
+   "q": "學校下個月的餐廳菜單有哪些？",
+   "form": "what",
+   "expect": "none",
+   "split": "dev"
+  },
+  {
+   "id": "g374",
+   "set": "gen",
+   "q": "下學期學校會換校長嗎？",
+   "form": "yesno",
+   "expect": "none",
+   "split": "test"
+  },
+  {
+   "id": "g375",
+   "set": "gen",
+   "q": "高中畢業典禮是哪天？",
+   "form": "when",
+   "expect": "none",
+   "split": "dev"
+  },
+  {
+   "id": "g376",
+   "set": "gen",
+   "q": "學校附近新開的超商營業到幾點？",
+   "form": "when",
+   "expect": "none",
+   "split": "test"
+  },
+  {
+   "id": "g377",
+   "set": "gen",
+   "q": "我可以申請國外交換學生嗎？",
+   "form": "yesno",
+   "expect": "none",
+   "split": "dev"
+  },
+  {
+   "id": "g378",
+   "set": "gen",
+   "q": "學校有沒有提供機車停車位的申請？",
+   "form": "yesno",
+   "expect": "none",
+   "split": "test"
+  },
+  {
+   "id": "g379",
+   "set": "gen",
+   "q": "寫作業可以用ChatGPT嗎？",
+   "form": "yesno",
+   "expect": "none",
+   "split": "dev"
+  },
+  {
+   "id": "g380",
+   "set": "gen",
+   "q": "寒假期間學校的停車場開放嗎？",
+   "form": "yesno",
+   "expect": "none",
+   "split": "dev"
+  },
+  {
+   "id": "g381",
+   "set": "gen",
+   "q": "大學指考成績什麼時候會出來？",
+   "form": "when",
+   "expect": "none",
+   "split": "test"
+  },
+  {
+   "id": "g382",
+   "set": "gen",
+   "q": "學測加權要怎麼算？",
+   "form": "how",
+   "expect": "none",
+   "split": "dev"
+  },
+  {
+   "id": "g383",
+   "set": "gen",
+   "q": "學校的游泳池什麼時候開放？",
+   "form": "when",
+   "expect": "none",
+   "split": "test"
+  },
+  {
+   "id": "g384",
+   "set": "gen",
+   "q": "宿舍冷氣費要繳多少？",
+   "form": "count",
+   "expect": "none",
+   "split": "dev"
+  },
+  {
+   "id": "g385",
+   "set": "gen",
+   "q": "我想轉到別的縣市的高中要怎麼辦？",
+   "form": "how",
+   "expect": "none",
+   "split": "test"
+  },
+  {
+   "id": "g386",
+   "set": "gen",
+   "q": "學校會不會發新的制服？",
+   "form": "yesno",
+   "expect": "none",
+   "split": "dev"
+  },
+  {
+   "id": "g387",
+   "set": "gen",
+   "q": "下學期學校會增設哪些新社團？",
+   "form": "what",
+   "expect": "none",
+   "split": "test"
+  },
+  {
+   "id": "g388",
+   "set": "gen",
+   "q": "高一新生暑假要不要先買課本？",
+   "form": "yesno",
+   "expect": "none",
+   "split": "dev"
+  },
+  {
+   "id": "g389",
+   "set": "gen",
+   "q": "嘉義高中的校慶是哪天？",
+   "form": "when",
+   "expect": "none",
+   "split": "test"
+  },
+  {
+   "id": "g390",
+   "set": "gen",
+   "q": "學生可以在學校開直播嗎？",
+   "form": "yesno",
+   "expect": "none",
+   "split": "test"
+  },
+  {
+   "id": "g391",
+   "set": "gen",
+   "q": "學校有沒有心理諮商的預約方式？",
+   "form": "how",
+   "expect": "none",
+   "split": "dev"
+  },
+  {
+   "id": "g392",
+   "set": "gen",
+   "q": "寒假期間可以在學校打工嗎？",
+   "form": "yesno",
+   "expect": "none",
+   "split": "test"
+  },
+  {
+   "id": "g393",
+   "set": "gen",
+   "q": "學校的停車費多少錢？",
+   "form": "count",
+   "expect": "none",
+   "split": "dev"
+  },
+  {
+   "id": "g394",
+   "set": "gen",
+   "q": "暑假學校有沒有開補習班？",
+   "form": "yesno",
+   "expect": "none",
+   "split": "test"
+  },
+  {
+   "id": "g395",
+   "set": "gen",
+   "q": "學校會不會下學期改成四天上課？",
+   "form": "yesno",
+   "expect": "none",
+   "split": "dev"
+  },
+  {
+   "id": "g396",
+   "set": "gen",
+   "q": "同學被車撞了，學校會給補助嗎？",
+   "form": "yesno",
+   "expect": "none",
+   "split": "test"
+  },
+  {
+   "id": "g397",
+   "set": "gen",
+   "q": "學校的餐廳可以刷信用卡嗎？",
+   "form": "yesno",
+   "expect": "none",
+   "split": "dev"
+  },
+  {
+   "id": "g398",
+   "set": "gen",
+   "q": "高中生可以先考機車駕照嗎？",
+   "form": "yesno",
+   "expect": "none",
+   "split": "test"
+  },
+  {
+   "id": "g399",
+   "set": "gen",
+   "q": "2027年學測報名費是多少？",
+   "form": "count",
+   "expect": "none",
+   "split": "dev"
+  },
+  {
+   "id": "g400",
+   "set": "gen",
+   "q": "學校的紀念品店什麼時候開？",
+   "form": "when",
+   "expect": "none",
+   "split": "test"
+  },
+  {
+   "id": "g401",
+   "set": "gen",
+   "q": "寒輔幾點開始？",
+   "form": "when",
+   "expect": "topic",
+   "topic": "cal:寒假",
+   "contrast": "寒假",
+   "split": "dev"
+  },
+  {
+   "id": "g402",
+   "set": "gen",
+   "q": "寒假期間學校的自修室有開放嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-42"
+   ],
+   "contrast": "寒假",
+   "split": "test"
+  },
+  {
+   "id": "g403",
+   "set": "gen",
+   "q": "暑假期間可以住在宿舍嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-28"
+   ],
+   "contrast": "暑假",
+   "split": "dev"
+  },
+  {
+   "id": "g404",
+   "set": "gen",
+   "q": "暑假期間的補考什麼時候舉行？",
+   "form": "when",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-10"
+   ],
+   "contrast": "暑假",
+   "split": "test"
+  },
+  {
+   "id": "g405",
+   "set": "gen",
+   "q": "寒假期間請假要怎麼請？",
+   "form": "how",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-12"
+   ],
+   "contrast": "寒假",
+   "split": "dev"
+  },
+  {
+   "id": "g406",
+   "set": "gen",
+   "q": "下學期選課什麼時候？",
+   "form": "when",
+   "expect": "topic",
+   "topic": "ann:選課",
+   "contrast": "下學期",
+   "split": "test"
+  },
+  {
+   "id": "g407",
+   "set": "gen",
+   "q": "上學期的選課結果會影響下學期的選課嗎？",
+   "form": "yesno",
+   "expect": "topic",
+   "topic": "ann:選課",
+   "contrast": "上學期",
+   "split": "dev"
+  },
+  {
+   "id": "g408",
+   "set": "gen",
+   "q": "上學期的期末考不及格，下學期要補考嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-10"
+   ],
+   "contrast": "上學期",
+   "split": "test"
+  },
+  {
+   "id": "g409",
+   "set": "gen",
+   "q": "下學期的學習歷程檔案要上傳什麼？",
+   "form": "what",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-03"
+   ],
+   "contrast": "下學期",
+   "split": "dev"
+  },
+  {
+   "id": "g410",
+   "set": "gen",
+   "q": "第一次段考的補考什麼時候？",
+   "form": "when",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-10"
+   ],
+   "contrast": "第一次段考",
+   "split": "dev"
+  },
+  {
+   "id": "g411",
+   "set": "gen",
+   "q": "第二次段考的成績要怎麼查？",
+   "form": "how",
+   "expect": "topic",
+   "topic": "ann:段考",
+   "contrast": "第二次段考",
+   "split": "test"
+  },
+  {
+   "id": "g412",
+   "set": "gen",
+   "q": "第三次段考在哪一天？",
+   "form": "when",
+   "expect": "topic",
+   "topic": "cal:段考",
+   "contrast": "第三次段考",
+   "split": "dev"
+  },
+  {
+   "id": "g413",
+   "set": "gen",
+   "q": "第一次段考缺考可以補考嗎？",
+   "form": "yesno",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-10"
+   ],
+   "contrast": "第一次段考",
+   "split": "test"
+  },
+  {
+   "id": "g414",
+   "set": "gen",
+   "q": "高一可以參加寒假的營隊嗎？",
+   "form": "yesno",
+   "expect": "topic",
+   "topic": "ann:寒假營隊",
+   "contrast": "高一",
+   "split": "dev"
+  },
+  {
+   "id": "g415",
+   "set": "gen",
+   "q": "高一的選修課什麼時候選？",
+   "form": "when",
+   "expect": "topic",
+   "topic": "ann:選課",
+   "contrast": "高一",
+   "split": "test"
+  },
+  {
+   "id": "g416",
+   "set": "gen",
+   "q": "高二學生可以選高三的加深加廣課程嗎？",
+   "form": "yesno",
+   "expect": "topic",
+   "topic": "ann:選課",
+   "contrast": "高二",
+   "split": "dev"
+  },
+  {
+   "id": "g417",
+   "set": "gen",
+   "q": "高三學生還要參加多元選修嗎？",
+   "form": "yesno",
+   "expect": "topic",
+   "topic": "ann:選課",
+   "contrast": "高三",
+   "split": "test"
+  },
+  {
+   "id": "g418",
+   "set": "gen",
+   "q": "高三的期末考時間跟高一一樣嗎？",
+   "form": "yesno",
+   "expect": "topic",
+   "topic": "cal:段考",
+   "contrast": "高三",
+   "split": "dev"
+  },
+  {
+   "id": "g419",
+   "set": "gen",
+   "q": "高一新生要上學習歷程說明講座嗎？",
+   "form": "yesno",
+   "expect": "topic",
+   "topic": "ann:學習歷程",
+   "contrast": "高一",
+   "split": "test"
+  },
+  {
+   "id": "g420",
+   "set": "gen",
+   "q": "高三學生的寒假輔導什麼時候開始？",
+   "form": "when",
+   "expect": "source",
+   "gold": [
+    "cysh-handbook-115-16"
+   ],
+   "contrast": "高三",
+   "split": "test"
+  }
+ ]
+}
