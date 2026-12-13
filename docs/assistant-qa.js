@@ -750,6 +750,8 @@
     order.forEach(function (id) {
       var e = entries[id];
       e.fused = (e.lex !== undefined ? 1 / (k + e.lex + 1) : 0) + (e.sem !== undefined ? w / (k + e.sem + 1) : 0);
+      /* 單字排名（實驗）：只替已經是候選的文件投第三票，幫忙分辨共用同一個詞的文件。沒有 plan.charRank 時不影響。 */
+      if (plan.charRank && Object.prototype.hasOwnProperty.call(plan.charRank, id)) e.fused += plan.charWeight / (k + plan.charRank[id] + 1);
       if (e.sem !== undefined && e.sem < plan.first) e.fused += 10;
     });
     var topLex = lexRows.length ? lexRows[0].score : 0;

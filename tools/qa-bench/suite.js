@@ -111,7 +111,7 @@ function pickRankings(rankings, hasVocab) {
   return hasVocab && rankings.vocab ? rankings.vocab : rankings.plain;
 }
 
-function makeRunner({ qaFile, corpusDir, asOf, rankings }) {
+function makeRunner({ qaFile, corpusDir, asOf, rankings, charRankings, charWeight }) {
   const QA = require(path.resolve(qaFile));
   const { appItems, appOptions, siteVocab } = require("./baseline.js");
   const detailsAll = JSON.parse(fs.readFileSync(path.join(corpusDir, "details.json"), "utf8"));
@@ -125,6 +125,10 @@ function makeRunner({ qaFile, corpusDir, asOf, rankings }) {
     const options = appOptions(asOf);
     const sem = rankings[semanticText(QA, q)];
     if (sem && QA.semanticPlan) options.semantic = QA.semanticPlan(sem.ids, tuning, sem.scores);
+    if (charRankings && options.semantic && charRankings[q]) {
+      options.semantic.charRank = Object.fromEntries(charRankings[q].map((id, i) => [id, i]));
+      options.semantic.charWeight = charWeight;
+    }
     const listOnly = QA.browsePlan && QA.browsePlan(q);
     const candidates = listOnly ? [] : QA.readList(q, items, options);
     const details = {};
@@ -319,7 +323,8 @@ async function main() {
     const [corpusDir, outFile] = process.argv.slice(3);
     const asOf = arg("--as-of") || taipeiToday();
     const rankings = arg("--rankings") ? JSON.parse(fs.readFileSync(arg("--rankings"), "utf8")) : {};
-    const ctx = makeRunner({ qaFile: arg("--qa") || DEFAULT_QA, corpusDir, asOf, rankings });
+    const charRankings = arg("--char-rankings") ? JSON.parse(fs.readFileSync(arg("--char-rankings"), "utf8")) : null;
+    const ctx = makeRunner({ qaFile: arg("--qa") || DEFAULT_QA, corpusDir, asOf, rankings, charRankings, charWeight: Number(arg("--char-weight") || 1) });
     const t0 = Date.now();
     /* --orig: original questions only (fast local loop); --split dev|test: one split only. */
     const pick = rows.filter(r => (!process.argv.includes("--orig") || r.variant === "orig") && (!arg("--split") || r.split === arg("--split")));
