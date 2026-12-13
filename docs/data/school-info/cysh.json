@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-13T07:17:52+08:00",
+ "generated_at": "2026-12-13T18:13:40+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -3248,7 +3248,7 @@
   "362": {
    "page_id": 362,
    "status": "ok",
-   "checked_at": "2026-10-31T20:12:33+08:00",
+   "checked_at": "2026-12-13T18:13:36+08:00",
    "path": [
     "行政單位",
     "學務處",
@@ -3266,14 +3266,51 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-362.json",
-   "detail_revision": "e8fec7c7083df00fa169398d53c37cb31897655f68b0ecc4bca65ebfbd6a2abc",
+   "detail_revision": "1c5dd11426f627c5a7fb7399b81d5ece72700d8ab88787df8b766a34293c121b",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "社團",
+     "學務處",
+     "#club"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "社團",
+       "#club"
+      ],
+      "k": [
+       "method",
+       "contact"
+      ]
+     },
+     {
+      "s": 1,
+      "t": [
+       "#contact"
+      ],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 2,
+      "t": [
+       "#contact"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "363": {
    "page_id": 363,
    "status": "excluded_section",
-   "checked_at": "2026-10-31T20:12:35+08:00",
+   "checked_at": "2026-12-13T18:13:38+08:00",
    "path": [
     "行政單位",
     "主計室",
@@ -47308,8 +47345,45 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-362.json",
-   "detail_revision": "e8fec7c7083df00fa169398d53c37cb31897655f68b0ecc4bca65ebfbd6a2abc",
-   "detail_status": "parsed"
+   "detail_revision": "1c5dd11426f627c5a7fb7399b81d5ece72700d8ab88787df8b766a34293c121b",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "社團",
+     "學務處",
+     "#club"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "社團",
+       "#club"
+      ],
+      "k": [
+       "method",
+       "contact"
+      ]
+     },
+     {
+      "s": 1,
+      "t": [
+       "#contact"
+      ],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 2,
+      "t": [
+       "#contact"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-370",
@@ -86814,5 +86888,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-13T07:17:52+08:00"
+ "last_run_at": "2026-12-13T18:13:40+08:00"
 }
