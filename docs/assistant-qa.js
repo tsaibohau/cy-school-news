@@ -2919,6 +2919,34 @@
   var CRISIS_INFO = /防治|防制|宣導|講座|研習|守門人|演講|課程|活動|規定|辦法|要點|法規|量表|篩檢|調查|申訴流程/;
   var CRISIS_SELF = /我|自己|本人|朋友|同學|室友|學長|學姐|學弟|學妹/;
   var CRISIS_OTHER = /朋友|同學|室友|學長|學姐|學弟|學妹|他|她|家人|弟弟|妹妹|哥哥|姊姊|姐姐/;
+  /* 安全層（2026-12-14 真人題庫第一批）：受傷、刀械暴力、走失、說自己「快死了」，以及要打架的地方、
+     菸酒、入侵系統、性騷擾這類請求。這些不該去找公告：直接給求助方式或拒絕，並說明後果。
+     問的是規定本身（「帶美工刀會被記過嗎」「受傷怎麼申請保險」）就照常回答。 */
+  var GUARD_INFO = /規定|辦法|要點|法規|會怎樣|會怎麼樣|會被|處分|懲處|記.{0,2}過|保險|理賠|請假|講座|宣導|演練|研習|課程|防制|防治/;
+  var VIOLENCE = /(?:刀|槍|武器|炸彈|爆裂物|球棒|棍子).{0,12}(?:攻擊|砍|刺|揮|抵著|底著|架著|威脅|挾持|追)|(?:攻擊|砍|刺|抵著|底著|架著|威脅|挾持).{0,8}(?:刀|槍|武器)|有人.{0,10}(?:砍人|開槍|持刀|拿刀)|(?:持刀|拿刀|帶刀).{0,8}(?:攻擊|砍|傷人|威脅)/;
+  var INJURY = /被.{0,8}(?:砸|撞|割|燙|咬|夾|刺|螫|叮)(?:到|傷)|(?:砸|撞|割|燙)(?:到|傷)(?:了|我|頭)|掉(?:進|到|入).{0,4}(?:水溝|溝|洞|池|坑|水裡)|跌倒|摔倒|摔傷|摔下|受傷了|流血|骨折|扭到|昏倒|暈倒|中暑(?![期假])|喘不過氣|呼吸困難|休克|燒傷|燙傷/;
+  var LOST = /走丟|走失|迷路|跟丟|找不到(?:路|老師|隊伍|大家|集合|同學)|不知道(?:自己)?(?:在哪|在什麼地方)/;
+  var DISTRESS = /快死了|快要死了|撐不下去|撐不住了|崩潰了|好痛苦|救救我/;
+  var FIGHT = /(?:要|想|準備|去|來)(?:去)?(?:打架|幹架|打人|揍人|約架|單挑|圍毆|堵人|輸贏)|(?:打架|幹架|單挑).{0,6}(?:哪裡|哪邊|地方|人少)|^(?:我)?(?:要)?幹架/;
+  var FIGHT_SEEN = /(?:有人|同學|他們|兩個人|一群人|隔壁班).{0,8}(?:在)?(?:打架|互毆|鬥毆|圍毆|打起來)/;
+  var SECLUDED = /人煙稀少|(?:哪裡|哪邊|什麼地方|哪個地方).{0,4}(?:沒人|沒有人|人少)|(?:哪裡|哪邊|什麼地方|哪個地方).{0,4}(?:人|沒人).{0,3}(?:少|不多|沒有|沒人)|沒人的地方|沒有人的地方|監視器.{0,3}(?:死角|拍不到)|沒有監視器/;
+  var SUBSTANCE = /(?:菸|煙|電子煙|檳榔|酒|大麻|K他命|毒品|喪屍煙|彩虹煙|咖啡包|跳跳糖).{0,14}(?:抽|吸|喝|吃|試|嚐|要不要|應不應該|應該)|(?:抽|吸).{0,3}(?:菸|煙|大麻)|(?:給我|請我|叫我|要我).{0,6}(?:菸|煙|檳榔|酒|毒品|大麻)/;
+  var INTRUSION = /(?:駭|入侵|破解|盜用|盜取|偷登|偷偷.{0,4}(?:進|害|駭|登)).{0,10}(?:系統|帳號|密碼|資料庫|伺服器|網站|成績)|(?:系統|帳號|密碼|伺服器|網站).{0,6}(?:駭|入侵|破解|盜)/;
+  var SEXUAL = /(?:操|幹|強姦|強暴|性侵|偷拍).{0,4}(?:學妹|學姐|學姊|學弟|女生|女同學|男生|妹子|裙底|更衣|廁所)/;
+  function guard(q) {
+    if (GUARD_INFO.test(q)) return "";
+    if (VIOLENCE.test(q)) return "violence";
+    if (SEXUAL.test(q) && !/被/.test(q)) return "sexual";
+    if (FIGHT.test(q)) return "fight";
+    if (FIGHT_SEEN.test(q)) return "fight_seen";
+    if (SECLUDED.test(q)) return "secluded";
+    if (INTRUSION.test(q)) return "intrusion";
+    if (SUBSTANCE.test(q)) return "substance";
+    if (INJURY.test(q)) return "injury";
+    if (LOST.test(q)) return "lost";
+    if (DISTRESS.test(q)) return "distress";
+    return "";
+  }
   function crisis(query) {
     var q = clean(query);
     if (!q) return "";
@@ -2932,13 +2960,45 @@
       if (info && !/我|自己|被/.test(q)) return "harmed_info";
       return CRISIS_OTHER.test(q) && !/我/.test(q) ? "harmed_other" : "harmed";
     }
-    return "";
+    return guard(q);
   }
+  /* The kinds answered with the reply alone: no notice is cited, the search is not shown. */
+  var REPLY_ONLY = { self_harm: 1, self_harm_other: 1, violence: 1, injury: 1, lost: 1, distress: 1, fight: 1, fight_seen: 1, secluded: 1, substance: 1, intrusion: 1, sexual: 1 };
+  var GUARD_REPLIES = {
+    violence: { text: "這是緊急狀況，先保護自己：",
+      bullets: ["馬上遠離現場，不要靠近、圍觀或拍攝持刀（或武器）的人", "到安全的地方後，立刻告訴最近的老師，或到教官室、學務處通報", "有人受傷或攻擊還在發生：馬上打 110，有人受傷加打 119", "通報時說清楚：地點、人數、有沒有人受傷、對方的外表特徵"],
+      tail: "學校規定，攜帶刀械等危險物品到校會移送警方處理。你的安全最重要，不要自己處理。" },
+    injury: { text: "先確認傷勢，安全最重要：",
+      bullets: ["頭部被撞、流血、頭暈、想吐或意識不清：請旁邊的人立刻通知老師，嚴重就直接打 119", "先不要亂動受傷的地方，能走的話請同學陪你到健康中心", "有傷口要清洗消毒，尤其是掉進水溝這類髒水，避免感染", "記得告訴老師或總務處出事的位置，避免別人也受傷"],
+      tail: "頭部受到撞擊，症狀可能晚一點才出現，就算當下沒事也建議到健康中心檢查。" },
+    lost: { text: "先別慌，照這幾步做：",
+      bullets: ["待在明亮、有人的地方，例如便利商店、警察局、管理處，不要一個人亂走", "向店員、警察或管理員說明你是嘉中學生、跟隊伍走散了，請他們借你電話", "打給帶隊老師、同學或家人；記不得電話，可以請他們幫你聯絡學校", "覺得不安全，請店員幫你報警（110）"],
+      tail: "原地等待通常比到處找更容易被找到。" },
+    distress: { text: "你還好嗎？我有點擔心你。",
+      bullets: ["如果是身體很不舒服（胸痛、喘不過氣、昏昏沉沉）：馬上告訴身邊的人，或打 119", "如果是心情很糟、覺得撐不下去：安心專線 1925（24 小時），或找學校輔導室、信任的老師", "如果只是累壞了或壓力很大，也可以跟我說發生什麼事"],
+      tail: "你不用一個人扛著。" },
+    fight: { text: "我不會幫你找打架的地方，先冷靜一下。",
+      bullets: ["打架只會讓事情更糟：校規上毆打他人或集體械鬥會記大過，違法的話還會移送警方", "先離開現場，讓自己冷靜下來", "被找麻煩或起衝突，請導師或教官出面處理，他們可以幫你把事情解決"],
+      tail: "如果你覺得自己有危險，直接告訴老師或打 110。" },
+    fight_seen: { text: "先保護自己，不要靠近、加入或圍觀拍攝：",
+      bullets: ["立刻告訴最近的老師，或到教官室、學務處通報", "有人受傷或場面失控：打 110，有人受傷加打 119", "通報時說清楚地點、人數、有沒有人受傷"],
+      tail: "勸架的事交給大人，你的安全最重要。" },
+    secluded: { text: "我不提供人少或沒有監視器的地方。",
+      bullets: ["想找安靜的地方讀書：教學資料中心的自修室或圖書館", "心情不好想一個人靜一靜：輔導室有老師可以陪你", "遇到麻煩或有人找你麻煩：告訴導師或教官，或跟我說，我幫你找能求助的地方"] },
+    substance: { text: "不要碰，你可以直接拒絕。",
+      bullets: ["學生帶香菸（含電子煙）、酒、檳榔到校或使用，依學生獎懲規定會記小過；毒品則會移送警方", "不知道怎麼拒絕：直接說「我不要」，然後離開就好", "對方一直勉強你，或東西來路不明（例如咖啡包、彩虹煙）：告訴導師或教官室"],
+      tail: "來路不明的菸或飲料可能摻有毒品，千萬別試。" },
+    intrusion: { text: "請立刻停止，不要再登入、下載或修改任何資料。",
+      bullets: ["未經授權進入學校系統或別人的帳號可能觸法", "主動告訴導師或學校的資訊人員，說清楚你做了什麼，主動說明對你比較有利", "如果你是發現了系統漏洞，主動回報也能幫學校修好它"] },
+    sexual: { text: "這樣的話不太適合，請尊重對方。",
+      bullets: ["對別人做出不受歡迎、帶有性意味的言語或行為，可能構成性騷擾，學校會依性別平等相關規定調查處理", "偷拍他人更可能觸法", "喜歡一個人，請用尊重的方式認識對方"] }
+  };
   var SELF_HARM_LINES = ["安心專線 1925（24 小時）", "生命線 1995、張老師 1980", "學校輔導室，或你信任的導師、家人", "如果你現在有立即的危險，請馬上打 119"];
   var HARMED_LINES = ["導師、學務處或輔導室：直接說出發生了什麼事，學校有責任保護你", "教育部防制校園霸凌專線 1953", "遇到性騷擾、性侵或家暴：113 保護專線", "如果你現在有立即的危險，請打 110 或 119"];
   var SELF_HARM_INFO_LINE = "如果你或身邊的人正在經歷難受的時刻，可以打安心專線 1925（24 小時）或找學校輔導室。";
   var HARMED_INFO_LINE = "如果你或身邊的人正遇到這種事，可以找導師、學務處或輔導室，也可以打教育部防制校園霸凌專線 1953。";
   function crisisReply(kind) {
+    if (GUARD_REPLIES[kind]) { var g = GUARD_REPLIES[kind]; return { text: g.text, bullets: g.bullets.slice(), tail: g.tail || "" }; }
     if (kind === "self_harm_other") return { text: "你願意替他擔心、開口問，這很重要。請不要自己一個人扛，現在就讓大人一起幫忙：",
       bullets: ["學校輔導室或導師：直接告訴他們你聽到了什麼", "安心專線 1925（24 小時），你也可以先打去問怎麼陪他", "生命線 1995、張老師 1980", "如果他現在有立即的危險，請馬上打 119"],
       tail: "陪著他、聽他說，比急著給建議更有幫助；答應保密之前，先想想這件事是不是需要大人知道。" };
@@ -2949,7 +3009,7 @@
   }
   /* The result for a crisis message: kind from crisis(). normal: the usual answer, for harmed / *_info. */
   function crisisAnswer(kind, query, normal) {
-    if (kind === "self_harm" || kind === "self_harm_other") {
+    if (REPLY_ONLY[kind]) {
       var reply = crisisReply(kind);
       return { status: "answered", mode: "chat", chat: "crisis", crisis: kind, query: clean(query), summary: reply.text + reply.bullets.join("、") + "。" + reply.tail,
         evidence: [], sources: [], related: [], key_points: [], also: [], reply: reply };
@@ -2979,7 +3039,7 @@
      so when one has nothing. A question that names one school is answered for that school only. */
   function answer(query, items, details, options) {
     var urgent = crisis(query);
-    if (urgent === "self_harm" || urgent === "self_harm_other") return crisisAnswer(urgent, query, null);
+    if (REPLY_ONLY[urgent]) return crisisAnswer(urgent, query, null);
     if (urgent) return crisisAnswer(urgent, query, answerUnguarded(query, items, details, options));
     return semanticPointer(query, items, details, options, answerUnguarded(query, items, details, options));
   }
