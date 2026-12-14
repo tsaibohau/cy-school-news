@@ -111,7 +111,7 @@ function pickRankings(rankings, hasVocab) {
   return hasVocab && rankings.vocab ? rankings.vocab : rankings.plain;
 }
 
-function makeRunner({ qaFile, corpusDir, asOf, rankings, charRankings, charWeight, ltr, capture }) {
+function makeRunner({ qaFile, corpusDir, asOf, rankings, charRankings, charWeight, ltr, capture, gate, gateCapture }) {
   const QA = require(path.resolve(qaFile));
   const { appItems, appOptions, siteVocab } = require("./baseline.js");
   const detailsAll = JSON.parse(fs.readFileSync(path.join(corpusDir, "details.json"), "utf8"));
@@ -121,22 +121,25 @@ function makeRunner({ qaFile, corpusDir, asOf, rankings, charRankings, charWeigh
   const tuning = appTuning(path.dirname(path.resolve(qaFile)));
   const titles = Object.fromEntries(items.map(i => [String(i.id), String(i.title || "")]));
   const aliases = sameRegulation(items, detailsAll);
-  function answer(q) {
+  function answer(q, extra) {
+    const pool = extra && extra.drop ? items.filter(it => !extra.drop.has(String(it.id))) : items;
     const options = appOptions(asOf);
     const sem = rankings[semanticText(QA, q)];
     if (sem && QA.semanticPlan) options.semantic = QA.semanticPlan(sem.ids, tuning, sem.scores);
     if (ltr && options.semantic) options.semantic.ltr = ltr;
     if (capture && options.semantic) options.semantic.capture = list => capture(q, list);
+    if (gate && options.semantic) options.semantic.gate = gate;
+    if (gateCapture && options.semantic) options.semantic.gateCapture = (g, top) => gateCapture(q, g, top);
     if (charRankings && options.semantic && charRankings[q]) {
       options.semantic.charRank = Object.fromEntries(charRankings[q].map((id, i) => [id, i]));
       options.semantic.charWeight = charWeight;
     }
     const listOnly = QA.browsePlan && QA.browsePlan(q);
-    const candidates = listOnly ? [] : QA.readList(q, items, options);
+    const candidates = listOnly ? [] : QA.readList(q, pool, options);
     const details = {};
     for (const it of candidates) { const d = detailsAll[it.id]; if (d && d.provenance === "official_article") details[it.id] = d; }
     let r;
-    try { r = QA.answer(q, items, details, options) || {}; } catch (e) { return { status: "error", mode: "", ids: [], kinds: [], lead: "", text: "" }; }
+    try { r = QA.answer(q, pool, details, options) || {}; } catch (e) { return { status: "error", mode: "", ids: [], kinds: [], lead: "", text: "" }; }
     const ids = [];
     (r.sources || []).forEach(s => s && s.id && ids.push(String(s.id)));
     (r.also || []).forEach(a => (a && a.sources || []).forEach(s => s && s.id && ids.push(String(s.id))));
@@ -327,7 +330,8 @@ async function main() {
     const rankings = arg("--rankings") ? JSON.parse(fs.readFileSync(arg("--rankings"), "utf8")) : {};
     const charRankings = arg("--char-rankings") ? JSON.parse(fs.readFileSync(arg("--char-rankings"), "utf8")) : null;
     const ltr = arg("--ltr") ? JSON.parse(fs.readFileSync(arg("--ltr"), "utf8")).weights : null;
-    const ctx = makeRunner({ qaFile: arg("--qa") || DEFAULT_QA, corpusDir, asOf, rankings, charRankings, charWeight: Number(arg("--char-weight") || 1), ltr });
+    const gate = arg("--gate") ? JSON.parse(fs.readFileSync(arg("--gate"), "utf8")).weights : null;
+    const ctx = makeRunner({ qaFile: arg("--qa") || DEFAULT_QA, corpusDir, asOf, rankings, charRankings, charWeight: Number(arg("--char-weight") || 1), ltr, gate });
     const t0 = Date.now();
     /* --orig: original questions only (fast local loop); --split dev|test: one split only. */
     const pick = rows.filter(r => (!process.argv.includes("--orig") || r.variant === "orig") && (!arg("--split") || r.split === arg("--split")));

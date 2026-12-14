@@ -711,14 +711,33 @@
     });
   }
   /* 關鍵字引擎答不出來、但語意檢索有把握時：不編內容，指向最接近的官方資料（標題與它自己的摘要），請使用者點開確認。 */
+  /* 回答判斷器的特徵（實驗）：排名第一的融合分數、與第二名的差、第一名的語意相似度、關鍵字分數比例、有無關鍵字票、有無語意票、是否學校規定頁、常數。 */
+  var GATE_FEATURES = ["topFused", "margin", "semScore", "lexRel", "hasLex", "hasSem", "schoolDoc", "bias"];
+  function gateFeatures(best) {
+    var f = best.feats[0];
+    return [best.fused[0], best.fused.length > 1 ? best.fused[0] - best.fused[1] : 1, f[2], f[3], f[4], f[5], f[6], 1];
+  }
   function semanticPointer(query, items, details, options, result) {
     var plan = options && options.semantic;
     if (!plan || !plan.pointer || !result || result.status === "answered" || result.mode === "chat" || result.crisis || result.undecided) return result;
     var byId = {};
     (items || []).forEach(function (item) { if (item && item.id) byId[String(item.id)] = item; });
-    var picked = plan.ids.map(function (id) { return byId[id]; }).filter(function (item) { return item && !contradicts(query, item.title || ""); }).slice(0, 3);
+    /* 學到的回答判斷器（只有 qa-bench 傳 plan.gate／plan.gateCapture；網站不傳，走下面原本的門檻）：
+       由它決定要不要指向排名第一的文件，不再看人調的相似度門檻。 */
+    var gated = false;
+    if ((plan.gate || plan.gateCapture) && plan.best && plan.best.ids.length) {
+      var g = gateFeatures(plan.best), bestItem = byId[plan.best.ids[0]];
+      if (plan.gateCapture) plan.gateCapture(g, plan.best.ids[0]);
+      if (plan.gate) {
+        var z = g.reduce(function (sum, x, i) { return sum + x * (plan.gate[i] || 0); }, 0);
+        if (!(z > 0) || !bestItem || contradicts(query, bestItem.title || "")) return result;
+        gated = true;
+      }
+    }
+    var picked = (gated ? plan.best.ids : plan.ids).map(function (id) { return byId[id]; }).filter(function (item) { return item && !contradicts(query, item.title || ""); }).slice(0, 3);
     if (!picked.length) return result;
     var top = picked[0];
+    if (gated) return pointerResult(query, picked, result);
     /* Support: closeness in meaning alone is enough for a page of the school's rules, not for an announcement;
        an announcement also has to share a specific word of the question (its title or summary). */
     if (!isSchoolDoc(top)) {
@@ -727,6 +746,10 @@
       if (!gate || !gate.test(clean((top.title || "") + " " + (top.summary || "") + " " + (top.snippet || "")))) return result;
     }
     if (!(plan.scores[String(top.id)] >= (isSchoolDoc(top) && plan.school ? plan.school : plan.pointer))) return result;
+    return pointerResult(query, picked, result);
+  }
+  function pointerResult(query, picked, result) {
+    var top = picked[0];
     var title = clean(top.title || "官方資料").split("›").pop().trim(), note = clean(top.summary || top.snippet || "");
     if (note.length > 90) note = note.slice(0, 89) + "…";
     function source(item) {
@@ -778,6 +801,10 @@
       order.forEach(function (id) { feats[id] = ltrFeatures(entries[id], plan, k, topLex); });
       if (plan.capture) plan.capture(order.map(function (id) { return { id: id, f: feats[id] }; }));
       if (plan.ltr) order.forEach(function (id) { entries[id].fused = feats[id].reduce(function (sum, x, i) { return sum + x * (plan.ltr[i] || 0); }, 0); });
+      if (plan.ltr && (!plan.best || order.length > plan.best.n)) {
+        var top2 = order.slice().sort(function (a, b) { return entries[b].fused - entries[a].fused; }).slice(0, 3);
+        plan.best = { n: order.length, ids: top2, fused: top2.map(function (id) { return entries[id].fused; }), feats: top2.map(function (id) { return feats[id]; }) };
+      }
     }
     return order.map(function (id) { return entries[id]; }).sort(function (a, b) {
       return b.fused - a.fused || (b.row.score - a.row.score);
