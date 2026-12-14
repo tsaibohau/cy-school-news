@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-13T18:13:40+08:00",
+ "generated_at": "2026-12-15T01:37:37+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -3320,7 +3320,7 @@
   "370": {
    "page_id": 370,
    "status": "ok",
-   "checked_at": "2026-10-31T20:12:37+08:00",
+   "checked_at": "2026-12-15T01:37:33+08:00",
    "path": [
     "行政單位",
     "總務處",
@@ -3339,14 +3339,41 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-370.json",
-   "detail_revision": "c5583d7844e6e30809f1f346ebac34d6bfd948177ac94fa908230f5303d46da6",
+   "detail_revision": "9aa2ed51064b945f929999b35153102dba7727e84b0b2a57c09a3285305ed480",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "總務處"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#admission",
+       "#contact",
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "保管",
+       "#school_profile"
+      ],
+      "k": [
+       "deadline"
+      ]
+     }
+    ]
+   }
   },
   "371": {
    "page_id": 371,
    "status": "ok",
-   "checked_at": "2026-10-31T20:12:39+08:00",
+   "checked_at": "2026-12-15T01:37:36+08:00",
    "path": [
     "行政單位",
     "學務處",
@@ -3362,9 +3389,34 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-371.json",
-   "detail_revision": "06f57ec49e468a99d2995992786fc7cdcd8a3ce3a5f34421916d0d6ebab1edbf",
+   "detail_revision": "161170b2416e4e7471d258558f58a3c6208ef3389515a764ef6bf5ae3f24a17a",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處",
+     "#health"
+    ],
+    "segments": [
+     {
+      "s": 1,
+      "t": [
+       "#health"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [
+       "打掃",
+       "生活",
+       "#health"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "372": {
    "page_id": 372,
@@ -47405,8 +47457,35 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-370.json",
-   "detail_revision": "c5583d7844e6e30809f1f346ebac34d6bfd948177ac94fa908230f5303d46da6",
-   "detail_status": "parsed"
+   "detail_revision": "9aa2ed51064b945f929999b35153102dba7727e84b0b2a57c09a3285305ed480",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "總務處"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#admission",
+       "#contact",
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "保管",
+       "#school_profile"
+      ],
+      "k": [
+       "deadline"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-371",
@@ -47425,8 +47504,33 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-371.json",
-   "detail_revision": "06f57ec49e468a99d2995992786fc7cdcd8a3ce3a5f34421916d0d6ebab1edbf",
-   "detail_status": "parsed"
+   "detail_revision": "161170b2416e4e7471d258558f58a3c6208ef3389515a764ef6bf5ae3f24a17a",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處",
+     "#health"
+    ],
+    "segments": [
+     {
+      "s": 1,
+      "t": [
+       "#health"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [
+       "打掃",
+       "生活",
+       "#health"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-383",
@@ -86888,5 +86992,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-13T18:13:40+08:00"
+ "last_run_at": "2026-12-15T01:37:37+08:00"
 }
