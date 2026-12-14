@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(16);
+select plan(20);
 
 insert into auth.users(id,aud,role,email,encrypted_password,email_confirmed_at) values
  ('00000000-0000-4000-8000-00000000ea01','authenticated','authenticated','qbank-owner-a@local.test','',now()),
@@ -45,6 +45,16 @@ select lives_ok($$select public.owner_update_qa_question((select id from public.
   'an owner edits a question');
 select ok((select public.owner_delete_qa_question((select id from public.owner_list_qa_questions() where question like '段考%'))),'an owner deletes a question');
 select is((select question from public.owner_list_qa_questions()),'翹課被抓會怎樣','only the edited question remains');
+
+-- 標記表：anon／authenticated 都碰不到；類型與抽檢狀態只收固定值。
+select throws_ok($$select count(*) from private.qa_question_label$$,'42501',null,'authenticated has no access to labels');
+set local role anon;
+select throws_ok($$select count(*) from private.qa_question_label$$,'42501',null,'anon has no access to labels');
+reset role;
+select throws_ok($$insert into private.qa_question_label(question_id,response_type,confidence,answer) values ((select id from private.qa_question_bank limit 1),'亂寫','高','x')$$,
+  '23514',null,'unknown response types are rejected');
+select throws_ok($$insert into private.qa_question_label(question_id,response_type,confidence,answer,review_status) values ((select id from private.qa_question_bank limit 1),'有答案','高','x','抽檢通過')$$,
+  '23514',null,'a passed review needs its time');
 
 select * from finish();
 rollback;
