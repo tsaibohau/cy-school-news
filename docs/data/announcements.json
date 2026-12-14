@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-13T18:00:27+08:00",
+ "generated_at": "2026-12-14T09:55:02+08:00",
  "schools": [
   {
    "id": "cysh",
@@ -39,6 +39,360 @@
   "一般": "general"
  },
  "items": [
+  {
+   "id": "cysh-137391",
+   "title": "115學年度第2學期「特殊身分減免學雜費」補助申請通知",
+   "date": "2026-12-14",
+   "source_category": "校園訊息",
+   "school": "cysh",
+   "school_name": "嘉中",
+   "url": "https://www.cysh.cy.edu.tw/p/406-1008-137391,r12.php",
+   "category": "獎助學金",
+   "first_seen": "2026-12-14T09:55:02+08:00",
+   "detail_status": "parsed",
+   "detail_attempts": 1,
+   "summary_version": "extractive-v4",
+   "snippet_tried": true,
+   "calendar_events": [
+    {
+     "kind": "deadline",
+     "date": "2027-01-05",
+     "provenance": "verified_announcement_deadline",
+     "source_revision": "ae6466ae4cb774478949f59c30afafedbf40f8812635fb4b03e5402c7932d9d4"
+    }
+   ],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學雜費減免",
+     "#fee"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "學雜費減免",
+       "#fee"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "教務處",
+       "家長",
+       "繳交"
+      ],
+      "k": [
+       "deadline",
+       "time",
+       "required"
+      ],
+      "d": [
+       "2027-01-05"
+      ]
+     },
+     {
+      "s": 2,
+      "t": [
+       "學雜費減免",
+       "#fee"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "截止"
+      ],
+      "k": [
+       "deadline"
+      ]
+     },
+     {
+      "s": 4,
+      "t": [
+       "截止"
+      ],
+      "k": [
+       "deadline",
+       "time",
+       "required"
+      ],
+      "d": [
+       "2027-01-05"
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "教務處",
+       "繳交",
+       "截止"
+      ],
+      "k": [
+       "deadline",
+       "required",
+       "method"
+      ]
+     },
+     {
+      "s": 6,
+      "t": [
+       "學雜費減免",
+       "獎學金",
+       "#scholarship",
+       "#fee"
+      ],
+      "k": [
+       "deny"
+      ]
+     },
+     {
+      "s": 7,
+      "t": [
+       "學雜費減免",
+       "教務處",
+       "註冊組",
+       "#fee"
+      ],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 8,
+      "t": [],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2027-01-05"
+      ]
+     },
+     {
+      "s": 9,
+      "t": [
+       "學雜費減免",
+       "#scholarship",
+       "#fee"
+      ],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 13,
+      "t": [
+       "#contact"
+      ],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 14,
+      "t": [
+       "家長",
+       "復學"
+      ],
+      "k": []
+     },
+     {
+      "s": 15,
+      "t": [
+       "轉學",
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 17,
+      "t": [],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 19,
+      "t": [],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 20,
+      "t": [],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 21,
+      "t": [],
+      "k": [
+       "fee",
+       "allow"
+      ]
+     },
+     {
+      "s": 25,
+      "t": [],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 26,
+      "t": [],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 27,
+      "t": [],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 28,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 29,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 32,
+      "t": [
+       "獎學金",
+       "#scholarship"
+      ],
+      "k": [
+       "required",
+       "fee"
+      ]
+     },
+     {
+      "s": 33,
+      "t": [
+       "#enrollment"
+      ],
+      "k": [
+       "audience",
+       "required",
+       "method"
+      ]
+     },
+     {
+      "s": 34,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 35,
+      "t": [
+       "學雜費減免",
+       "#fee"
+      ],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 36,
+      "t": [
+       "家長"
+      ],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 40,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 41,
+      "t": [],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 42,
+      "t": [
+       "家長"
+      ],
+      "k": []
+     },
+     {
+      "s": 47,
+      "t": [
+       "教務處",
+       "註冊組",
+       "開學"
+      ],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 48,
+      "t": [],
+      "k": [
+       "deny"
+      ]
+     },
+     {
+      "s": 49,
+      "t": [
+       "學雜費減免",
+       "#scholarship",
+       "#fee"
+      ],
+      "k": []
+     },
+     {
+      "s": 50,
+      "t": [
+       "學雜費減免"
+      ],
+      "k": []
+     },
+     {
+      "s": 52,
+      "t": [
+       "費用"
+      ],
+      "k": [
+       "audience",
+       "fee"
+      ]
+     },
+     {
+      "s": 54,
+      "t": [
+       "家長"
+      ],
+      "k": []
+     }
+    ]
+   }
+  },
   {
    "id": "cysh-137390",
    "title": "【賀】115年全國高級中等學校學生英文比賽獲獎名單",
@@ -41967,11 +42321,12 @@
    "category": "研習活動",
    "first_seen": "2026-11-06T20:03:04+08:00",
    "detail_status": "temporary_error",
-   "detail_attempts": 2,
+   "detail_attempts": 3,
    "snippet_tried": true,
    "summary_version": "extractive-v4",
-   "link_missing_checks": 1,
-   "link_missing_at": "2026-12-09T23:59:53+08:00"
+   "link_status": "gone",
+   "link_missing_checks": 2,
+   "link_missing_at": "2026-12-14T10:04:02+08:00"
   },
   {
    "id": "cysh-137114",
@@ -151633,47 +151988,6 @@
       ],
       "k": [
        "audience"
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "id": "cysh-133913",
-   "title": "114學年度張進通許世賢文教基金會雲嘉南區國中數學競試－初試試題",
-   "date": "2025-12-13",
-   "source_category": "國中數學競試",
-   "school": "cysh",
-   "school_name": "嘉中",
-   "url": "https://www.cysh.cy.edu.tw/p/406-1008-133913,r107.php",
-   "category": "競賽",
-   "first_seen": "2026-08-11T14:33:34+08:00",
-   "detail_status": "parsed",
-   "detail_attempts": 2,
-   "snippet_tried": true,
-   "summary_version": "extractive-v4",
-   "body_condensed": 2,
-   "tokens": {
-    "v": 1,
-    "title": [],
-    "segments": [
-     {
-      "s": 0,
-      "t": [],
-      "k": [
-       "required",
-       "method"
-      ]
-     },
-     {
-      "s": 1,
-      "t": [
-       "報名"
-      ],
-      "k": [
-       "deadline",
-       "audience",
-       "contact"
       ]
      }
     ]
