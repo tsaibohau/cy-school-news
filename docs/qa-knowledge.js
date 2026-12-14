@@ -90,7 +90,7 @@
       syllabus: syllabus && buildPart(syllabus.rows, function (r) { return r[0] + " " + r[2] + " " + r[3]; }),
       syllabusAsk: syllabus && syllabus.ask || {}, syllabusSources: syllabus && syllabus.sources || [],
       laws: laws && buildPart(laws.rows, function (r) { return r[0] + " " + r[2]; }),
-      lawCodes: laws && laws.pcodes || {}
+      lawCodes: laws && laws.pcodes || {}, lawsDate: laws && laws.data || ""
     };
   }
 
@@ -163,7 +163,7 @@
       evidence: [], related: [], key_points: [],
       sources: picked.map(function (r) { return { id: "law:" + r[0] + cite(r), kind: "service", title: "全國法規資料庫：" + r[0] + " " + r[1], url: lawUrl(index, r[0], r[1]), note: "法條原文" }; }),
       document_links: picked.slice(0, 1).map(function (r) { return { name: r[0] + " " + r[1] + "（全國法規資料庫）", url: lawUrl(index, r[0], r[1]) }; }),
-      limitation: "法條原文取自全國法規資料庫；個案怎麼適用要看實際情況。"
+      limitation: "法條原文取自全國法規資料庫" + (index.lawsDate ? "（資料日期 " + index.lawsDate + "；最新版本以連結為準）" : "") + "；個案怎麼適用要看實際情況。"
     };
   }
 

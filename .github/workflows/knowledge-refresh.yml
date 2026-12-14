@@ -1,0 +1,119 @@
+name: 問校務法規與課綱更新
+
+# 重建 docs/data/knowledge/（問校務回答法律題、學科題用的條文與課綱索引）。
+# 法規隨時在修：每週一次，從全國法規資料庫的開放資料（kong0107/mojLawSplitJSON 鏡像）重建法條。
+# 課綱很少改：每月一次，另外到國家教育研究院課綱頁重抓（20 份文件，一份一份抓）。
+# 只收著作權法第 9 條的法律、命令、公文；不讀學校網站、不用任何 secret。
+# 測試沒過（例如條文改了、罰鍰金額變了）就不更新網站：把結果推到 bot/knowledge-refresh 分支並讓這次執行失敗，等人檢查。
+on:
+  workflow_dispatch:
+    inputs:
+      syllabus:
+        description: "連課綱一起重抓：1＝是（預設只更新法規）"
+        required: false
+        default: ""
+  schedule:
+    # 每週一 03:37（臺灣時間）只更新法規
+    - cron: '37 19 * * 0'
+    # 每月 4 日 02:23（臺灣時間）法規加課綱
+    - cron: '23 18 3 * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: knowledge-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: 決定這次要不要重抓課綱
+        id: mode
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+          INPUT: ${{ github.event.inputs.syllabus }}
+        run: |
+          if [ "$SCHEDULE" = "23 18 3 * *" ] || [ "$INPUT" = "1" ]; then
+            echo "syllabus=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "syllabus=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 安裝 pdftotext（課綱總綱是 PDF）
+        if: steps.mode.outputs.syllabus == '1'
+        run: sudo apt-get install -y -q poppler-utils
+
+      - name: 抓公開語料
+        id: corpus
+        env:
+          CORPUS: ${{ runner.temp }}/corpus
+          SYLLABUS: ${{ steps.mode.outputs.syllabus }}
+        run: |
+          if [ "$SYLLABUS" = "1" ]; then
+            if python tools/public_corpus.py --out "$CORPUS"; then
+              echo "laws_only=" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "::warning::課綱抓取失敗，這次只更新法規"
+          fi
+          python tools/public_corpus.py --out "$CORPUS" --skip-syllabus
+          echo "laws_only=--laws-only" >> "$GITHUB_OUTPUT"
+
+      - name: 重建問校務索引
+        env:
+          CORPUS: ${{ runner.temp }}/corpus
+          LAWS_ONLY: ${{ steps.corpus.outputs.laws_only }}
+        run: |
+          python tools/build_knowledge_index.py --corpus "$CORPUS" $LAWS_ONLY --changes "$RUNNER_TEMP/changes.md"
+          if [ -s "$RUNNER_TEMP/changes.md" ]; then
+            { echo "### 這次有修正的法規"; cat "$RUNNER_TEMP/changes.md"; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: 測試
+        id: test
+        continue-on-error: true
+        run: node tests/test_qa_knowledge.js
+
+      - name: 提交 docs/data/knowledge/
+        env:
+          PASSED: ${{ steps.test.outcome == 'success' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs/data/knowledge
+          if git diff --cached --quiet; then
+            echo "法規與課綱沒有變動"
+            exit 0
+          fi
+          { echo "更新問校務法規與課綱"; echo; cat "$RUNNER_TEMP/changes.md" 2>/dev/null || true; } > "$RUNNER_TEMP/message.txt"
+          git commit -q -F "$RUNNER_TEMP/message.txt"
+          if [ "$PASSED" != "true" ]; then
+            git push -f origin HEAD:refs/heads/bot/knowledge-refresh
+            echo "::error::新資料沒通過 tests/test_qa_knowledge.js（可能是條文或金額改了），網站沒有更新；請檢查 bot/knowledge-refresh 分支"
+            exit 1
+          fi
+          # 這個提交只動 docs/data/knowledge/：push 被拒就接上最新的 main 再推，最多三次。
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then exit 0; fi
+            echo "push 被拒（第 $attempt 次），接上最新的 main 後重試"
+            if ! git pull --rebase -X theirs origin main; then
+              git rebase --abort || true
+              echo "::error::無法接上最新的 main"
+              exit 1
+            fi
+            sleep $((attempt * 5))
+          done
+          exit 1

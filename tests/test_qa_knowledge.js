@@ -55,6 +55,10 @@ assert.equal(helmet.law, "道路交通管理處罰條例");
 assert.match(helmet.reply.bullets[0], /^第31條第6項：機車駕駛人或附載座人未依規定戴安全帽者，處駕駛人新臺幣五百元罰鍰/);
 assert.equal(helmet.document_links[0].url, "https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=" + laws.pcodes["道路交通管理處罰條例"] + "&flno=31");
 assert.match(helmet.reply.tail, /導師或教官/);
+/* 法規會修：回答標出資料日期，並請學生以全國法規資料庫的最新版本為準 */
+assert.match(laws.data, /^\d{4}-\d{2}-\d{2}$/);
+assert.match(helmet.limitation, new RegExp("資料日期 " + laws.data + "；最新版本以連結為準"));
+assert.equal(laws.amended["道路交通管理處罰條例"].length, 8);
 assert.equal(ask("偷東西會判刑嗎").law, "中華民國刑法");
 assert.match(ask("偷東西會判刑嗎").reply.bullets[0], /^第320條/);
 assert.equal(ask("滿幾歲要當兵").law, "兵役法");

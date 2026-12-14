@@ -15,6 +15,7 @@
 """
 
 import argparse
+import sys
 import json
 import re
 from pathlib import Path
@@ -139,13 +140,14 @@ LAWS = [
 
 def law_entries(corpus: Path):
     wanted = set(LAWS)
-    rows, found = [], {}
+    rows, found, amended = [], {}, {}
     with open(corpus / "laws.jsonl", encoding="utf-8") as fh:
         for raw in fh:
             r = json.loads(raw)
             if r["law"] not in wanted or not r["article"]:
                 continue
             found[r["law"]] = r["pcode"]
+            amended[r["law"]] = r.get("updated") or ""
             # 逐項切開：長條文（道路交通管理處罰條例第 31 條有 7 項）只引用相關的那一項；
             # 「一、」「二、」開頭的款併回上一項，免得只剩一句「五、在夜間行車未開啟燈光」
             paragraphs = []
@@ -158,31 +160,76 @@ def law_entries(corpus: Path):
                     paragraphs.append(line)
             for n, text in enumerate(paragraphs, 1):
                 rows.append([r["law"], r["article"], text[:500], n if len(paragraphs) > 1 else 0])
-    return rows, found
+    return rows, found, amended
+
+
+def read_json(path: Path):
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+def iso_date(text: str) -> str:
+    m = re.search(r"(\d{4})(\d{2})(\d{2})", text or "")
+    return f"{m.group(1)}-{m.group(2)}-{m.group(3)}" if m else ""
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--corpus", type=Path, default=Path.home() / ".cache" / "cy-corpus")
+    ap.add_argument("--laws-only", action="store_true", help="只更新法規；課綱保留網站上現有的 syllabus.json")
+    ap.add_argument("--changes", type=Path, help="把這次有修正的法規寫成 Markdown 清單（給 Actions 摘要與提交訊息用）")
     args = ap.parse_args()
-    manifest = json.loads((args.corpus / "manifest.json").read_text(encoding="utf-8"))
-    docs = json.loads((args.corpus / "syllabus.json").read_text(encoding="utf-8"))
-    syllabus, sources = syllabus_entries(docs)
-    laws, codes = law_entries(args.corpus)
+    manifest = read_json(args.corpus / "manifest.json")
+    old_manifest = read_json(OUT / "manifest.json") or {}
+    old_laws = read_json(OUT / "laws.json") or {}
+    problems = []
+
+    laws, codes, amended = law_entries(args.corpus)
     missing = sorted(set(LAWS) - set(codes))
+    # 來源壞掉（鏡像改格式、抓到一半）時不能把網站上的法條清空：少了法規或條文大減就停下來。
+    if len(codes) < len(LAWS) - 2:
+        problems.append(f"只找到 {len(codes)}／{len(LAWS)} 部法規")
+    if old_laws.get("rows") and len(laws) < 0.8 * len(old_laws["rows"]):
+        problems.append(f"條文從 {len(old_laws['rows'])} 項減為 {len(laws)} 項")
+
+    if args.laws_only:
+        syllabus_json = read_json(OUT / "syllabus.json")
+        syllabus_meta = old_manifest.get("syllabus")
+        if not syllabus_json or not syllabus_meta:
+            problems.append("--laws-only 需要網站上已有 syllabus.json 與 manifest.json")
+    else:
+        docs = read_json(args.corpus / "syllabus.json")
+        syllabus, sources = syllabus_entries(docs)
+        old_rows = (old_manifest.get("syllabus") or {}).get("rows") or 0
+        if len(syllabus) < 0.8 * old_rows:
+            problems.append(f"課綱條目從 {old_rows} 條減為 {len(syllabus)} 條")
+        syllabus_json = {"ask": ASK, "sources": sources, "rows": syllabus}
+        syllabus_meta = {"source": manifest["syllabus"]["source"], "rows": len(syllabus)}
+
+    if problems:
+        sys.exit("不更新：" + "；".join(problems))
+
+    data_date = iso_date(manifest["laws"]["data"])
+    before = old_laws.get("amended") or {}
+    changed = sorted(law for law, day in amended.items() if before and before.get(law) != day)
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "syllabus.json").write_text(json.dumps({"ask": ASK, "sources": sources, "rows": syllabus},
-                                                  ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    (OUT / "laws.json").write_text(json.dumps({"pcodes": codes, "rows": laws},
+    (OUT / "syllabus.json").write_text(json.dumps(syllabus_json, ensure_ascii=False, separators=(",", ":")),
+                                       encoding="utf-8")
+    (OUT / "laws.json").write_text(json.dumps({"data": data_date, "pcodes": codes, "amended": amended, "rows": laws},
                                               ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (OUT / "manifest.json").write_text(json.dumps({
-        "syllabus": {"source": manifest["syllabus"]["source"], "rows": len(syllabus)},
+        "syllabus": syllabus_meta,
         "laws": {"source": manifest["laws"]["source"], "data": manifest["laws"]["data"], "laws": len(codes),
                  "rows": len(laws)},
     }, ensure_ascii=False, indent=2), encoding="utf-8")
-    print("課綱條目", len(syllabus), "法規", len(codes), "條文", len(laws))
+    print("課綱條目", len(syllabus_json["rows"]), "法規", len(codes), "條文", len(laws), "資料日期", data_date)
     if missing:
         print("找不到的法規（名稱不符或已廢止）：", "、".join(missing))
+    if changed:
+        print("有修正的法規：", "、".join(changed))
+    if args.changes:
+        lines = [f"- {law}（修正日期 {iso_date(amended[law])}）" for law in changed]
+        lines += [f"- 找不到：{law}（名稱不符或已廢止，請更新 LAWS 清單）" for law in missing]
+        args.changes.write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
 
 
 if __name__ == "__main__":
