@@ -111,7 +111,7 @@ function pickRankings(rankings, hasVocab) {
   return hasVocab && rankings.vocab ? rankings.vocab : rankings.plain;
 }
 
-function makeRunner({ qaFile, corpusDir, asOf, rankings, charRankings, charWeight }) {
+function makeRunner({ qaFile, corpusDir, asOf, rankings, charRankings, charWeight, ltr, capture }) {
   const QA = require(path.resolve(qaFile));
   const { appItems, appOptions, siteVocab } = require("./baseline.js");
   const detailsAll = JSON.parse(fs.readFileSync(path.join(corpusDir, "details.json"), "utf8"));
@@ -125,6 +125,8 @@ function makeRunner({ qaFile, corpusDir, asOf, rankings, charRankings, charWeigh
     const options = appOptions(asOf);
     const sem = rankings[semanticText(QA, q)];
     if (sem && QA.semanticPlan) options.semantic = QA.semanticPlan(sem.ids, tuning, sem.scores);
+    if (ltr && options.semantic) options.semantic.ltr = ltr;
+    if (capture && options.semantic) options.semantic.capture = list => capture(q, list);
     if (charRankings && options.semantic && charRankings[q]) {
       options.semantic.charRank = Object.fromEntries(charRankings[q].map((id, i) => [id, i]));
       options.semantic.charWeight = charWeight;
@@ -324,7 +326,8 @@ async function main() {
     const asOf = arg("--as-of") || taipeiToday();
     const rankings = arg("--rankings") ? JSON.parse(fs.readFileSync(arg("--rankings"), "utf8")) : {};
     const charRankings = arg("--char-rankings") ? JSON.parse(fs.readFileSync(arg("--char-rankings"), "utf8")) : null;
-    const ctx = makeRunner({ qaFile: arg("--qa") || DEFAULT_QA, corpusDir, asOf, rankings, charRankings, charWeight: Number(arg("--char-weight") || 1) });
+    const ltr = arg("--ltr") ? JSON.parse(fs.readFileSync(arg("--ltr"), "utf8")).weights : null;
+    const ctx = makeRunner({ qaFile: arg("--qa") || DEFAULT_QA, corpusDir, asOf, rankings, charRankings, charWeight: Number(arg("--char-weight") || 1), ltr });
     const t0 = Date.now();
     /* --orig: original questions only (fast local loop); --split dev|test: one split only. */
     const pick = rows.filter(r => (!process.argv.includes("--orig") || r.variant === "orig") && (!arg("--split") || r.split === arg("--split")));
@@ -382,4 +385,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(e => { console.log("suite error", String(e && e.name || "Error")); process.exit(1); });
-module.exports = { pickRankings, sameRegulation, regulationName, loadBase, buildRows, semanticText, semanticTexts, appTuning, correctness, evaluate, lines, regressions, compareMarkdown, formOf };
+module.exports = { makeRunner, pickRankings, sameRegulation, regulationName, loadBase, buildRows, semanticText, semanticTexts, appTuning, correctness, evaluate, lines, regressions, compareMarkdown, formOf };

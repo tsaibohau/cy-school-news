@@ -741,6 +741,22 @@
     try { out.reply = conversational(out); } catch (_) { /* the summary stands on its own */ }
     return out;
   }
+  /* 排序學習的特徵（順序固定，權重陣列照這個順序）：關鍵字名次分、語意名次分、語意相似度、關鍵字分數／第一名、有無關鍵字、有無語意、學校規定頁、學生手冊。 */
+  var LTR_FEATURES = ["lexRank", "semRank", "semScore", "lexRel", "hasLex", "hasSem", "schoolDoc", "handbook"];
+  function ltrFeatures(e, plan, k, topLex) {
+    var id = String(e.row.item.id), item = e.row.item;
+    var semScore = plan.scores && Object.prototype.hasOwnProperty.call(plan.scores, id) ? plan.scores[id] : 0;
+    return [
+      e.lex !== undefined ? k / (k + e.lex + 1) : 0,
+      e.sem !== undefined ? k / (k + e.sem + 1) : 0,
+      e.sem !== undefined ? semScore : 0,
+      e.row.lexOk && topLex ? Math.min(1, e.row.score / topLex) : 0,
+      e.lex !== undefined ? 1 : 0,
+      e.sem !== undefined ? 1 : 0,
+      isSchoolDoc(item) ? 1 : 0,
+      item.kind === "school_handbook" ? 1 : 0
+    ];
+  }
   /* Keyword rows and semantic rows are merged by weighted reciprocal rank; the semantic top `first` documents go first. */
   function fuseSemantic(lexRows, semRows, plan) {
     var k = plan.k, w = plan.weight, entries = {}, order = [];
@@ -755,6 +771,14 @@
       if (e.sem !== undefined && e.sem < plan.first) e.fused += 10;
     });
     var topLex = lexRows.length ? lexRows[0].score : 0;
+    /* 排序學習（實驗）：plan.ltr＝學到的權重時，用「權重·特徵」取代上面的分數；plan.capture＝函式時把每個候選的特徵交出去。
+       兩者都只有 qa-bench 會傳；網站不傳，行為不變。 */
+    if (plan.ltr || plan.capture) {
+      var feats = {};
+      order.forEach(function (id) { feats[id] = ltrFeatures(entries[id], plan, k, topLex); });
+      if (plan.capture) plan.capture(order.map(function (id) { return { id: id, f: feats[id] }; }));
+      if (plan.ltr) order.forEach(function (id) { entries[id].fused = feats[id].reduce(function (sum, x, i) { return sum + x * (plan.ltr[i] || 0); }, 0); });
+    }
     return order.map(function (id) { return entries[id]; }).sort(function (a, b) {
       return b.fused - a.fused || (b.row.score - a.row.score);
     }).map(function (e) {
