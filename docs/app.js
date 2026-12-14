@@ -3475,6 +3475,7 @@
       if (el.assistantAnswer) el.assistantAnswer.innerHTML = '<div class="assistant-loading" role="status" aria-live="polite"><span class="assistant-loading-dots" aria-hidden="true"><i></i><i></i><i></i></span><p>正在翻找「' + esc(scope.label) + '」的規定與公告…</p></div>';
       var calendarReady = state.officialEvents && state.officialEvents.length ? Promise.resolve() : loadOfficialEvents();
       var timetablesReady = Array.isArray(state.timetables) && state.timetables.length ? Promise.resolve() : loadTimetables();
+      if (!urgent) loadKnowledge();
       return Promise.all([fetchAssistantCorpus(scope.id), calendarReady, timetablesReady]).then(function (loaded) { return loaded[0]; }).then(function (items) {
         /* 讓載入動畫先畫出來，再開始比對（比對會佔用主執行緒約一秒） */
         return new Promise(function (resolve) { setTimeout(function () { resolve(items); }, 30); });
@@ -3508,13 +3509,15 @@
         return Promise.all(candidates.map(function (row) { return assistantDetail(row.item); })).then(function (records) {
           var details = {};
           records.forEach(function (record) { if (record && record.announcement_id) details[record.announcement_id] = record; });
-          var result = window.CyNewsAssistantQA.answer(question, items, details, options);
+          var engine = window.CyNewsAssistantQA.answer(question, items, details, options);
+          return (urgent ? Promise.resolve(engine) : withKnowledge(question, engine, items)).then(function (result) {
           el.assistantAnswer = target;
           renderAssistantAnswer(result, turnIndex);
           mascotMood(result.mode === "chat" || result.crisis ? "idle" : result.status === "answered" ? "happy" : "sad", result.mode === "chat" || result.crisis ? false : undefined);
           renderAssistantExamples();
           if (el.assistantStatus) el.assistantStatus.textContent = "";
           return result;
+          });
         });
         });
         });
@@ -3526,6 +3529,32 @@
         if (el.assistantStatus) el.assistantStatus.textContent = "資料讀取失敗";
         return result;
       }).finally(function () { if (el.assistantAsk) el.assistantAsk.disabled = false; });
+    }
+    /* 學科與法律題（qa-knowledge.js）：課綱與法規索引約 2.7MB（gzip 後約 65 萬位元組），第一次問問題時和校務資料一起載入，之後重複使用。 */
+    var knowledgeIndex = null, knowledgeWords = { items: null, words: null };
+    function loadKnowledge() {
+      if (!window.CyNewsKnowledge) return Promise.resolve(null);
+      if (!knowledgeIndex) {
+        knowledgeIndex = Promise.all(["data/knowledge/syllabus.json", "data/knowledge/laws.json"].map(function (url) {
+          return fetch(url).then(function (r) { if (!r.ok) throw new Error(url); return r.json(); });
+        })).then(function (parts) { return window.CyNewsKnowledge.build(parts[0], parts[1]); })
+          .catch(function () { knowledgeIndex = null; return null; });
+      }
+      return knowledgeIndex;
+    }
+    /* 主引擎的答案出來後：閒聊與危機照用；課綱或法規高度吻合的學科、法律題改用知識層（主引擎常拿不相干的公告硬答）；
+       主引擎找不到時，再用較寬鬆的比對，或至少告訴學生這是學科題、該去問誰。 */
+    function withKnowledge(question, result, items) {
+      var K = window.CyNewsKnowledge;
+      if (!K || !result || result.crisis || result.mode === "chat") return Promise.resolve(result);
+      var missing = result.status !== "answered";
+      if (knowledgeWords.items !== items) knowledgeWords = { items: items, words: K.schoolWords(window.CyNewsSynonyms, items) };
+      return loadKnowledge().then(function (index) {
+        if (!index) return result;
+        var found = K.answer(question, index, { strongOnly: true, schoolWords: knowledgeWords.words }) ||
+          (missing ? K.answer(question, index, { schoolWords: knowledgeWords.words }) : null);
+        return found || result;
+      }).catch(function () { return result; });
     }
     function askAssistantAgain(asked, fix, previous) {
       var QA = window.CyNewsAssistantQA, registry = window.CyNewsSchoolRegistry;
