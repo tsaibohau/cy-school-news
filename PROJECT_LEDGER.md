@@ -2592,3 +2592,23 @@ Recovery 最終回報：GitHub CI 雖為 failure，但現有 failure 都屬 main
   - 12-10 06:39 觸發下一輪（預計約 11:15 結束）。12-10 03:17 的排程沒有出現執行紀錄。
 - 其他學校 token 化：只寫了提案給使用者決定，沒有實作。
 - 另外發現：每小時爬蟲讀失敗時 log 會印公告網址（`scrape.py`），`schoolcal.py` 會印行事曆標題；尚未處理，等使用者決定。
+
+## 問校務題庫：管理員介面輸入真人提問（2026-12-14，分支 claude/qa-question-bank，從 main 38b1924 開出）
+- 目的：使用者會輸入 500 多題真人提出的問題，由 Claude 直接讀官方文件標記答案，使用者抽檢通過後才用來訓練排序與回答判斷器（見 claude/focused-dirac-gdi4wz 分支總帳的流程）。使用者決定另開分支，和第五階段字彙卡分開；題目由 Claude 透過 Supabase 連線讀取私有表。
+- 資料庫（`supabase/migrations/20261214100000_qa_question_bank.sql`）：
+  - 資料表 `private.qa_question_bank`：題目、比對鍵、分類、批次、備註、建立者、時間。
+  - 分類只能是：未分類、校規手冊、公告活動、學校資訊、可能沒有答案。
+  - 同一題只收一次：比對時忽略空白、標點、英文大小寫。
+  - 含個資的題目拒收：Email、手機、市話、身分證字號、六位以上數字。
+  - RLS 開啟；anon 與 authenticated 沒有直接讀表權限。
+  - 四個 owner 專用函式：`owner_add_qa_questions`（一次最多 200 題，回傳新增與重複題數）、`owner_update_qa_question`、`owner_delete_qa_question`、`owner_list_qa_questions`。全部是 SECURITY DEFINER，固定 search_path，並撤銷 public 與 anon 的執行權。
+- 網站：
+  - `docs/question-bank.js`：拆行、去行首編號、去重、個資檢查、匯出。
+  - `docs/admin-question-bank-ui.js`：管理員介面「問校務題庫（真人提問）」，只有主要管理員看得到。可以一次貼很多行，存入前先預覽可存、重複、不能存的題數；存好的題目從輸入框清掉，不能存的留下讓人改寫；也能刪除題目、下載 JSON。所有題目文字都用 textContent 顯示。
+  - index.html 與 sw.js 登記兩支新檔；快取版本 v198 → v199，三個釘住版本號的測試一起更新。
+- 測試：
+  - `tests/test_question_bank.js`：QUESTION_BANK_PASS。
+  - `supabase/tests/database/qa_question_bank.test.sql`：16 項，已加進 rls-local.yml。本機 PostgreSQL 16 加 pgTAP，搭配最小的 auth 與 app_admins 骨架，16 項全部通過；migration 重複執行也沒問題。
+  - JS 測試 113 個中 109 個通過；失敗的 4 個（pksh_staging_overlay、reviewed_validity_cases、rls_behavioral、rls_deployed）在 main 上原本就會失敗。
+  - 用 Playwright 搭配假登入與假資料庫實際操作面板：預覽、存入、重複略過、擋手機號碼都正確，主控台沒有錯誤。
+- 上線前還要做：使用者在 PR 確認後合併；正式站 Supabase 套用 migration 20261214100000（還沒套用前，面板會提示「資料庫還沒套用題庫功能」）。
