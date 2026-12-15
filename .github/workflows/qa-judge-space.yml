@@ -1,0 +1,68 @@
+name: 問校務答案裁判（Hugging Face Space）
+
+# tools/qa-judge-space/ 有更新時，用 HF_TOKEN（GitHub Secret，只開放這一個 Space 的寫入權）同步到
+# Hugging Face Space（vars.HF_SPACE，例如 帳號名/cy-qa-judge）。
+# 每天戳一次 /health：免費 Space 閒置約 48 小時會休眠，每天一次就能保持醒著。
+# 沒設 HF_SPACE 或 HF_TOKEN 時什麼都不做。不讀學校網站、不改 repo。
+on:
+  push:
+    branches: [main, claude/qa-judge-space]
+    paths:
+      - 'tools/qa-judge-space/**'
+      - '.github/workflows/qa-judge-space.yml'
+  schedule:
+    - cron: '17 19 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qa-judge-space
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.event_name != 'schedule' && vars.HF_SPACE != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: tools/qa-judge-space
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet huggingface_hub
+      - name: 同步到 Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE: ${{ vars.HF_SPACE }}
+        run: |
+          test -n "$HF_TOKEN" || { echo "沒有 HF_TOKEN，略過"; exit 0; }
+          python - <<'PY'
+          import os
+          from huggingface_hub import HfApi
+          HfApi(token=os.environ["HF_TOKEN"]).upload_folder(
+              repo_id=os.environ["HF_SPACE"], repo_type="space", folder_path="tools/qa-judge-space",
+              ignore_patterns=["__pycache__/*", "*.gguf"], commit_message="sync from GitHub " + os.environ["GITHUB_SHA"][:7])
+          print("synced")
+          PY
+
+  wake:
+    if: github.event_name != 'push' && vars.HF_SPACE != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 戳 /health
+        env:
+          HF_SPACE: ${{ vars.HF_SPACE }}
+        run: |
+          host="$(echo "$HF_SPACE" | tr 'A-Z' 'a-z' | sed 's#/#-#; s#[._]#-#g').hf.space"
+          for i in 1 2 3 4 5 6; do
+            out="$(curl -s -m 30 "https://$host/health" || true)"
+            echo "try $i: $out"
+            case "$out" in *'"ready":true'*) exit 0;; esac
+            sleep 60
+          done
+          echo "Space 還沒準備好（可能正在喚醒或建置）"
