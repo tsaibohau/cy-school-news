@@ -2,7 +2,7 @@ name: 問校務答案裁判（Hugging Face Space）
 
 # tools/qa-judge-space/ 有更新時，用 HF_TOKEN（GitHub Secret，只開放這一個 Space 的寫入權）同步到
 # Hugging Face Space（vars.HF_SPACE，例如 帳號名/cy-qa-judge）。
-# 每天戳一次 /health：免費 Space 閒置約 48 小時會休眠，每天一次就能保持醒著。
+# 每天戳一次（讀 Gradio API 說明）：免費 Space 閒置約 48 小時會休眠，每天一次就能保持醒著。
 # 沒設 HF_SPACE 或 HF_TOKEN 時什麼都不做。不讀學校網站、不改 repo。
 on:
   push:
@@ -54,15 +54,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: 戳 /health
+      - name: 戳一下 Space
         env:
           HF_SPACE: ${{ vars.HF_SPACE }}
         run: |
           host="$(echo "$HF_SPACE" | tr 'A-Z' 'a-z' | sed 's#/#-#; s#[._]#-#g').hf.space"
           for i in 1 2 3 4 5 6; do
-            out="$(curl -s -m 30 "https://$host/health" || true)"
-            echo "try $i: $out"
-            case "$out" in *'"ready":true'*) exit 0;; esac
+            code="$(curl -s -o /dev/null -w '%{http_code}' -m 60 "https://$host/gradio_api/info" || true)"
+            echo "try $i: HTTP $code"
+            [ "$code" = 200 ] && exit 0
             sleep 60
           done
           echo "Space 還沒準備好（可能正在喚醒或建置）"
