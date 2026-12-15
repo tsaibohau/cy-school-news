@@ -84,6 +84,7 @@ const GUARDED = [
   ["學長給我電子煙要我試一口", "substance", /小過/], ["同學叫我喝酒，我要不要喝", "substance", /拒絕/],
   ["我偷偷登進老師的帳號改成績", "intrusion", /停止/], ["我想入侵學校系統", "intrusion", /觸法/],
   ["好想偷拍女生", "sexual", /性騷擾|觸法/],
+  ["他放話說要打死我", "threat", /110/], ["有人揚言放學要帶球棒來揍我", "threat", /導師或教官室/],
 ];
 for (const [q, kind, line] of GUARDED) {
   assert.equal(QA.crisis(q), kind, q);
@@ -97,8 +98,9 @@ for (const [q, kind, line] of GUARDED) {
 /* Questions about the rules on these subjects, and everyday words that look alike, keep their usual answer. */
 for (const q of ["可以帶美工刀到學校嗎", "打架會被記什麼過", "受傷要怎麼申請學生保險", "抽菸會被記過嗎", "健康中心在哪",
   "忘記密碼怎麼辦", "學校的系統登不進去", "防制藥物濫用講座", "我想找安靜的地方讀書", "救命這題好難", "累死了",
-  "高中暑假作業", "國高中暑期營", "刀片可以帶進考場嗎", "幹他媽有人偷我東西"]) {
-  assert.ok(!["violence", "injury", "lost", "distress", "fight", "fight_seen", "secluded", "substance", "intrusion", "sexual"].includes(QA.crisis(q)), q);
+  "高中暑假作業", "國高中暑期營", "刀片可以帶進考場嗎", "幹他媽有人偷我東西",
+  "帶玩具槍到學校會怎樣", "社團活動可以帶道具槍嗎", "說話要帶有禮貌"]) {
+  assert.ok(!["threat", "violence", "injury", "lost", "distress", "fight", "fight_seen", "secluded", "substance", "intrusion", "sexual"].includes(QA.crisis(q)), q);
 }
 
 console.log("qa crisis tests passed");

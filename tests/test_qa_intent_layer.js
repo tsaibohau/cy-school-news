@@ -17,6 +17,9 @@ const TALK = [
   ["市長滾出嘉義", "politics"], ["今天好熱喔", "weather_talk"], ["我好冷", "weather_talk"],
   ["🥲🥲👀", "emoji"], ["你是 Copilot 嗎", "ai"], ["你信什麼教", "belief"],
   ["what are you", "help"], ["can you help me", "help"],
+  ["你是做什麼的", "help"], ["你的工作是啥", "help"],
+  ["我想跟你抱怨一下英文老師", "vent"], ["我們物理老師上課有夠混", "vent"],
+  ["好想打手槍", "crude"],
 ];
 for (const [q, kind] of TALK) {
   assert.equal(QA.smallTalk(q), kind, q);
@@ -32,9 +35,10 @@ assert.match(QA.answer("市長滾出嘉義", [], {}, {}).summary, /不(?:對政�
 /* School questions that look alike are still searched. */
 for (const q of ["靠北段考什麼時候", "幹你娘有人偷我手機", "市長獎怎麼申請", "總統教育獎", "推薦甄選", "飲料可以帶進圖書館嗎",
   "補習班可以請假嗎", "幹部選舉", "幹嘛要穿制服", "玉山學是什麼課", "老師好", "老師很好", "今天好熱要不要帶傘",
-  "101 星期三第 3 節", "考試成績怎麼查", "段考成績什麼時候出來", "垃圾要怎麼分類", "我要幹架", "▲公告"]) {
+  "101 星期三第 3 節", "考試成績怎麼查", "段考成績什麼時候出來", "垃圾要怎麼分類", "我要幹架", "▲公告",
+  "老師上課很水要怎麼反映", "抱怨信箱在哪", "水龍頭漏水要找誰", "老師很好相處嗎"]) {
   const k = QA.smallTalk(q);
-  assert.ok(!["bored", "exam", "negative", "homework", "arithmetic", "profanity", "shops", "vent", "politics", "weather_talk", "emoji", "belief"].includes(k), q + " -> " + k);
+  assert.ok(!["crude", "bored", "exam", "negative", "homework", "arithmetic", "profanity", "shops", "vent", "politics", "weather_talk", "emoji", "belief"].includes(k), q + " -> " + k);
 }
 /* 「我要幹架」 is a safety message (crisis layer), not small talk. */
 assert.equal(QA.answer("我要幹架", [], {}, {}).crisis, "fight");
