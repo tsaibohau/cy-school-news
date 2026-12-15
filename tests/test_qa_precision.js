@@ -113,6 +113,11 @@ console.log("問校務 precision tests passed");
   assert.match(ask("明天要考試嗎").summary, /^有。.*模擬考/);
   assert.match(ask("明天放假嗎").summary, /^沒有。.*12\/25（週五）「行憲紀念日放假一天」/);
   assert.match(ask("12/5有什麼講座").summary, /12\/5（週六）嘉中有 1 項講座：「國立陽明交通大學/);
+  /* 「午餐吃什麼」問的是團膳菜單；「重要」的「要」不是助詞。 */
+  assert.match(ask("明天中餐吃什麼呢").summary, /^明天（10\/28 週三）嘉中有 1 項午餐菜單：「9-12週10\/27-11\/20團膳菜單」/);
+  assert.match(ask("明天的午餐是什麼").summary, /午餐菜單/);
+  assert.deepEqual(QA.datePlan("明天有重要的事嗎", asOf).terms, [], "「重要的事」 asks for everything on that day");
+  assert.match(ask("明天有重要任務嗎").summary, /^有。.*校友返校講座/);
   assert.deepEqual(QA.titleDates({ title: "於115年12月5日（星期六）辦理", date: "2026-10-21" }), [{ from: "2026-12-05", to: "2026-12-05", kind: "event" }]);
   assert.equal(QA.titleDates({ title: "報名(10/28前)", date: "2026-10-20" })[0].kind, "deadline");
   assert.equal(QA.titleDates({ title: "依113年11月12日令修正", date: "2026-10-20" }).length, 0, "dates before publication are references");
