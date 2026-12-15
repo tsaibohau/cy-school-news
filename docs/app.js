@@ -3390,8 +3390,8 @@
     /* pointer 0.6 → 0.65（2026-12-11）：瀏覽器實測時 0.63 的語意指標把「小過要做幾小時勞動服務」指到不相干的公務員服勤辦法。
        dev：0.65 的引用率 0.634（0.6 時 0.663，現行 0.525），但答出來的那些，引用正確的比例較高；寧可少指也不要亂指。 */
     /* 資訊條（2026-12-15）：fact＝引擎找不到時，最接近的資訊條至少這麼像才列成「相關規定」；factStrong＝像到可以直接當答案講；
-       factOver＝引擎原本的答案指向別份文件時，要多像才換掉；factSpan＝同一份文件、分數差在這之內的第二條一起列。 */
-    var SEMANTIC_TUNING = { first: 0, weight: 0.5, k: 60, limit: 20, pointer: 0.65, school: 0.55, fact: 0.70, factStrong: 0.77, factOver: 0.74, factSpan: 0.03 };
+       factSpan＝同一份文件、分數差在這之內的第二條一起列。引擎原本已答別份文件時不換（曾有 factOver 0.74，CI 整體測試 -6 題，拿掉）。 */
+    var SEMANTIC_TUNING = { first: 0, weight: 0.5, k: 60, limit: 20, pointer: 0.65, school: 0.55, fact: 0.70, factStrong: 0.77, factSpan: 0.03 };
     var semanticState = null;
     function startSemantic() {
       if (semanticState) return semanticState;

@@ -696,7 +696,7 @@
     var factRows = (Array.isArray(facts) ? facts : []).filter(function (f) { return f && f.id && f.text && Number.isFinite(f.score); })
       .map(function (f) { return { id: String(f.id), text: clean(f.text), score: f.score }; }).sort(function (a, b) { return b.score - a.score; }).slice(0, 12);
     return { ids: list, rank: rankOf, scores: scoreOf, first: t.first, weight: t.weight, k: t.k, pointer: t.pointer, school: t.school && t.pointer ? Math.min(t.school, t.pointer) : t.pointer,
-      facts: factRows, fact: t.fact || 0, factOver: t.factOver || 0, factSpan: t.factSpan || 0, factStrong: t.factStrong || 0 };
+      facts: factRows, fact: t.fact || 0, factSpan: t.factSpan || 0, factStrong: t.factStrong || 0 };
   }
   /* Words that pick one of a set: a notice about the other one is a different event, however close in meaning
      (「寒假輔導」 is not 「暑輔停課通告」; 「上學期」 is not 「下學期」). */
@@ -746,7 +746,7 @@
     return out;
   }
   /* 資訊條（docs/data/qa-facts/）：學生手冊與學校網頁事先寫成一句一句、各自完整的事實，每條記著出處。
-     問題和某一條夠接近時，直接用那一條回答並附上出處；引擎原本的答案若指向別的文件，只有更接近（factOver）才換掉。
+     問題和某一條夠接近時，直接用那一條回答並附上出處；引擎原本已經答了別份文件時不換掉（相似度分不出哪一份才答到，CI 整體測試裡換掉的多半原本就對）。
      比不到夠接近的資訊條：原本的答案不動（沒寫的事照實說沒找到）。沒有資訊條（模型沒載好、離線）時行為和以前相同。 */
   function factAnswer(query, items, options, result) {
     var plan = options && options.semantic, facts = plan && plan.facts;
@@ -769,7 +769,7 @@
     var lead = answered && result.sources && result.sources[0] ? String(result.sources[0].id) : "";
     /* Related rules only stand in for 「沒有找到」: an answer or a semantic pointer the engine already has stays. */
     if (!strong && result.status === "answered") return result;
-    if (answered && lead !== top.id && !(top.score >= (plan.factOver || plan.fact))) return result;
+    if (answered && lead !== top.id) return result;
     var picked = strong ? usable.filter(function (f) { return f.id === top.id && f.score >= top.score - (plan.factSpan || 0); }).slice(0, 2)
       : usable.filter(function (f) { return f.score >= top.score - 0.06; }).slice(0, 3);
     var docs = [];

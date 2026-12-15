@@ -63,7 +63,7 @@ const ROOT = path.resolve(__dirname, "..");
     { id: "cysh-handbook-115-12", kind: "school_handbook", title: "學生手冊 › 學生請假要點", url: "https://www.cysh.cy.edu.tw/p/a.php", school: "cysh", school_name: "嘉中" },
     { id: "cysh-handbook-115-40", kind: "school_handbook", title: "學生手冊 › 圖書館借書規定", url: "https://www.cysh.cy.edu.tw/p/b.php", school: "cysh", school_name: "嘉中" },
   ];
-  const tuning = { pointer: 0.65, school: 0.55, fact: 0.66, factStrong: 0.77, factOver: 0.74, factSpan: 0.03 };
+  const tuning = { pointer: 0.65, school: 0.55, fact: 0.66, factStrong: 0.77, factSpan: 0.03 };
   const leave = "身心調適假以半天或 1 天為單位，一學期最多 3 天。";
   const book = "借書逾期沒還會被停止借書權利；經兩次以上催還仍沒還書，記週末輔導一次。";
   const plan = rows => QA.semanticPlan(items.map(i => i.id), tuning, [0.7, 0.6], rows);
@@ -88,7 +88,10 @@ const ROOT = path.resolve(__dirname, "..");
   out = QA.factAnswer("身心調適假一學期可以請幾天", items, { semantic: plan([{ id: items[0].id, text: leave, score: 0.72 }]) }, answered);
   assert.equal(out, answered, "引擎已經答了：普通像的資訊條不換掉它");
   out = QA.factAnswer("身心調適假一學期可以請幾天", items, { semantic: plan([{ id: items[0].id, text: leave, score: 0.80 }]) }, answered);
-  assert.equal(out.mode, "fact", "很像而且超過 factOver：換掉");
+  assert.equal(out, answered, "引擎已經答了別份文件：再像也不換掉");
+  const same = { status: "answered", mode: "rule", query: "q", sources: [{ id: items[0].id }], evidence: [], related: [] };
+  out = QA.factAnswer("身心調適假一學期可以請幾天", items, { semantic: plan([{ id: items[0].id, text: leave, score: 0.80 }]) }, same);
+  assert.equal(out.mode, "fact", "引擎答的是同一份文件：用資訊條講得更直接");
 
   const pointer = { status: "answered", mode: "semantic_pointer", query: "q", sources: [{ id: items[1].id }], evidence: [], related: [] };
   assert.equal(QA.factAnswer("身心調適假一學期可以請幾天", items, { semantic: plan([{ id: items[0].id, text: leave, score: 0.72 }]) }, pointer), pointer, "相關規定只在找不到時出現，不蓋掉語意指標");
@@ -101,7 +104,7 @@ const ROOT = path.resolve(__dirname, "..");
 
   /* 網站把資訊條交給引擎，門檻寫在 app.js。 */
   const app = fs.readFileSync(path.join(ROOT, "docs", "app.js"), "utf8");
-  assert.match(app, /SEMANTIC_TUNING = \{[^}]*fact: 0\.\d+, factStrong: 0\.\d+, factOver: 0\.\d+, factSpan: 0\.\d+ \}/);
+  assert.match(app, /SEMANTIC_TUNING = \{[^}]*fact: 0\.\d+, factStrong: 0\.\d+, factSpan: 0\.\d+ \}/);
   assert.match(fs.readFileSync(path.join(ROOT, "docs", "qa-semantic.js"), "utf8"), /factsBase === undefined \? "data\/qa-facts\/"/);
 
   console.log("test_qa_facts: ok");
