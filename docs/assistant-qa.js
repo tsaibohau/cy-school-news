@@ -1475,7 +1475,7 @@
     }
     return null;
   }
-  var DATE_ASK = /有什麼|有哪些|有啥|有沒有|什麼活動|哪些活動|行程|安排|要做什麼|做什麼|幹嘛|嗎|呢|？|\?/;
+  var DATE_ASK = /有什麼|有哪些|有啥|有沒有|什麼活動|哪些活動|行程|安排|要做什麼|做什麼|幹嘛|吃什麼|吃啥|午餐是什麼|菜單是什麼|嗎|呢|？|\?/;
   var DATE_SPECIFIC = /哪裡|在哪|地點|怎麼|如何|多少錢|費用|要帶|帶什麼|找誰|聯絡/;
   var DATE_STRIP = /大後天|後天|明天|明日|今天|今日|這個週末|這週末|本週末|週末|下個?(?:週|星期|禮拜)[一二三四五六日天]?|(?:這個?|本)(?:週|星期|禮拜)[一二三四五六日天]?|(?:週|星期|禮拜)[一二三四五六日天]|這個月|本月|下個月|\d{1,2}\s*[\/月]\s*\d{1,2}\s*[日號]?|學校|本校|嘉中|嘉女|請問|有什麼|有哪些|有啥|有沒有|什麼|哪些|要|會|有|的|嗎|呢|是|在|舉辦|舉行|辦|[？?！!。，,\s]/g;
   var DATE_TOPIC_SYNONYMS = {
@@ -1484,15 +1484,18 @@
     "考試": ["考試", "期中考", "期末考", "段考", "模擬考", "複習考", "小考", "英聽", "學測", "統測", "測驗", "考查"], "考": ["期中考", "期末考", "段考", "模擬考", "複習考", "考試", "英聽", "學測", "測驗"],
     "比賽": ["比賽", "競賽", "初賽", "決賽", "複賽", "奧林匹亞"], "競賽": ["比賽", "競賽", "初賽", "決賽", "複賽", "奧林匹亞"],
     "放假": ["放假", "停課", "補假", "假期", "連假", "國定假日", "調整放假"], "假": ["放假", "停課", "補假", "假期", "連假"],
-    "營隊": ["營隊", "冬令營", "夏令營", "營"], "說明會": ["說明會", "座談"], "活動": []
+    "營隊": ["營隊", "冬令營", "夏令營", "營"],
+    /* 「今天午餐吃什麼」：問的是團膳菜單。 */
+    "午餐吃": ["菜單", "團膳", "午餐"], "吃午餐": ["菜單", "團膳", "午餐"], "午餐": ["菜單", "團膳", "午餐"], "中餐吃": ["菜單", "團膳", "午餐"], "中午吃": ["菜單", "團膳", "午餐"], "吃": ["菜單", "團膳", "午餐"], "菜單": ["菜單", "團膳"], "說明會": ["說明會", "座談"], "活動": []
   };
   var DATE_STAFF = /行政會議|會議|教學研究會|導師|教師|教職員|職員|校長|主任|課發會|考核|檢核|研習\(教師|監考|命題|閱卷|整修|工程/;
   function datePlan(query, asOf) {
     query = clean(query);
     var target = dateTarget(query, asOf);
     if (!target || !DATE_ASK.test(query) || DATE_SPECIFIC.test(query)) return null;
-    var rest = query.replace(DATE_STRIP, "");
-    if (/^(?:活動|事|事情|東西|行程|安排|大事|特別|特別的|做什麼|幹嘛|上課)?$/.test(rest)) return { target: target, topic: "", terms: [] };
+    /* 「重要」的「要」不是助詞：先保護起來再拿掉問法（「明天有重要任務嗎」不能變成「重任務」）。 */
+    var rest = query.replace(/重要/g, "\u0001").replace(DATE_STRIP, "").replace(/\u0001/g, "重要");
+    if (/^(?:活動|事|事情|東西|行程|安排|大事|特別|特別的|做什麼|幹嘛|上課|重要(?:的)?(?:事|事情|任務|活動|行程|安排)?)?$/.test(rest)) return { target: target, topic: "", terms: [] };
     var terms = DATE_TOPIC_SYNONYMS[rest];
     if (!terms && SearchQuery && SearchQuery.queryPlan) {
       var plan = SearchQuery.queryPlan(rest), typed = (plan.term_matches || []).filter(function (row) { return row.kind === "topic"; }).map(function (row) { return row.term; });
@@ -1501,7 +1504,8 @@
       (plan.remainder_terms || []).forEach(function (t) { if (t.length >= 2) terms.push(t); });
       if (!terms.length) terms = [rest];
     }
-    return { target: target, topic: rest, terms: unique((terms || []).map(compact)) };
+    terms = unique((terms || []).map(compact));
+    return { target: target, topic: terms.indexOf("菜單") !== -1 ? "午餐菜單" : rest, terms: terms };
   }
   /* Event dates written in a title: 「115年12月5日（星期六）辦理」「1月30至2月2日」「(11/7)」.
      Dates before the publication date are references, not events; 「前」「止」 mark deadlines. */
