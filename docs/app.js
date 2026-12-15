@@ -3389,14 +3389,16 @@
        只用在嘉中範圍（向量檔只含嘉中公開內容）。權重／門檻是在開發題組（dev）上選的，見 tools/qa-bench/e2e.js。 */
     /* pointer 0.6 → 0.65（2026-12-11）：瀏覽器實測時 0.63 的語意指標把「小過要做幾小時勞動服務」指到不相干的公務員服勤辦法。
        dev：0.65 的引用率 0.634（0.6 時 0.663，現行 0.525），但答出來的那些，引用正確的比例較高；寧可少指也不要亂指。 */
-    var SEMANTIC_TUNING = { first: 0, weight: 0.5, k: 60, limit: 20, pointer: 0.65, school: 0.55 };
+    /* 資訊條（2026-12-15）：fact＝引擎找不到時，最接近的資訊條至少這麼像才列成「相關規定」；factStrong＝像到可以直接當答案講；
+       factOver＝引擎原本的答案指向別份文件時，要多像才換掉；factSpan＝同一份文件、分數差在這之內的第二條一起列。 */
+    var SEMANTIC_TUNING = { first: 0, weight: 0.5, k: 60, limit: 20, pointer: 0.65, school: 0.55, fact: 0.70, factStrong: 0.77, factOver: 0.74, factSpan: 0.03 };
     var semanticState = null;
     function startSemantic() {
       if (semanticState) return semanticState;
       semanticState = new Promise(function (resolve) {
         if (window.CyNewsSemantic) { resolve(window.CyNewsSemantic); return; }
         var script = document.createElement("script");
-        script.src = "qa-semantic.js?v=2";
+        script.src = "qa-semantic.js?v=3";
         script.onload = function () { resolve(window.CyNewsSemantic || null); };
         script.onerror = function () { resolve(null); };
         document.head.appendChild(script);
@@ -3504,7 +3506,7 @@
         var listOnly = window.CyNewsAssistantQA.browsePlan && window.CyNewsAssistantQA.browsePlan(question);
         /* 語意檢索（已載入好才用；沒載好、失敗、非嘉中範圍就維持純關鍵字）：找到的文件也進候選。 */
         return semanticLookup(question, scope, urgent).then(function (found) {
-        if (found && window.CyNewsAssistantQA.semanticPlan) options.semantic = window.CyNewsAssistantQA.semanticPlan(found.ids, SEMANTIC_TUNING, found.scores);
+        if (found && window.CyNewsAssistantQA.semanticPlan) options.semantic = window.CyNewsAssistantQA.semanticPlan(found.ids, SEMANTIC_TUNING, found.scores, found.facts);
         var candidates = listOnly ? [] : window.CyNewsAssistantQA.readList(question, items, options).map(function (item) { return { item: item }; });
         return Promise.all(candidates.map(function (row) { return assistantDetail(row.item); })).then(function (records) {
           var details = {};

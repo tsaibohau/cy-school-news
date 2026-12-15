@@ -174,7 +174,7 @@ async function makeFiles() {
     assert.equal(calls.embedded[0], "[s]我想借書", "the question is converted (Traditional → Simplified) before embedding");
     assert.equal(found.scores.length, found.ids.length);
     assert.equal(await c.search("   "), null);
-    assert.deepEqual(c.stats(), { docs: 3, passages: built.manifest.passages, dim: DIM });
+    assert.deepEqual(c.stats(), { docs: 3, passages: built.manifest.passages, dim: DIM, facts: 0 });
   }
   {
     const { c, calls } = controller({ loadEmbedder: async () => { throw new Error("no wasm"); } });
@@ -213,7 +213,7 @@ async function makeFiles() {
   assert.match(app, /scope\.id !== "cysh"[^\n]*semanticState/, "semantic search is limited to the 嘉中 scope");
   assert.match(app, /controller\.isReady\(\) \? controller\.search\(text, 20\) : null/, "before the model is ready the keyword engine answers at once");
   assert.match(app, /qa\.semanticQuery \? qa\.semanticQuery\(question\) : question/, "semantic search embeds the normalized question (校名、請問、問號 removed)");
-  assert.match(app, /options\.semantic = window\.CyNewsAssistantQA\.semanticPlan\(found\.ids, SEMANTIC_TUNING, found\.scores\)/);
+  assert.match(app, /options\.semantic = window\.CyNewsAssistantQA\.semanticPlan\(found\.ids, SEMANTIC_TUNING, found\.scores, found\.facts\)/);
   assert.ok(!/__SEMANTIC_TUNING__/.test(app), "tuning placeholder replaced");
   /* the service worker neither precaches nor copies the large files */
   const shell = (sw.match(/var SHELL = \[[\s\S]*?\];/) || [""])[0];
