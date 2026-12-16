@@ -109,6 +109,18 @@
   var doc = root.document, view = doc.getElementById("viewAdmin");
   if (!view || doc.getElementById("adminTabs")) return;
 
+  /* 管理員入口一出現，就把這台裝置標成「自己人」，瀏覽計數器以後不算它 */
+  var adminTab = doc.getElementById("tabAdmin");
+  function markIfAdmin() {
+    if (adminTab && !adminTab.hidden) {
+      var V = root.CyNewsVisitCounter;
+      if (V && V.markAdminDevice) V.markAdminDevice(root.localStorage);
+      else { try { root.localStorage.setItem("cynews.visit.admin", "1"); } catch (_) {} }
+    }
+  }
+  if (adminTab) new MutationObserver(markIfAdmin).observe(adminTab, { attributes: true, attributeFilter: ["hidden"] });
+  markIfAdmin();
+
   var titleRow = view.querySelector(":scope > .section-heading:not(.admin-subheading)");
   var nav = doc.createElement("nav");
   nav.id = "adminTabs"; nav.className = "admin-tabs"; nav.setAttribute("aria-label", "管理功能分頁");
@@ -118,7 +130,7 @@
   var overview = doc.createElement("section");
   overview.id = "adminOverview"; overview.className = "admin-card admin-overview"; overview.setAttribute("aria-labelledby", "adminOverviewTitle");
   overview.innerHTML = '<div class="admin-card-head"><h3 id="adminOverviewTitle">網站瀏覽</h3><button id="adminVisitRefresh" class="btn-ghost" type="button">重新整理</button></div>' +
-    '<p class="hint">每次開站算一次瀏覽（同一個分頁 30 分鐘內重整不重算）；同一台裝置一天只算一位訪客。只存每天的總數，不記錄是誰。</p>' +
+    '<p class="hint">每次開站算一次瀏覽（同一個分頁 30 分鐘內重整不重算）；同一台裝置一天只算一位訪客。只算正式網站，登入過管理員的裝置不算。只存每天的總數，不記錄是誰。</p>' +
     '<div id="adminVisitStats" class="visit-stats"><p class="hint">尚未載入。</p></div>';
   nav.insertAdjacentElement("afterend", overview);
 

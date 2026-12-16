@@ -2814,3 +2814,4 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
 - 總覽卡：今天／近 7 天／近 30 天／累計四格，加 30 天每日長條（單色、今天加深、滑過顯示當天數字），另有表格檢視。
 - 隱私說明（legal.html）補上計數器的揭露。測試：`tests/test_admin_shell_visit.js`（加進 staging-validation）。sw `cy-news-v208`、style.css v126。
 - 限制：任何人都能呼叫 `record_site_visit`，數字是「大約」，不能當稽核用的精確值。
+- 只算正式網站（`productionRedirectUrl` 的主機），預覽站不算；管理員入口出現過的裝置會在 localStorage 記 `cynews.visit.admin`，之後不再計數（避免把我們修網站時的瀏覽算進去）。

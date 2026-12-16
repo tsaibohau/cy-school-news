@@ -22,6 +22,15 @@ assert.strictEqual(V.skip({ navigator: { globalPrivacyControl: true }, location:
 assert.strictEqual(V.skip({ navigator: {}, location: { hostname: "localhost" } }), "local");
 assert.strictEqual(V.skip({ navigator: {}, location: { hostname: "127.0.0.1" } }), "local");
 assert.strictEqual(V.skip({ navigator: {}, location: { hostname: "tsaibohau.github.io" } }), "");
+/* 只算正式網站；管理員裝置不算 */
+const prodCfg = { productionRedirectUrl: "https://tsaibohau.github.io/cy-school-news/" };
+assert.strictEqual(V.skip({ navigator: {}, location: { hostname: "tsaibohau.github.io" }, CYNEWS_ACCOUNT_CONFIG: prodCfg }), "");
+assert.strictEqual(V.skip({ navigator: {}, location: { hostname: "cy-school-news-review-git-x.vercel.app" }, CYNEWS_ACCOUNT_CONFIG: prodCfg }), "not_production");
+const adminLocal = store();
+assert.strictEqual(V.markAdminDevice(adminLocal), true);
+assert.strictEqual(V.skip({ navigator: {}, location: { hostname: "tsaibohau.github.io" }, CYNEWS_ACCOUNT_CONFIG: prodCfg, localStorage: adminLocal }), "admin_device");
+assert.strictEqual(V.skip({ navigator: {}, location: { hostname: "tsaibohau.github.io" }, CYNEWS_ACCOUNT_CONFIG: prodCfg, localStorage: store() }), "");
+assert.strictEqual(V.markAdminDevice({ setItem() { throw new Error("full"); } }), false);
 
 /* 第一次來：新訪客；30 分鐘內同分頁重整：不算；之後再算但不是新訪客；隔天又是新訪客 */
 const t0 = Date.UTC(2026, 11, 16, 2, 0);
@@ -55,6 +64,11 @@ assert.deepStrictEqual(V.plan(broken, broken, t0), { newVisitor: true });
   env.fetch = () => Promise.reject(new Error("offline"));
   assert.strictEqual(await V.record(env), false);
   assert.strictEqual(await V.record({ navigator: {}, location: { hostname: "a.b" }, CYNEWS_ACCOUNT_CONFIG: {}, fetch: env.fetch }), false);
+  /* 管理員裝置：完全不送 */
+  const sent = [];
+  const adminEnv = Object.assign({}, env, { localStorage: store({ "cynews.visit.admin": "1" }), sessionStorage: store(), fetch: (u) => { sent.push(u); return Promise.resolve({ ok: true }); } });
+  assert.strictEqual(await V.record(adminEnv), false);
+  assert.strictEqual(sent.length, 0, "admin devices never send a count");
 
   /* 管理員分頁：每個既有區塊都分到對的分頁，不認得的留在每一頁 */
   const el = (id, className) => ({ nodeType: 1, id: id || "", className: className || "" });
@@ -108,5 +122,7 @@ assert.deepStrictEqual(V.plan(broken, broken, t0), { newVisitor: true });
   }
   assert(index.indexOf("admin-shell.js") > index.indexOf("admin-question-bank-ui.js"), "shell loads after the admin panels");
   assert.match(legal, /瀏覽計數器/);
+  assert.match(legal, /管理員帳號的裝置/);
+  assert.match(read("docs/admin-shell.js"), /markAdminDevice\(root\.localStorage\)/);
   console.log("test_admin_shell_visit: all passed");
 })().catch((e) => { console.error(e); process.exit(1); });
