@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-16T18:14:11+08:00",
+ "generated_at": "2026-12-17T04:18:40+08:00",
  "schools": [
   {
    "id": "cysh",
@@ -40,6 +40,630 @@
  },
  "items": [
   {
+   "id": "cysh-137435",
+   "title": "【教師甄選】本校115學年度第2學期第1次教師甄選簡章",
+   "date": "2026-12-17",
+   "source_category": "校園訊息",
+   "school": "cysh",
+   "school_name": "嘉中",
+   "url": "https://www.cysh.cy.edu.tw/p/406-1008-137435,r12.php",
+   "category": "教職員",
+   "first_seen": "2026-12-17T04:18:40+08:00",
+   "detail_status": "parsed",
+   "detail_attempts": 1,
+   "summary_version": "extractive-v4",
+   "snippet_tried": true,
+   "calendar_events": [
+    {
+     "kind": "deadline",
+     "date": "2026-12-17",
+     "provenance": "verified_announcement_deadline",
+     "source_revision": "9594c9bbc4a0f9d93da8640778225f5dc32890ea99c8e77b1b79d3dc799f88d9"
+    },
+    {
+     "kind": "deadline",
+     "date": "2026-12-29",
+     "provenance": "verified_announcement_deadline",
+     "source_revision": "9594c9bbc4a0f9d93da8640778225f5dc32890ea99c8e77b1b79d3dc799f88d9"
+    },
+    {
+     "kind": "deadline",
+     "date": "2026-12-31",
+     "provenance": "verified_announcement_deadline",
+     "source_revision": "9594c9bbc4a0f9d93da8640778225f5dc32890ea99c8e77b1b79d3dc799f88d9"
+    }
+   ],
+   "tokens": {
+    "v": 1,
+    "title": [],
+    "segments": [
+     {
+      "s": 1,
+      "t": [
+       "報名",
+       "截止"
+      ],
+      "k": [
+       "deadline",
+       "audience"
+      ]
+     },
+     {
+      "s": 2,
+      "t": [
+       "報名",
+       "截止"
+      ],
+      "k": [
+       "deadline",
+       "time"
+      ],
+      "d": [
+       "2026-12-17",
+       "2026-12-28"
+      ]
+     },
+     {
+      "s": 3,
+      "t": [
+       "報名",
+       "截止"
+      ],
+      "k": [
+       "deadline",
+       "time",
+       "audience",
+       "allow"
+      ],
+      "d": [
+       "2026-12-29",
+       "2026-12-30"
+      ]
+     },
+     {
+      "s": 4,
+      "t": [
+       "報名",
+       "截止",
+       "#admission"
+      ],
+      "k": [
+       "deadline",
+       "time",
+       "audience"
+      ],
+      "d": [
+       "2026-12-31",
+       "2027-01-04"
+      ]
+     },
+     {
+      "s": 5,
+      "t": [],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2027-01-10"
+      ]
+     },
+     {
+      "s": 6,
+      "t": [
+       "社會情緒學習",
+       "報名"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 7,
+      "t": [
+       "報名"
+      ],
+      "k": []
+     },
+     {
+      "s": 17,
+      "t": [
+       "#enrollment"
+      ],
+      "k": [
+       "deadline",
+       "time"
+      ],
+      "d": [
+       "2027-02-01",
+       "2027-07-31"
+      ]
+     },
+     {
+      "s": 18,
+      "t": [],
+      "k": [
+       "audience",
+       "method"
+      ]
+     },
+     {
+      "s": 20,
+      "t": [],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2026-12-17",
+       "2027-01-04"
+      ]
+     },
+     {
+      "s": 21,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 22,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 23,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 25,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 27,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 28,
+      "t": [
+       "社會情緒學習"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 30,
+      "t": [
+       "#contact"
+      ],
+      "k": []
+     },
+     {
+      "s": 31,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 32,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "required",
+       "method"
+      ]
+     },
+     {
+      "s": 33,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "audience",
+       "method"
+      ]
+     },
+     {
+      "s": 34,
+      "t": [],
+      "k": [
+       "audience",
+       "allow"
+      ]
+     },
+     {
+      "s": 35,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 36,
+      "t": [],
+      "k": [
+       "deadline",
+       "time",
+       "allow"
+      ],
+      "d": [
+       "2003-08-01"
+      ]
+     },
+     {
+      "s": 37,
+      "t": [
+       "報名"
+      ],
+      "k": []
+     },
+     {
+      "s": 38,
+      "t": [
+       "成績單",
+       "考試",
+       "#exam",
+       "#grading"
+      ],
+      "k": [
+       "deadline",
+       "time",
+       "audience",
+       "required",
+       "method",
+       "allow"
+      ],
+      "d": [
+       "2027-01-31"
+      ]
+     },
+     {
+      "s": 39,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "deadline",
+       "time",
+       "allow"
+      ],
+      "d": [
+       "2027-04-30"
+      ]
+     },
+     {
+      "s": 42,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "deadline",
+       "time",
+       "allow"
+      ],
+      "d": [
+       "2027-01-31"
+      ]
+     },
+     {
+      "s": 44,
+      "t": [
+       "#grading"
+      ],
+      "k": []
+     },
+     {
+      "s": 45,
+      "t": [],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 46,
+      "t": [
+       "報名"
+      ],
+      "k": []
+     },
+     {
+      "s": 47,
+      "t": [
+       "報名",
+       "截止"
+      ],
+      "k": [
+       "deadline"
+      ]
+     },
+     {
+      "s": 48,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 49,
+      "t": [],
+      "k": [
+       "deny"
+      ]
+     },
+     {
+      "s": 50,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "fee"
+      ]
+     },
+     {
+      "s": 51,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 52,
+      "t": [],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 53,
+      "t": [
+       "報名",
+       "#admission"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 54,
+      "t": [],
+      "k": [
+       "deny"
+      ]
+     },
+     {
+      "s": 57,
+      "t": [],
+      "k": [
+       "deny"
+      ]
+     },
+     {
+      "s": 58,
+      "t": [],
+      "k": [
+       "deny"
+      ]
+     },
+     {
+      "s": 59,
+      "t": [],
+      "k": [
+       "deny"
+      ]
+     },
+     {
+      "s": 63,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 67,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 68,
+      "t": [],
+      "k": [
+       "fee"
+      ]
+     },
+     {
+      "s": 69,
+      "t": [
+       "報名"
+      ],
+      "k": []
+     },
+     {
+      "s": 70,
+      "t": [],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2026-12-29",
+       "2026-12-31"
+      ]
+     },
+     {
+      "s": 71,
+      "t": [],
+      "k": [
+       "time"
+      ]
+     },
+     {
+      "s": 73,
+      "t": [],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2026-12-17",
+       "2026-12-29",
+       "2026-12-31"
+      ]
+     },
+     {
+      "s": 74,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2027-01-04",
+       "2026-12-28",
+       "2026-12-30"
+      ]
+     },
+     {
+      "s": 75,
+      "t": [],
+      "k": [
+       "time"
+      ]
+     },
+     {
+      "s": 76,
+      "t": [],
+      "k": [
+       "time",
+       "audience"
+      ],
+      "d": [
+       "2026-12-29",
+       "2026-12-31",
+       "2027-01-05"
+      ]
+     },
+     {
+      "s": 77,
+      "t": [],
+      "k": [
+       "time",
+       "method"
+      ]
+     },
+     {
+      "s": 79,
+      "t": [
+       "#exam"
+      ],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2026-12-29",
+       "2026-12-31",
+       "2027-01-05"
+      ]
+     },
+     {
+      "s": 80,
+      "t": [],
+      "k": [
+       "time"
+      ]
+     },
+     {
+      "s": 81,
+      "t": [],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2027-01-10"
+      ]
+     },
+     {
+      "s": 82,
+      "t": [
+       "#enrollment"
+      ],
+      "k": [
+       "time"
+      ]
+     },
+     {
+      "s": 83,
+      "t": [
+       "網路",
+       "報名",
+       "繳交",
+       "截止"
+      ],
+      "k": [
+       "deadline",
+       "method"
+      ]
+     },
+     {
+      "s": 84,
+      "t": [
+       "社會情緒學習",
+       "報名"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 86,
+      "t": [
+       "註冊組",
+       "報名",
+       "#contact"
+      ],
+      "k": [
+       "method",
+       "contact"
+      ]
+     },
+     {
+      "s": 87,
+      "t": [
+       "報名",
+       "繳交"
+      ],
+      "k": [
+       "method"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "id": "cysh-137434",
    "title": "中華大學「中華茶花祭暨第七屆馥活茶花智慧創生計畫成果展」",
    "date": "2026-12-16",
@@ -51,8 +675,8 @@
    "first_seen": "2026-12-16T18:14:11+08:00",
    "detail_status": "parsed",
    "detail_attempts": 1,
-   "summary_version": "extractive-v4",
    "snippet_tried": true,
+   "summary_version": "extractive-v4",
    "calendar_events": [
     {
      "kind": "deadline",
@@ -425,8 +1049,8 @@
    "first_seen": "2026-12-16T18:14:11+08:00",
    "detail_status": "parsed",
    "detail_attempts": 1,
-   "summary_version": "extractive-v4",
    "snippet_tried": true,
+   "summary_version": "extractive-v4",
    "tokens": {
     "v": 1,
     "title": [
@@ -514,8 +1138,8 @@
    "first_seen": "2026-12-16T18:14:11+08:00",
    "detail_status": "parsed",
    "detail_attempts": 1,
-   "summary_version": "extractive-v4",
    "snippet_tried": true,
+   "summary_version": "extractive-v4",
    "tokens": {
     "v": 1,
     "title": [
@@ -552,8 +1176,8 @@
    "first_seen": "2026-12-16T18:14:11+08:00",
    "detail_status": "parsed",
    "detail_attempts": 1,
-   "summary_version": "extractive-v4",
    "snippet_tried": true,
+   "summary_version": "extractive-v4",
    "tokens": {
     "v": 1,
     "title": [
@@ -661,8 +1285,8 @@
    "first_seen": "2026-12-16T18:14:11+08:00",
    "detail_status": "parsed",
    "detail_attempts": 1,
-   "summary_version": "extractive-v4",
    "snippet_tried": true,
+   "summary_version": "extractive-v4",
    "tokens": {
     "v": 1,
     "title": [
@@ -825,8 +1449,8 @@
    "first_seen": "2026-12-16T18:14:11+08:00",
    "detail_status": "parsed",
    "detail_attempts": 1,
-   "summary_version": "extractive-v4",
    "snippet_tried": true,
+   "summary_version": "extractive-v4",
    "tokens": {
     "v": 1,
     "title": [],
@@ -895,8 +1519,8 @@
    "first_seen": "2026-12-16T18:14:11+08:00",
    "detail_status": "parsed",
    "detail_attempts": 1,
-   "summary_version": "extractive-v4",
    "snippet_tried": true,
+   "summary_version": "extractive-v4",
    "audience": {
     "grades": [
      1,
@@ -1048,8 +1672,8 @@
    "first_seen": "2026-12-16T18:14:11+08:00",
    "detail_status": "parsed",
    "detail_attempts": 1,
-   "summary_version": "extractive-v4",
    "snippet_tried": true,
+   "summary_version": "extractive-v4",
    "tokens": {
     "v": 1,
     "title": [
@@ -1159,8 +1783,8 @@
    "first_seen": "2026-12-16T18:14:11+08:00",
    "detail_status": "parsed",
    "detail_attempts": 1,
-   "summary_version": "extractive-v4",
    "snippet_tried": true,
+   "summary_version": "extractive-v4",
    "tokens": {
     "v": 1,
     "title": [
@@ -1253,8 +1877,8 @@
    "first_seen": "2026-12-16T18:14:11+08:00",
    "detail_status": "parsed",
    "detail_attempts": 1,
-   "summary_version": "extractive-v4",
    "snippet_tried": true,
+   "summary_version": "extractive-v4",
    "tokens": {
     "v": 1,
     "title": [
@@ -1330,8 +1954,8 @@
    "first_seen": "2026-12-16T18:14:11+08:00",
    "detail_status": "parsed",
    "detail_attempts": 1,
-   "summary_version": "extractive-v4",
    "snippet_tried": true,
+   "summary_version": "extractive-v4",
    "tokens": {
     "v": 1,
     "title": [
@@ -1432,8 +2056,8 @@
    "first_seen": "2026-12-16T18:14:11+08:00",
    "detail_status": "parsed",
    "detail_attempts": 1,
-   "summary_version": "extractive-v4",
    "snippet_tried": true,
+   "summary_version": "extractive-v4",
    "tokens": {
     "v": 1,
     "title": [
@@ -1549,8 +2173,8 @@
    "first_seen": "2026-12-16T18:14:11+08:00",
    "detail_status": "parsed",
    "detail_attempts": 1,
-   "summary_version": "extractive-v4",
    "snippet_tried": true,
+   "summary_version": "extractive-v4",
    "tokens": {
     "v": 1,
     "title": [
@@ -1652,8 +2276,8 @@
    "first_seen": "2026-12-16T18:14:11+08:00",
    "detail_status": "parsed",
    "detail_attempts": 1,
-   "summary_version": "extractive-v4",
    "snippet_tried": true,
+   "summary_version": "extractive-v4",
    "tokens": {
     "v": 1,
     "title": [
@@ -1744,8 +2368,8 @@
    "first_seen": "2026-12-16T18:14:11+08:00",
    "detail_status": "parsed",
    "detail_attempts": 1,
-   "summary_version": "extractive-v4",
    "snippet_tried": true,
+   "summary_version": "extractive-v4",
    "tokens": {
     "v": 1,
     "title": [
@@ -1828,8 +2452,8 @@
    "first_seen": "2026-12-16T18:14:11+08:00",
    "detail_status": "parsed",
    "detail_attempts": 1,
-   "summary_version": "extractive-v4",
    "snippet_tried": true,
+   "summary_version": "extractive-v4",
    "tokens": {
     "v": 1,
     "title": [
@@ -1931,8 +2555,8 @@
    "first_seen": "2026-12-16T18:14:11+08:00",
    "detail_status": "parsed",
    "detail_attempts": 1,
-   "summary_version": "extractive-v4",
    "snippet_tried": true,
+   "summary_version": "extractive-v4",
    "tokens": {
     "v": 1,
     "title": [],
@@ -2285,8 +2909,8 @@
    "first_seen": "2026-12-16T18:14:11+08:00",
    "detail_status": "parsed",
    "detail_attempts": 1,
-   "summary_version": "extractive-v4",
    "snippet_tried": true,
+   "summary_version": "extractive-v4",
    "calendar_events": [
     {
      "kind": "deadline",
@@ -157227,375 +157851,6 @@
       "k": [
        "audience"
       ]
-     }
-    ]
-   }
-  },
-  {
-   "id": "cysh-133928",
-   "title": "📢114-2高一微課程【進階資安攻防】申請12/18中午前",
-   "date": "2025-12-16",
-   "source_category": "選課資訊、結果及上課地點",
-   "school": "cysh",
-   "school_name": "嘉中",
-   "url": "https://www.cysh.cy.edu.tw/p/406-1008-133928,r397.php",
-   "category": "選課",
-   "first_seen": "2026-08-12T00:00:23+08:00",
-   "detail_status": "parsed",
-   "detail_attempts": 2,
-   "snippet_tried": true,
-   "summary_version": "extractive-v4",
-   "body_condensed": 2,
-   "audience": {
-    "grades": [
-     1
-    ],
-    "classes": [],
-    "all_school": false
-   },
-   "tokens": {
-    "v": 1,
-    "title": [
-     "微課程",
-     "#microcourse"
-    ],
-    "segments": [
-     {
-      "s": 0,
-      "t": [],
-      "k": [
-       "audience"
-      ]
-     },
-     {
-      "s": 1,
-      "t": [],
-      "k": [
-       "audience"
-      ]
-     },
-     {
-      "s": 2,
-      "t": [
-       "微課程",
-       "選課",
-       "#microcourse"
-      ],
-      "k": []
-     },
-     {
-      "s": 3,
-      "t": [
-       "自主學習",
-       "選課",
-       "#self_learning"
-      ],
-      "k": [
-       "deny"
-      ]
-     },
-     {
-      "s": 4,
-      "t": [
-       "網路"
-      ],
-      "k": []
-     },
-     {
-      "s": 5,
-      "t": [
-       "報名"
-      ],
-      "k": [
-       "method"
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "id": "cysh-133929",
-   "title": "大學入學考試中心LINE官方帳號",
-   "date": "2025-12-16",
-   "source_category": "最新消息",
-   "school": "cysh",
-   "school_name": "嘉中",
-   "url": "https://www.cysh.cy.edu.tw/p/406-1008-133929,r174.php",
-   "category": "段考考試",
-   "first_seen": "2026-08-11T14:33:34+08:00",
-   "detail_status": "parsed",
-   "detail_attempts": 2,
-   "snippet_tried": true,
-   "summary_version": "extractive-v4",
-   "body_condensed": 2,
-   "tokens": {
-    "v": 1,
-    "title": [
-     "考試",
-     "#exam",
-     "#enrollment"
-    ],
-    "segments": [
-     {
-      "s": 0,
-      "t": [
-       "大考"
-      ],
-      "k": []
-     },
-     {
-      "s": 1,
-      "t": [],
-      "k": [
-       "method"
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "id": "cysh-133932",
-   "title": "📢114-2高一升高二 多元選修意向書錄取名單及線上選課公告",
-   "date": "2025-12-16",
-   "source_category": "多元選修",
-   "school": "cysh",
-   "school_name": "嘉中",
-   "url": "https://www.cysh.cy.edu.tw/p/406-1008-133932,r320.php",
-   "category": "選課",
-   "first_seen": "2026-08-11T14:33:34+08:00",
-   "detail_status": "parsed",
-   "detail_attempts": 2,
-   "snippet_tried": true,
-   "summary_version": "extractive-v4",
-   "body_condensed": 2,
-   "audience": {
-    "grades": [
-     1,
-     2
-    ],
-    "classes": [],
-    "all_school": false
-   },
-   "tokens": {
-    "v": 1,
-    "title": [
-     "多元選修",
-     "選課",
-     "#course",
-     "#elective"
-    ],
-    "segments": [
-     {
-      "s": 0,
-      "t": [
-       "多元選修",
-       "選課",
-       "#course",
-       "#elective"
-      ],
-      "k": [
-       "time",
-       "audience"
-      ],
-      "g": [
-       2
-      ]
-     },
-     {
-      "s": 1,
-      "t": [
-       "選課",
-       "#admission",
-       "#course"
-      ],
-      "k": [
-       "allow"
-      ]
-     },
-     {
-      "s": 2,
-      "t": [
-       "選課",
-       "#course"
-      ],
-      "k": []
-     },
-     {
-      "s": 3,
-      "t": [
-       "志願",
-       "#admission"
-      ],
-      "k": [
-       "method",
-       "deny"
-      ]
-     },
-     {
-      "s": 4,
-      "t": [
-       "網路",
-       "選課",
-       "#course"
-      ],
-      "k": [
-       "method"
-      ]
-     },
-     {
-      "s": 5,
-      "t": [
-       "選課",
-       "#course",
-       "#grading"
-      ],
-      "k": [
-       "deny"
-      ]
-     },
-     {
-      "s": 6,
-      "t": [
-       "選課",
-       "#course"
-      ],
-      "k": [
-       "allow"
-      ]
-     },
-     {
-      "s": 7,
-      "t": [
-       "選課",
-       "#course"
-      ],
-      "k": [
-       "audience",
-       "method"
-      ],
-      "g": [
-       2
-      ]
-     },
-     {
-      "s": 8,
-      "t": [],
-      "k": [
-       "method"
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "id": "cysh-133933",
-   "title": "📢114-2高一多元選修意向書錄取名單及線上選課公告",
-   "date": "2025-12-16",
-   "source_category": "多元選修",
-   "school": "cysh",
-   "school_name": "嘉中",
-   "url": "https://www.cysh.cy.edu.tw/p/406-1008-133933,r320.php",
-   "category": "選課",
-   "first_seen": "2026-08-11T14:33:34+08:00",
-   "detail_status": "parsed",
-   "detail_attempts": 2,
-   "snippet_tried": true,
-   "summary_version": "extractive-v4",
-   "body_condensed": 2,
-   "audience": {
-    "grades": [
-     1
-    ],
-    "classes": [],
-    "all_school": false
-   },
-   "tokens": {
-    "v": 1,
-    "title": [
-     "多元選修",
-     "選課",
-     "#course",
-     "#elective"
-    ],
-    "segments": [
-     {
-      "s": 0,
-      "t": [
-       "多元選修",
-       "選課",
-       "#course",
-       "#elective"
-      ],
-      "k": [
-       "time",
-       "audience"
-      ],
-      "g": [
-       1
-      ]
-     },
-     {
-      "s": 1,
-      "t": [
-       "選課",
-       "#admission",
-       "#course"
-      ],
-      "k": [
-       "allow"
-      ]
-     },
-     {
-      "s": 2,
-      "t": [
-       "選課",
-       "#course"
-      ],
-      "k": []
-     },
-     {
-      "s": 3,
-      "t": [
-       "志願",
-       "#admission"
-      ],
-      "k": [
-       "method",
-       "deny"
-      ]
-     },
-     {
-      "s": 4,
-      "t": [
-       "網路",
-       "選課",
-       "#course"
-      ],
-      "k": [
-       "method"
-      ]
-     },
-     {
-      "s": 5,
-      "t": [
-       "選課",
-       "#course"
-      ],
-      "k": [
-       "audience",
-       "method"
-      ],
-      "g": [
-       1
-      ]
-     },
-     {
-      "s": 6,
-      "t": [
-       "手機",
-       "#device"
-      ],
-      "k": []
      }
     ]
    }

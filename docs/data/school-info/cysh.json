@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-16T18:24:42+08:00",
+ "generated_at": "2026-12-17T04:27:30+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -3589,7 +3589,7 @@
   "396": {
    "page_id": 396,
    "status": "ok",
-   "checked_at": "2026-10-31T20:12:49+08:00",
+   "checked_at": "2026-12-17T04:27:26+08:00",
    "path": [
     "行政單位",
     "學務處",
@@ -3602,14 +3602,23 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-396.json",
-   "detail_revision": "54f69a8ac2d4b696ceaedc6519b2b92cf8fd59a09cba28f1596fbb80c875c11c",
+   "detail_revision": "47f0ef3eb3fdeea405fa72c52cfede8ef695c24100aa91944e6edbbccc88e0c4",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "社團",
+     "學務處",
+     "#club"
+    ],
+    "segments": []
+   }
   },
   "400": {
    "page_id": 400,
    "status": "ok",
-   "checked_at": "2026-10-31T20:12:52+08:00",
+   "checked_at": "2026-12-17T04:27:28+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -3622,9 +3631,17 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-400.json",
-   "detail_revision": "4c1780279de58ca05619732a012e8ef9745d2b5c51970d664d8b307219cc3a79",
+   "detail_revision": "8495da974c8135228148bacb52572a29eb8e972fe7d05fa5e27c50cab7a14b87",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處",
+     "展覽"
+    ],
+    "segments": []
+   }
   },
   "405": {
    "page_id": 405,
@@ -47782,8 +47799,17 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-396.json",
-   "detail_revision": "54f69a8ac2d4b696ceaedc6519b2b92cf8fd59a09cba28f1596fbb80c875c11c",
-   "detail_status": "empty"
+   "detail_revision": "47f0ef3eb3fdeea405fa72c52cfede8ef695c24100aa91944e6edbbccc88e0c4",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "社團",
+     "學務處",
+     "#club"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-400",
@@ -47799,8 +47825,16 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-400.json",
-   "detail_revision": "4c1780279de58ca05619732a012e8ef9745d2b5c51970d664d8b307219cc3a79",
-   "detail_status": "empty"
+   "detail_revision": "8495da974c8135228148bacb52572a29eb8e972fe7d05fa5e27c50cab7a14b87",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處",
+     "展覽"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-405",
@@ -87168,5 +87202,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-16T18:24:42+08:00"
+ "last_run_at": "2026-12-17T04:27:30+08:00"
 }
