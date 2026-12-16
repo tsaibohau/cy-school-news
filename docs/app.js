@@ -3518,6 +3518,7 @@
           mascotMood(result.mode === "chat" || result.crisis ? "idle" : result.status === "answered" ? "happy" : "sad", result.mode === "chat" || result.crisis ? false : undefined);
           renderAssistantExamples();
           if (el.assistantStatus) el.assistantStatus.textContent = "";
+          judgeLater(result, turnIndex, target);
           return result;
           });
         });
@@ -3546,6 +3547,22 @@
     }
     /* 主引擎的答案出來後：閒聊與危機照用；課綱或法規高度吻合的學科、法律題改用知識層（主引擎常拿不相干的公告硬答）；
        主引擎找不到時，再用較寬鬆的比對，或至少告訴學生這是學科題、該去問誰。 */
+    /* 先回答、再更正（docs/qa-judge.js）：資訊條給的答案先顯示，裁判的分數回來後由 factVerdict 決定要不要改。
+       只改還是最新一題、而且還沒被換掉的那個回答；裁判沒回來就什麼都不做。 */
+    function judgeLater(result, turnIndex, target) {
+      var J = window.CyNewsJudge, QA = window.CyNewsAssistantQA;
+      if (!J || !QA || !QA.factVerdict || !result || !result.judge || result.crisis) return;
+      J.judge(result.judge.question, result.judge.facts.map(function (f) { return f.text; })).then(function (scores) {
+        var turn = state.assistantTurns[turnIndex];
+        if (!scores || !turn || turn.result !== result || turnIndex !== state.assistantTurns.length - 1) return;
+        var fixed = QA.factVerdict(result, scores);
+        if (!fixed || fixed === result) return;
+        var shown = el.assistantAnswer;
+        el.assistantAnswer = target;
+        renderAssistantAnswer(fixed, turnIndex);
+        el.assistantAnswer = shown;
+      }).catch(function () { /* the first answer stands */ });
+    }
     function withKnowledge(question, result, items) {
       var K = window.CyNewsKnowledge;
       if (!K || !result || result.crisis || result.mode === "chat") return Promise.resolve(result);
@@ -4292,7 +4309,7 @@
       el.tabSub.setAttribute("aria-current", tab === "sub" ? "page" : "false");
       if (el.tabAdmin) el.tabAdmin.setAttribute("aria-current", tab === "admin" ? "page" : "false");
       if (today) { loadOfficialEvents(); loadCalendarStatus(); loadTimetables(); renderToday(); }
-      if (assistant) { startSemantic(); renderAssistantGreeting(); if (el.assistantQuestion && !("ontouchstart" in window)) el.assistantQuestion.focus(); }
+      if (assistant) { startSemantic(); renderAssistantGreeting(); if (window.CyNewsJudge) window.CyNewsJudge.wake(); if (el.assistantQuestion && !("ontouchstart" in window)) el.assistantQuestion.focus(); }
       if (timetable && el.standaloneTimetable) {
         el.standaloneTimetable.innerHTML = '<p class="empty">正在讀取課表…</p>';
         loadTimetables().then(function () { el.standaloneTimetable.innerHTML = timetableHTML(); });

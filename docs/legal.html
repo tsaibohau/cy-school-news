@@ -41,7 +41,8 @@
   </section>
   <section class="panel">
     <h2>問校務的語意搜尋與第三方元件</h2>
-    <p>「問校務」第一次打開時，瀏覽器會在你的裝置上載入一個小型開放權重的語意搜尋模型，用來找出意思相近的嘉義高中公開資料（問題不會離開你的裝置）。這會一次性多下載約 40 MB（模型約 24 MB、WebAssembly 執行環境約 14 MB、嘉義高中資料向量約 5 MB），之後存在瀏覽器快取；只有打開「問校務」才會下載，開啟網站或看公告不會。開啟「省流量」模式、連線很慢、瀏覽器太舊或載入失敗時，問校務會改用原本的關鍵字搜尋。語意搜尋只用在嘉義高中的公開資料。</p>
+    <p>「問校務」第一次打開時，瀏覽器會在你的裝置上載入一個小型開放權重的語意搜尋模型，用來找出意思相近的嘉義高中公開資料（這一步在你的裝置上完成）。這會一次性多下載約 40 MB（模型約 24 MB、WebAssembly 執行環境約 14 MB、嘉義高中資料向量約 5 MB），之後存在瀏覽器快取；只有打開「問校務」才會下載，開啟網站或看公告不會。開啟「省流量」模式、連線很慢、瀏覽器太舊或載入失敗時，問校務會改用原本的關鍵字搜尋。語意搜尋只用在嘉義高中的公開資料。</p>
+    <p>如果回答是從「資訊條」（學生手冊與學校網頁整理成的一句一句規定）找到的，網站會在顯示答案後，把你的問題文字和那幾條規定送到架在 Hugging Face 的答案檢查服務，由開放權重模型判斷那條規定有沒有直接回答你的問題；判斷沒有答到時，答案會改成「相關規定」或原本的回答。送出去的只有問題文字和規定內容，不含帳號、姓名或其他識別資料，服務不保存輸入，但連線會經過 Hugging Face 的伺服器。危機求助的回答不會送出。檢查服務沒有回應時，網站照原本的方式回答。請不要在問題裡寫自己或別人的個人資料。</p>
     <ul>
       <li>模型：<a href="https://huggingface.co/BAAI/bge-small-zh-v1.5" rel="noopener" target="_blank">BAAI bge-small-zh-v1.5</a>（MIT 授權；ONNX int8 轉換版來自 <a href="https://huggingface.co/Xenova/bge-small-zh-v1.5" rel="noopener" target="_blank">Xenova/bge-small-zh-v1.5</a>）。授權全文隨模型檔放在 <a href="models/Xenova/bge-small-zh-v1.5/LICENSE">models/Xenova/bge-small-zh-v1.5/LICENSE</a>。</li>
       <li><a href="https://github.com/huggingface/transformers.js" rel="noopener" target="_blank">transformers.js</a> 4.3.2（Apache-2.0），由 jsDelivr 提供固定版本。</li>
