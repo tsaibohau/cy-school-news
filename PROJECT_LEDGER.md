@@ -2853,3 +2853,10 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
 - 驗證：本機 Postgres 16 跑 `tests/pg/qa_review_rounds.sql`：anon 叫不到函式也讀不到表；一般會員、未授權的聯席管理員都被 `reviewer_only` 擋；聯席管理員不能自己授權；授權會員被拒（`reviewer_must_be_co_admin`）；授權後能看題、標記、收回，統計正確；收回授權後失去權限；dev 題目不能進輪次。`tests/test_qa_review.js`（門檻與連續紀錄、假 DOM 上實際按答對／答錯／收回、migration 權限契約、接線）加進 staging-validation。Chromium 實際渲染手機寬與桌機深色模式，無錯誤。
 - 隱私說明補上：測試題目與審核紀錄只存在不公開的資料表，不收同學在網站上問的問題。sw `cy-news-v210`、admin-shell.js v2。
 - 下一步：使用者說「合併」後套用 migration 到正式資料庫、寫入切分（882 題）與基準的代理評分；再抽第一輪 20 題。之後進第 3 步改進。
+
+## 旭陵維基授權稽核（2026-12-16，分支 claude/charming-knuth-q95o5f，只改文件）
+
+- 成功點：查過 cysh.cywiki.win 的授權。MediaWiki API 的 rightsinfo 和「一般免責聲明」頁都寫明是 CC BY-SA 3.0；「版權訊息」頁不是正式聲明；robots.txt 沒擋條目頁。410 篇條目裡，老師分類就占 239 篇。結果記在 `docs/source-rights-audit.md` 新的小節。
+- 使用者決定：只放連結、不收內容；教師頁也只給分類頁連結，不顯示姓名。
+- 已排除：收錄內文（要處理 ShareAlike 和署名，教師評價頁還有個資和名譽風險）。
+- 下一步：等使用者說「合併」。之後做 PR 2：問校務「延伸閱讀（非官方）」連結（`docs/community-links.js`，只對嘉中、只連固定的分類頁）；隱私說明頁也要補上。
