@@ -2825,3 +2825,9 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
   - 沒能開始回答（引擎載入失敗、丟錯）：收回那則，問題放回輸入框，按鈕解鎖。
 - 實測（Playwright）：改之前，回答中按 Enter 會多送一題；改之後第二次、第三次 Enter 都被擋下，「第二題」留在輸入框。
 - 測試：`tests/test_assistant_send_feedback.js`（真正的 sendAssistant／startAssistantTurn 跑在假 DOM 上），加進 staging-validation。app.js v161、sw `cy-news-v209`（接在 PR #183 的 v208 之後）。
+
+## CLAUDE.md 改寫（2026-12-16，分支 claude/claude-md-rewrite）
+
+- 成功點：CLAUDE.md 換成使用者提供的新版（專案／流程／鐵則／溝通四段）。新增：一次只做一個功能、動工前先說明原因／修法／驗證並等同意、完成附實測結果、帳本記成功點／失敗點／已排除原因／下一步、密鑰與題庫原文不進 repo、不放他校資料、資訊條不寫教職員姓名、送出資料要更新隱私說明、不用付費服務、不灌題目。
+- 舊版的「Cloud-first development」英文段落在新版中移除（使用者的版本）；AGENTS.md 未改動，仍保留原規則供其他代理使用。
+- 下一步：等使用者說「合併」。
