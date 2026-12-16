@@ -2805,3 +2805,14 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
   - 中間不動；危機回覆、閒聊、不是資訊條給的答案都不送；只改仍是最新一題且沒被換掉的回答。Space 沒回應、逾時、額度用完：什麼都不改。
 - 打開問校務時先叫醒 Space。隱私說明（legal.html）補上：資訊條答案會把問題文字送到 Hugging Face 上的檢查服務。
 - 第五批 199 題（資訊條寫好後才出現，乾淨的測試）：現行資訊條門檻（0.77）改變 5 題，都沒變差；放寬到 0.74 多 1 好 1 壞，門檻不動。
+
+## 問校務：按下傳送立即有反應、回答中不能重複送出（2026-12-16，分支 claude/qa-send-feedback）
+
+- 問題：按下傳送後，`askAssistant` 要先等完整公告資料、會員摘要（登入會員可能好幾 MB）、問校務引擎下載完，才呼叫 `startAssistantTurn` 畫出問題；這段時間畫面沒變化、輸入框沒清空、按鈕也沒鎖。而且 Enter 鍵和建議問題按鈕根本不看按鈕狀態，同學以為沒送到就一直按，會跑出好幾則重複的對話。
+- 修正：按鈕、Enter、建議問題三個入口都改走 `sendAssistant`。
+  - 當下就畫一則「is-pending」對話（問題＋「收到，準備資料中…」動畫），清空輸入框、鎖住按鈕。
+  - 回答中再送：不送，狀態列提示「上一題還在回答中」，正在打的字留在輸入框。
+  - `startAssistantTurn` 會沿用那則 pending 對話，不會多一則。
+  - 沒能開始回答（引擎載入失敗、丟錯）：收回那則，問題放回輸入框，按鈕解鎖。
+- 實測（Playwright）：改之前，回答中按 Enter 會多送一題；改之後第二次、第三次 Enter 都被擋下，「第二題」留在輸入框。
+- 測試：`tests/test_assistant_send_feedback.js`（真正的 sendAssistant／startAssistantTurn 跑在假 DOM 上），加進 staging-validation。app.js v161、sw `cy-news-v209`（與 PR #183 的 v208 錯開）。
