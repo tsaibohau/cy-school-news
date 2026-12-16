@@ -3016,10 +3016,11 @@
       state.assistantTurns.push({ question: question, query: question, result: null });
       var thread = document.getElementById("assistantThread");
       if (!thread || typeof document.createElement !== "function") return;
-      var turn = document.createElement("article");
+      /* 按下傳送時先畫好的那一則（sendAssistant）直接拿來用，不再多長一則 */
+      var turn = thread.querySelector(".chat-turn.is-pending") || document.createElement("article");
       turn.className = "chat-turn";
       turn.innerHTML = '<div class="chat-user"><p>' + esc(question) + '</p>' + (context ? '<small class="chat-context">接續上一題：' + esc(context) + '</small>' : '') + '</div><div class="chat-reply assistant-answer"></div>';
-      thread.appendChild(turn);
+      if (!turn.parentNode) thread.appendChild(turn);
       el.assistantAnswer = turn.querySelector(".chat-reply");
       if (el.viewAssistant) el.viewAssistant.classList.add("has-turns");
       syncAssistantNewChat();
@@ -3417,6 +3418,49 @@
         var qa = window.CyNewsAssistantQA, text = qa && qa.semanticQuery ? qa.semanticQuery(question) : question;
         return controller && controller.isReady() ? controller.search(text, 20) : null;
       }).catch(function () { return null; });
+    }
+    /* 按下傳送（按鈕、Enter、建議問題）都走這裡：
+       1. 當下就把問題畫成一則對話、顯示「收到」的動畫、清空輸入框——資料、會員摘要或引擎還在下載時，畫面也不會沒反應；
+       2. 上一題還沒回答完就不再送出，避免同學以為沒送到而連按好幾次；正在打的下一題留在輸入框。 */
+    var assistantSending = null;
+    function showPendingAssistantTurn(question) {
+      var thread = document.getElementById("assistantThread");
+      if (!thread || typeof document.createElement !== "function") return null;
+      var turn = document.createElement("article");
+      turn.className = "chat-turn is-pending";
+      turn.innerHTML = '<div class="chat-user"><p>' + esc(question) + '</p></div><div class="chat-reply assistant-answer"><div class="assistant-loading" role="status" aria-live="polite"><span class="assistant-loading-dots" aria-hidden="true"><i></i><i></i><i></i></span><p>收到，準備資料中…</p></div></div>';
+      thread.appendChild(turn);
+      if (el.viewAssistant) el.viewAssistant.classList.add("has-turns");
+      if (turn.scrollIntoView) turn.scrollIntoView({ block: "start", behavior: "smooth" });
+      return turn;
+    }
+    function sendAssistant(text) {
+      var question = String(text || "").trim().slice(0, 160);
+      if (!question) return Promise.resolve(null);
+      if (assistantSending) {
+        if (el.assistantStatus) el.assistantStatus.textContent = "上一題還在回答中，等一下再送喔。";
+        return assistantSending;
+      }
+      if (el.assistantAsk) el.assistantAsk.disabled = true;
+      if (el.assistantStatus) el.assistantStatus.textContent = "";
+      var pending = showPendingAssistantTurn(question);
+      if (el.assistantQuestion) { el.assistantQuestion.value = ""; resizeAssistantInput(); }
+      var run;
+      try { run = Promise.resolve(askAssistant(question)); } catch (error) { run = Promise.reject(error); }
+      var done = function (result) {
+        assistantSending = null;
+        if (el.assistantAsk) el.assistantAsk.disabled = false;
+        /* 沒有真的開始回答（例如引擎載入失敗）：收回那一則，把問題放回輸入框 */
+        if (pending && pending.parentNode && pending.classList.contains("is-pending")) {
+          pending.parentNode.removeChild(pending);
+          if (!state.assistantTurns.length && el.viewAssistant) el.viewAssistant.classList.remove("has-turns");
+          if (el.assistantQuestion && !el.assistantQuestion.value) { el.assistantQuestion.value = question; resizeAssistantInput(); }
+          if (el.assistantStatus) el.assistantStatus.textContent = "問校務暫時載入不了，請稍後再送一次。";
+        }
+        return result;
+      };
+      assistantSending = run.then(done, function () { return done(null); });
+      return assistantSending;
     }
     function askAssistant(question, waitedFull) {
       /* 完整資料只等一次：等完還不完整（下載中換了學校之類），就用手上的資料回答。
@@ -4015,17 +4059,17 @@
       if (e.target === el.detailDialog) closeDetailDialog();
     });
     if (el.assistantForm) el.assistantForm.addEventListener("submit", function (e) {
-      e.preventDefault(); askAssistant(el.assistantQuestion.value);
+      e.preventDefault(); sendAssistant(el.assistantQuestion.value);
     });
     if (el.assistantQuestion) {
       el.assistantQuestion.addEventListener("input", resizeAssistantInput);
       el.assistantQuestion.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); askAssistant(el.assistantQuestion.value); }
+        if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendAssistant(el.assistantQuestion.value); }
       });
     }
     if (el.viewAssistant) el.viewAssistant.addEventListener("click", function (e) {
       var example = e.target.closest("button[data-assistant-example]");
-      if (example) { el.assistantQuestion.value = example.dataset.assistantExample; askAssistant(el.assistantQuestion.value); return; }
+      if (example) { sendAssistant(example.dataset.assistantExample); return; }
       if (e.target.closest("#assistantNewChat")) { resetAssistantChatWithUndo(); return; }
       if (e.target.closest("#assistantToastUndo")) { undoAssistantReset(); return; }
       if (e.target.closest("#assistantSourcesToggle")) { toggleAssistantSources(); return; }
