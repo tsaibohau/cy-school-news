@@ -742,6 +742,65 @@ body:has(#subBadge:not([hidden])) .menu-toggle::after { content: ""; position: a
 .feature-notice-field textarea { width: 100%; box-sizing: border-box; font: inherit; font-weight: 400; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); resize: vertical; }
 .feature-notice-field small { font-weight: 400; }
 
+/* ── 管理員介面：分頁＋卡片（admin-shell.js） ── */
+.admin-tabs { position: sticky; top: 0; z-index: 5; display: flex; gap: 4px; margin: 6px 0 16px; padding: 4px; overflow-x: auto; scrollbar-width: none; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--card) 92%, transparent); box-shadow: var(--shadow); backdrop-filter: blur(6px); }
+.admin-tabs::-webkit-scrollbar { display: none; }
+.admin-tabs button { flex: 1 0 auto; min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: 700 14px/1 var(--serif); letter-spacing: .1em; cursor: pointer; transition: background-color .18s ease, color .18s ease; }
+.admin-tabs button:hover { color: var(--ink); }
+.admin-tabs button.is-active { background: var(--accent); color: var(--paper); }
+.admin-tabs button[hidden] { display: none; }
+#viewAdmin[data-admin-current="overview"] > [data-admin-tab]:not([data-admin-tab="overview"]),
+#viewAdmin[data-admin-current="accounts"] > [data-admin-tab]:not([data-admin-tab="accounts"]),
+#viewAdmin[data-admin-current="access"] > [data-admin-tab]:not([data-admin-tab="access"]),
+#viewAdmin[data-admin-current="news"] > [data-admin-tab]:not([data-admin-tab="news"]),
+#viewAdmin[data-admin-current="qa"] > [data-admin-tab]:not([data-admin-tab="qa"]) { display: none !important; }
+#viewAdmin[data-admin-current] > [data-admin-tab="news"] + [data-admin-tab="news"] { margin-top: 16px; }
+
+/* 每個區塊一張卡，標題列左字右鈕，說明字縮小 */
+.admin-card, #viewAdmin[data-admin-current] > .capability-editor, #viewAdmin[data-admin-current] > .admin-cleanup { margin: 0 0 16px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); }
+#viewAdmin[data-admin-current] > .capability-editor legend { float: left; width: 100%; margin: 0 0 4px; padding: 0; font: 700 17px/1.4 var(--serif); letter-spacing: .06em; }
+#viewAdmin[data-admin-current] > .capability-editor legend + * { clear: both; }
+.admin-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.admin-card-head h3 { margin: 0; font: 700 17px/1.4 var(--serif); letter-spacing: .06em; }
+.admin-card-head .btn-ghost, #viewAdmin[data-admin-current] .admin-subheading .btn-ghost { min-height: 36px; padding: 0 14px; font-size: 13px; }
+#viewAdmin[data-admin-current] > .admin-subheading { margin-top: 0; }
+#viewAdmin[data-admin-current] .assistant-intro, #viewAdmin[data-admin-current] .hint { font-size: 12.5px; line-height: 1.7; }
+#viewAdmin[data-admin-current] > .admin-cleanup > .admin-subheading { display: grid; gap: 10px; margin-top: 0; }
+#viewAdmin[data-admin-current] .cleanup-toolbar .btn-primary, #viewAdmin[data-admin-current] .cleanup-toolbar .btn-ghost { min-height: 38px; padding: 0 14px; font-size: 13px; }
+#viewAdmin[data-admin-current] .admin-archive-panel { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line-soft); }
+#viewAdmin[data-admin-current] .admin-filters { box-shadow: none; }
+#viewAdmin .qbank-panel, #viewAdmin .label-panel { margin: 0 0 16px; padding: 16px; }
+.announcement-export select, .announcement-export input[type="search"] { min-height: 40px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: var(--paper); font: inherit; font-size: 14px; }
+.announcement-export-filters label { color: var(--muted); font-size: 12px; font-weight: 700; }
+
+/* 總覽：瀏覽計數器。數字用一般文字色，長條只用一個顏色 */
+.visit-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 12px 0 16px; }
+.visit-tile { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--line-soft); border-radius: 10px; background: var(--paper); }
+.visit-tile span { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+.visit-tile strong { font: 700 26px/1.2 var(--serif); font-variant-numeric: tabular-nums; color: var(--ink); }
+.visit-tile small { color: var(--muted); font-size: 12px; }
+.visit-tile:first-child { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); background: var(--accent-soft); }
+.visit-chart-wrap { padding: 12px 14px 8px; border: 1px solid var(--line-soft); border-radius: 10px; background: var(--paper); }
+.visit-chart-head, .visit-ticks { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
+.visit-chart-head span:first-child { font-weight: 700; letter-spacing: .06em; }
+.visit-chart { display: block; width: 100%; height: 120px; margin: 8px 0 4px; overflow: visible; }
+.visit-axis { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.visit-bar path { fill: color-mix(in srgb, var(--accent) 70%, var(--paper)); transition: fill .15s ease; }
+.visit-bar.is-today path { fill: var(--accent); }
+.visit-bar.is-hover path, .visit-bar:focus path { fill: var(--seal); }
+.visit-bar { cursor: default; outline: none; }
+.visit-tip { min-height: 1.6em; margin: 4px 0 0; color: var(--ink); font-size: 13px; }
+.visit-details { margin-top: 12px; font-size: 13px; }
+.visit-details summary { cursor: pointer; color: var(--muted); }
+.visit-table { width: 100%; margin-top: 8px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.visit-table th, .visit-table td { padding: 5px 8px; border-bottom: 1px solid var(--line-soft); text-align: right; }
+.visit-table th:first-child, .visit-table td:first-child { text-align: left; }
+.visit-table th { color: var(--muted); font-weight: 700; }
+@media (max-width: 640px) {
+  .visit-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .visit-tile strong { font-size: 22px; }
+}
+
 /* ── 寬螢幕 ── */
 @media (min-width: 760px) {
   .wrap { max-width: 820px; padding: 0 24px; }

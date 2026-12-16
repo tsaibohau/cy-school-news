@@ -2806,6 +2806,15 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
 - 打開問校務時先叫醒 Space。隱私說明（legal.html）補上：資訊條答案會把問題文字送到 Hugging Face 上的檢查服務。
 - 第五批 199 題（資訊條寫好後才出現，乾淨的測試）：現行資訊條門檻（0.77）改變 5 題，都沒變差；放寬到 0.74 多 1 好 1 壞，門檻不動。
 
+## 管理員介面：分頁改版與瀏覽計數器（2026-12-16，分支 claude/admin-visit-counter）
+
+- 管理員介面最上方加分頁（總覽／帳號／權限／公告／問校務），不用再一路往下捲。`docs/admin-shell.js` 不搬動任何既有節點，只替 `#viewAdmin` 的直屬子節點貼 `data-admin-tab`，用 CSS 藏起其他分頁；沒有內容的分頁（例如聯席管理員沒有題庫）不顯示按鈕。各區塊改成一致的卡片、說明字縮小、公告匯出的下拉選單補上樣式。
+- 瀏覽計數器：`docs/visit-counter.js` 開站後閒置時送一次 `record_site_visit(p_new_visitor)`；同分頁 30 分鐘內重整不重算，同裝置一天只算一位訪客（localStorage 記日期）。自動化瀏覽器、請勿追蹤／GPC、本機開發不計。
+- 資料庫（migration `20261216100000_site_visit_counter.sql`）：`private.site_visit_daily` 只存每日 views／visitors，不存 IP、帳號、裝置編號或網址；`record_site_visit` 開放 anon／authenticated，`admin_site_visit_stats(p_days)` 只限管理員，回傳最近 N 天（缺的日子補 0）與累計。本機 Postgres 16 驗證：訪客能記、讀不到表也叫不到統計，非管理員被拒。
+- 總覽卡：今天／近 7 天／近 30 天／累計四格，加 30 天每日長條（單色、今天加深、滑過顯示當天數字），另有表格檢視。
+- 隱私說明（legal.html）補上計數器的揭露。測試：`tests/test_admin_shell_visit.js`（加進 staging-validation）。sw `cy-news-v208`、style.css v126。
+- 限制：任何人都能呼叫 `record_site_visit`，數字是「大約」，不能當稽核用的精確值。
+- 只算正式網站（`productionRedirectUrl` 的主機），預覽站不算；管理員入口出現過的裝置會在 localStorage 記 `cynews.visit.admin`，之後不再計數（避免把我們修網站時的瀏覽算進去）。
 ## 問校務：按下傳送立即有反應、回答中不能重複送出（2026-12-16，分支 claude/qa-send-feedback）
 
 - 問題：按下傳送後，`askAssistant` 要先等完整公告資料、會員摘要（登入會員可能好幾 MB）、問校務引擎下載完，才呼叫 `startAssistantTurn` 畫出問題；這段時間畫面沒變化、輸入框沒清空、按鈕也沒鎖。而且 Enter 鍵和建議問題按鈕根本不看按鈕狀態，同學以為沒送到就一直按，會跑出好幾則重複的對話。
@@ -2815,4 +2824,4 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
   - `startAssistantTurn` 會沿用那則 pending 對話，不會多一則。
   - 沒能開始回答（引擎載入失敗、丟錯）：收回那則，問題放回輸入框，按鈕解鎖。
 - 實測（Playwright）：改之前，回答中按 Enter 會多送一題；改之後第二次、第三次 Enter 都被擋下，「第二題」留在輸入框。
-- 測試：`tests/test_assistant_send_feedback.js`（真正的 sendAssistant／startAssistantTurn 跑在假 DOM 上），加進 staging-validation。app.js v161、sw `cy-news-v209`（與 PR #183 的 v208 錯開）。
+- 測試：`tests/test_assistant_send_feedback.js`（真正的 sendAssistant／startAssistantTurn 跑在假 DOM 上），加進 staging-validation。app.js v161、sw `cy-news-v209`（接在 PR #183 的 v208 之後）。
