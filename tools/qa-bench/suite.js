@@ -115,7 +115,7 @@ function makeRunner({ qaFile, corpusDir, asOf, rankings }) {
   function answer(q) {
     const options = appOptions(asOf);
     const sem = rankings[semanticText(QA, q)];
-    if (sem && QA.semanticPlan) options.semantic = QA.semanticPlan(sem.ids, tuning, sem.scores);
+    if (sem && QA.semanticPlan) options.semantic = QA.semanticPlan(sem.ids, tuning, sem.scores, sem.facts);
     const listOnly = QA.browsePlan && QA.browsePlan(q);
     const candidates = listOnly ? [] : QA.readList(q, items, options);
     const details = {};
@@ -290,14 +290,17 @@ async function main() {
     const Sem = require(path.join(ROOT, "docs", "qa-semantic.js"));
     const embedder = await require("./node-embedder.js").create(arg("--models"));
     const index = Sem.indexFromFiles(Sem.readVectorDir(arg("--vectors") || path.join(ROOT, "docs", "data", "qa-vectors")));
+    /* 資訊條：網站同一份檔案；沒有這個資料夾（舊版）就只有段落排名。 */
+    const factsDir = path.join(ROOT, "docs", "data", "qa-facts");
+    const facts = fs.existsSync(path.join(factsDir, "cysh.json")) ? Sem.readFactsDir(factsDir) : null;
     const out = {};
     for (let i = 0; i < texts.length; i += 32) {
       const batch = texts.slice(i, i + 32);
       const vecs = await embedder.embedMany(batch);
-      batch.forEach((t, j) => { const ranked = Sem.rankDocuments(index, vecs[j], SEM_N); out[t] = { ids: ranked.map(x => x.id), scores: ranked.map(x => x.score) }; });
+      batch.forEach((t, j) => { const ranked = Sem.rankDocuments(index, vecs[j], SEM_N); out[t] = { ids: ranked.map(x => x.id), scores: ranked.map(x => x.score), facts: Sem.rankFacts(facts, vecs[j], 12) }; });
     }
     fs.writeFileSync(process.argv[3], JSON.stringify(out));
-    return console.log("suite embed", texts.length, "docs", index.docIds.length);
+    return console.log("suite embed", texts.length, "docs", index.docIds.length, "facts", facts ? facts.ids.length : 0);
   }
   if (cmd === "run") {
     const [corpusDir, outFile] = process.argv.slice(3);

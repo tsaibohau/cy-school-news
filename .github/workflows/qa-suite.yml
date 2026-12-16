@@ -17,6 +17,8 @@ on:
       - 'docs/search-query.js'
       - 'docs/search-taxonomy.js'
       - 'docs/qa-semantic.js'
+      - 'docs/data/qa-facts/**'
+      - 'tools/qa-facts/**'
       - 'tools/qa-bench/**'
       - 'tests/test_qa_suite.js'
       - '.github/workflows/qa-suite.yml'
@@ -52,7 +54,9 @@ jobs:
           cache: npm
           cache-dependency-path: tools/qa-bench/package-lock.json
       - name: 單元測試
-        run: node tests/test_qa_suite.js
+        run: |
+          node tests/test_qa_suite.js
+          node tests/test_qa_facts.js
       - id: day
         run: echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
       - id: cache

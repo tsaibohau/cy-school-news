@@ -686,13 +686,17 @@
   var SEMANTIC_DEFAULT = { first: 0, weight: 1, k: 60, limit: 20, pointer: 0, school: 0 };
   /* ids: 文件編號（相似度高到低）；scores：對應的相似度（可省略）。tuning.pointer＝指標答案要求的最低相似度（0＝不用指標答案）；
      tuning.school＝指向學校自己的規定頁時的最低相似度（規定頁只有一百多份，最接近的一份比在幾千則公告裡最接近的可靠；0＝同 pointer）。 */
-  function semanticPlan(ids, tuning, scores) {
+  /* facts: 和問題最接近的資訊條 [{ id, text, score }]（qa-semantic.js 的 search 回傳；可省略）。 */
+  function semanticPlan(ids, tuning, scores, facts) {
     var t = Object.assign({}, SEMANTIC_DEFAULT, tuning || {}), rankOf = {}, list = [], scoreOf = {};
     (Array.isArray(ids) ? ids : []).forEach(function (id, i) {
       id = String(id || "");
       if (id && !Object.prototype.hasOwnProperty.call(rankOf, id) && list.length < t.limit) { rankOf[id] = list.length; list.push(id); if (scores && Number.isFinite(scores[i])) scoreOf[id] = scores[i]; }
     });
-    return { ids: list, rank: rankOf, scores: scoreOf, first: t.first, weight: t.weight, k: t.k, pointer: t.pointer, school: t.school && t.pointer ? Math.min(t.school, t.pointer) : t.pointer };
+    var factRows = (Array.isArray(facts) ? facts : []).filter(function (f) { return f && f.id && f.text && Number.isFinite(f.score); })
+      .map(function (f) { return { id: String(f.id), text: clean(f.text), score: f.score }; }).sort(function (a, b) { return b.score - a.score; }).slice(0, 12);
+    return { ids: list, rank: rankOf, scores: scoreOf, first: t.first, weight: t.weight, k: t.k, pointer: t.pointer, school: t.school && t.pointer ? Math.min(t.school, t.pointer) : t.pointer,
+      facts: factRows, fact: t.fact || 0, factSpan: t.factSpan || 0, factStrong: t.factStrong || 0 };
   }
   /* Words that pick one of a set: a notice about the other one is a different event, however close in meaning
      (「寒假輔導」 is not 「暑輔停課通告」; 「上學期」 is not 「下學期」). */
@@ -739,6 +743,49 @@
       sources: [source(top)], related: picked.slice(1).map(function (item) { var s = source(item); return { id: s.id, title: s.title, date: s.date, school_name: s.school_name, url: s.url, note: "" }; }),
       limitation: "這份資料是依語意相近找到的，不一定直接回答你的問題；內容以官方原文為準。", plan: questionPlan(query) });
     try { out.reply = conversational(out); } catch (_) { /* the summary stands on its own */ }
+    return out;
+  }
+  /* 資訊條（docs/data/qa-facts/）：學生手冊與學校網頁事先寫成一句一句、各自完整的事實，每條記著出處。
+     問題和某一條夠接近時，直接用那一條回答並附上出處；引擎原本已經答了別份文件時不換掉（相似度分不出哪一份才答到，CI 整體測試裡換掉的多半原本就對）。
+     比不到夠接近的資訊條：原本的答案不動（沒寫的事照實說沒找到）。沒有資訊條（模型沒載好、離線）時行為和以前相同。 */
+  function factAnswer(query, items, options, result) {
+    var plan = options && options.semantic, facts = plan && plan.facts;
+    if (!facts || !facts.length || !plan.fact || !result || result.mode === "chat" || result.undecided) return result;
+    /* Cursing at the school is answered by the chat layer, not with a rule that happens to be close in meaning. */
+    if (new RegExp(PROFANITY.source, "i").test(clean(query))) return result;
+    var byId = {};
+    (items || []).forEach(function (item) { if (item && item.id) byId[String(item.id)] = item; });
+    /* Support: closeness in meaning alone is not enough; the fact must also name what was asked (the question's
+       specific word, the same gate the semantic pointer uses for announcements). */
+    if (corpusStats === null) useCorpus(items);
+    var gate = topicGate(normalizeVariants(stripSchoolNames(clean(query))), corpusStats);
+    var usable = facts.filter(function (f) { return byId[f.id] && !contradicts(query, f.text) && (!gate || gate.test(f.text)); });
+    var top = usable[0];
+    if (!top || !(top.score >= plan.fact)) return result;
+    /* Closeness in meaning finds the right rule but cannot tell whether it answers the question: only a very close
+       fact (factStrong) is said as the answer; otherwise the closest few are shown as related rules. */
+    var strong = plan.factStrong && top.score >= plan.factStrong;
+    var answered = result.status === "answered" && result.mode !== "semantic_pointer";
+    var lead = answered && result.sources && result.sources[0] ? String(result.sources[0].id) : "";
+    /* Related rules only stand in for 「沒有找到」: an answer or a semantic pointer the engine already has stays. */
+    if (!strong && result.status === "answered") return result;
+    if (answered && lead !== top.id) return result;
+    var picked = strong ? usable.filter(function (f) { return f.id === top.id && f.score >= top.score - (plan.factSpan || 0); }).slice(0, 2)
+      : usable.filter(function (f) { return f.score >= top.score - 0.06; }).slice(0, 3);
+    var docs = [];
+    picked.forEach(function (f) { if (docs.indexOf(f.id) < 0) docs.push(f.id); });
+    usable.forEach(function (f) { if (docs.indexOf(f.id) < 0 && docs.length < 3 && f.score >= top.score - 0.05) docs.push(f.id); });
+    function titleOf(id) { return clean(byId[id].title || "官方資料").split("›").pop().trim(); }
+    function link(id) { var it = byId[id]; return /^https:\/\//.test(String(it.url || "")) ? it.url : ""; }
+    var item = byId[top.id], url = link(top.id), names = picked.map(function (f) { return f.id; }).filter(function (id, i, a) { return a.indexOf(id) === i; }).map(function (id) { return "「" + titleOf(id) + "」"; }).join("、");
+    var out = Object.assign({}, result, { status: "answered", mode: strong ? "fact" : "fact_related", query: query, evidence: [], key_points: [], also: [], undecided: false,
+      summary: picked.map(function (f) { return f.text; }).join(" "),
+      sources: [{ id: item.id, kind: url && (item.kind === "school_info" || item.kind === "school_handbook") ? "service" : "", title: clean(item.title || "官方資料"), url: url,
+        school_id: item.school_id || item.school || "", school_name: item.school_name || "", date: String(item.date || item.first_seen || "").slice(0, 10), note: "資訊條出處" }],
+      related: docs.slice(1).map(function (id) { var it = byId[id]; return { id: it.id, title: clean(it.title || ""), date: String(it.date || "").slice(0, 10), school_name: it.school_name || "", url: link(id), note: "" }; }),
+      limitation: strong ? "這是整理自" + names + "的重點，細節以官方原文為準。" : "這幾條是意思最接近的規定，不一定直接回答你的問題；沒寫到的請問相關處室。", plan: questionPlan(query) });
+    out.reply = strong ? { text: picked[0].text, bullets: picked.slice(1).map(function (f) { return f.text; }), tail: "整理自" + names + "，細節請點開原文確認。" }
+      : { text: "學校規定裡和你問的最接近的是這幾條：", bullets: picked.map(function (f) { return f.text; }), tail: "不一定直接回答你的問題；出處是" + names + "，沒寫到的請問相關處室。" };
     return out;
   }
   /* Keyword rows and semantic rows are merged by weighted reciprocal rank; the semantic top `first` documents go first. */
@@ -3162,8 +3209,8 @@
   function answer(query, items, details, options) {
     var urgent = crisis(query);
     if (REPLY_ONLY[urgent]) return crisisAnswer(urgent, query, null);
-    if (urgent) return crisisAnswer(urgent, query, answerUnguarded(query, items, details, options));
-    return semanticPointer(query, items, details, options, answerUnguarded(query, items, details, options));
+    if (urgent) return crisisAnswer(urgent, query, factAnswer(query, items, options, answerUnguarded(query, items, details, options)));
+    return factAnswer(query, items, options, semanticPointer(query, items, details, options, answerUnguarded(query, items, details, options)));
   }
   function answerUnguarded(query, items, details, options) {
     options = options || {};
@@ -5744,7 +5791,7 @@
       as_of: asOfDay, answer_lines: lines, limitation: titleOnly ? "公告內文沒有直接回答這題，細節在公告附件或原文連結，請點開公告查看。" : evidenceLimitation(evidence, sources, plan, validityWarnings), confidence: validityWarnings.length ? "medium" : (lines.length >= 2 ? "high" : "medium"),
       plan: plan, evidence: evidence, sources: sources, validity_warnings: unique(validityWarnings) };
   }
-  return { crisis: crisis, crisisAnswer: crisisAnswer, topicScore: topicScore, topicGate: topicGate, pieceStats: pieceStats, tokens: tokens, anchors: anchors, literalAnchors:literalAnchors, intent: intent, answerSlot:answerSlot, subjectTerms:subjectTerms, questionPlan: questionPlan, detailText: detailText, detailSegments:detailSegments, rank: rank, semanticPlan: semanticPlan, readList: readList, asksPenalty: asksPenalty, penaltyDocs: penaltyDocs,
+  return { crisis: crisis, crisisAnswer: crisisAnswer, topicScore: topicScore, topicGate: topicGate, pieceStats: pieceStats, tokens: tokens, anchors: anchors, literalAnchors:literalAnchors, intent: intent, answerSlot:answerSlot, subjectTerms:subjectTerms, questionPlan: questionPlan, detailText: detailText, detailSegments:detailSegments, rank: rank, semanticPlan: semanticPlan, factAnswer: factAnswer, readList: readList, asksPenalty: asksPenalty, penaltyDocs: penaltyDocs,
     smoothEvidence: smoothEvidence, quoteUnits: quoteUnits, answerLines: answerLines, evidenceLimitation: evidenceLimitation, composeSummary: composeSummary,
     isPersonalDataQuery:personalDataQuery, ruleClauses: ruleClauses, ruleAnswer: ruleAnswer, normalizeVariants: normalizeVariants, semanticQuery: semanticQuery, contradicts: contradicts, serviceLinks: serviceLinks, documentLinks: documentLinks, timetableAnswer: timetableAnswer, conversational: conversational, tidyClause: tidyClause, resolveFollowUp: resolveFollowUp, correction: correction, comparePlan: comparePlan, compareResults: compareResults, turnSummary: turnSummary, referenceFollowUp: referenceFollowUp, smallTalk: smallTalk, wantsLink: wantsLink, answerLinks: answerLinks, scoreClause: scoreClause, ruleTerms: ruleTerms, withHeadings: withHeadings, keyPoints: keyPoints, browsePlan: browsePlan, datePlan: datePlan, dateTarget: dateTarget, titleDates: titleDates, titleDeadline: titleDeadline,answer: answer };
 });

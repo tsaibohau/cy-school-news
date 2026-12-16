@@ -78,6 +78,37 @@
     return rows.slice(0, n || 20);
   }
 
+  /* ---------- 資訊條（docs/data/qa-facts/）：一條事實一個向量，和段落向量同一顆模型、同一種 int8 格式 ---------- */
+  /* meta = { version, model, dtype, dim, count, facts: [{ id, text }] }，buffer = [float32 縮放 × N][int8 向量 × N × dim]。 */
+  function parseFacts(meta, buffer, expect) {
+    if (!meta || meta.version !== FORMAT_VERSION || !Array.isArray(meta.facts)) fail("FACTS_META");
+    if (expect && expect.model && meta.model !== expect.model) fail("FACTS_MODEL");
+    if (expect && expect.dtype && meta.dtype !== expect.dtype) fail("FACTS_DTYPE");
+    var dim = meta.dim, N = meta.facts.length;
+    if (!Number.isInteger(dim) || dim < 8 || dim > 4096 || meta.count !== N) fail("FACTS_DIM");
+    if (!(buffer instanceof ArrayBuffer) || buffer.byteLength !== N * 4 + N * dim) fail("FACTS_SIZE");
+    meta.facts.forEach(function (f) { if (!f || !f.id || typeof f.text !== "string") fail("FACTS_ROW"); });
+    return { dim: dim, ids: meta.facts.map(function (f) { return String(f.id); }), texts: meta.facts.map(function (f) { return f.text; }),
+      scales: new Float32Array(buffer, 0, N), vectors: new Int8Array(buffer, N * 4, N * dim) };
+  }
+  /* 最接近問題的 n 條：[{ id, text, score }]，由高到低。 */
+  function rankFacts(facts, query, n) {
+    if (!facts) return [];
+    var dim = facts.dim, rows = [];
+    if (!query || query.length !== dim) fail("QUERY_DIM");
+    for (var p = 0; p < facts.ids.length; p++) {
+      var off = p * dim, s = 0;
+      for (var i = 0; i < dim; i++) s += query[i] * facts.vectors[off + i];
+      rows.push({ id: facts.ids[p], text: facts.texts[p], score: s * facts.scales[p] });
+    }
+    rows.sort(function (a, b) { return b.score - a.score; });
+    return rows.slice(0, n || 12);
+  }
+  function readFactsDir(dir, name) {
+    var fs = require("node:fs"), path = require("node:path"), b = fs.readFileSync(path.join(dir, (name || "cysh") + ".bin"));
+    return parseFacts(JSON.parse(fs.readFileSync(path.join(dir, (name || "cysh") + ".json"), "utf8")), b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
+  }
+
   /* 建檔用：單位向量 → int8 ＋ 一個縮放值。 */
   function quantize(vec) {
     var max = 0, i;
@@ -122,8 +153,9 @@
   /* ---------- 控制器（瀏覽器與測試共用，依賴都由外面傳入） ---------- */
   /* opts: base（向量檔網址前綴）、fetchJson(url)、fetchBuffer(url)、loadEmbedder() → { embed(text) → Float32Array, convert(text) }、
      model、dtype、onState(state)（只有狀態名稱，沒有任何內容）。 */
+  /* opts.factsBase（可省略）：資訊條檔案的網址前綴；讀不到時照樣可以用段落向量，只是沒有資訊條。 */
   function create(opts) {
-    var state = "idle", index = null, embedder = null, starting = null;
+    var state = "idle", index = null, embedder = null, starting = null, facts = null;
     function set(next) { state = next; try { if (opts.onState) opts.onState(next); } catch (_) { /* ignore */ } }
     function loadVectors() {
       return opts.fetchJson(opts.base + "manifest.json").then(function (raw) {
@@ -133,12 +165,19 @@
         })).then(function (shards) { return indexFromShards(shards, m.dim); });
       });
     }
+    function loadFacts() {
+      if (!opts.factsBase) return Promise.resolve(null);
+      return Promise.all([opts.fetchJson(opts.factsBase + "cysh.json"), opts.fetchBuffer(opts.factsBase + "cysh.bin")])
+        .then(function (pair) { return parseFacts(pair[0], pair[1], { model: opts.model || MODEL_ID, dtype: opts.dtype || DTYPE }); })
+        .catch(function () { return null; });
+    }
     function start() {
       if (starting) return starting;
       set("loading");
-      starting = Promise.all([opts.loadEmbedder(), loadVectors()]).then(function (parts) {
+      starting = Promise.all([opts.loadEmbedder(), loadVectors(), loadFacts()]).then(function (parts) {
         embedder = parts[0];
         index = parts[1];
+        facts = parts[2] && parts[2].dim === index.dim ? parts[2] : null;
         if (!embedder || typeof embedder.embed !== "function") fail("EMBEDDER");
         set("ready");
         return true;
@@ -153,10 +192,10 @@
       var converted = embedder.convert ? embedder.convert(text) : text;
       return Promise.resolve(embedder.embed(converted)).then(function (vec) {
         var rows = rankDocuments(index, vec, n || 20);
-        return { ids: rows.map(function (r) { return r.id; }), scores: rows.map(function (r) { return r.score; }) };
+        return { ids: rows.map(function (r) { return r.id; }), scores: rows.map(function (r) { return r.score; }), facts: rankFacts(facts, vec, 12) };
       }).catch(function () { return null; });
     }
-    return { start: start, search: search, state: function () { return state; }, isReady: function () { return state === "ready"; }, stats: function () { return index ? { docs: index.docIds.length, passages: index.passages, dim: index.dim } : null; } };
+    return { start: start, search: search, state: function () { return state; }, isReady: function () { return state === "ready"; }, stats: function () { return index ? { docs: index.docIds.length, passages: index.passages, dim: index.dim, facts: facts ? facts.ids.length : 0 } : null; } };
   }
 
   /* ---------- 瀏覽器：模型載入 ---------- */
@@ -219,13 +258,13 @@
     cfg = cfg || {};
     function getJson(url) { return root.fetch(url).then(function (r) { if (!r.ok) throw new Error("HTTP"); return r.json(); }); }
     function getBuffer(url) { return root.fetch(url).then(function (r) { if (!r.ok) throw new Error("HTTP"); return r.arrayBuffer(); }); }
-    return create({ base: cfg.base || "data/qa-vectors/", fetchJson: getJson, fetchBuffer: getBuffer, loadEmbedder: browserLoader(cfg), onState: cfg.onState });
+    return create({ base: cfg.base || "data/qa-vectors/", factsBase: cfg.factsBase === undefined ? "data/qa-facts/" : cfg.factsBase, fetchJson: getJson, fetchBuffer: getBuffer, loadEmbedder: browserLoader(cfg), onState: cfg.onState });
   }
 
   return {
     MODEL_ID: MODEL_ID, DTYPE: DTYPE, FORMAT_VERSION: FORMAT_VERSION, TRANSFORMERS_URL: TRANSFORMERS_URL, ORT_BASE: ORT_BASE, OPENCC_URL: OPENCC_URL,
     parseManifest: parseManifest, parseShard: parseShard, indexFromShards: indexFromShards, indexFromFiles: indexFromFiles, readVectorDir: readVectorDir,
-    rankDocuments: rankDocuments, quantize: quantize, encodeShard: encodeShard, shardOfId: shardOfId,
+    rankDocuments: rankDocuments, parseFacts: parseFacts, rankFacts: rankFacts, readFactsDir: readFactsDir, quantize: quantize, encodeShard: encodeShard, shardOfId: shardOfId,
     create: create, browserCanRun: browserCanRun, browserLoader: browserLoader, browserController: browserController,
   };
 });
