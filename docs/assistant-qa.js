@@ -786,7 +786,38 @@
       limitation: strong ? "這是整理自" + names + "的重點，細節以官方原文為準。" : "這幾條是意思最接近的規定，不一定直接回答你的問題；沒寫到的請問相關處室。", plan: questionPlan(query) });
     out.reply = strong ? { text: picked[0].text, bullets: picked.slice(1).map(function (f) { return f.text; }), tail: "整理自" + names + "，細節請點開原文確認。" }
       : { text: "學校規定裡和你問的最接近的是這幾條：", bullets: picked.map(function (f) { return f.text; }), tail: "不一定直接回答你的問題；出處是" + names + "，沒寫到的請問相關處室。" };
+    /* For the answer judge (docs/qa-judge.js): the facts shown, and the answer the engine had before them. */
+    out.judge = { question: query, facts: picked.map(function (f) { return { id: f.id, text: f.text }; }), before: result };
     return out;
+  }
+  /* 答案裁判（Hugging Face Space 上的 4B 模型）回來後更正資訊條給的答案。分數＝「是」減「否」：
+     ≤ JUDGE_NO 幾乎一定沒答到（標記的 229 組裡 90 次只錯 1 次）；≥ JUDGE_YES 才算有答到（約八成對）；中間不動。
+     直接回答的那條沒答到 → 改成「相關規定」；相關規定裡沒答到的拿掉，全沒答到 → 回到引擎原本的答案；
+     相關規定裡有一條答到 → 直接用它回答。 */
+  var JUDGE_NO = -10, JUDGE_YES = 20;
+  function factVerdict(result, scores) {
+    var judge = result && result.judge;
+    if (!judge || result.crisis || !Array.isArray(scores) || scores.length !== judge.facts.length || !scores.every(function (s) { return typeof s === "number" && isFinite(s); })) return result;
+    var facts = judge.facts.map(function (f, i) { return { id: f.id, text: f.text, score: scores[i] }; });
+    var kept = facts.filter(function (f) { return f.score > JUDGE_NO; });
+    var title = result.sources && result.sources[0] ? clean(result.sources[0].title || "").split("›").pop().trim() : "";
+    var done = function (out) { out = Object.assign({}, out); out.judged = true; delete out.judge; return out; };
+    if (result.mode === "fact") {
+      if (facts[0].score > JUDGE_NO) return result;
+      if (!kept.length) return done(Object.assign({}, judge.before, { judged: true }));
+      return done(Object.assign({}, result, { mode: "fact_related", reply: { text: "學校規定裡和你問的最接近的是這幾條：", bullets: kept.map(function (f) { return f.text; }),
+        tail: "不一定直接回答你的問題" + (title ? "；出處是「" + title + "」" : "") + "，沒寫到的請問相關處室。" } }));
+    }
+    if (result.mode !== "fact_related") return result;
+    var best = kept.slice().sort(function (a, b) { return b.score - a.score; })[0];
+    if (best && best.score >= JUDGE_YES) {
+      var same = kept.filter(function (f) { return f !== best && f.id === best.id && f.score >= JUDGE_YES; }).slice(0, 1);
+      return done(Object.assign({}, result, { mode: "fact", reply: { text: best.text, bullets: same.map(function (f) { return f.text; }),
+        tail: "整理自" + (title ? "「" + title + "」" : "學校規定") + "，細節請點開原文確認。" } }));
+    }
+    if (!kept.length) return done(Object.assign({}, judge.before));
+    if (kept.length === facts.length) return result;
+    return done(Object.assign({}, result, { reply: Object.assign({}, result.reply, { bullets: kept.map(function (f) { return f.text; }) }) }));
   }
   /* Keyword rows and semantic rows are merged by weighted reciprocal rank; the semantic top `first` documents go first. */
   function fuseSemantic(lexRows, semRows, plan) {
@@ -5791,7 +5822,7 @@
       as_of: asOfDay, answer_lines: lines, limitation: titleOnly ? "公告內文沒有直接回答這題，細節在公告附件或原文連結，請點開公告查看。" : evidenceLimitation(evidence, sources, plan, validityWarnings), confidence: validityWarnings.length ? "medium" : (lines.length >= 2 ? "high" : "medium"),
       plan: plan, evidence: evidence, sources: sources, validity_warnings: unique(validityWarnings) };
   }
-  return { crisis: crisis, crisisAnswer: crisisAnswer, topicScore: topicScore, topicGate: topicGate, pieceStats: pieceStats, tokens: tokens, anchors: anchors, literalAnchors:literalAnchors, intent: intent, answerSlot:answerSlot, subjectTerms:subjectTerms, questionPlan: questionPlan, detailText: detailText, detailSegments:detailSegments, rank: rank, semanticPlan: semanticPlan, factAnswer: factAnswer, readList: readList, asksPenalty: asksPenalty, penaltyDocs: penaltyDocs,
+  return { crisis: crisis, crisisAnswer: crisisAnswer, topicScore: topicScore, topicGate: topicGate, pieceStats: pieceStats, tokens: tokens, anchors: anchors, literalAnchors:literalAnchors, intent: intent, answerSlot:answerSlot, subjectTerms:subjectTerms, questionPlan: questionPlan, detailText: detailText, detailSegments:detailSegments, rank: rank, semanticPlan: semanticPlan, factAnswer: factAnswer, factVerdict: factVerdict, readList: readList, asksPenalty: asksPenalty, penaltyDocs: penaltyDocs,
     smoothEvidence: smoothEvidence, quoteUnits: quoteUnits, answerLines: answerLines, evidenceLimitation: evidenceLimitation, composeSummary: composeSummary,
     isPersonalDataQuery:personalDataQuery, ruleClauses: ruleClauses, ruleAnswer: ruleAnswer, normalizeVariants: normalizeVariants, semanticQuery: semanticQuery, contradicts: contradicts, serviceLinks: serviceLinks, documentLinks: documentLinks, timetableAnswer: timetableAnswer, conversational: conversational, tidyClause: tidyClause, resolveFollowUp: resolveFollowUp, correction: correction, comparePlan: comparePlan, compareResults: compareResults, turnSummary: turnSummary, referenceFollowUp: referenceFollowUp, smallTalk: smallTalk, wantsLink: wantsLink, answerLinks: answerLinks, scoreClause: scoreClause, ruleTerms: ruleTerms, withHeadings: withHeadings, keyPoints: keyPoints, browsePlan: browsePlan, datePlan: datePlan, dateTarget: dateTarget, titleDates: titleDates, titleDeadline: titleDeadline,answer: answer };
 });
