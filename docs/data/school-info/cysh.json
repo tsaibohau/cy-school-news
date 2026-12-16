@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-15T01:37:37+08:00",
+ "generated_at": "2026-12-16T10:23:30+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -3421,7 +3421,7 @@
   "372": {
    "page_id": 372,
    "status": "announcement_list",
-   "checked_at": "2026-10-31T20:12:41+08:00",
+   "checked_at": "2026-12-16T10:23:27+08:00",
    "path": [
     "行政單位",
     "學務處",
@@ -3432,7 +3432,7 @@
   "383": {
    "page_id": 383,
    "status": "ok",
-   "checked_at": "2026-10-31T20:12:43+08:00",
+   "checked_at": "2026-12-16T10:23:29+08:00",
    "path": [
     "行政單位",
     "學務處",
@@ -3451,9 +3451,60 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-383.json",
-   "detail_revision": "8e2e174fdd5dc78996125aca800237fa72ef3371a27365472dd2aa6d4dcf833d",
+   "detail_revision": "da8859b702e496a8ac697d1bacdfcec393de287acc0e9cad6ce5b182ceb7b066",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "社團",
+     "學務處",
+     "#club"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "社團",
+       "學務處",
+       "#club"
+      ],
+      "k": []
+     },
+     {
+      "s": 2,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [
+       "志工",
+       "#admission",
+       "#volunteer"
+      ],
+      "k": []
+     },
+     {
+      "s": 6,
+      "t": [
+       "社團",
+       "#club"
+      ],
+      "k": []
+     },
+     {
+      "s": 8,
+      "t": [
+       "社團",
+       "#club"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "389": {
    "page_id": 389,
@@ -47552,8 +47603,59 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-383.json",
-   "detail_revision": "8e2e174fdd5dc78996125aca800237fa72ef3371a27365472dd2aa6d4dcf833d",
-   "detail_status": "parsed"
+   "detail_revision": "da8859b702e496a8ac697d1bacdfcec393de287acc0e9cad6ce5b182ceb7b066",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "社團",
+     "學務處",
+     "#club"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "社團",
+       "學務處",
+       "#club"
+      ],
+      "k": []
+     },
+     {
+      "s": 2,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [
+       "志工",
+       "#admission",
+       "#volunteer"
+      ],
+      "k": []
+     },
+     {
+      "s": 6,
+      "t": [
+       "社團",
+       "#club"
+      ],
+      "k": []
+     },
+     {
+      "s": 8,
+      "t": [
+       "社團",
+       "#club"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-389",
@@ -86992,5 +87094,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-15T01:37:37+08:00"
+ "last_run_at": "2026-12-16T10:23:30+08:00"
 }
