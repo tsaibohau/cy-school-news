@@ -116,7 +116,7 @@ assert.deepStrictEqual(V.plan(broken, broken, t0), { newVisitor: true });
 
   /* 頁面有載入兩支程式，離線殼層也有；隱私說明有寫 */
   const index = read("docs/index.html"), sw = read("docs/sw.js"), legal = read("docs/legal.html");
-  for (const f of ["admin-shell.js?v=1", "visit-counter.js?v=1"]) {
+  for (const f of ["admin-shell.js?v=2", "visit-counter.js?v=1"]) {
     assert(index.includes('<script src="' + f + '" defer></script>'), f + " in index.html");
     assert(sw.includes('"./' + f + '"'), f + " in sw.js SHELL");
   }
