@@ -73,6 +73,7 @@ jobs:
           tests/test_calendar_workflow.js
           tests/test_announcement_classification_admin.js
           tests/test_announcement_labeling.js
+          tests/test_admin_shell_visit.js
       - name: Search ranking train and holdout gate
         run: node tools/evaluate-search-ranking.js --strict
       - name: Assistant QA train and holdout gate
