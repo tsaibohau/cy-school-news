@@ -2842,3 +2842,14 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
 - 依回答型態（全部題）：語意指向（「依問題的意思，最接近的官方資料是…」）11/103 最差；規則指向 78/130；說查不到 90/146；閒聊 253/272；危機 11/11；資訊條 10/10。
 - 失敗點／已知限制：基準沒有走 app 層的捷徑（天氣、他校、課表比較）；本機裁判與 Space 的 bf16 分數略有差（同題 −4.6 vs −8.0），只影響 14 題。
 - 下一步：第 2 步審核介面＋資料表（migration、RLS、主要管理員授予審核員）；之後第 3 步從 dev 的語意指向誤用、危機漏接下手。
+
+## 問校務 85% 計畫：第 2 步審核介面（2026-12-16，分支 claude/qa85-review）
+
+- 成功點：管理員介面新增「審核」分頁（`docs/admin-qa-review-ui.js`，邏輯在 `docs/qa-review.js`）。每輪 20 題逐題按「答對／答錯」、可寫備註、再按一次收回；顯示進度條、每輪通過與否（85%：20 題需 17 題）、從最新一輪往回數的連續通過（審核中的輪次跳過，遇到未通過就歸零），連續 3 輪過關。「只看還沒審的」篩選；有判定的題目標出判定者與時間。
+- 資料庫（migration `20261216120000_qa_review_rounds.sql`，全部在 private、開 RLS、對 anon／authenticated 全收回）：
+  - `qa_reviewers`（審核員名單）、`qa_eval_split`（dev／holdout 與種子）、`qa_review_rounds`（種子、引擎版本、抽題方式）、`qa_review_items`（凍結的回答與出處、判定、備註、判定者）、`qa_agent_grades`（代理評分逐題結果，比較改版前後）。
+  - 函式：`is_qa_reviewer`；主要管理員專用 `owner_list_qa_reviewers`、`owner_set_qa_reviewer`（只能授予有效的聯席管理員）；審核員專用 `qa_review_list_rounds`、`qa_review_round_items`、`qa_review_mark`；`private.create_qa_review_round` 只給 service_role，且題目必須在 holdout。
+  - 審核員＝主要管理員＋被授予的聯席管理員；一般會員不能當審核員（要開放得另外處理管理員入口的顯示，先不做）。
+- 驗證：本機 Postgres 16 跑 `tests/pg/qa_review_rounds.sql`：anon 叫不到函式也讀不到表；一般會員、未授權的聯席管理員都被 `reviewer_only` 擋；聯席管理員不能自己授權；授權會員被拒（`reviewer_must_be_co_admin`）；授權後能看題、標記、收回，統計正確；收回授權後失去權限；dev 題目不能進輪次。`tests/test_qa_review.js`（門檻與連續紀錄、假 DOM 上實際按答對／答錯／收回、migration 權限契約、接線）加進 staging-validation。Chromium 實際渲染手機寬與桌機深色模式，無錯誤。
+- 隱私說明補上：測試題目與審核紀錄只存在不公開的資料表，不收同學在網站上問的問題。sw `cy-news-v210`、admin-shell.js v2。
+- 下一步：使用者說「合併」後套用 migration 到正式資料庫、寫入切分（882 題）與基準的代理評分；再抽第一輪 20 題。之後進第 3 步改進。

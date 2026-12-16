@@ -1,5 +1,5 @@
 /* 管理員介面的分頁與「總覽」。
-   原本所有管理功能一路往下排，要捲很久；這裡在最上面加一排分頁：總覽／帳號／權限／公告／問校務。
+   原本所有管理功能一路往下排，要捲很久；這裡在最上面加一排分頁：總覽／帳號／權限／公告／問校務／審核。
    不搬動任何既有的節點（別的模組會在 #viewAdmin 底下插東西、也靠位置找節點），
    只替 #viewAdmin 的直屬子節點貼上 data-admin-tab，再用 CSS 藏起不是目前分頁的部分。
    「總覽」顯示瀏覽計數器（visit-counter.js 記、資料庫只存每天的總數）。 */
@@ -12,6 +12,7 @@
     { id: "access", label: "權限" },
     { id: "news", label: "公告" },
     { id: "qa", label: "問校務" },
+    { id: "review", label: "審核" },
   ];
   var STORE = "cynews.admin.tab";
 
@@ -22,6 +23,7 @@
     if (id === "adminOverview") return "overview";
     if (id === "memberCapabilityEditor" || id === "publicCapabilityEditor") return "access";
     if (id === "qbankPanel") return "qa";
+    if (id === "qreviewPanel") return "review";
     if (id === "labelPanel" || cls.indexOf(" admin-cleanup ") >= 0) return "news";
     if (id === "adminTabs" || id === "adminTitleRow") return "";
     if (/^admin(Metrics|Filters|Status|Accounts)$/.test(id) || cls.indexOf(" admin-pagination ") >= 0 ||
