@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-16T10:23:30+08:00",
+ "generated_at": "2026-12-16T18:24:42+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -3509,7 +3509,7 @@
   "389": {
    "page_id": 389,
    "status": "ok",
-   "checked_at": "2026-10-31T20:12:45+08:00",
+   "checked_at": "2026-12-16T18:24:38+08:00",
    "path": [
     "行政單位",
     "學務處",
@@ -3525,14 +3525,44 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-389.json",
-   "detail_revision": "a10277b5f13f067539fc498123d4fc51b2ef16f8548f394541f4e6ca0a7006c1",
+   "detail_revision": "fe254f2e2cada39753aa1f01a6fb15196fd385452e0c5a9f70e97c37b2fed12d",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "社團",
+     "學務處",
+     "#club"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "社團",
+       "#club"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "志工",
+       "社團",
+       "#club",
+       "#volunteer"
+      ],
+      "k": [
+       "audience"
+      ]
+     }
+    ]
+   }
   },
   "392": {
    "page_id": 392,
    "status": "ok",
-   "checked_at": "2026-10-31T20:12:47+08:00",
+   "checked_at": "2026-12-16T18:24:40+08:00",
    "path": [
     "行政單位",
     "總務處",
@@ -3545,9 +3575,16 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-392.json",
-   "detail_revision": "8e86f595fc2f85faf0c97c0fab369421790b97bc47993c5d8420c0901a0a3983",
+   "detail_revision": "11b6075648243fc2577683d76b5a316fa2bfafd5af31be4332062d74c9214212",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "總務處"
+    ],
+    "segments": []
+   }
   },
   "396": {
    "page_id": 396,
@@ -47674,8 +47711,38 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-389.json",
-   "detail_revision": "a10277b5f13f067539fc498123d4fc51b2ef16f8548f394541f4e6ca0a7006c1",
-   "detail_status": "parsed"
+   "detail_revision": "fe254f2e2cada39753aa1f01a6fb15196fd385452e0c5a9f70e97c37b2fed12d",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "社團",
+     "學務處",
+     "#club"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "社團",
+       "#club"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "志工",
+       "社團",
+       "#club",
+       "#volunteer"
+      ],
+      "k": [
+       "audience"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-392",
@@ -47691,8 +47758,15 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-392.json",
-   "detail_revision": "8e86f595fc2f85faf0c97c0fab369421790b97bc47993c5d8420c0901a0a3983",
-   "detail_status": "empty"
+   "detail_revision": "11b6075648243fc2577683d76b5a316fa2bfafd5af31be4332062d74c9214212",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "總務處"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-396",
@@ -87094,5 +87168,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-16T10:23:30+08:00"
+ "last_run_at": "2026-12-16T18:24:42+08:00"
 }
