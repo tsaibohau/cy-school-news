@@ -2895,3 +2895,13 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
 - 版本：assistant-qa.js v112、sw `cy-news-v211`。
 - 已知、留待下一個 PR：小狀況加上真正的問題（「走廊有人跌倒好好笑，三支警告會變小過嗎」）會被危機層整則接走，dev 約 5 題答非所問。
 - 下一步：等使用者說「合併」；之後處理 dev 最大宗的「答非所問」（off_topic 116）與「樣板」（template 83）。
+
+## 2026-12-17 問校務 AI 試寫版（管理員試用）與 RAG 離線實驗
+- 離線實驗（dev 30 題，代理打分，題目原文只在私人暫存區）：主引擎 8/30；Cloudflare Workers AI 依查到的資料寫答案：glm v1 14、glm v2 15、gemma v2 18、gpt-oss v2 22（每題約 167 neurons，免費額度一天只夠約 60 題，不採用）、gemma v3（每份文件只送最相關兩段＋「標題就是適用情境」規則）19、每題約 28 neurons。共同的錯：把別的情境的規定套過來。
+- 試用（只有管理員看得到）：正式答案照常顯示，下面多一張「AI 試寫版（測試中）」卡片。危機訊息不送；只送問題和瀏覽器已查到的資料（資訊條、規定／公告最相關的兩段、系統初步答案）。
+  - `supabase/functions/qa-rag`（verify_jwt=false，自己用呼叫者的登入檢查）：金鑰 `CF_AI_TOKEN`、`CF_ACCOUNT_ID` 只在 Supabase 密鑰；只允許正式網站來源；先扣額度再呼叫模型；模型 gemma-4-26b、關閉思考。
+  - migration `20261217120000_qa_rag_trial.sql`：`private.qa_rag_usage`（RLS、anon/authenticated 無權限，只記次數與 neurons，不存問題或回答）；`qa_rag_take_quota`（非管理員 `admin_only`，每人每天 50 次，超過 `quota_exceeded`）。
+  - 前端 `docs/qa-rag-trial.js`、`docs/app.js` 的 `ragTrialLater`（答案被裁判更正重畫後卡片會放回去）；隱私說明頁補一段。
+- 驗證：`tests/test_qa_rag_trial.js`（加進 staging-validation）；正式資料庫交易內實測（已回滾）：非管理員被擋、管理員第 50 次剩 0、第 51 次 `quota_exceeded`；部署後外部呼叫：其他來源 404、未登入 401、非管理員 403。
+- 未完成：`CF_ACCOUNT_ID` 密鑰等擁有者填入；Vercel 預覽站已於 11/07 移除，沒有 staging 可試，試用方式待擁有者決定。
+- 版本：`app.js?v=162`、`style.css?v=127`、`qa-rag-trial.js?v=1`、`cy-news-v212`。
