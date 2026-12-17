@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-17T11:36:24+08:00",
+ "generated_at": "2026-12-17T19:11:05+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -4295,7 +4295,7 @@
   "407": {
    "page_id": 407,
    "status": "ok",
-   "checked_at": "2026-10-31T20:13:25+08:00",
+   "checked_at": "2026-12-17T19:11:02+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -4308,9 +4308,18 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-407.json",
-   "detail_revision": "b20312851795d63e042b41097f60b6b95201bb1c2816ee1dace56c78669f2bde",
+   "detail_revision": "da09d16062abb8a8337c578c969d9da0a0b6fb9209e0ea476ec72d191713194a",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "奧林匹亞",
+     "教務處",
+     "#contest"
+    ],
+    "segments": []
+   }
   },
   "426": {
    "page_id": 426,
@@ -4423,7 +4432,7 @@
   "447": {
    "page_id": 447,
    "status": "excluded_section",
-   "checked_at": "2026-10-31T20:13:27+08:00",
+   "checked_at": "2026-12-17T19:11:04+08:00",
    "path": [
     "行政單位",
     "人事室",
@@ -49034,8 +49043,17 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-407.json",
-   "detail_revision": "b20312851795d63e042b41097f60b6b95201bb1c2816ee1dace56c78669f2bde",
-   "detail_status": "empty"
+   "detail_revision": "da09d16062abb8a8337c578c969d9da0a0b6fb9209e0ea476ec72d191713194a",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "奧林匹亞",
+     "教務處",
+     "#contest"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-427",
@@ -88236,5 +88254,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-17T11:36:24+08:00"
+ "last_run_at": "2026-12-17T19:11:05+08:00"
 }
