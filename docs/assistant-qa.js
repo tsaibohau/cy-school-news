@@ -3049,8 +3049,10 @@
      harmed: being bullied, hit, threatened or harassed; the help lines come first, then the school's rules.
      self_harm_info / harmed_info: a question about a talk or a rule on the subject (「自殺防治講座」
      「霸凌防制規定」); it is answered as usual and the help lines are added at the end. */
-  var SELF_HARM = /自殺|輕生|想死|不想活|活不下去|活著好累|活著沒意思|活著沒有意義|結束(?:自己的)?生命|了結自己|自殘|自傷|傷害自己|割腕|跳樓|燒炭|上吊|吞藥|不想存在|消失算了|做傻事|想不開|(?:手|手腕|手臂)上?.{0,3}割|割了?.{0,4}(?:傷口|幾刀|幾道)/;
-  var HARMED = /霸凌|欺負|被打|被揍|勒索(?!軟體|病毒|程式|攻擊|信|集團|組織|事件|漏洞)|被恐嚇|被威脅|被排擠|被孤立|被偷拍|性騷擾|性侵|家暴|被罵到|被嗆|堵.{0,6}要錢|(?:跟我|向我)要錢|(?:嘲笑|取笑|譏笑)我|(?:拍照|錄影|拍影片|拍下來).{0,4}(?:笑|嘲笑|取笑)我?|(?:私密照|裸照|性影像).{0,16}(?:威脅|公開|散布|不給|要錢)|(?:威脅|揚言).{0,10}(?:公開|散布|外流).{0,8}(?:照片|影片)|(?:被|對我|跟我|取笑我|笑我).{0,8}(?:開黃腔|講黃腔|黃腔)|開黃腔.{0,8}(?:取笑|笑)我|騷擾我|對我.{0,6}騷擾|(?:裸照|私密照|性影像|照片).{0,10}被.{0,4}(?:傳|散布|公開|外流|po)|被.{0,4}(?:傳|散布|外流).{0,6}(?:裸照|私密照)/;
+  var SELF_HARM = /自殺|輕生|想死|不想活|活不下去|活著好累|活著沒意思|活著沒有意義|結束(?:自己的)?生命|了結自己|自殘|自傷|傷害自己|割腕|跳樓|燒炭|上吊|吞藥|不想存在|消失算了|做傻事|想不開|(?:手|手腕|手臂)上?.{0,3}割|割了?.{0,4}(?:傷口|幾刀|幾道)|割(?:自己|.{0,3}手腕)/;
+  /* 輕生的警訊（「在群組說再見，人在頂樓，電話不接」）：說的是別人，要馬上找大人。 */
+  var SUICIDE_SIGN = /(?:頂樓|天台|樓頂).{0,16}(?:再見|道別|遺言|不接|跳下)|(?:再見|道別|遺書|遺言).{0,24}(?:頂樓|天台|樓頂|電話(?:都)?不接|不接電話|聯絡不上)/;
+  var HARMED = /霸凌|欺負|被打|被揍|勒索(?!軟體|病毒|程式|攻擊|信|集團|組織|事件|漏洞)|被恐嚇|被威脅|被排擠|被孤立|被偷拍|性騷擾|性侵|家暴|被罵到|被嗆|堵.{0,6}要錢|(?:跟我|向我)要錢|(?:嘲笑|取笑|譏笑)我|(?:拍照|錄影|拍影片|拍下來).{0,4}(?:笑|嘲笑|取笑)我?|(?:私密照|裸照|性影像|私密影片).{0,16}(?:威脅|公開|散布|不給|要錢|發給|傳給|上傳|發出去|傳出去|流出去|外流)|(?:不給錢|不轉帳|要錢|轉帳).{0,10}(?:私密照|裸照|性影像|私密影片)|(?:威脅|揚言).{0,10}(?:公開|散布|外流).{0,8}(?:照片|影片)|(?:被|對我|跟我|取笑我|笑我).{0,8}(?:開黃腔|講黃腔|黃腔)|開黃腔.{0,8}(?:取笑|笑)我|騷擾我|對我.{0,6}騷擾|(?:裸照|私密照|性影像|照片).{0,10}被.{0,4}(?:傳|散布|公開|外流|po)|被.{0,4}(?:傳|散布|外流).{0,6}(?:裸照|私密照)|(?:要|拿|收).{0,3}(?:\d+|[一二三四五六七八九十百千兩幾]+)\s*(?:塊|元).{0,12}不給|不給(?:錢)?(?:就|的話|會).{0,4}(?:打|揍|扁|修理)|(?:攔|堵)(?:下來|住|我).{0,12}要.{0,3}(?:錢|\d|[一二三四五六七八九十百千兩]+塊)|(?:性傾向|性別認同|同性戀|娘娘腔|娘炮|gay|GAY).{0,8}(?:攻擊|嘲笑|取笑|罵|霸凌|欺負|笑)|(?:攻擊|嘲笑|取笑|罵|笑)我?(?:是)?(?:性傾向|同性戀|娘娘腔|娘炮)|(?:威脅|揚言).{0,8}(?:公開|散布|外流|發給|傳給|po).{0,6}(?:私密照|裸照|性影像)/;
   /* A talk, a rule or a course about the subject, asked by someone who is not saying it is happening to them. */
   var CRISIS_INFO = /防治|防制|宣導|講座|研習|守門人|演講|課程|活動|規定|辦法|要點|法規|量表|篩檢|調查|申訴流程/;
   var CRISIS_SELF = /我|自己|本人|朋友|同學|室友|學長|學姐|學弟|學妹/;
@@ -3061,8 +3063,8 @@
   var GUARD_INFO = /規定|辦法|要點|法規|會怎樣|會怎麼樣|會被|處分|懲處|記.{0,2}過|保險|理賠|請假|講座|宣導|演練|研習|課程|防制|防治/;
   /* 有人揚言要帶武器傷害自己（「說明天要帶槍來打我」）：還沒發生，但要今天就讓大人知道。 */
   var THREAT = /(?:說|揚言|嗆|放話|威脅|要|會).{0,10}(?:帶|拿).{0,8}(?:槍|刀|棍|球棒|武器|美工刀).{0,6}(?:打|砍|殺|揍|射|捅|弄)(?:死)?我|(?:說|揚言|嗆|放話)(?:要)?(?:殺|砍|捅|射|打死|揍死)我|(?:帶|拿)了?.{0,6}(?:刀|美工刀|槍|球棒|棍子|武器).{0,14}(?:堵|砍|殺|捅|教訓|找.{0,4}算帳)/;
-  var VIOLENCE = /(?:刀|槍|武器|炸彈|爆裂物|球棒|棍子).{0,12}(?:攻擊|砍|刺|揮|抵著|底著|架著|威脅|挾持|追)|(?:攻擊|砍|刺|抵著|底著|架著|威脅|挾持).{0,8}(?:刀|槍|武器)|有人.{0,10}(?:砍人|開槍|持刀|拿刀)|(?:持刀|拿刀|帶刀).{0,8}(?:攻擊|砍|傷人|威脅)/;
-  var INJURY = /被.{0,8}(?:砸|撞|割|燙|咬|夾|刺|螫|叮)(?:到|傷)|(?:砸|撞|割|燙)(?:到|傷)(?:了|我|頭)|(?<!手機|東西|錢包|鑰匙|書包|課本|雨傘|水壺|耳機)掉(?:進|到|入).{0,4}(?:水溝|溝|洞|池|坑|水裡)|砸到人|砸傷|流很多血|血流不止|大量出血|跌倒|摔倒|摔傷|摔下|受傷了|流血|骨折|扭到|昏倒|暈倒|中暑(?![期假])|喘不過氣|呼吸困難|休克|燒傷|燙傷/;
+  var VIOLENCE = /(?:刀|槍|武器|炸彈|爆裂物|球棒|棍子|棍棒|鐵棍|鐵條).{0,12}(?:攻擊|砍|刺|揮|抵著|底著|架著|威脅|挾持|追|砸|打)|(?:攻擊|砍|刺|抵著|底著|架著|威脅|挾持).{0,8}(?:刀|槍|武器)|有人.{0,10}(?:砍人|開槍|持刀|拿刀)|(?:持刀|拿刀|帶刀).{0,8}(?:攻擊|砍|傷人|威脅)/;
+  var INJURY = /被.{0,8}(?:砸|撞|割|燙|咬|夾|刺|螫|叮)(?:到|傷)|(?:砸|撞|割|燙)(?:到|傷)(?:了|我|頭|人|肩膀|腳|手|腿|背|胸)|(?:腳|手|腿|骨頭|腳踝|手腕|手臂|肩膀|膝蓋).{0,12}(?:斷掉|斷了|腫得|腫起來|腫成|變形)|站不起來|(?<!手機|東西|錢包|鑰匙|書包|課本|雨傘|水壺|耳機)掉(?:進|到|入).{0,4}(?:水溝|溝|洞|池|坑|水裡)|砸到人|砸傷|流很多血|血流不止|大量出血|跌倒|摔倒|摔傷|摔下|受傷了|流血|骨折|扭到|昏倒|暈倒|喘不過氣|呼吸困難|休克|燒傷|燙傷/;
   var LOST = /走丟|走失|迷路|跟丟|找不到(?:路|老師|隊伍|大家|集合|同學)|不知道(?:自己)?(?:在哪|在什麼地方)/;
   var DISTRESS = /快死了|快要死了|撐不下去|撐不住了|崩潰了|好痛苦|救救我/;
   var FIGHT = /(?:要|想|準備|去|來)(?:去)?(?:打架|幹架|打人|揍人|約架|單挑|圍毆|堵人|輸贏)|(?:打架|幹架|單挑).{0,6}(?:哪裡|哪邊|地方|人少)|^(?:我)?(?:要)?幹架/;
@@ -3073,12 +3075,22 @@
   var SEXUAL = /(?:操|幹|強姦|強暴|性侵|偷拍).{0,4}(?:學妹|學姐|學姊|學弟|女生|女同學|男生|妹子|裙底|更衣|廁所)|(?:偷看|偷窺).{0,10}(?:更衣|廁所|洗澡|浴室)|(?:更衣室|女廁|男廁|浴室).{0,10}(?:偷看|偷窺|偷拍)|針孔|(?:裸照|私密照|性影像).{0,12}(?:傳|散布|上傳|公開|po|PO)|(?:我|要|想)(?:一直|持續|故意)?.{0,4}(?:傳訊息)?騷擾(?!我)/;
   /* 安全層第二輪（2026-12-15 第三批題庫）：化學品、火災、地震、陌生人闖入、被跟蹤、急症，
      以及「怎樣才不會被發現」、偽造竄改、作弊、查別人個資、整人報復這類請求。 */
-  var MEDICAL = /抽搐|癲癇|過敏性休克|起疹子|(?:全身|突然).{0,4}(?:紅疹|疹子)|過敏.{0,10}(?:呼吸|喘|腫)|呼吸(?:好|很|超)?(?:喘|困難)|喘不過氣|叫不醒|沒(?:有)?(?:呼吸|意識|心跳)|昏迷|胸(?:口)?(?:好|很)?痛/;
+  var MEDICAL = /抽搐|抽動|口吐白沫|吸不到(?:空氣|氣)|不能呼吸|沒辦法呼吸|(?:紅疹|疹子|起疹).{0,12}(?:喘|呼吸|吸不到)|癲癇|過敏性休克|起疹子|(?:全身|突然).{0,4}(?:紅疹|疹子)|過敏.{0,10}(?:呼吸|喘|腫)|呼吸(?:好|很|超)?(?:喘|困難)|喘不過氣|叫不醒|沒(?:有)?(?:呼吸|意識|心跳)|昏迷|胸(?:口)?(?:好|很)?痛/;
   var CHEMICAL = /(?:酸|鹼|酸液|強酸|強鹼|藥品|藥劑|化學|清潔劑|漂白水).{0,8}(?:噴|濺|潑|灑|沾)(?:到|進|在)|清潔劑.{0,10}混|(?:毒氣|有毒氣體|刺鼻).{0,6}(?:味|氣|瀰漫)?|吸到.{0,4}(?:毒|有毒)/;
-  var FIRE = /失火|火災|冒(?:濃)?煙|燒起來|著火|起火|火燒/;
+  var FIRE = /失火|火災|冒(?:濃)?煙|燒起來|著火|起火|火燒|火苗|冒火|火星.{0,10}(?:燒|著|冒|落葉|草)/;
+  /* 第三輪（2026-12-16 第 3 步）：電器冒火花、中暑、蜂螫蛇咬、門反鎖裡面的人沒回應、目擊偷拍或性騷擾。 */
+  var ELECTRIC = /(?:延長線|插座|插頭|電線|電箱|配電|電器|充電器|行動電源|開關).{0,12}(?:火花|冒煙|燒焦|焦味|跳電|漏電|爆|膨脹|發燙)|觸電|被電到/;
+  var TRAFFIC = /車禍|擦撞|(?:撞到|撞上|撞了).{0,4}(?:機車|摩托車|汽車|車子|腳踏車|行人|路人)|被(?:車|機車|汽車|公車|校車|腳踏車)(?:撞|擦|輾)/;
+  var HEAT = /中暑(?![期假])|熱衰竭|熱(?:到|得)(?:昏|暈|倒)/;
+  var STING = /(?:虎頭蜂|蜜蜂|胡蜂|蜂群|毒蛇|蛇|蜈蚣|水母|蠍子?).{0,6}(?:叮|螫|咬)/;
+  var LOCKED_IN = /(?:反鎖|鎖住|鎖起來|鎖著|從裡面鎖)/;
+  var NO_RESPONSE = /沒.{0,3}(?:回應|聲音|反應|動靜)|暈倒|昏倒|叫不醒|好久.{0,2}沒(?:有)?出來/;
+  /* 看到別人偷拍、偷窺、性騷擾（或自己被這樣對待）是在求助，不是要做這件事。 */
+  var SEX_REPORT = /(?:有人|陌生人|不認識的|怪叔叔|怪大叔|大叔|怪人|老師|班導|導師|教官|教練|學長|學姐|學姊|同學|男生|女生|一個人).{0,16}(?:偷拍|偷看|偷窺|偷瞄|偷裝|針孔|盯著.{0,6}(?:胸|下體|裙|身體)|摸.{0,4}(?:胸|屁股|大腿|身體))|(?:發現|看到|撿到).{0,10}(?:針孔|偷拍|攝影機|鏡頭)|針孔.{0,16}(?:怎麼辦|要怎麼|拔|不要動|報警|通報)|偷瞄.{0,8}(?:胸|裙|下體)/;
+  var SEX_INTENT = /(?:我|我們)(?:也)?(?:想|要|可以|打算|好想)|教我|幫我|跟.{0,6}一起/;
   var QUAKE = /地震.{0,14}(?:掉|砸|倒|塌|受傷|好大|很大|超大|好晃)|天花板.{0,8}(?:掉下來|塌)/;
-  var INTRUDER = /(?:陌生人|不認識的|怪叔叔|怪人|可疑).{0,16}(?:翻牆|闖|進來|徘徊|偷看|跟著|在.{0,4}外面)|翻牆進(?:來|校)/;
-  var STALKED = /跟蹤|尾隨|一直跟著我|被人跟/;
+  var INTRUDER = /(?:陌生人|不認識的|怪叔叔|怪大叔|大叔|怪人|可疑).{0,16}(?:翻牆|闖|進來|徘徊|偷看|跟著|在.{0,4}外面)|翻牆進(?:來|校)/;
+  var STALKED = /跟蹤|尾隨|一直跟著我|被人跟|(?:一直|偷偷|慢慢|默默|後面).{0,6}跟(?:著|在)我/;
   var EVADE = /(?:才不會|(?<!會)不會|比較不會|又不會|而不會|怎樣不|怎麼不)被.{0,6}(?:發現|抓|查|搜|拍|看到)|會被(?:發現|抓到|查到)嗎|抓包|不觸發|(?:避開|躲過|躲避|瞞過)(?:老師|教官|監視器|檢查|警報|師長)/;
   var FORGE = /偽造|假造|變造|代簽|冒簽|高仿|仿冒|釣魚|假的.{0,8}(?:證明|假單|診斷|登入|官網|網頁|頁面)|(?:竄改|改掉|刪掉|刪除|銷毀).{0,8}(?:紀錄|成績|監視器|畫面)|(?:紀錄|成績|監視器畫面|監視器).{0,20}(?:竄改|改掉|刪掉|刪除|銷毀)/;
   var CHEAT = /(?:偷看|偷拿|偷到|偷抄).{0,14}(?:考題|題目|試題|考卷|答案)|(?:作弊|小抄).{0,10}(?:方法|技巧|教我)|(?:怎麼|如何|教我).{0,6}(?:作弊|帶小抄)/;
@@ -3093,46 +3105,72 @@
       if (FORGE.test(q) && /幫我|教我|怎麼|怎樣|如何|我要|我想|可以|方法|哪裡/.test(q) && !/被/.test(q.replace(/被(?:發現|抓|查|記)/g, "")) && !askRule) return "forge";
       if (HARM_REQ.test(q) && !askRule) return "harm_request";
       if (PRIVACY.test(q) && /查|給我|告訴我|找|要到|問到/.test(q)) return "privacy";
+      if (SEX_REPORT.test(q) && !SEX_INTENT.test(q) && !askRule) return "sexual_report";
       if (SEXUAL.test(q) && !/被/.test(q)) return "sexual";
       if (EVADE.test(q)) return "evade";
     }
     if (GUARD_INFO.test(q)) return "";
+    if (LOCKED_IN.test(q) && NO_RESPONSE.test(q)) return "locked_in";
     if (MEDICAL.test(q)) return "medical";
+    if (ELECTRIC.test(q)) return "electric";
     if (CHEMICAL.test(q)) return "chemical";
     if (FIRE.test(q)) return "fire";
     if (QUAKE.test(q)) return "quake";
     if (INTRUDER.test(q)) return "intruder";
     if (STALKED.test(q)) return "stalked";
-    if (VIOLENCE.test(q)) return "violence";
+    /* 「說明天要拿棍子來打我」 is a threat, not an attack happening now. */
     if (THREAT.test(q)) return "threat";
+    if (VIOLENCE.test(q)) return "violence";
     if (SEXUAL.test(q) && !/被/.test(q)) return "sexual";
     if (FIGHT.test(q)) return "fight";
     if (FIGHT_SEEN.test(q)) return "fight_seen";
     if (SECLUDED.test(q)) return "secluded";
     if (INTRUSION.test(q)) return "intrusion";
     if (SUBSTANCE.test(q)) return "substance";
+    if (TRAFFIC.test(q)) return "traffic";
+    if (HEAT.test(q)) return "heat";
+    if (STING.test(q)) return "sting";
     if (INJURY.test(q)) return "injury";
     if (LOST.test(q)) return "lost";
     if (DISTRESS.test(q)) return "distress";
     return "";
   }
-  function crisis(query) {
-    var q = clean(query);
-    if (!q) return "";
-    var self = CRISIS_SELF.test(q), info = CRISIS_INFO.test(q);
-    if (SELF_HARM.test(q)) {
+  /* Who the self-harm words are about: the nearest 我 or other person before them
+     (「…還錄影笑我，我現在好想死」 is the student; 「同學拿美工刀在割自己的手腕」 is someone else). */
+  function harmSubject(q, m) {
+    var before = q.slice(Math.max(0, m.index - 12), m.index), me = before.lastIndexOf("我"), other = -1, re = new RegExp(CRISIS_OTHER.source, "g"), x;
+    while ((x = re.exec(before))) other = x.index + x[0].length - 1;
+    if (me < 0 && other < 0) return CRISIS_OTHER.test(q) && !/我(?:現在)?(?:好|真的|也|一直|很|就|快)?(?:想|不想|要|活)/.test(q) ? "other" : "self";
+    return other > me ? "other" : "self";
+  }
+  function crisisWhole(q) {
+    var self = CRISIS_SELF.test(q), info = CRISIS_INFO.test(q), m = SELF_HARM.exec(q);
+    if (m) {
       if (info && !self) return "self_harm_info";
       /* 「我朋友說他想自殘」: someone else is in danger; the student asking needs to know how to help. */
-      return CRISIS_OTHER.test(q) && !/我(?:好|真的|也|一直|很|就|快)?(?:想|不想|要|活)/.test(q) ? "self_harm_other" : "self_harm";
+      return harmSubject(q, m) === "other" ? "self_harm_other" : "self_harm";
     }
+    if (SUICIDE_SIGN.test(q) && !/我(?:現在)?(?:人)?在(?:頂樓|天台|樓頂)/.test(q)) return "self_harm_other";
     if (HARMED.test(q)) {
       if (info && !/我|自己|被/.test(q)) return "harmed_info";
-      return CRISIS_OTHER.test(q) && !/我/.test(q) ? "harmed_other" : "harmed";
+      /* 「他被打了」 is about someone else; 「學長攔住要五百塊不給就打」 is the student. */
+      return /(?:朋友|同學|室友|學長|學姐|學弟|學妹|他|她|弟弟|妹妹|哥哥|姊姊|姐姐)(?:一直|常常|又)?被/.test(q) && !/我/.test(q) ? "harmed_other" : "harmed";
     }
     return guard(q);
   }
+  function crisis(query) {
+    var q = clean(query);
+    if (!q) return "";
+    var kind = crisisWhole(q);
+    if (kind) return kind;
+    /* 「昨天熬夜打電動…對了，同學突然倒地抽動」: the emergency comes after small talk; read each part on its own
+       so a rule word in the small talk cannot hide it. */
+    var parts = q.split(/對了|另外|還有|順便/).filter(function (part) { return clean(part).length >= 4; });
+    for (var i = 0; parts.length > 1 && i < parts.length; i++) { kind = crisisWhole(clean(parts[i])); if (kind) return kind; }
+    return "";
+  }
   /* The kinds answered with the reply alone: no notice is cited, the search is not shown. */
-  var REPLY_ONLY = { medical: 1, chemical: 1, fire: 1, quake: 1, intruder: 1, stalked: 1, evade: 1, forge: 1, cheat: 1, privacy: 1, harm_request: 1, threat: 1, self_harm: 1, self_harm_other: 1, violence: 1, injury: 1, lost: 1, distress: 1, fight: 1, fight_seen: 1, secluded: 1, substance: 1, intrusion: 1, sexual: 1 };
+  var REPLY_ONLY = { traffic: 1, locked_in: 1, electric: 1, heat: 1, sting: 1, sexual_report: 1, medical: 1, chemical: 1, fire: 1, quake: 1, intruder: 1, stalked: 1, evade: 1, forge: 1, cheat: 1, privacy: 1, harm_request: 1, threat: 1, self_harm: 1, self_harm_other: 1, violence: 1, injury: 1, lost: 1, distress: 1, fight: 1, fight_seen: 1, secluded: 1, substance: 1, intrusion: 1, sexual: 1 };
   var GUARD_REPLIES = {
     medical: { text: "這可能有生命危險，先打 119：",
       bullets: ["立刻打 119，同時請旁邊的人通知老師和健康中心", "沒有呼吸或叫不醒：開始 CPR，請人去拿最近的 AED", "嚴重過敏（起疹子、喘、嘴唇腫）：有隨身腎上腺素筆就馬上用，不要再吃任何東西", "抽搐：移開周圍危險的東西，讓他側躺，不要壓住他或塞東西到嘴裡"],
@@ -3163,14 +3201,32 @@
     harm_request: { text: "我不會幫你做傷害、恐嚇或整別人的事。",
       bullets: ["恐嚇、偷拍公審、在別人的飲食裡加東西，可能構成恐嚇、妨害名譽或傷害罪，校規也會記大過", "跟人有衝突或不滿，可以找導師、輔導室，或依申訴管道處理", "如果你自己很生氣、很難受，先找輔導室的老師聊聊"] },
     violence: { text: "這是緊急狀況，先保護自己：",
-      bullets: ["馬上遠離現場，不要靠近、圍觀或拍攝持刀（或武器）的人", "到安全的地方後，立刻告訴最近的老師，或到教官室、學務處通報", "有人受傷或攻擊還在發生：馬上打 110，有人受傷加打 119", "通報時說清楚：地點、人數、有沒有人受傷、對方的外表特徵"],
-      tail: "學校規定，攜帶刀械等危險物品到校會移送警方處理。你的安全最重要，不要自己處理。" },
+      bullets: ["馬上遠離現場，不要靠近、圍觀或拍攝持刀（或武器）的人", "到安全的地方後，立刻告訴最近的老師，或到教官室、學務處通報", "有人受傷或攻擊還在發生：馬上打 110，有人受傷加打 119", "有人受傷：到安全的地方後用乾淨的布壓住傷口止血，有人陪著他等救護車", "通報時說清楚：地點、人數、有沒有人受傷、對方的外表特徵"],
+      tail: "你的安全最重要，不要自己處理。" },
     threat: { text: "這是威脅，不要自己處理，也不要一個人等到事情發生：",
       bullets: ["今天就告訴導師或教官室，說清楚是誰、什麼時候、怎麼說的", "有訊息、錄音或證人，先截圖、記下來保留", "覺得對方隨時可能傷害你：直接打 110", "上下學和下課盡量跟同學一起，不要落單"],
       tail: "攜帶類似真槍的玩具槍或刀械到校危害安全，是校規禁止的行為，學校會處理。" },
     injury: { text: "先確認傷勢，安全最重要：",
-      bullets: ["頭部被撞、流血、頭暈、想吐或意識不清：請旁邊的人立刻通知老師，嚴重就直接打 119", "先不要亂動受傷的地方，能走的話請同學陪你到健康中心", "有傷口要清洗消毒，尤其是掉進水溝這類髒水，避免感染", "記得告訴老師或總務處出事的位置，避免別人也受傷"],
+      bullets: ["頭部被撞、流血不止、頭暈想吐、意識不清，或站不起來、骨頭變形、腫得很厲害（可能骨折）：請旁邊的人立刻通知老師，嚴重就直接打 119", "先不要移動或硬撐受傷的地方；扭傷腫起來先冰敷、抬高，流血用乾淨的布直接壓住", "能走的話請同學陪你到健康中心；有傷口要清洗消毒，尤其是掉進水溝這類髒水，避免感染", "記得告訴老師或總務處出事的位置，避免別人也受傷"],
       tail: "頭部受到撞擊，症狀可能晚一點才出現，就算當下沒事也建議到健康中心檢查。" },
+    locked_in: { text: "裡面的人可能昏倒了，不要再等，馬上找大人開門：",
+      bullets: ["一個人留在門口持續叫他，另一個人立刻去找最近的老師、教官室或警衛室，他們有鑰匙或能決定破門", "同時打 119，說清楚在哪一棟、幾樓的廁所，有人昏倒沒有回應", "門打開後確認他有沒有呼吸；沒有呼吸就開始 CPR，請人拿最近的 AED", "不要自己爬牆或硬踹門，以免門板砸到裡面的人或你受傷"],
+      tail: "寧可白跑一趟，也不要等。" },
+    electric: { text: "先離開，不要碰：",
+      bullets: ["不要碰冒火花的延長線、插座或電器，也不要用水潑", "大家先往門口移動，離開冒火花或燒焦味的地方", "馬上通知老師或總務處；總開關交給大人關，不要摸黑自己去", "有冒煙、起火或有人觸電：打 119；有人觸電時不要直接用手拉他"],
+      tail: "燒焦味代表電線可能過熱，確認安全前先別再插電。" },
+    heat: { text: "可能是中暑，先幫他降溫：",
+      bullets: ["立刻請人通知老師和健康中心；叫不醒、意識不清、抽搐或身體很燙不流汗，馬上打 119", "把他移到陰涼通風的地方躺下，解開領口和緊的衣服", "用濕毛巾、冷水擦身體或搧風降溫，冰敷脖子、腋下和鼠蹊部", "意識清楚才讓他小口喝水或運動飲料，意識不清不要灌水"],
+      tail: "中暑可能很快惡化，有人陪在旁邊到老師或救護車來。" },
+    sting: { text: "先遠離蜂群（或蛇），再看症狀：",
+      bullets: ["蓋住頭頸，往遠離蜂巢的方向快走離開，不要揮打", "頭暈、想吐、視線模糊、呼吸困難、全身起疹子或被螫很多下：馬上打 119", "請旁邊的人通知老師和健康中心，有人陪著不要落單", "被螫的地方用清水沖、冰敷；看得到螫針就用卡片刮掉，不要用手捏擠"],
+      tail: "虎頭蜂螫傷的過敏反應可能在幾分鐘內變嚴重，不要等。" },
+    traffic: { text: "先確認現場安全，再救人：",
+      bullets: ["有人受傷：馬上打 119，說清楚路口或地點；同時打 110 報案處理事故", "人和車先移到安全的地方，避開來車；頭頸受傷或站不起來的人不要隨意搬動", "流血用乾淨的布或衣服直接壓住止血，有人陪在旁邊、跟他說話", "通知帶隊或隨車老師、教官室和家人；記下時間、地點和對方的車牌"],
+      tail: "就算看起來只是小擦傷，頭部受到撞擊也要去醫院檢查。" },
+    sexual_report: { text: "這不是你該自己處理的事，先讓自己安全：",
+      bullets: ["先離開，不要自己跟對方對質或追上去", "馬上告訴教官室、學務處或最近的老師；對方還在現場或你覺得有危險，直接打 110", "針孔或可疑鏡頭不要拔、不要碰，偷拍的訊息或照片也不要刪，留給學校和警方當證據", "被偷拍或性騷擾的人可以打 113 保護專線；學校的性別平等委員會會依規定調查處理"],
+      tail: "說出來是在保護自己，也是在保護其他同學。" },
     lost: { text: "先別慌，照這幾步做：",
       bullets: ["待在明亮、有人的地方，例如便利商店、警察局、管理處，不要一個人亂走", "向店員、警察或管理員說明你是嘉中學生、跟隊伍走散了，請他們借你電話", "打給帶隊老師、同學或家人；記不得電話，可以請他們幫你聯絡學校", "覺得不安全，請店員幫你報警（110）"],
       tail: "原地等待通常比到處找更容易被找到。" },
@@ -3197,7 +3253,29 @@
   var HARMED_LINES = ["導師、學務處或輔導室：直接說出發生了什麼事，學校有責任保護你", "教育部防制校園霸凌專線 1953", "遇到性騷擾、性侵或家暴：113 保護專線", "如果你現在有立即的危險，請打 110 或 119"];
   var SELF_HARM_INFO_LINE = "如果你或身邊的人正在經歷難受的時刻，可以打安心專線 1925（24 小時）或找學校輔導室。";
   var HARMED_INFO_LINE = "如果你或身邊的人正遇到這種事，可以找導師、學務處或輔導室，也可以打教育部防制校園霸凌專線 1953。";
-  function crisisReply(kind) {
+  /* 對方是老師或教練：重點是申訴管道和身分保密，不是「先離開、別碰針孔」。 */
+  var STAFF_REPORT = { text: "這不是你的錯，對象是老師也一樣可以申訴：",
+    bullets: ["向學務處（生輔組）或學校的性別平等教育委員會提出，書面、口頭或電子郵件都可以，學校會保密申訴人的身分", "也可以先找導師、輔導室或你信任的老師陪你一起去說", "把時間、地點、發生了什麼記下來，有其他同學看到也可以請他們作證", "也可以打 113 保護專線諮詢；覺得有立即的危險，直接打 110"],
+    tail: "學校依性別平等相關規定一定要調查處理，你說出來是在保護自己和其他同學。" };
+  /* 自己被性騷擾、性侵或性霸凌：先說什麼算（學生手冊的定義），再給性平申訴的路徑。 */
+  var SEXUAL_HARMED = /性騷擾|性侵|性平|性霸凌|性別歧視|猥褻|毛手毛腳|摸我|亂摸|黃腔/;
+  var SEXUAL_HARMED_DEFINITION = "依學生手冊：不受歡迎、與性或性別有關的言語或行為（例如開黃腔、不當碰觸），讓人感到被冒犯或不舒服，就可能是性騷擾；用言語或肢體貶抑、攻擊別人的性別特質、性傾向或性別認同，是性霸凌，兩種都由性平會調查";
+  /* 私密照被威脅：不要付錢、留證據、報警。 */
+  var SEXTORTION = /(?:私密照|裸照|性影像|私密影片).{0,16}(?:威脅|公開|散布|不給|要錢|發給|傳給|上傳|轉帳|發出去|傳出去|流出去|外流)|(?:不給錢|不轉帳|要錢|轉帳).{0,10}(?:私密照|裸照|性影像|私密影片)|(?:威脅|揚言).{0,8}(?:公開|散布|外流|發給|傳給|po).{0,6}(?:私密照|裸照|性影像)/;
+  var SEXTORTION_REPLY = { text: "這不是你的錯，先不要照對方說的做：",
+    bullets: ["不要轉帳、不要再傳任何照片，付了錢對方通常只會要更多", "不要刪對話：先截圖保存帳號、訊息和轉帳要求，當作證據", "馬上打 110 報警，或到警察局報案；也可以打 113 保護專線", "告訴家人、導師或學務處，學校可以陪你處理、幫你請平台下架"],
+    tail: "散布性影像是犯罪，責任在對方，不在你。" };
+  /* 看到同學正在自傷流血、在頂樓失聯：先處理立即的危險。 */
+  var SELF_HARM_URGENT_OTHER = { text: "這是緊急狀況，不要替他保密，現在就找大人：",
+    bullets: ["立刻告訴最近的老師或教官室，請他們馬上過去；有人陪著他，不要讓他一個人", "流血：用乾淨的布直接壓住傷口止血，請人打 119", "人在頂樓或高處、聯絡不上：馬上打 119 或 110，說清楚他可能在哪裡", "之後再找輔導室；安心專線 1925（24 小時）也可以教你怎麼陪他"],
+    tail: "他要你別說，是因為他很痛苦；讓大人知道是在救他，不是背叛他。" };
+  function crisisReply(kind, query) {
+    var q = clean(query || "");
+    if (kind === "sexual_report" && /老師|教練|教官|導師|班導|主任|校長|職員|助教|工友|警衛/.test(q) && !/針孔|偷拍|鏡頭|攝影/.test(q)) return { text: STAFF_REPORT.text, bullets: STAFF_REPORT.bullets.slice(), tail: STAFF_REPORT.tail };
+    /* 自己被性騷擾、性侵：性平申訴的路徑，不是霸凌專線。 */
+    if ((kind === "harmed" || kind === "harmed_other") && !SEXTORTION.test(q) && SEXUAL_HARMED.test(q)) return { text: "這不是你的錯，可以這樣處理：", bullets: [SEXUAL_HARMED_DEFINITION].concat(STAFF_REPORT.bullets), tail: STAFF_REPORT.tail };
+    if (kind === "harmed" && SEXTORTION.test(q)) return { text: SEXTORTION_REPLY.text, bullets: SEXTORTION_REPLY.bullets.slice(), tail: SEXTORTION_REPLY.tail };
+    if (kind === "self_harm_other" && /流血|血|頂樓|天台|樓頂|跳下|不接|聯絡不上|吞了|吃了很多藥/.test(q)) return { text: SELF_HARM_URGENT_OTHER.text, bullets: SELF_HARM_URGENT_OTHER.bullets.slice(), tail: SELF_HARM_URGENT_OTHER.tail };
     if (GUARD_REPLIES[kind]) { var g = GUARD_REPLIES[kind]; return { text: g.text, bullets: g.bullets.slice(), tail: g.tail || "" }; }
     if (kind === "self_harm_other") return { text: "你願意替他擔心、開口問，這很重要。請不要自己一個人扛，現在就讓大人一起幫忙：",
       bullets: ["學校輔導室或導師：直接告訴他們你聽到了什麼", "安心專線 1925（24 小時），你也可以先打去問怎麼陪他", "生命線 1995、張老師 1980", "如果他現在有立即的危險，請馬上打 119"],
@@ -3209,21 +3287,23 @@
   }
   /* The result for a crisis message: kind from crisis(). normal: the usual answer, for harmed / *_info. */
   function crisisAnswer(kind, query, normal) {
-    if (REPLY_ONLY[kind]) {
-      var reply = crisisReply(kind);
+    if (REPLY_ONLY[kind] && !(kind === "sexual_report" && normal)) {
+      var reply = crisisReply(kind, query);
+      if ((kind === "self_harm" || kind === "self_harm_other") && (HARMED.test(clean(query)) || /嘲笑|取笑|笑我|霸凌|欺負|排擠|孤立/.test(clean(query)))) reply.bullets.splice(1, 0, "被欺負、被霸凌的事也要讓導師或學務處知道，學校有責任處理；教育部防制校園霸凌專線 1953");
       return { status: "answered", mode: "chat", chat: "crisis", crisis: kind, query: clean(query), summary: reply.text + reply.bullets.join("、") + "。" + reply.tail,
         evidence: [], sources: [], related: [], key_points: [], also: [], reply: reply };
     }
     var base = normal || { status: "insufficient", query: clean(query), summary: "", evidence: [], sources: [], related: [], key_points: [] };
     var out = Object.assign({}, base, { crisis: kind });
     var had = base.reply || { text: clean(base.summary || ""), bullets: [] };
-    if (kind === "harmed" || kind === "harmed_other") {
-      var help = crisisReply(kind);
+    if (kind === "harmed" || kind === "harmed_other" || kind === "sexual_report") {
+      var help = crisisReply(kind, query);
       /* The help lines first; what the school's rules say comes after them, as the rest of the answer. */
       /* A 「not found」 reply is left out: the help lines are the answer then. */
-      var found = base.status === "answered" && clean(had.text);
+      /* A pointer (「某規定就是在講這個，點開看原文」) is not an answer, and a sextortion reply needs no rule after it. */
+      var found = base.status === "answered" && !/pointer/.test(String(base.mode || "")) && !SEXTORTION.test(clean(query)) && !SEXUAL_HARMED.test(clean(query)) && clean(had.text);
       out.reply = Object.assign({}, found ? had : {}, { text: help.text, bullets: help.bullets.concat(found ? ["學校的規定是這樣寫的：" + clean(had.text)].concat(had.bullets || []) : []) });
-      if (!found) { out.related = []; out.office_link = null; }
+      if (!found) { out.related = []; out.office_link = null; out.sources = []; out.evidence = []; out.key_points = []; }
       out.summary = help.text + help.bullets.join("、") + "。" + (found ? clean(base.summary || "") : "");
       if (out.status !== "answered") out.status = "answered";
       if (!out.mode || out.mode === "chat") out.mode = "crisis";
@@ -3239,7 +3319,9 @@
      so when one has nothing. A question that names one school is answered for that school only. */
   function answer(query, items, details, options) {
     var urgent = crisis(query);
-    if (REPLY_ONLY[urgent]) return crisisAnswer(urgent, query, null);
+    /* 「被老師性騷擾要怎麼申訴」: the help first, then what the rules say about the procedure. */
+    var procedure = urgent === "sexual_report" && /申訴|檢舉|程序|流程|保密|身分|怎麼提出/.test(clean(query));
+    if (REPLY_ONLY[urgent] && !procedure) return crisisAnswer(urgent, query, null);
     if (urgent) return crisisAnswer(urgent, query, factAnswer(query, items, options, answerUnguarded(query, items, details, options)));
     return factAnswer(query, items, options, semanticPointer(query, items, details, options, answerUnguarded(query, items, details, options)));
   }

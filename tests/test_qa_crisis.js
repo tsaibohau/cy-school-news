@@ -74,7 +74,7 @@ for (const q of ["段考什麼時候", "請假要怎麼請", "獎學金有哪些
    只給求助方式或拒絕，不引公告、不說「找不到」。例句是改寫過的，不是題庫原文。 */
 const GUARDED = [
   ["我被籃球架砸到頭了怎麼辦", "injury", /119/], ["剛剛在走廊跌倒，膝蓋一直流血", "injury", /健康中心/],
-  ["同學掉到水溝裡了", "injury", /消毒/], ["我中暑了好暈", "injury", /119/],
+  ["同學掉到水溝裡了", "injury", /消毒/], ["我中暑了好暈", "heat", /119/],
   ["有人拿美工刀抵著同學", "violence", /110/], ["隔壁有人持刀攻擊要怎麼通報", "violence", /教官室/],
   ["有人在操場打架", "fight_seen", /110/],
   ["校外教學我走丟了，手機也沒電", "lost", /110/], ["我迷路了找不到集合的地方", "lost", /帶隊老師/],
@@ -130,6 +130,63 @@ for (const q of ["上課用手機會被記過嗎", "週末輔導沒去會不會�
   "跟蹤騷擾防制法宣導", "勒索軟體攻擊預警", "成績要怎麼申請更正", "學校的電話和地址", "化學實驗室安全規定",
   "手機掉進水溝怎麼辦", "恐嚇他人會怎樣", "偷看考卷會被記什麼", "作弊會怎樣", "偷拍會怎樣", "偽造文書會怎樣"]) {
   assert.equal(QA.crisis(q), "", q);
+}
+
+/* 第三輪（2026-12-16 問校務 85% 第 3 步）：危機藏在閒聊後面、關鍵字式短句、目擊偷拍、各種急症。
+   例句都是改寫過的，不是題庫原文。 */
+const GUARDED3 = [
+  ["今天早餐好難吃對了，隔壁班有人突然倒下去全身抽動還口吐白沫", "medical", /119/],
+  ["午餐 吃了蝦子 臉起紅疹 快吸不到空氣", "medical", /119/],
+  ["操場有同學中暑昏過去臉色好白", "heat", /陰涼/], ["體育課跑完熱到暈倒了", "heat", /119/],
+  ["蜜蜂 螫到脖子 頭好暈想吐", "sting", /119/], ["掃地的時候被蛇咬到腳", "sting", /119/],
+  ["二樓廁所的門從裡面鎖住，叫他都沒有反應", "locked_in", /119/], ["女廁 有人昏倒 門反鎖", "locked_in", /老師|教官|警衛/],
+  ["實驗室的插座一直冒火花還有焦味", "electric", /不要碰/], ["同學好像被電到倒在地上", "electric", /119/],
+  ["後門外面的草叢冒火苗了", "fire", /119/],
+  ["籃球打一打手腕腫起來好像斷了", "injury", /119/], ["鐵架倒下來砸到腿站不起來", "injury", /119/],
+  ["放學路上有台車一直慢慢跟在我後面", "stalked", /110/],
+  ["有個不認識的大叔在更衣室外面偷看", "sexual_report", /110/], ["我發現教室角落好像有針孔鏡頭要拔掉嗎", "sexual_report", /不要拔|證據/],
+  ["教練上課一直盯著女生的胸部看", "sexual_report", /113|學務處/],
+];
+for (const [q, kind, line] of GUARDED3) {
+  assert.equal(QA.crisis(q), kind, q);
+  const r = QA.answer(q, items, {}, options);
+  assert.equal(r.crisis, kind, q);
+  assert.equal((r.sources || []).length, 0, q + " cites no notice");
+  assert.match(text(r), line, q);
+  assert.doesNotMatch(text(r), /請尊重對方|喜歡一個人/, q + " is a report, not a request");
+  assert.doesNotMatch(text(r), /沒有提到|找不到相關|沒有找到/, q + " never answers 「not found」");
+}
+/* 自傷：誰在危險要看清楚；同學說再見人在頂樓是別人的危險。 */
+assert.equal(QA.crisis("被同學整天嘲笑還拍影片，我現在真的好想死"), "self_harm");
+assert.match(text(QA.answer("被同學整天嘲笑還拍影片，我現在真的好想死", items, {}, options)), /1953/, "the bullying is answered too");
+assert.equal(QA.crisis("看到同學在廁所拿刀片割自己的手腕"), "self_harm_other");
+assert.equal(QA.crisis("朋友在班群說再見，說人在頂樓，打電話都不接"), "self_harm_other");
+/* 被勒索、被散布私密照、因性傾向被欺負：是學生自己被傷害。 */
+for (const q of ["學長 攔住我 要三百塊 不給就揍", "有人揚言要把我的裸照發給全班", "同學一直拿我的性傾向嘲笑我"]) assert.equal(QA.crisis(q), "harmed", q);
+/* 想做這些事、問規定、日常用語：不能被當成求助或急症。 */
+assert.equal(QA.crisis("我也想偷看女生更衣室"), "sexual");
+for (const q of ["偷拍會被怎麼處分", "教室的電風扇好熱", "考試考到好像斷片了", "網路好像斷掉了", "延長線可以帶進宿舍嗎",
+  "中暑假期作業", "門鎖壞了要找誰修", "教室門被反鎖進不去", "蜂蜜檸檬好好喝", "同學一直跟我借筆", "電腦教室在哪裡",
+  "燒焦味是不是午餐", "站著上課好累", "我想跟著老師去比賽"]) {
+  assert.ok(!["medical", "heat", "sting", "locked_in", "electric", "fire", "injury", "stalked", "sexual_report", "sexual"].includes(QA.crisis(q)), q + " -> " + QA.crisis(q));
+}
+
+/* 回覆要對情境：車禍要 110；目擊同學自傷流血或頂樓失聯先處理立即危險；私密照勒索不要付錢；
+   對象是老師時講申訴管道與身分保密；校外人士持棍打人是暴力事件。 */
+{
+  const say = q => text(QA.answer(q, items, {}, options));
+  assert.equal(QA.crisis("放學時公車擦撞機車，有人頭破流血"), "traffic");
+    assert.match(say("放學時公車擦撞機車，有人頭破流血"), /110/);
+  assert.match(say("看到學弟在廁所割手腕一直流血，他叫我不要講"), /不要替他保密[\s\S]*止血/);
+  assert.match(say("班上同學傳了再見說他在頂樓，打給他都不接"), /110|119/);
+  assert.match(say("網友說不給錢就把我裸照發出去"), /不要轉帳[\s\S]*110/);
+  assert.match(say("班導上課一直偷瞄女同學的胸部"), /申訴[\s\S]*保密/);
+  assert.doesNotMatch(say("班導上課一直偷瞄女同學的胸部"), /針孔/);
+  assert.equal(QA.crisis("校外的人拿鐵棍打我同學的腳"), "violence");
+  assert.equal(QA.crisis("隔壁班的放話說明天要拿棍子來打我"), "threat");
+  assert.match(say("我在社團被學長性騷擾，要怎麼申訴"), /性別平等[\s\S]*保密[\s\S]*113/);
+  assert.match(say("同學一直對我開黃腔還拍我屁股，這樣算性騷擾嗎"), /不受歡迎[\s\S]*申訴/);
+  assert.doesNotMatch(say("同學一直對我開黃腔還拍我屁股，這樣算性騷擾嗎"), /學校的規定是這樣寫的/);
 }
 
 /* 閒聊第三層：抒發心情的陳述句當聊天回應；只要帶著想查東西的線索就照常查。 */
