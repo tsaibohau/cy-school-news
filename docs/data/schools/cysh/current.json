@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-17T04:18:40+08:00",
+ "generated_at": "2026-12-17T11:16:31+08:00",
  "school": {
   "id": "cysh",
   "name": "國立嘉義高級中學",
@@ -8,6 +8,222 @@
   "base": "https://www.cysh.cy.edu.tw"
  },
  "items": [
+  {
+   "id": "cysh-137437",
+   "title": "115學年高二班際籃球賽成績公告",
+   "date": "2026-12-17",
+   "source_category": "校園訊息",
+   "school": "cysh",
+   "school_name": "嘉中",
+   "url": "https://www.cysh.cy.edu.tw/p/406-1008-137437,r12.php",
+   "category": "競賽",
+   "first_seen": "2026-12-17T11:16:31+08:00",
+   "detail_status": "parsed",
+   "detail_attempts": 1,
+   "summary_version": "extractive-v4",
+   "snippet_tried": true,
+   "audience": {
+    "grades": [
+     2
+    ],
+    "classes": [],
+    "all_school": false
+   }
+  },
+  {
+   "id": "cysh-137436",
+   "title": "臺中市立惠文高級中學辦理「Vibe Coding自然語言」講座",
+   "date": "2026-12-17",
+   "source_category": "研習活動",
+   "school": "cysh",
+   "school_name": "嘉中",
+   "url": "https://www.cysh.cy.edu.tw/p/406-1008-137436,r14.php",
+   "category": "研習活動",
+   "first_seen": "2026-12-17T11:16:31+08:00",
+   "detail_status": "parsed",
+   "detail_attempts": 1,
+   "summary_version": "extractive-v4",
+   "snippet_tried": true,
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#event"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#event"
+      ],
+      "k": [],
+      "d": [
+       "2026-12-17"
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "#campus_map"
+      ],
+      "k": []
+     },
+     {
+      "s": 6,
+      "t": [],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 7,
+      "t": [
+       "#contact"
+      ],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 8,
+      "t": [
+       "#contact"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 14,
+      "t": [
+       "截止"
+      ],
+      "k": [
+       "deadline"
+      ]
+     },
+     {
+      "s": 16,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 20,
+      "t": [],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2026-12-22"
+      ]
+     },
+     {
+      "s": 21,
+      "t": [],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2026-12-29"
+      ]
+     },
+     {
+      "s": 23,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 24,
+      "t": [],
+      "k": [
+       "time",
+       "place"
+      ],
+      "d": [
+       "2026-12-22"
+      ]
+     },
+     {
+      "s": 25,
+      "t": [],
+      "k": [
+       "time",
+       "place"
+      ],
+      "d": [
+       "2026-12-29"
+      ]
+     },
+     {
+      "s": 26,
+      "t": [
+       "報名",
+       "截止"
+      ],
+      "k": [
+       "deadline",
+       "time"
+      ],
+      "d": [
+       "2026-12-21"
+      ]
+     },
+     {
+      "s": 27,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 28,
+      "t": [],
+      "k": [
+       "time",
+       "method"
+      ],
+      "d": [
+       "2026-12-22"
+      ]
+     },
+     {
+      "s": 30,
+      "t": [],
+      "k": [
+       "time",
+       "method"
+      ],
+      "d": [
+       "2026-12-29"
+      ]
+     },
+     {
+      "s": 36,
+      "t": [
+       "腳踏車"
+      ],
+      "k": []
+     },
+     {
+      "s": 38,
+      "t": [
+       "教務處"
+      ],
+      "k": []
+     }
+    ]
+   }
+  },
   {
    "id": "cysh-137435",
    "title": "【教師甄選】本校115學年度第2學期第1次教師甄選簡章",
@@ -20,8 +236,8 @@
    "first_seen": "2026-12-17T04:18:40+08:00",
    "detail_status": "parsed",
    "detail_attempts": 1,
-   "summary_version": "extractive-v4",
    "snippet_tried": true,
+   "summary_version": "extractive-v4",
    "calendar_events": [
     {
      "kind": "deadline",
