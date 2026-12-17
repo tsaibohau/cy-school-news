@@ -2882,6 +2882,7 @@
       finishAnswerTyping();
       el.assistantAnswer.innerHTML = '<div class="assistant-result chat-answer">' + html + '</div>';
       typeAnswer(el.assistantAnswer.firstChild);
+      if (turn && turn.ragHtml) ragTrialSlot(el.assistantAnswer, turn.ragHtml);
       recordAssistantSources(index);
     }
     function assistantOptions(scope) {
@@ -3563,6 +3564,7 @@
           renderAssistantExamples();
           if (el.assistantStatus) el.assistantStatus.textContent = "";
           judgeLater(result, turnIndex, target);
+          ragTrialLater(question, result, turnIndex, target, { urgent: urgent, found: found, candidates: candidates, details: details, engine: result });
           return result;
           });
         });
@@ -3593,6 +3595,41 @@
        主引擎找不到時，再用較寬鬆的比對，或至少告訴學生這是學科題、該去問誰。 */
     /* 先回答、再更正（docs/qa-judge.js）：資訊條給的答案先顯示，裁判的分數回來後由 factVerdict 決定要不要改。
        只改還是最新一題、而且還沒被換掉的那個回答；裁判沒回來就什麼都不做。 */
+    /* AI 試寫版（docs/qa-rag-trial.js，管理員試用）：危機訊息不送；正式答案照常顯示，下面多一張卡片並排比較。
+       卡片記在 turn.ragHtml，答案被裁判更正而重畫時會再放回去；換了一題就不再更新舊的那一題。 */
+    function ragTrialSlot(target, html) {
+      if (!target || typeof target.querySelector !== "function" || typeof document.createElement !== "function") return;
+      var slot = target.querySelector(".rag-trial-slot");
+      if (!slot) { slot = document.createElement("div"); slot.className = "rag-trial-slot"; target.appendChild(slot); }
+      slot.innerHTML = html;
+    }
+    function ragTrialLater(question, result, turnIndex, target, ctx) {
+      var R = window.CyNewsRagTrial, cfg = window.CYNEWS_ACCOUNT_CONFIG || {};
+      if (!R || !accountAuth || typeof accountAuth.getVerifiedSession !== "function" || typeof fetch !== "function") return;
+      if (!R.shouldAsk({ isAdmin: isAdminAccount(), urgent: ctx.urgent || (result && result.crisis), question: question })) return;
+      var turn = state.assistantTurns[turnIndex];
+      if (!turn) return;
+      var show = function (card) {
+        if (state.assistantTurns[turnIndex] !== turn) return;
+        turn.ragHtml = R.renderCard(card);
+        ragTrialSlot(target, turn.ragHtml);
+      };
+      show({ pending: true });
+      var found = ctx.found || {}, details = Object.assign({}, ctx.details || {});
+      var docIds = (found.ids || []).slice(0, 5).map(String);
+      var missing = docIds.filter(function (id) { return !details[id] && state.assistantItems[id]; });
+      Promise.all(missing.map(function (id) { return assistantDetail(state.assistantItems[id]); })).then(function (records) {
+        records.forEach(function (record) { if (record && record.announcement_id) details[record.announcement_id] = record; });
+        var materials = R.buildMaterials(question, {
+          facts: found.facts || [], docIds: docIds,
+          candidateIds: (ctx.candidates || []).map(function (row) { return row && row.item && String(row.item.id); }),
+          items: state.assistantItems, details: details, engine: ctx.engine,
+        });
+        return accountAuth.getVerifiedSession().then(function (session) {
+          return R.ask(question, materials, { fetch: fetch.bind(window), url: cfg.supabaseUrl, anonKey: cfg.supabaseAnonKey, accessToken: session && session.access_token });
+        });
+      }).then(show, function () { show({ error: "unavailable" }); });
+    }
     function judgeLater(result, turnIndex, target) {
       var J = window.CyNewsJudge, QA = window.CyNewsAssistantQA;
       if (!J || !QA || !QA.factVerdict || !result || !result.judge || result.crisis) return;

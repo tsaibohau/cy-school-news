@@ -899,6 +899,12 @@ body:has(#subBadge:not([hidden])) .menu-toggle::after { content: ""; position: a
 .chat-aside { margin: 12px 0 0; color: var(--muted); font-size: 14px; }
 .chat-also { margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--line, rgba(0,0,0,.12)); }
 .chat-also .chat-aside { margin-top: 0; color: var(--ink, inherit); }
+/* AI 試寫版（管理員試用）：跟正式答案分開、看得出是測試 */
+.rag-trial { margin-top: 14px; padding: 10px 12px; border: 1px dashed var(--accent, #b07a2a); border-radius: 10px; background: rgba(176, 122, 42, .06); }
+.rag-trial-head { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; margin-bottom: 6px; }
+.rag-trial-head span, .rag-trial-src, .rag-trial-left { font-size: .82em; opacity: .75; }
+.rag-trial p { margin: 4px 0; }
+.rag-trial.is-pending p, .rag-trial.is-error p { opacity: .75; }
 .chat-context { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; text-align: right; }
 .chat-user { flex-direction: column; align-items: flex-end; }
 /* 參考資料：輸入框那一排的按鈕；面板浮在畫面上（可關閉），每題一段接在下面。 */

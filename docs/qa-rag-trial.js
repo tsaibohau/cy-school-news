@@ -1,0 +1,125 @@
+/* 問校務「AI 試寫版」（管理員試用，測試中）。
+   只有管理員看得到：一般答案照常顯示，下面多一張卡片，放 Cloudflare Workers AI 依照查到的學校資料寫的答案，方便並排比較。
+   - 危機訊息不送出（照舊走規則層）。
+   - 只送「問題」和瀏覽器已經查到的學校資料（資訊條、規定或公告的幾段原文、系統初步答案）；不送帳號、歷史對話或其他個資。
+   - 金鑰在 Supabase 邊緣函式 qa-rag，網頁拿不到；每位管理員每天最多 50 次，額度用完或出錯就只留原本的答案。 */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  if (root) root.CyNewsRagTrial = api;
+})(typeof window !== "undefined" ? window : null, function () {
+  "use strict";
+
+  var FACT_MIN_SCORE = 0.45, MAX_FACTS = 8, MAX_DOCS = 5, DOC_CHARS = 500, TOTAL_CHARS = 3500;
+  var WEEKDAYS = "日一二三四五六";
+
+  function grams(text) {
+    var s = String(text || "").replace(/[\s，。、！？；：,.!?;:「」『』（）()【】]/g, ""), out = {};
+    for (var i = 0; i + 1 < s.length; i++) out[s.slice(i, i + 2)] = true;
+    return out;
+  }
+  function overlap(q, text) {
+    var g = grams(text), n = 0;
+    for (var k in q) if (g[k]) n++;
+    return n;
+  }
+  /* 規定、公告的原文：先用會員內文（blocks、附件文字），沒有就用摘要。 */
+  function docText(item, record) {
+    var parts = [];
+    if (record) {
+      (record.attachments || []).forEach(function (a) { if (a && a.embedded_text) parts.push(a.embedded_text); });
+      (record.blocks || []).forEach(function (b) {
+        if (!b) return;
+        parts.push(b.text || (b.items || []).join("\n") || (b.rows || []).map(function (r) { return (r || []).join(" "); }).join("\n") || "");
+      });
+    }
+    if (!parts.join("").trim() && item) parts.push(item.summary || "", item.snippet || "");
+    return parts.join("\n");
+  }
+  /* 跟問題最像的兩段（照原文順序），最多 500 字。 */
+  function bestPassages(question, title, text) {
+    var q = grams(question), paras = String(text || "").split(/\n+/).map(function (p) { return p.replace(title, "").trim(); }).filter(function (p) { return p.length > 1; });
+    if (!paras.length) return "";
+    var ranked = paras.map(function (p, i) { return { i: i, s: overlap(q, p) }; }).sort(function (a, b) { return b.s - a.s || a.i - b.i; }).slice(0, 2);
+    ranked.sort(function (a, b) { return a.i - b.i; });
+    return ranked.map(function (r) { return paras[r.i]; }).join("\n").slice(0, DOC_CHARS);
+  }
+
+  /* ctx = { facts: [{text, score}], docIds: [語意排序的文件 id], candidateIds: [關鍵字引擎的文件 id], items: {id: item}, details: {id: record}, engine: 主引擎的答案 } */
+  function buildMaterials(question, ctx) {
+    ctx = ctx || {};
+    var out = [], total = 0;
+    var facts = (ctx.facts || []).filter(function (f) { return f && f.text && Number(f.score) > FACT_MIN_SCORE; }).slice(0, MAX_FACTS);
+    if (facts.length) out.push({ title: "資訊條", text: facts.map(function (f) { return "- " + f.text; }).join("\n") });
+    var seen = {}, ids = [];
+    (ctx.docIds || []).slice(0, MAX_DOCS).concat((ctx.candidateIds || []).slice(0, 3)).forEach(function (id) {
+      id = String(id || "");
+      if (id && !seen[id]) { seen[id] = true; ids.push(id); }
+    });
+    ids.forEach(function (id) {
+      var item = ctx.items && ctx.items[id], record = ctx.details && ctx.details[id];
+      var title = String(item && item.title || record && record.title || "").trim();
+      if (!title) return;
+      var text = bestPassages(question, title, docText(item, record));
+      if (text) out.push({ title: title, text: text });
+    });
+    for (var i = 0; i < out.length; i++) {
+      total += out[i].text.length;
+      if (total > TOTAL_CHARS && i > 0) { out.length = i; break; }
+    }
+    var engine = ctx.engine;
+    var reply = engine && engine.reply;
+    var answer = engine && engine.mode !== "chat" && String(reply && (reply.text || "") + ((reply.bullets || []).length ? "\n" + reply.bullets.join("\n") : "") || engine.summary || "").trim();
+    if (answer) {
+      var src = (engine.sources || []).slice(0, 2).map(function (s) { return s && (s.title || s) || ""; }).filter(Boolean);
+      out.push({ title: "系統初步答案（可能不正確）", text: answer.slice(0, 600) + (src.length ? "\n（出處：" + src.join("、") + "）" : "") });
+    }
+    return out;
+  }
+
+  function todayText(now) {
+    var d = new Date((now || Date.now()) + 8 * 3600000);
+    return d.getUTCFullYear() + " 年 " + (d.getUTCMonth() + 1) + " 月 " + d.getUTCDate() + " 日（週" + WEEKDAYS[d.getUTCDay()] + "）";
+  }
+
+  /* 送出條件：管理員、不是危機訊息、有問題。 */
+  function shouldAsk(opts) {
+    return !!(opts && opts.isAdmin && !opts.urgent && String(opts.question || "").trim());
+  }
+
+  /* deps = { fetch, url（Supabase 專案網址）, anonKey, accessToken } → { answer, sources, remaining } 或 { error } */
+  function ask(question, materials, deps) {
+    if (!deps || !deps.fetch || !deps.url || !deps.accessToken) return Promise.resolve({ error: "unavailable" });
+    return deps.fetch(String(deps.url).replace(/\/$/, "") + "/functions/v1/qa-rag", {
+      method: "POST",
+      headers: { "apikey": deps.anonKey || "", "authorization": "Bearer " + deps.accessToken, "content-type": "application/json" },
+      body: JSON.stringify({ question: String(question || "").slice(0, 160), materials: materials || [], today: todayText(deps.now) }),
+    }).then(function (response) {
+      return response.json().catch(function () { return {}; }).then(function (body) {
+        if (!response.ok || !body || typeof body.answer !== "string" || !body.answer.trim()) return { error: (body && body.error) || "unavailable" };
+        return { answer: body.answer, sources: Array.isArray(body.sources) ? body.sources : [], remaining: body.remaining };
+      });
+    }).catch(function () { return { error: "unavailable" }; });
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
+  }
+  var ERRORS = {
+    quota_exceeded: "今天的試用次數用完了，明天再試。",
+    model_quota: "Cloudflare 今天的免費額度用完了（台灣時間早上 8 點重置）。",
+    admin_only: "只有管理員能使用試寫版。",
+  };
+  /* 卡片：答案（純文字分段）、出處、今天還剩幾次。出錯時只顯示一行說明，不影響上面的正式答案。 */
+  function renderCard(result) {
+    var head = '<div class="rag-trial-head"><strong>AI 試寫版（測試中）</strong><span>只有管理員看得到，僅供比較</span></div>';
+    if (!result || result.pending) return '<section class="rag-trial is-pending" aria-live="polite">' + head + '<p>AI 正在依照查到的資料試寫…</p></section>';
+    if (result.error) return '<section class="rag-trial is-error">' + head + '<p>' + esc(ERRORS[result.error] || "這次沒有寫出來，請看上面的正式答案。") + '</p></section>';
+    var body = String(result.answer).split(/\n+/).filter(Boolean).map(function (line) { return "<p>" + esc(line) + "</p>"; }).join("");
+    var src = result.sources && result.sources.length ? '<p class="rag-trial-src">出處：' + esc(result.sources.join("、")) + "</p>" : "";
+    var left = typeof result.remaining === "number" ? '<p class="rag-trial-left">今天還可以試 ' + esc(result.remaining) + " 次</p>" : "";
+    return '<section class="rag-trial" aria-live="polite">' + head + body + src + left + "</section>";
+  }
+
+  return { buildMaterials: buildMaterials, shouldAsk: shouldAsk, ask: ask, renderCard: renderCard, todayText: todayText, _bestPassages: bestPassages };
+});
