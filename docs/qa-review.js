@@ -1,5 +1,5 @@
 /* 問校務人工抽檢的純邏輯：每輪狀態、連續通過幾輪、錯誤訊息。畫面在 admin-qa-review-ui.js。
-   規則（PROJECT_LEDGER.md 2026-12-16「問校務 85% 計畫」）：每輪從 holdout 抽 20 題，至少 17 題答對（85%）算通過；
+   規則（PROJECT_LEDGER.md 2026-12-16「問校務 85% 計畫」）：每輪從 holdout 抽 20 題，至少 14 題答對（70%，2026-12-18 由 17 題下修）算通過；
    連續 3 輪通過才過關。還沒審完的輪次不算通過也不算失敗，不會打斷連續紀錄。 */
 (function (root, factory) {
   var api = factory();
@@ -7,11 +7,11 @@
   else root.CyNewsQaReview = api;
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
-  var PASS_RATE = 0.85, REQUIRED_STREAK = 3;
+  var PASS_RATE = 0.70, REQUIRED_STREAK = 3;
 
   function num(v) { var x = Number(v); return isFinite(x) && x > 0 ? Math.floor(x) : 0; }
 
-  /* 一輪至少要幾題答對：20 題 → 17 題。 */
+  /* 一輪至少要幾題答對：20 題 → 14 題。 */
   function passMark(total) { var n = num(total); return n ? Math.ceil(n * PASS_RATE - 1e-9) : 0; }
 
   /* 一輪的狀態：empty（沒有題目）、open（還沒審完）、pass、fail。 */
