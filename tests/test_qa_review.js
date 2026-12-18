@@ -9,12 +9,14 @@ const read = (p) => fs.readFileSync(path.join(repo, p), "utf8");
 const R = require(path.join(repo, "docs", "qa-review.js"));
 const S = require(path.join(repo, "docs", "admin-shell.js"));
 
-/* 門檻：20 題要 17 題；10 題要 9 題（85% 無條件進位） */
-assert.equal(R.passMark(20), 17);
-assert.equal(R.passMark(10), 9);
+/* 門檻：20 題要 14 題；10 題要 7 題；15 題要 11 題（70% 無條件進位） */
+assert.equal(R.PASS_RATE, 0.70);
+assert.equal(R.passMark(20), 14);
+assert.equal(R.passMark(10), 7);
+assert.equal(R.passMark(15), 11);
 assert.equal(R.passMark(0), 0);
-assert.equal(R.roundState({ total: 20, reviewed: 20, correct: 17 }), "pass");
-assert.equal(R.roundState({ total: 20, reviewed: 20, correct: 16 }), "fail");
+assert.equal(R.roundState({ total: 20, reviewed: 20, correct: 14 }), "pass");
+assert.equal(R.roundState({ total: 20, reviewed: 20, correct: 13 }), "fail");
 assert.equal(R.roundState({ total: 20, reviewed: 19, correct: 19 }), "open");
 assert.equal(R.roundState({ total: 0 }), "empty");
 
@@ -22,14 +24,14 @@ assert.equal(R.roundState({ total: 0 }), "empty");
 const t = (d) => "2026-12-" + d + "T00:00:00Z";
 let s = R.summarize([
   { id: 1, created_at: t(10), total: 20, reviewed: 20, correct: 18 },
-  { id: 2, created_at: t(11), total: 20, reviewed: 20, correct: 15 },
+  { id: 2, created_at: t(11), total: 20, reviewed: 20, correct: 13 },
   { id: 4, created_at: t(13), total: 20, reviewed: 5, correct: 5 },
-  { id: 3, created_at: t(12), total: 20, reviewed: 20, correct: 17 },
+  { id: 3, created_at: t(12), total: 20, reviewed: 20, correct: 14 },
 ]);
 assert.deepEqual(s.rounds.map((r) => [r.id, r.no, r.state]), [[1, 1, "pass"], [2, 2, "fail"], [3, 3, "pass"], [4, 4, "open"]]);
 assert.equal(s.streak, 1);
 assert.equal(s.cleared, false);
-s = R.summarize([3, 4, 5].map((d, i) => ({ id: i + 1, created_at: t(d), total: 20, reviewed: 20, correct: 17 + i })));
+s = R.summarize([3, 4, 5].map((d, i) => ({ id: i + 1, created_at: t(d), total: 20, reviewed: 20, correct: 14 + i })));
 assert.equal(s.streak, 3);
 assert.equal(s.cleared, true);
 assert.equal(R.summarize([]).streak, 0);
@@ -72,7 +74,7 @@ assert.doesNotMatch(sql, /to anon/, "nothing is granted to anon");
 
 /* 頁面、離線殼層、隱私說明 */
 const index = read("docs/index.html"), sw = read("docs/sw.js"), legal = read("docs/legal.html");
-for (const f of ["qa-review.js?v=1", "admin-qa-review-ui.js?v=1"]) {
+for (const f of ["qa-review.js?v=2", "admin-qa-review-ui.js?v=2"]) {
   assert(index.includes('<script src="' + f + '" defer></script>'), f + " in index.html");
   assert(sw.includes('"./' + f + '"'), f + " in sw.js SHELL");
 }
