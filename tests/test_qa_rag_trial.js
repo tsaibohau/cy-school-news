@@ -32,6 +32,21 @@ const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
   const big = R.buildMaterials("規定", { docIds: ["b1", "b2", "b3", "b4", "b5", "b6"], items: Object.fromEntries(["b1", "b2", "b3", "b4", "b5", "b6"].map((id) => [id, { id, title: "長文件" + id, summary: "規定".repeat(400) }])) });
   assert.ok(big.length <= 5 && big.reduce((n, m) => n + m.text.length, 0) <= 3500 + 500, "最多 5 份、總長有上限");
 
+  /* 2b. 不送雜訊與進修部規定；公告標日期 */
+  assert.equal(R.relevantDoc("早退要怎麼處理", "轉知：某大學冬令營", {}), false, "校外活動轉知不送");
+  assert.equal(R.relevantDoc("寒假有什麼營隊可以參加", "轉知：某大學冬令營", {}), true, "問到營隊就送");
+  assert.equal(R.relevantDoc("電扇壞了", "員工健康檢查特約專案", { category: "教職員" }), false, "教職員公告不送");
+  assert.equal(R.relevantDoc("請假要找誰", "學生手冊 › 進修部學生出缺席管理暨請假規定", {}), false, "沒提進修部就不送進修部規定");
+  assert.equal(R.relevantDoc("進修部請假要找誰", "學生手冊 › 進修部學生出缺席管理暨請假規定", {}), true);
+  assert.equal(R.labelTitle("虛構行事曆", { date: "2026-09-02" }), "虛構行事曆（2026-09-02 公告）");
+  assert.equal(R.labelTitle("學生手冊 › 虛構規定", { date: "2026-09-01", kind: "school_handbook" }), "學生手冊 › 虛構規定");
+  const filtered = R.buildMaterials("請假要找誰", {
+    docIds: ["n1", "d1", "x1"],
+    items: { n1: { id: "n1", title: "學生手冊 › 進修部虛構請假規定", kind: "school_handbook" }, d1: { id: "d1", title: "虛構請假公告", date: "2026-10-01", summary: "請假找導師。" }, x1: { id: "x1", title: "虛構員工補助", category: "教職員", summary: "請假補助。" } },
+    details: { n1: { announcement_id: "n1", blocks: [{ text: "進修部請假找夜間教官。" }] } },
+  });
+  assert.deepEqual(filtered.map((m) => m.title), ["虛構請假公告（2026-10-01 公告）"]);
+
   /* 3. 送出：帶管理員自己的登入，只送問題、資料與日期 */
   let seen = null;
   const okFetch = async (url, init) => { seen = { url, init }; return { ok: true, json: async () => ({ answer: "最多借五本。", sources: ["虛構圖書館借閱規則"], remaining: 49 }) }; };
@@ -60,8 +75,8 @@ const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
   assert.match(app, /R\.shouldAsk\(\{ isAdmin: isAdminAccount\(\), urgent: ctx\.urgent \|\| \(result && result\.crisis\)/);
   assert.match(app, /ragTrialLater\(question, result, turnIndex, target, \{ urgent: urgent,/);
   assert.match(app, /if \(turn && turn\.ragHtml\) ragTrialSlot\(el\.assistantAnswer, turn\.ragHtml\);/);
-  assert.ok(read("docs/index.html").includes('data-lazy-src="qa-rag-trial.js?v=1"'));
-  assert.ok(read("docs/sw.js").includes('"./qa-rag-trial.js?v=1"'));
+  assert.ok(read("docs/index.html").includes('data-lazy-src="qa-rag-trial.js?v=2"'));
+  assert.ok(read("docs/sw.js").includes('"./qa-rag-trial.js?v=2"'));
 
   /* 7. 邊緣函式：金鑰只從環境變數讀、先扣額度再呼叫模型、只允許正式網站來源 */
   const fn = read("supabase/functions/qa-rag/index.ts");
@@ -69,6 +84,7 @@ const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
   assert.ok(!/[0-9a-f]{32}/.test(fn), "函式裡不寫死帳號編號或金鑰");
   assert.ok(fn.indexOf("qa_rag_take_quota") < fn.indexOf("api.cloudflare.com"), "先扣額度");
   assert.match(fn, /const DAILY_LIMIT = 50/);
+  assert.match(fn, /進修部的規定不能套用/, "提示詞說明日間部／進修部");
   assert.match(fn, /allowedOrigins = new Set\(\["https:\/\/tsaibohau\.github\.io"\]\)/);
   const sql = read("supabase/migrations/20261217120000_qa_rag_trial.sql");
   assert.match(sql, /enable row level security/);

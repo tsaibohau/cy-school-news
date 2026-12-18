@@ -45,24 +45,48 @@
     return ranked.map(function (r) { return paras[r.i]; }).join("\n").slice(0, DOC_CHARS);
   }
 
+  /* 跟一般學生的校園生活問題無關、卻常被語意檢索撈上來的公告：校外營隊與活動轉知、資安預警、歷屆試題、
+     教職員研習與公務宣導、榜單名單、招生簡章。學生的問題本身提到這類事（營隊、比賽、名單、最近、明天…）就不濾。 */
+  var NOISE = /漏洞預警|資安|試題|參考答案|解答|公務人員|公務員|研習|增能|工作坊|職缺|轉知|營隊|冬令營|夏令營|講座|徵稿|徵件|招生|簡章|榮獲|賀|榜單|名單|錄取|比賽|競賽|大賽|成果展|畢業展|課程表|選課|【活動】|【宣導】|防貪|出差|加班|政府|教育部|國教署/;
+  /* 公告本身的分類（爬蟲給的 category）：這幾類是給教職員、或是校外活動、榮譽與升學消息。 */
+  var NOISE_CATEGORY = /^(教職員|研習活動|競賽|榮譽榜|升學|招生編班)$/;
+  var ASKS_NOISE = /營|活動|比賽|競賽|講座|研習|招生|甄選|考題|試題|名單|榜|錄取|得獎|課表|課程|選課|宣導|最近|今天|明天|後天|這週|下週|本週|任務|行程|老師|教師|升學|大學|學測|分科|申請入學|繁星|校長|主任|員工|職員/;
+  /* 進修部（夜間部）的規定只適用進修部學生；學生沒提到進修部，就不送。 */
+  var NIGHT = /進修部/, ASKS_NIGHT = /進修部|夜間部|夜校|夜間/;
+  function relevantDoc(question, title, item) {
+    if (NIGHT.test(title) && !ASKS_NIGHT.test(question)) return false;
+    if ((NOISE.test(title) || NOISE_CATEGORY.test(String(item && item.category || ""))) && !ASKS_NOISE.test(question)) return false;
+    return true;
+  }
+  /* 公告標上日期（「這學期」「最近」才分得出新舊）；手冊章節與學校網頁不標。 */
+  function labelTitle(title, item) {
+    var date = item && item.kind !== "school_handbook" && item.kind !== "school_info" && /^\d{4}-\d{2}-\d{2}$/.test(String(item.date || "")) ? item.date : "";
+    return date ? title + "（" + date + " 公告）" : title;
+  }
+
   /* ctx = { facts: [{text, score}], docIds: [語意排序的文件 id], candidateIds: [關鍵字引擎的文件 id], items: {id: item}, details: {id: record}, engine: 主引擎的答案 } */
   function buildMaterials(question, ctx) {
     ctx = ctx || {};
     var out = [], total = 0;
     var facts = (ctx.facts || []).filter(function (f) { return f && f.text && Number(f.score) > FACT_MIN_SCORE; }).slice(0, MAX_FACTS);
     if (facts.length) out.push({ title: "資訊條", text: facts.map(function (f) { return "- " + f.text; }).join("\n") });
-    var seen = {}, ids = [];
-    (ctx.docIds || []).slice(0, MAX_DOCS).concat((ctx.candidateIds || []).slice(0, 3)).forEach(function (id) {
-      id = String(id || "");
-      if (id && !seen[id]) { seen[id] = true; ids.push(id); }
-    });
-    ids.forEach(function (id) {
-      var item = ctx.items && ctx.items[id], record = ctx.details && ctx.details[id];
-      var title = String(item && item.title || record && record.title || "").trim();
-      if (!title) return;
-      var text = bestPassages(question, title, docText(item, record));
-      if (text) out.push({ title: title, text: text });
-    });
+    var seen = {};
+    function take(list, limit) {
+      var n = 0;
+      (list || []).forEach(function (id) {
+        id = String(id || "");
+        if (n >= limit || !id || seen[id]) return;
+        var item = ctx.items && ctx.items[id], record = ctx.details && ctx.details[id];
+        var title = String(item && item.title || record && record.title || "").trim();
+        if (!title || !relevantDoc(question, title, item)) return;
+        var text = bestPassages(question, title, docText(item, record));
+        if (!text) return;
+        seen[id] = true; n++;
+        out.push({ title: labelTitle(title, item), text: text });
+      });
+    }
+    take(ctx.docIds, MAX_DOCS);
+    take(ctx.candidateIds, 3);
     for (var i = 0; i < out.length; i++) {
       total += out[i].text.length;
       if (total > TOTAL_CHARS && i > 0) { out.length = i; break; }
@@ -121,5 +145,5 @@
     return '<section class="rag-trial" aria-live="polite">' + head + body + src + left + "</section>";
   }
 
-  return { buildMaterials: buildMaterials, shouldAsk: shouldAsk, ask: ask, renderCard: renderCard, todayText: todayText, _bestPassages: bestPassages };
+  return { buildMaterials: buildMaterials, relevantDoc: relevantDoc, labelTitle: labelTitle, shouldAsk: shouldAsk, ask: ask, renderCard: renderCard, todayText: todayText, _bestPassages: bestPassages };
 });
