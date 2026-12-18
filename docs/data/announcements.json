@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-18T01:15:13+08:00",
+ "generated_at": "2026-12-18T10:18:02+08:00",
  "schools": [
   {
    "id": "cysh",
@@ -39,6 +39,146 @@
   "一般": "general"
  },
  "items": [
+  {
+   "id": "cysh-137441",
+   "title": "國立嘉義高中1217事件聲明稿",
+   "date": "2026-12-18",
+   "source_category": "校園訊息",
+   "school": "cysh",
+   "school_name": "嘉中",
+   "url": "https://www.cysh.cy.edu.tw/p/406-1008-137441,r12.php",
+   "category": "一般",
+   "first_seen": "2026-12-18T10:18:02+08:00",
+   "detail_status": "parsed",
+   "detail_attempts": 1,
+   "summary_version": "extractive-v4",
+   "snippet_tried": true,
+   "tokens": {
+    "v": 1,
+    "title": [],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "教官室"
+      ],
+      "k": [],
+      "d": [
+       "2026-12-18"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "cysh-137440",
+   "title": "116年1月1日起，97年次役男出境應經核准",
+   "date": "2026-12-18",
+   "source_category": "校外訊息",
+   "school": "cysh",
+   "school_name": "嘉中",
+   "url": "https://www.cysh.cy.edu.tw/p/406-1008-137440,r13.php",
+   "category": "一般",
+   "first_seen": "2026-12-18T10:18:02+08:00",
+   "detail_status": "parsed",
+   "detail_attempts": 1,
+   "summary_version": "extractive-v4",
+   "snippet_tried": true,
+   "calendar_events": [
+    {
+     "kind": "deadline",
+     "date": "2027-01-01",
+     "provenance": "verified_announcement_deadline",
+     "source_revision": "1b9c4ce181482d3173bf3a75515cb23a1af151e3910a63e78fcf8ae953c1d19f"
+    }
+   ],
+   "audience": {
+    "grades": [
+     3
+    ],
+    "classes": [],
+    "all_school": false
+   },
+   "tokens": {
+    "v": 1,
+    "title": [],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#event"
+      ],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2027-01-01"
+      ]
+     },
+     {
+      "s": 3,
+      "t": [],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2027-01-01"
+      ]
+     },
+     {
+      "s": 4,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 5,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 6,
+      "t": [
+       "截止"
+      ],
+      "k": [
+       "deadline"
+      ]
+     },
+     {
+      "s": 7,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 9,
+      "t": [
+       "寒假",
+       "家長",
+       "旅遊",
+       "#event"
+      ],
+      "k": [
+       "deadline",
+       "time",
+       "audience",
+       "method"
+      ],
+      "d": [
+       "2027-01-01"
+      ],
+      "g": [
+       3
+      ]
+     }
+    ]
+   }
+  },
   {
    "id": "cysh-137439",
    "title": "轉知財團法人旺宏教育基金會辦理「2027閱讀科學找樂子活動辦法」，活動受理高中職教師報名提案至116年1月22 日，詳見活動簡章",
