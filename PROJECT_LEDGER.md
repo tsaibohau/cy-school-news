@@ -2932,3 +2932,28 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
 - 人工校準 50～100 題 dev，計算代理評分和人工評分的一致度（κ）。
 - 用 2.2 版重評既有結果，得到新的基準。
 - 盲測改用沒看過的新題。
+
+## 2026-12-18 問校務評分修正②（進行中）：人工校準輪（分支 `claude/qa-grading-calibration`）
+
+**為什麼做**：代理評分和人工評分只在 20 題上比對過，κ 約 0.2～0.4，分數不可信。另外發現審核介面「怎樣算答對」寫的還是 v1 標準（指到規定就算對），代理評分卻用 v2，人和代理本來就拿不同的尺。
+
+**改動**：
+- migration `20261218130000_qa_review_calibration.sql`：
+  - `private.qa_review_rounds` 加 `kind` 欄（gate／calibration，預設 gate）。
+  - `qa_review_list_rounds()` 多回傳 kind，仍然先檢查審核員身分。
+  - 新增 `private.create_qa_calibration_round(...)`：只收 dev 題，只給 service_role。過關輪仍然只能從 holdout 抽。
+- `docs/qa-review.js`：校準輪另外列出，不計入連續紀錄；審完顯示「已審完」。
+- `docs/admin-qa-review-ui.js`：
+  - 校準輪的按鈕和說明都標明「不計入過關」。
+  - 「怎樣算答對」改成評分規則 2.2 版：要講出內容、範圍外禮貌拒答算對、問職位不要求姓名、閒聊不能是制式句。
+- 版本號：qa-review.js?v=3、admin-qa-review-ui.js?v=3、cache cy-news-v216。
+- 新的 pgtap 測試 `qa_review_calibration.test.sql`（9 項），已加進 rls-local.yml。
+
+**驗證**：
+- pgtap 9 項：在正式資料庫的交易裡先套 migration 再跑，9/9 ok，最後故意中止交易，事後確認沒有留下任何欄位、函式或測試資料。
+- JS 測試通過：test_qa_review、test_account_auth、test_pwa_notification、test_ui_visual_contract、test_calendar_browser_load_order、test_assistant_qa。
+
+**下一步**：
+- 補齊 dev 的凍結參考答案。沿用現有的 `private.qa_question_label`，不另加欄位；目前資料庫裡 dev 只有 88/529 題有標記。
+- 抽 50 題 dev 建立校準輪，給人工判。
+- 代理用 2.2 版判同樣 50 題，計算 κ。
