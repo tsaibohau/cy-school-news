@@ -101,6 +101,20 @@
     return out;
   }
 
+  /* 學生口語 → 正式用語（docs/qa-synonyms.js 的 RETRIEVAL）：多查一次用。 */
+  function retrievalTerms(question, keepPresent) {
+    var S = typeof window !== "undefined" && window.CyNewsSynonyms || (typeof require === "function" ? require("./qa-synonyms.js") : null);
+    return S && S.retrievalTerms ? S.retrievalTerms(question, keepPresent) : [];
+  }
+  /* 兩份排序交錯合併（first 的先），去掉重複。 */
+  function mergeIds(first, second) {
+    var out = [], seen = {}, a = first || [], b = second || [];
+    for (var i = 0; i < Math.max(a.length, b.length); i++) {
+      [a[i], b[i]].forEach(function (id) { id = id == null ? "" : String(id); if (id && !seen[id]) { seen[id] = true; out.push(id); } });
+    }
+    return out;
+  }
+
   function todayText(now) {
     var d = new Date((now || Date.now()) + 8 * 3600000);
     return d.getUTCFullYear() + " 年 " + (d.getUTCMonth() + 1) + " 月 " + d.getUTCDate() + " 日（週" + WEEKDAYS[d.getUTCDay()] + "）";
@@ -145,5 +159,5 @@
     return '<section class="rag-trial" aria-live="polite">' + head + body + src + left + "</section>";
   }
 
-  return { buildMaterials: buildMaterials, relevantDoc: relevantDoc, labelTitle: labelTitle, shouldAsk: shouldAsk, ask: ask, renderCard: renderCard, todayText: todayText, _bestPassages: bestPassages };
+  return { retrievalTerms: retrievalTerms, mergeIds: mergeIds, buildMaterials: buildMaterials, relevantDoc: relevantDoc, labelTitle: labelTitle, shouldAsk: shouldAsk, ask: ask, renderCard: renderCard, todayText: todayText, _bestPassages: bestPassages };
 });

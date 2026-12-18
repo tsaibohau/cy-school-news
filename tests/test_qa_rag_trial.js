@@ -47,6 +47,16 @@ const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
   });
   assert.deepEqual(filtered.map((m) => m.title), ["虛構請假公告（2026-10-01 公告）"]);
 
+  /* 2c. 口語 → 正式用語（qa-synonyms.js RETRIEVAL） */
+  assert.deepEqual(R.retrievalTerms("早退要怎麼處理"), ["臨時外出", "外出單", "提早離校"]);
+  assert.ok(R.retrievalTerms("雨傘不見了去哪找").includes("遺失物"));
+  assert.deepEqual(R.retrievalTerms("可以訂外送嗎"), [], "問題已有的正式用語不重複");
+  assert.deepEqual(R.retrievalTerms("可以訂外送嗎", true), ["外送"], "全文比對時照樣回傳");
+  assert.deepEqual(R.retrievalTerms("今天天氣好好"), []);
+  assert.deepEqual(R.mergeIds(["a", "b"], ["c", "a", "d"]), ["a", "c", "b", "d"]);
+  const Syn = require("../docs/qa-synonyms.js");
+  Syn.RETRIEVAL.forEach((pair) => assert.ok(Array.isArray(pair[0]) && pair[0].length && Array.isArray(pair[1]) && pair[1].length, "每組都有口語與正式用語"));
+
   /* 3. 送出：帶管理員自己的登入，只送問題、資料與日期 */
   let seen = null;
   const okFetch = async (url, init) => { seen = { url, init }; return { ok: true, json: async () => ({ answer: "最多借五本。", sources: ["虛構圖書館借閱規則"], remaining: 49 }) }; };
