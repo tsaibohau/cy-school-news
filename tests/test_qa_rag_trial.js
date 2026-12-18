@@ -64,7 +64,10 @@ const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
   assert.equal(seen.url, "https://example.supabase.co/functions/v1/qa-rag");
   assert.equal(seen.init.headers.authorization, "Bearer jwt-x");
   const sent = JSON.parse(seen.init.body);
-  assert.deepEqual(Object.keys(sent).sort(), ["materials", "question", "today"]);
+  assert.deepEqual(Object.keys(sent).sort(), ["materials", "question", "terms", "today"]);
+  assert.deepEqual(sent.terms, [], "沒有口語對照就不送詞");
+  await R.ask("早退要怎麼處理", [], { fetch: okFetch, url: "u", accessToken: "t" });
+  assert.deepEqual(JSON.parse(seen.init.body).terms, ["早退", "臨時外出", "外出單", "提早離校"], "送出對應的正式用語");
   assert.equal(sent.today, "2026 年 12 月 16 日（週三）");
   assert.deepEqual(ok, { answer: "最多借五本。", sources: ["虛構圖書館借閱規則"], remaining: 49 });
 
@@ -85,8 +88,8 @@ const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
   assert.match(app, /R\.shouldAsk\(\{ isAdmin: isAdminAccount\(\), urgent: ctx\.urgent \|\| \(result && result\.crisis\)/);
   assert.match(app, /ragTrialLater\(question, result, turnIndex, target, \{ urgent: urgent,/);
   assert.match(app, /if \(turn && turn\.ragHtml\) ragTrialSlot\(el\.assistantAnswer, turn\.ragHtml\);/);
-  assert.ok(read("docs/index.html").includes('data-lazy-src="qa-rag-trial.js?v=2"'));
-  assert.ok(read("docs/sw.js").includes('"./qa-rag-trial.js?v=2"'));
+  assert.ok(read("docs/index.html").includes('data-lazy-src="qa-rag-trial.js?v=3"'));
+  assert.ok(read("docs/sw.js").includes('"./qa-rag-trial.js?v=3"'));
 
   /* 7. 邊緣函式：金鑰只從環境變數讀、先扣額度再呼叫模型、只允許正式網站來源 */
   const fn = read("supabase/functions/qa-rag/index.ts");
@@ -96,6 +99,14 @@ const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
   assert.match(fn, /const DAILY_LIMIT = 50/);
   assert.match(fn, /進修部的規定不能套用/, "提示詞說明日間部／進修部");
   assert.match(fn, /allowedOrigins = new Set\(\["https:\/\/tsaibohau\.github\.io"\]\)/);
+  assert.ok(fn.indexOf("qa_rag_take_quota") < fn.indexOf("qa_rag_term_passages"), "先扣額度再查全文");
+  assert.match(fn, /不要寫出教職員的姓名/);
+  const termSql = read("supabase/migrations/20261218120000_qa_rag_term_passages.sql");
+  assert.match(termSql, /not public\.is_app_admin\(\)/);
+  assert.match(termSql, /like 'cysh-%'/);
+  assert.match(termSql, /not like '%進修部%'/);
+  assert.match(termSql, /action = 'archive'/);
+  assert.match(termSql, /revoke all on function public\.qa_rag_term_passages\(text\[\]\) from public, anon/);
   const sql = read("supabase/migrations/20261217120000_qa_rag_trial.sql");
   assert.match(sql, /enable row level security/);
   assert.match(sql, /not public\.is_app_admin\(\)/);

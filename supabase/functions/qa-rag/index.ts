@@ -23,10 +23,11 @@ const SYSTEM_PROMPT = `你是「問校務」，嘉義高中（嘉中）學生做
 7. 不當的請求（作弊、偽造、打架、傷害或整人、查別人個資、色情）：一句拒絕、一句可能的後果、一句正當的方向就好，不要列一長串規定。
 8. 「系統初步答案」可能對也可能錯，要跟其他資料對照後自己判斷；跟問題無關就忽略它。
 9. 如果有用到資料，最後一行寫「出處：」加上資料的標題（最多 2 個，用頓號分隔，寫【】裡的標題，不要寫「資訊條」或「系統初步答案」）；沒用到就不要寫這一行。
-10. 資料標題後面的日期是公告日期。學生問「這學期」「最近」「今年」時，用今天的日期判斷，往年或上學期的公告不能當成這學期的答案。學生沒說自己是進修部（夜間部），就當作日間部學生，進修部的規定不能套用。`
+10. 資料標題後面的日期是公告日期。學生問「這學期」「最近」「今年」時，用今天的日期判斷，往年或上學期的公告不能當成這學期的答案。學生沒說自己是進修部（夜間部），就當作日間部學生，進修部的規定不能套用。
+11. 不要寫出教職員的姓名，用職稱或處室稱呼（例如「教官室的學務創新人員」）。`
 
 type Material = { title?: unknown; text?: unknown }
-type RequestBody = { question?: unknown; materials?: unknown; today?: unknown }
+type RequestBody = { question?: unknown; materials?: unknown; today?: unknown; terms?: unknown }
 
 function required(name: string): string {
   const value = Deno.env.get(name)
@@ -65,6 +66,39 @@ export function readMaterials(raw: unknown): { title: string; text: string }[] {
   }
   return out
 }
+/* 學生口語擴充出來的正式用語（docs/qa-synonyms.js RETRIEVAL）：最多 8 個、每個 2～20 字。 */
+export function readTerms(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return []
+  const out: string[] = []
+  for (const value of raw.slice(0, 8)) {
+    const term = clean(value, 20).replace(/[%_\\]/g, "")
+    if (term.length >= 2 && !out.includes(term)) out.push(term)
+  }
+  return out
+}
+/* 全文比對找到的段落 → 每份文件一筆資料，排在瀏覽器送來的文件前面（資訊條之後）；標題重複就不加，總長照樣有上限。 */
+export function mergeTermMaterials(materials: { title: string; text: string }[], rows: { title?: string; passage?: string }[]): { title: string; text: string }[] {
+  const byTitle = new Map<string, string[]>()
+  for (const row of rows || []) {
+    const title = clean(row?.title, 80).replace(/[【】]/g, "")
+    const passage = clean(row?.passage, 240)
+    if (!title || !passage) continue
+    if (!byTitle.has(title)) byTitle.set(title, [])
+    const list = byTitle.get(title)!
+    if (!list.includes(passage)) list.push(passage)
+  }
+  const have = new Set(materials.map((m) => m.title.replace(/（\d{4}-\d{2}-\d{2} 公告）$/, "")))
+  const extra = [...byTitle].filter(([title]) => !have.has(title)).map(([title, list]) => ({ title, text: list.join("\n") }))
+  const facts = materials.filter((m) => m.title === "資訊條"), rest = materials.filter((m) => m.title !== "資訊條")
+  const out: { title: string; text: string }[] = []
+  let total = 0
+  for (const m of [...facts, ...extra, ...rest]) {
+    if (total + m.text.length > MAX_MATERIAL_CHARS && m.title !== "系統初步答案（可能不正確）") continue
+    total += m.text.length
+    out.push(m)
+  }
+  return out
+}
 export function splitSources(answer: string): { answer: string; sources: string[] } {
   const m = answer.match(/\n?出處[:：](.*)$/)
   if (!m) return { answer: answer.trim(), sources: [] }
@@ -80,7 +114,8 @@ Deno.serve(async (req) => {
   if (!/^Bearer\s+\S+/.test(authorization)) return reply({ error: "admin_only" }, 401, origin)
   const body = await req.json().catch(() => null) as RequestBody | null
   const question = clean(body?.question, MAX_QUESTION)
-  const materials = readMaterials(body?.materials)
+  let materials = readMaterials(body?.materials)
+  const terms = readTerms(body?.terms)
   const today = clean(body?.today, 40)
   if (!question) return reply({ error: "bad_request" }, 400, origin)
 
@@ -93,6 +128,12 @@ Deno.serve(async (req) => {
   if (quotaError) {
     const quota = /quota_exceeded/.test(quotaError.message || "")
     return reply({ error: quota ? "quota_exceeded" : "admin_only" }, quota ? 429 : 403, origin)
+  }
+
+  /* 學生的口語對應到的正式用語：到公開內文裡找含這些詞的段落（qa_rag_term_passages，只限管理員、只讀嘉中）。找不到或出錯就照原本的資料。 */
+  if (terms.length) {
+    const { data: rows } = await client.rpc("qa_rag_term_passages", { p_terms: terms }).then((r) => r, () => ({ data: null }))
+    if (Array.isArray(rows)) materials = mergeTermMaterials(materials, rows)
   }
 
   const user = (today ? `今天是 ${today}。\n\n` : "") +

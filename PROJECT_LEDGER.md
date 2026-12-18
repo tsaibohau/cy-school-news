@@ -2905,3 +2905,14 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
 - 驗證：`tests/test_qa_rag_trial.js`（加進 staging-validation）；正式資料庫交易內實測（已回滾）：非管理員被擋、管理員第 50 次剩 0、第 51 次 `quota_exceeded`；部署後外部呼叫：其他來源 404、未登入 401、非管理員 403。
 - 未完成：`CF_ACCOUNT_ID` 密鑰等擁有者填入；Vercel 預覽站已於 11/07 移除，沒有 staging 可試，試用方式待擁有者決定。
 - 版本：`app.js?v=162`、`style.css?v=127`、`qa-rag-trial.js?v=1`、`cy-news-v212`。
+
+## 2026-12-18 AI 試寫版：dev 第一批實測、送出資料改善、口語↔正式用語全文比對（分支 claude/qa-rag-synonyms，疊在 claude/qa-rag-materials 上，尚未開 PR）
+- dev 第一批（282 題，Cloudflare 免費額度跑到 239 次就用完；危機題 43 題沿用規則層）代理評分 v2.1：AI 試寫版 212/282（75.2%），規則引擎同題 105/282（37.2%）。AI 的錯：文件有寫卻說沒寫 18、套錯情境 15、閒聊套模板 12、其他 25。實際每題約 42 neurons，免費額度一天約 240 題。
+- 根本原因（不花額度查證）：「說沒寫」的題目多半是正確文件根本沒送給 AI；語意檢索前幾名常是校外營隊轉知、資安預警、歷屆試題、教職員公告。
+- 改善一（claude/qa-rag-materials）：依公告分類（教職員、研習活動、競賽、榮譽榜、升學、招生編班）與標題濾掉雜訊，問到相關的事才送；進修部規定只在問到進修部時送；公告標日期；提示詞補「這學期／最近用今天判斷」「沒說就是日間部」。離線實驗改成跟網站共用 `docs/qa-rag-trial.js` 的打包與邊緣函式的提示詞。
+- 改善二（本分支）：`docs/qa-synonyms.js` 新增 `RETRIEVAL`（43 組，學生口語 → 學校文件裡的正式用語；每個正式用語都查過出現在學校文件，太廣的詞不收；擁有者確認審閱稿）。把正式用語加進語意搜尋沒有用（15 題命中 5→5），改成正式用語直接比對全文：瀏覽器送 `terms`，`qa-rag` 呼叫新的 `qa_rag_term_passages`（migration `20261218120000`，只限管理員、只讀嘉中、未下架、非進修部；每詞最多 2 份、總共 6 份、每份 2 段）。離線量測：15 題「說沒寫」的正確文件命中 5→9。提示詞加「不要寫出教職員姓名」。
+- 修正：#189 新增延遲載入的 `qa-rag-trial.js` 時漏改 `tests/test_load_performance.js` 寫死的清單（main 上會失敗），本分支補上。
+- 已套用到正式資料庫：`qa_rag_term_passages`（實測：非管理員 `admin_only`、anon 無權限；管理員在交易內查「遺失物／臨時外出／外送」都找到正確規定）。邊緣函式新版尚未部署（等合併）。
+- 測試：`test_qa_rag_trial` 補過濾、日期、口語對照、送出 terms、SQL 權限檢查；全部 JS 測試 121 個中 6 個失敗，都是 main 上原本就失敗的（account_security、pksh_staging_overlay、production_announcement_export、reviewed_validity_cases、rls_behavioral、rls_deployed）。
+- 下一步：12/19 08:20（Cloudflare 額度重置）實測 B 與口語對照的效果（上次答錯 64 題＋答對抽 60 題），代理評分後再決定開 PR。
+- 版本：`qa-rag-trial.js?v=3`、`qa-synonyms.js?v=19`、`cy-news-v214`。

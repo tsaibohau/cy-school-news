@@ -131,7 +131,8 @@
     return deps.fetch(String(deps.url).replace(/\/$/, "") + "/functions/v1/qa-rag", {
       method: "POST",
       headers: { "apikey": deps.anonKey || "", "authorization": "Bearer " + deps.accessToken, "content-type": "application/json" },
-      body: JSON.stringify({ question: String(question || "").slice(0, 160), materials: materials || [], today: todayText(deps.now) }),
+      /* terms：學生口語對應的正式用語，伺服器拿去比對學校文件全文（瀏覽器手上沒有全文）。 */
+      body: JSON.stringify({ question: String(question || "").slice(0, 160), materials: materials || [], today: todayText(deps.now), terms: retrievalTerms(question, true) }),
     }).then(function (response) {
       return response.json().catch(function () { return {}; }).then(function (body) {
         if (!response.ok || !body || typeof body.answer !== "string" || !body.answer.trim()) return { error: (body && body.error) || "unavailable" };
