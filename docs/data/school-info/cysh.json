@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-18T17:42:39+08:00",
+ "generated_at": "2026-12-19T00:23:27+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -5111,7 +5111,7 @@
   "476": {
    "page_id": 476,
    "status": "ok",
-   "checked_at": "2026-10-31T20:15:04+08:00",
+   "checked_at": "2026-12-19T00:23:21+08:00",
    "path": [
     "行政單位",
     "學務處",
@@ -5129,19 +5129,94 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-476.json",
-   "detail_revision": "b8ef11295e51adada5a0c1f133a65cf882328b8ab11a0d522ce89b7d938ccfa4",
+   "detail_revision": "a57e93cd8c04940b1196ab6771b44ba34af1f6d320180858ea66c07249a23133",
    "detail_status": "parsed",
    "attachments": [
     {
      "name": "雨豆青年志工團組織章程",
      "url": "https://www.cysh.cy.edu.tw/var/file/8/1008/img/63/108600194.pdf"
     }
-   ]
+   ],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處",
+     "志工",
+     "#health",
+     "#volunteer"
+    ],
+    "segments": [
+     {
+      "s": 1,
+      "t": [
+       "志工",
+       "#volunteer"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "志工",
+       "#volunteer"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "志工",
+       "#volunteer"
+      ],
+      "k": []
+     },
+     {
+      "s": 6,
+      "t": [
+       "社團",
+       "志工",
+       "#club",
+       "#volunteer"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 14,
+      "t": [
+       "總務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 18,
+      "t": [
+       "總務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 22,
+      "t": [
+       "學生證"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "478": {
    "page_id": 478,
    "status": "ok",
-   "checked_at": "2026-10-31T20:15:08+08:00",
+   "checked_at": "2026-12-19T00:23:25+08:00",
    "path": [
     "行政單位",
     "學務處",
@@ -5157,9 +5232,25 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-478.json",
-   "detail_revision": "5f0c071945c95fbaf357fe4196e3723d157ec665dc7118de15a9a94f7c335147",
+   "detail_revision": "f6269ce7d24560b7c819ea627e3822dfea3e1d5fd5ed499091918d91a9fffd3e",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處",
+     "#health"
+    ],
+    "segments": [
+     {
+      "s": 2,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "479": {
    "page_id": 479,
@@ -50217,8 +50308,83 @@
     }
    ],
    "detail_ref": "data/details/cysh/cysh-info-476.json",
-   "detail_revision": "b8ef11295e51adada5a0c1f133a65cf882328b8ab11a0d522ce89b7d938ccfa4",
-   "detail_status": "parsed"
+   "detail_revision": "a57e93cd8c04940b1196ab6771b44ba34af1f6d320180858ea66c07249a23133",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處",
+     "志工",
+     "#health",
+     "#volunteer"
+    ],
+    "segments": [
+     {
+      "s": 1,
+      "t": [
+       "志工",
+       "#volunteer"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "志工",
+       "#volunteer"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "志工",
+       "#volunteer"
+      ],
+      "k": []
+     },
+     {
+      "s": 6,
+      "t": [
+       "社團",
+       "志工",
+       "#club",
+       "#volunteer"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 14,
+      "t": [
+       "總務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 18,
+      "t": [
+       "總務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 22,
+      "t": [
+       "學生證"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-478",
@@ -50237,8 +50403,24 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-478.json",
-   "detail_revision": "5f0c071945c95fbaf357fe4196e3723d157ec665dc7118de15a9a94f7c335147",
-   "detail_status": "parsed"
+   "detail_revision": "f6269ce7d24560b7c819ea627e3822dfea3e1d5fd5ed499091918d91a9fffd3e",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處",
+     "#health"
+    ],
+    "segments": [
+     {
+      "s": 2,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-479",
@@ -89192,5 +89374,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-18T17:42:39+08:00"
+ "last_run_at": "2026-12-19T00:23:27+08:00"
 }
