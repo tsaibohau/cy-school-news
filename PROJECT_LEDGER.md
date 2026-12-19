@@ -3022,3 +3022,14 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
 - 驗證：test_qa_intent_review（加名單題、雜湊、閘門）、test_qa_review、test_admin_shell_visit、test_account_auth、test_pwa_notification、test_ui_visual_contract、test_assistant_qa、test_rls_sql_contract、check-legal-compliance 全過。
 - 下一步：使用者說「合併」再合併。之後把問校務接到查卡回答。
 - 2026-12-19 補充（同一分支）：使用者選「收在職，全用維基全名」。卡片 JSON 加入 `staff_lists_unofficial`（旭陵維基在職老師 298 人、19 份，只有姓名與科別或職務，附來源頁與 CC BY-SA 3.0 授權）。確認介面把這些名單標「非官方」並附授權連結；名單算進雜湊。CLAUDE.md 與 `docs/source-rights-audit.md` 同步改寫。之後問校務回答用到維基名單時，畫面上必須署名並附授權連結（接上查卡回答時要做）。
+
+## 2026-12-19 意圖卡接上高中教育法規（分支 `claude/qa-intent-laws`，草稿 PR）
+
+- 起因：使用者抽檢代判的意圖卡，認為「想廢除早自習找誰提案」「學習歷程截止了還能補嗎」答得不完整，要收集高中教育相關法條與實施辦法納入資料庫（原話：法律沒有著作權，可以放心納入）。
+- 法規庫（`docs/data/knowledge/laws.json`）：`build_knowledge_index.py` 的 LAWS 多 21 部教育部命令（學籍管理、獎懲委員會、申訴再申訴、學生輔導辦法、學年學期假期、向學生收費、學校衛生法、健康檢查、緊急傷病、輔導法施行細則、性平法施行細則、經濟弱勢補助、學雜費減免、就學貸款、全民國防、身障考試服務、特教法施行細則、天然災害停課辦法、免役禁役緩徵緩召、兵役法施行法、高教法施行細則），共 59 部、9930 項。原有 38 部的條文一字未變（逐項比對）。
+- 行政規則（不在全國法規資料庫開放資料）：從教育部主管法規查詢系統用瀏覽器逐點抄錄到 `tools/qa-intents/rules/`：作息時間規劃注意事項、學習歷程檔案作業要點、服裝儀容規定之原則（全文）；輔導與管教學生辦法注意事項、課程規劃及實施要點（只收相關的點）。課業輔導實施要點這次網站擋連線沒抄到。
+- 卡片 JSON：卡片加 `law_refs`，`tools/qa-intents/build_law_refs.py` 產生 `laws` 紀錄（56 條，17 部，原文照抄，附 law.moj.gov.tw／edu.law.moe.gov.tw 連結）。34 張卡接上條文，15 張依條文改寫（含抽檢第 1、3 張），rule_misc 拆成 rule_misc／rule_nap／rule_smoking，共 109 張。手冊和法規說法不同時兩邊都寫、以手冊為本校做法。
+- 確認介面：出處原文多列法條；法條算進雜湊，但只有引用法條的卡才變，其他 73 張雜湊不變、確認紀錄有效。版本號：qa-intent-review.js v3、admin-qa-intent-ui.js v3、卡片 JSON ?v=3、cache cy-news-v219。
+- 確認紀錄：抽檢第 1、3 張的「對」已備份（project-files `qa-intent-cards/review-2026-12-19-laws/`），刪除時資料庫工具要使用者確認、沒有回覆，所以還沒刪；合併後這兩張雜湊改變，自動變成「卡片改過，要重看」。重新代判的 32 張（雜湊依新卡算好）放在同資料夾 `pending-reviews.json`，合併後再寫入；4 張（性騷擾 221／222、性別友善、免費衛生棉處室推定、自主學習辦法未抓）先不標。
+- 驗證：test_qa_intent_review、test_qa_knowledge、test_assistant_qa、test_admin_shell_visit、test_ui_visual_contract、test_account_auth、test_pwa_notification、check-legal-compliance 全過；test_load_performance 等 6 個測試在 main 上原本就失敗，與本分支無關。
+- 下一步：使用者說「合併」再合併並寫入 pending reviews；之後把問校務接到查卡回答，回答時附法條連結。
