@@ -22,7 +22,8 @@
   function hashSource(card) {
     card = card || {};
     return JSON.stringify([str(card.id), str(card.title), list(card.questions), str(card.answer), list(card.conditions),
-      list(card.not_covered), list(card.offices), card.valid_until || null, str(card.answer_kind), card.events_query || null, list(card.fact_refs)]);
+      list(card.not_covered), list(card.offices), card.valid_until || null, str(card.answer_kind), card.events_query || null, list(card.fact_refs),
+      card.link || null, card.source_links || null]);
   }
   /* FNV-1a 32 位元，兩輪（正向、反向）接成 16 個十六進位字。只用來偵測「卡片改過沒有」，不是安全用途。 */
   function fnv(s) {
@@ -41,6 +42,7 @@
     if (card.office_inferred) out.push({ kind: "inferred", label: "處室是推定的", text: "資料沒寫誰負責，處室是依職掌推定的，請確認。" });
     if (card.answer_kind === "none" || card.data_status === "none") out.push({ kind: "none", label: "查不到卡", text: "學校資料沒寫，答案會老實說沒有資料，並指向處室。" });
     if (card.answer_kind === "calendar") out.push({ kind: "calendar", label: "時間題", text: "答案會從行事曆即時產生，卡上的大括號會換成當天查到的日期。" });
+    if (card.link && card.link.unofficial) out.push({ kind: "link", label: "非官方連結", text: "回答會附上非官方網站的連結：" + str(card.link.label) + "。只連到固定頁面，不轉述內容。" });
     if (card.answer_kind === "timetable") out.push({ kind: "calendar", label: "課表題", text: "要先知道班級，答案從課表產生。" });
     return out;
   }
@@ -143,6 +145,15 @@
       return { id: id, title: str(f.source_title) || id, text: str(f.text), url: url };
     });
   }
+  /* 卡上要給學生的連結（非官方連結、官網頁面），只留 https */
+  function links(card) {
+    var out = [];
+    if (card && card.link && /^https:\/\//.test(str(card.link.url))) out.push({ label: str(card.link.label) || str(card.link.url), url: str(card.link.url), unofficial: !!card.link.unofficial });
+    (card && Array.isArray(card.source_links) ? card.source_links : []).forEach(function (l) {
+      if (l && /^https:\/\//.test(str(l.url))) out.push({ label: str(l.label) || str(l.url), url: str(l.url), unofficial: false });
+    });
+    return out;
+  }
   function offices(card, deck) {
     var o = byId(deck && deck.offices, "id");
     return list(card && card.offices).map(function (id) { var x = o[id]; return x ? { id: id, name: str(x.name), contact: str(x.contact), duties: str(x.duties) } : { id: id, name: id, contact: "", duties: "" }; });
@@ -160,5 +171,5 @@
 
   return { EDITABLE: EDITABLE, LABELS: LABELS, LIST_FIELDS: LIST_FIELDS, STATE_LABELS: STATE_LABELS, cardHash: cardHash, flags: flags,
     needsJudgement: needsJudgement, order: order, merge: merge, lines: lines, diffEdits: diffEdits, cardState: cardState, summary: summary,
-    filter: filter, confirmedDeck: confirmedDeck, sources: sources, offices: offices, friendly: friendly };
+    filter: filter, confirmedDeck: confirmedDeck, sources: sources, links: links, offices: offices, friendly: friendly };
 });

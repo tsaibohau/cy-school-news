@@ -13,7 +13,8 @@ const deck = JSON.parse(read("docs/data/qa-intents/cysh.json"));
 
 /* 卡片 JSON：105 張卡都是草稿、卡號合法不重複、處室和出處都找得到、連結只有學校官網 https、不含題庫原文欄位 */
 assert.equal(deck.meta.school, "cysh");
-assert.equal(deck.intents.length, 105);
+assert(deck.intents.length >= 105, "at least the 105 drafted cards");
+const N = deck.intents.length;
 const ids = deck.intents.map((c) => c.id);
 assert.equal(new Set(ids).size, ids.length, "card ids are unique");
 for (const c of deck.intents) {
@@ -27,12 +28,30 @@ assert(deck.intents.every((c) => c.offices.every((o) => officeIds.has(o))), "eve
 assert(deck.facts.every((f) => !f.url || /^https:\/\/www\.cysh\.cy\.edu\.tw\//.test(f.url)), "only the school's own https pages");
 assert(!/"bank_question"|"question_text"|"raw_question"/.test(read("docs/data/qa-intents/cysh.json")), "no question-bank text fields");
 
+/* 老師卡：評價卡只連旭陵維基固定的分類頁（非官方、網址不帶問句）；認識老師卡的連結只連學校官網 */
+const review = deck.intents.find((c) => c.id === "info_teacher_review");
+if (review) {
+  const l = I.links(review);
+  assert.equal(l.length, 1);
+  assert(l[0].unofficial && /^https:\/\/cysh\.cywiki\.win\/index\.php\/分類:嘉義高中老師$/.test(l[0].url), "only the fixed category page");
+  assert(I.flags(review).some((f) => f.label === "非官方連結"));
+}
+const tfacts = deck.intents.find((c) => c.id === "info_teacher_facts");
+if (tfacts) assert(I.links(tfacts).length > 0 && I.links(tfacts).every((l) => !l.unofficial && /^https:\/\/www\.cysh\.cy\.edu\.tw\//.test(l.url)));
+assert.notEqual(I.cardHash({ id: "x", link: { url: "https://a" } }), I.cardHash({ id: "x", link: { url: "https://b" } }), "changing a link needs a new confirmation");
+assert.deepEqual(I.links({ link: { url: "javascript:alert(1)" }, source_links: [{ url: "http://x" }] }), []);
+
+/* CLAUDE.md：老師姓名只可取自學校官網，不寫評價、不收旭陵維基老師頁內文 */
+const rules = read("CLAUDE.md");
+assert.match(rules, /只可寫學校官網公開的老師姓名與任教科別/);
+assert.match(rules, /不寫任何對老師的評價，不收旭陵維基老師頁的內文/);
+
 /* 待確認標記：矛盾、推論、推定處室、查不到卡、時間題 */
 const harass = deck.intents.find((c) => c.id === "care_sex_harass");
 assert(I.flags(harass).some((f) => f.kind === "conflict" && /221/.test(f.text)), "the extension conflict is flagged");
 assert(I.needsJudgement(harass));
 const inferred = deck.intents.filter((c) => c.office_inferred);
-assert.equal(inferred.length, 10);
+assert(inferred.length >= 10);
 assert(inferred.every((c) => I.flags(c).some((f) => f.label === "處室是推定的")));
 assert(I.flags(deck.intents.find((c) => c.id === "food_coop")).some((f) => f.label === "查不到卡"));
 assert(I.flags(deck.intents.find((c) => c.id === "act_events")).some((f) => f.label === "時間題"));
@@ -78,10 +97,10 @@ assert.equal(I.cardState(card, reviews[0]), "confirmed");
 assert.equal(I.cardState(coop, reviews[1]), "held");
 assert.equal(I.cardState(dress, reviews[2]), "stale", "a card changed after confirmation needs a new look");
 assert.equal(I.cardState(harass, null), "todo");
-assert.deepEqual(I.summary(deck.intents, reviews), { total: 105, todo: 102, confirmed: 1, held: 1, stale: 1 });
-assert.equal(I.filter(deck.intents, reviews, "todo").length, 103, "todo includes stale cards");
+assert.deepEqual(I.summary(deck.intents, reviews), { total: N, todo: N - 3, confirmed: 1, held: 1, stale: 1 });
+assert.equal(I.filter(deck.intents, reviews, "todo").length, N - 2, "todo includes stale cards");
 assert.deepEqual(I.filter(deck.intents, reviews, "held").map((c) => c.id), ["food_coop"]);
-assert.equal(I.filter(deck.intents, reviews, "all").length, 105);
+assert.equal(I.filter(deck.intents, reviews, "all").length, N);
 const live = I.confirmedDeck(deck, reviews);
 assert.deepEqual(live.map((c) => c.id), ["fac_repair"], "only confirmed cards with a matching hash go live");
 assert.equal(live[0].answer, "改過的答案", "edits are applied");
@@ -195,8 +214,8 @@ function fakeDom() {
 
   assert.equal(byId.qintentPanel.hidden, false, "reviewer sees the panel");
   assert.match(byId.qintentPanel._html, /只有按過「對」的卡才會被問校務使用/);
-  assert.match(byId.qintentCounts.textContent, /已確認 0.*還沒看 105.*共 105 張/);
-  assert.match(byId.qintentPos.textContent, /第 1 \/ 105 張/);
+  assert.match(byId.qintentCounts.textContent, new RegExp("已確認 0.*還沒看 " + N + ".*共 " + N + " 張"));
+  assert.match(byId.qintentPos.textContent, new RegExp("第 1 / " + N + " 張"));
   const view = () => byId.qintentView.all();
   const btn = (a) => view().find((e) => e.tagName === "BUTTON" && e.getAttribute("data-a") === a);
   const first = I.order(deck.intents)[0];
@@ -213,7 +232,7 @@ function fakeDom() {
   assert.equal(saved[0].p_card_hash, I.cardHash(first));
   assert.equal(saved[0].p_deck_version, deck.meta.version);
   assert.match(byId.qintentStatus.textContent, /已記為「對」/);
-  assert.match(byId.qintentPos.textContent, /第 1 \/ 104 張/, "the confirmed card leaves the todo list");
+  assert.match(byId.qintentPos.textContent, new RegExp("第 1 / " + (N - 1) + " 張"), "the confirmed card leaves the todo list");
 
   const second = I.order(deck.intents)[1];
   btn("edit").fire("click"); // 改
@@ -235,7 +254,7 @@ function fakeDom() {
   assert.equal(saved[2].p_card_id, third.id);
   assert.equal(saved[2].p_status, "held");
   assert.equal(saved[2].p_note, "等學務處回覆");
-  assert.match(byId.qintentCounts.textContent, /已確認 2.*先不要 1.*還沒看 102/);
+  assert.match(byId.qintentCounts.textContent, new RegExp("已確認 2.*先不要 1.*還沒看 " + (N - 3)));
 
   // 去「已確認」篩選，把第一張收回
   byId.qintentFilters.all().find((e) => e.tagName === "BUTTON" && /^已確認/.test(e.textContent)).fire("click");

@@ -112,6 +112,13 @@
     addList(box, "條件和例外", card.conditions);
     addList(box, "資料沒寫的部分（會老實說沒寫）", card.not_covered);
     addList(box, "處室", I.offices(card, deck).map(function (o) { return o.name + (o.contact ? "：" + o.contact : ""); }));
+    var lk = I.links(card);
+    if (lk.length) {
+      box.appendChild(el("div", "qintent-label", "回答附的連結"));
+      var lul = el("ul");
+      lk.forEach(function (l) { var li = el("li"), a = el("a", "", l.label); a.href = l.url; a.target = "_blank"; a.rel = "noopener"; li.appendChild(a); if (l.unofficial) li.appendChild(document.createTextNode("（非官方）")); lul.appendChild(li); });
+      box.appendChild(lul);
+    }
     box.appendChild(el("div", "qintent-label", "有效期限"));
     box.appendChild(el("p", "qintent-answer", (card.valid_until ? "到 " + card.valid_until : "沒有期限") + (card.review_when ? "；" + card.review_when + "要重看" : "")));
 
