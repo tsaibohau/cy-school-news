@@ -2976,3 +2976,31 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
 **下一步**
 - 先完成人工校準，把評分的尺定下來，再判斷這兩個分支值不值得合併。
 - 下一個要處理的是生成端「資料有卻說沒寫」：修提示詞的規則 1、2，把「寧可說沒寫」那條拿掉。
+
+## 2026-12-19 問校務意圖卡確認介面（分支 `claude/qa-intent-review`，草稿 PR）
+
+**為什麼做**：使用者同意改成「查卡回答」（意圖卡查表）。105 張意圖卡草稿已整理好（專案共用資料夾 qa-intent-cards），要有人逐張確認才能上線。
+
+**改動**：
+- `docs/data/qa-intents/cysh.json`：意圖卡資料庫（105 張卡、413 條資訊條、20 個處室、134 筆行事曆），全部是草稿。題庫原文不在裡面，問法是改寫的；處室只有公開分機，不含人名。只有管理員頁打開意圖卡時才下載。
+- migration `20261219140000_qa_intent_reviews.sql`：
+  - `private.qa_intent_reviews`（每張卡最新的確認：confirmed／held、改過的欄位、備註、確認時的內容雜湊、審核員、時間）。
+  - `private.qa_intent_review_log`：每次覆寫或收回前，先把舊的那一版存進來（備份）。
+  - 審核員函式 `qa_intent_list_reviews`、`qa_intent_mark`（先檢查 `is_qa_reviewer`，只准改 title／answer／conditions／not_covered／questions／offices／valid_until）。
+  - 公開函式 `qa_intent_confirmed`：anon 只拿得到按過「對」的卡號、改過的欄位和雜湊，不含審核員和備註。
+- `docs/qa-intent-review.js`：排序（矛盾、推論、推定處室排最前面，再依題數）、待確認標記、`diffEdits`、`cardHash`、上線閘門 `confirmedDeck`（只放行 confirmed 且雜湊相同的卡；卡片 JSON 之後改過就要重新確認）。
+- `docs/admin-qa-intent-ui.js`：管理員頁「問校務」分頁的「意圖卡確認」：一次一張，對／改／先不要，篩選還沒看／先不要／已確認／全部，改完自動換下一張，可收回。
+- 隱私說明加一段；admin-shell.js v3（qintentPanel 歸到問校務分頁）；cache cy-news-v217（v213～v216 已被其他分支或 main 用掉）。
+
+**驗證**：
+- `tests/test_qa_intent_review.js`（卡片 JSON 完整性、排序、雜湊、閘門、migration 契約、接線、假 DOM 上實際按對／改／先不要／收回）通過；已加進 staging-validation。
+- 本機 Postgres 16 跑 `tests/pg/qa_intent_reviews.sql`：anon／一般會員／沒授權的聯席管理員都被擋；壞狀態、不准改的欄位、錯型別、沒雜湊、壞卡號都被拒；先不要→對會留下備份；收回也留備份；anon 只看到 confirmed，收回後歸零。
+- pgtap `supabase/tests/database/qa_intent_reviews.test.sql`（14 項）加進 rls-local.yml，由 CI 跑（本機沒有 pgtap）。
+- 其他通過：test_qa_review、test_admin_shell_visit、test_account_auth、test_pwa_notification、test_ui_visual_contract、test_calendar_browser_load_order、test_assistant_qa、test_rls_sql_contract、check-legal-compliance。test_load_performance 在 main 上本來就失敗，錯誤完全相同，這個分支不處理。
+- 沒能在真的瀏覽器裡看畫面（這個環境沒有 Chromium，雲端瀏覽器打不開 claude.ai）；另外做了一個不寫資料庫的預覽頁給使用者用手機看。
+
+**還沒做**：
+- 問校務本身還沒有改成查卡回答；這個 PR 只做確認和上線閘門。下一個功能才接到 assistant-qa.js。
+- 使用者說「合併」後：合併 PR、套用 migration 到正式資料庫。
+
+**旭陵維基（使用者 2026-12-19 問能不能把內容放進卡片）**：CC BY-SA 3.0 允許，但要署名、附授權連結，用到它的卡片文字也要用相同授權。抽查合作社條目：有位置和品項價格，但沒有出處、多處寫「據說」。2026-12-16 的決定仍是「只放連結」；要改成收錄校園、社團、活動條目，等使用者決定。
