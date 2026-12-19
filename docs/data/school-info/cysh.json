@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-19T10:26:41+08:00",
+ "generated_at": "2026-12-19T16:05:40+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -5742,14 +5742,14 @@
   "544": {
    "page_id": 544,
    "status": "ok",
-   "checked_at": "2026-10-31T20:15:21+08:00",
+   "checked_at": "2026-12-19T16:05:36+08:00",
    "path": [
     "行政單位",
     "教務處",
     "註冊組"
    ],
-   "changed_at": "2026-10-31T20:15:21+08:00",
-   "content_hash": "f8edf1ecdb7c3805139ae2062149797dd1d74733f5c4649f0b0286227be34cd0",
+   "changed_at": "2026-12-19T16:05:36+08:00",
+   "content_hash": "93b667c58c35ede5354c3b5c250159fe8e07c55e1e1580f2c863e004d9f8a861",
    "doc_links": [],
    "keywords": [
     "報名",
@@ -5773,9 +5773,178 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-544.json",
-   "detail_revision": "23d10b4498989a44e2a31597b960d8916d3ce99172ee881239e865717eebc685",
+   "detail_revision": "0dac00c1c529bd6f95b32abde40d02ac55e2149d7b9a676b2fd50fa32246d9f3",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處",
+     "註冊組"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "教務處",
+       "註冊組"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "教務處",
+       "註冊組"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "手機",
+       "#device"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "學習歷程",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 7,
+      "t": [
+       "學測",
+       "報名",
+       "英聽",
+       "大考",
+       "#national",
+       "#certificate"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "學習歷程",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 11,
+      "t": [
+       "期中考",
+       "#midterm"
+      ],
+      "k": []
+     },
+     {
+      "s": 13,
+      "t": [
+       "特殊選才",
+       "報名",
+       "台大",
+       "#admission",
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 15,
+      "t": [
+       "升學",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 17,
+      "t": [
+       "英聽",
+       "報名",
+       "#national",
+       "#certificate"
+      ],
+      "k": []
+     },
+     {
+      "s": 19,
+      "t": [
+       "#enrollment"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 21,
+      "t": [
+       "#enrollment"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 23,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 25,
+      "t": [
+       "分科測驗",
+       "報名",
+       "#national",
+       "#certificate"
+      ],
+      "k": []
+     },
+     {
+      "s": 27,
+      "t": [
+       "考試",
+       "#admission",
+       "#exam",
+       "#grading"
+      ],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 29,
+      "t": [
+       "繁星",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 31,
+      "t": [
+       "學習歷程",
+       "#admission"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "551": {
    "page_id": 551,
@@ -5964,7 +6133,7 @@
   "586": {
    "page_id": 586,
    "status": "ok",
-   "checked_at": "2026-10-31T20:15:23+08:00",
+   "checked_at": "2026-12-19T16:05:38+08:00",
    "path": [
     "行政單位",
     "學務處",
@@ -5979,9 +6148,79 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-586.json",
-   "detail_revision": "b7a4b14dfb92ca02f5bc9249005bcf2551aa22df58ef8ada05b522ce2ca9e6c3",
+   "detail_revision": "f48554f0c66dd353cee617c80cd778b2d979d4fb3574b9748f950cf0863341f8",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處",
+     "教官室"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "教官室",
+       "#safety"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "教官室"
+      ],
+      "k": []
+     },
+     {
+      "s": 2,
+      "t": [
+       "教官室"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 6,
+      "t": [],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2020-08-26"
+      ]
+     },
+     {
+      "s": 8,
+      "t": [],
+      "k": [
+       "audience",
+       "deny"
+      ]
+     },
+     {
+      "s": 10,
+      "t": [],
+      "k": [
+       "deny"
+      ]
+     },
+     {
+      "s": 11,
+      "t": [],
+      "k": [
+       "deny"
+      ]
+     }
+    ]
+   }
   },
   "588": {
    "page_id": 588,
@@ -51137,7 +51376,7 @@
    "url": "https://www.cysh.cy.edu.tw/p/412-1008-544.php",
    "category": "校園資訊",
    "date": "",
-   "updated_at": "2026-10-31",
+   "updated_at": "2026-12-19",
    "attachment_names": [],
    "keywords": [
     "報名",
@@ -51161,8 +51400,177 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-544.json",
-   "detail_revision": "23d10b4498989a44e2a31597b960d8916d3ce99172ee881239e865717eebc685",
-   "detail_status": "parsed"
+   "detail_revision": "0dac00c1c529bd6f95b32abde40d02ac55e2149d7b9a676b2fd50fa32246d9f3",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處",
+     "註冊組"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "教務處",
+       "註冊組"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "教務處",
+       "註冊組"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "手機",
+       "#device"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "學習歷程",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 7,
+      "t": [
+       "學測",
+       "報名",
+       "英聽",
+       "大考",
+       "#national",
+       "#certificate"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "學習歷程",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 11,
+      "t": [
+       "期中考",
+       "#midterm"
+      ],
+      "k": []
+     },
+     {
+      "s": 13,
+      "t": [
+       "特殊選才",
+       "報名",
+       "台大",
+       "#admission",
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 15,
+      "t": [
+       "升學",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 17,
+      "t": [
+       "英聽",
+       "報名",
+       "#national",
+       "#certificate"
+      ],
+      "k": []
+     },
+     {
+      "s": 19,
+      "t": [
+       "#enrollment"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 21,
+      "t": [
+       "#enrollment"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 23,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 25,
+      "t": [
+       "分科測驗",
+       "報名",
+       "#national",
+       "#certificate"
+      ],
+      "k": []
+     },
+     {
+      "s": 27,
+      "t": [
+       "考試",
+       "#admission",
+       "#exam",
+       "#grading"
+      ],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 29,
+      "t": [
+       "繁星",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 31,
+      "t": [
+       "學習歷程",
+       "#admission"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-552",
@@ -51324,8 +51732,78 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-586.json",
-   "detail_revision": "b7a4b14dfb92ca02f5bc9249005bcf2551aa22df58ef8ada05b522ce2ca9e6c3",
-   "detail_status": "parsed"
+   "detail_revision": "f48554f0c66dd353cee617c80cd778b2d979d4fb3574b9748f950cf0863341f8",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處",
+     "教官室"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "教官室",
+       "#safety"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "教官室"
+      ],
+      "k": []
+     },
+     {
+      "s": 2,
+      "t": [
+       "教官室"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 6,
+      "t": [],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2020-08-26"
+      ]
+     },
+     {
+      "s": 8,
+      "t": [],
+      "k": [
+       "audience",
+       "deny"
+      ]
+     },
+     {
+      "s": 10,
+      "t": [],
+      "k": [
+       "deny"
+      ]
+     },
+     {
+      "s": 11,
+      "t": [],
+      "k": [
+       "deny"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-588",
@@ -89916,5 +90394,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-19T10:26:41+08:00"
+ "last_run_at": "2026-12-19T16:05:40+08:00"
 }
