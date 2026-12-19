@@ -118,8 +118,12 @@
       var stl = el("ul", "qintent-src");
       staff.forEach(function (l) {
         var li = el("li"), small = el("small");
-        var head = l.title + "・" + l.people.length + " 人" + (l.fetched ? "・" + l.fetched + " 抓取" : "") + (l.note ? "・" + l.note : "");
+        var head = (l.unofficial ? "【非官方】" : "") + l.title + "・" + l.people.length + " 人" + (l.fetched ? "・" + l.fetched + " 抓取" : "") + (l.note ? "・" + l.note : "");
         if (l.url) { var a = el("a", "", head); a.href = l.url; a.target = "_blank"; a.rel = "noopener"; small.appendChild(a); } else small.textContent = head;
+        if (l.unofficial) {
+          small.appendChild(document.createTextNode("・" + l.source + "・"));
+          if (l.license_url) { var la = el("a", "", l.license || "授權"); la.href = l.license_url; la.target = "_blank"; la.rel = "noopener"; small.appendChild(la); }
+        }
         li.appendChild(small); li.appendChild(document.createTextNode(l.people.join("、")));
         stl.appendChild(li);
       });

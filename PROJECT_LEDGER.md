@@ -3021,3 +3021,4 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
   - 版本號：qa-intent-review.js v2、admin-qa-intent-ui.js v2、admin-qa-review-ui.js v4、卡片 JSON ?v=2、cache cy-news-v218。
 - 驗證：test_qa_intent_review（加名單題、雜湊、閘門）、test_qa_review、test_admin_shell_visit、test_account_auth、test_pwa_notification、test_ui_visual_contract、test_assistant_qa、test_rls_sql_contract、check-legal-compliance 全過。
 - 下一步：使用者說「合併」再合併。之後把問校務接到查卡回答。
+- 2026-12-19 補充（同一分支）：使用者選「收在職，全用維基全名」。卡片 JSON 加入 `staff_lists_unofficial`（旭陵維基在職老師 298 人、19 份，只有姓名與科別或職務，附來源頁與 CC BY-SA 3.0 授權）。確認介面把這些名單標「非官方」並附授權連結；名單算進雜湊。CLAUDE.md 與 `docs/source-rights-audit.md` 同步改寫。之後問校務回答用到維基名單時，畫面上必須署名並附授權連結（接上查卡回答時要做）。

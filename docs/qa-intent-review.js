@@ -21,13 +21,14 @@
   /* 參與雜湊的內容：學生會看到、或決定怎麼回答的欄位 */
   /* 依名單回答的卡（staff_lookup）：名單本身也算卡片內容，名單一改就要重新確認 */
   function staffFor(card, deck) {
-    return card && card.answer_kind === "staff_lookup" && deck && Array.isArray(deck.staff_lists) ? deck.staff_lists : [];
+    if (!card || card.answer_kind !== "staff_lookup" || !deck) return [];
+    return (Array.isArray(deck.staff_lists) ? deck.staff_lists : []).concat(Array.isArray(deck.staff_lists_unofficial) ? deck.staff_lists_unofficial : []);
   }
   function hashSource(card, deck) {
     card = card || {};
     return JSON.stringify([str(card.id), str(card.title), list(card.questions), str(card.answer), list(card.conditions),
       list(card.not_covered), list(card.offices), card.valid_until || null, str(card.answer_kind), card.events_query || null, list(card.fact_refs),
-      card.link || null, card.source_links || null, staffFor(card, deck).map(function (l) { return [l.id, l.url, l.people]; })]);
+      card.link || null, card.source_links || null, staffFor(card, deck).map(function (l) { return [l.id || l.subject || l.office, l.url || (l.source_unofficial && l.source_unofficial.page) || "", l.people]; })]);
   }
   /* FNV-1a 32 位元，兩輪（正向、反向）接成 16 個十六進位字。只用來偵測「卡片改過沒有」，不是安全用途。 */
   function fnv(s) {
@@ -47,7 +48,7 @@
     if (card.answer_kind === "none" || card.data_status === "none") out.push({ kind: "none", label: "查不到卡", text: "學校資料沒寫，答案會老實說沒有資料，並指向處室。" });
     if (card.answer_kind === "calendar") out.push({ kind: "calendar", label: "時間題", text: "答案會從行事曆即時產生，卡上的大括號會換成當天查到的日期。" });
     if (card.link && card.link.unofficial) out.push({ kind: "link", label: "非官方連結", text: "回答會附上非官方網站的連結：" + str(card.link.label) + "。只連到固定頁面，不轉述內容。" });
-    if (card.answer_kind === "staff_lookup") out.push({ kind: "staff", label: "名單題", text: "答案從學校官網的老師名單和處室職務名單產生，名單改了要重新確認。" });
+    if (card.answer_kind === "staff_lookup") out.push({ kind: "staff", label: "名單題", text: "答案從學校官網的老師名單、處室職務名單產生；官網沒有的科目用旭陵維基的在職名單（非官方，附授權）。名單改了要重新確認。" });
     if (card.answer_kind === "timetable") out.push({ kind: "calendar", label: "課表題", text: "要先知道班級，答案從課表產生。" });
     return out;
   }
@@ -166,7 +167,11 @@
         var extra = str(p && (p.role || p.teaches));
         return str(p && p.name) + (extra ? "（" + extra + "）" : "");
       }).filter(Boolean);
-      return { id: str(l.id), title: str(l.subject || l.office), kind: str(l.kind), url: /^https:\/\//.test(str(l.url)) ? str(l.url) : "", note: str(l.note), fetched: str(l.fetched), people: people };
+      var src = l.source_unofficial || null, url = str(l.url || (src && src.page));
+      var lic = src && /^https:\/\//.test(str(src.license_url)) ? str(src.license_url) : "";
+      return { id: str(l.id || l.subject || l.office), title: str(l.subject || l.office), kind: str(l.kind), url: /^https:\/\//.test(url) ? url : "",
+        note: str(l.note), fetched: str(l.fetched), people: people, unofficial: !!src,
+        source: src ? str(src.label || src.name) : "", license: src ? str(src.license) : "", license_url: lic };
     });
   }
   function offices(card, deck) {
