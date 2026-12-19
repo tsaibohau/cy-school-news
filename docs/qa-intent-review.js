@@ -19,11 +19,15 @@
   function list(v) { return Array.isArray(v) ? v.map(str).map(function (s) { return s.trim(); }).filter(Boolean) : []; }
 
   /* 參與雜湊的內容：學生會看到、或決定怎麼回答的欄位 */
-  function hashSource(card) {
+  /* 依名單回答的卡（staff_lookup）：名單本身也算卡片內容，名單一改就要重新確認 */
+  function staffFor(card, deck) {
+    return card && card.answer_kind === "staff_lookup" && deck && Array.isArray(deck.staff_lists) ? deck.staff_lists : [];
+  }
+  function hashSource(card, deck) {
     card = card || {};
     return JSON.stringify([str(card.id), str(card.title), list(card.questions), str(card.answer), list(card.conditions),
       list(card.not_covered), list(card.offices), card.valid_until || null, str(card.answer_kind), card.events_query || null, list(card.fact_refs),
-      card.link || null, card.source_links || null]);
+      card.link || null, card.source_links || null, staffFor(card, deck).map(function (l) { return [l.id, l.url, l.people]; })]);
   }
   /* FNV-1a 32 位元，兩輪（正向、反向）接成 16 個十六進位字。只用來偵測「卡片改過沒有」，不是安全用途。 */
   function fnv(s) {
@@ -31,7 +35,7 @@
     for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
     return ("0000000" + h.toString(16)).slice(-8);
   }
-  function cardHash(card) { var s = hashSource(card); return fnv(s) + fnv(s.split("").reverse().join("")); }
+  function cardHash(card, deck) { var s = hashSource(card, deck); return fnv(s) + fnv(s.split("").reverse().join("")); }
 
   /* 需要人判斷的地方：資料矛盾、卡片用了推論、處室是推定的、查不到卡、時間題 */
   function flags(card) {
@@ -43,6 +47,7 @@
     if (card.answer_kind === "none" || card.data_status === "none") out.push({ kind: "none", label: "查不到卡", text: "學校資料沒寫，答案會老實說沒有資料，並指向處室。" });
     if (card.answer_kind === "calendar") out.push({ kind: "calendar", label: "時間題", text: "答案會從行事曆即時產生，卡上的大括號會換成當天查到的日期。" });
     if (card.link && card.link.unofficial) out.push({ kind: "link", label: "非官方連結", text: "回答會附上非官方網站的連結：" + str(card.link.label) + "。只連到固定頁面，不轉述內容。" });
+    if (card.answer_kind === "staff_lookup") out.push({ kind: "staff", label: "名單題", text: "答案從學校官網的老師名單和處室職務名單產生，名單改了要重新確認。" });
     if (card.answer_kind === "timetable") out.push({ kind: "calendar", label: "課表題", text: "要先知道班級，答案從課表產生。" });
     return out;
   }
@@ -101,24 +106,24 @@
   function byId(rows, key) { var m = {}; (Array.isArray(rows) ? rows : []).forEach(function (r) { if (r && r[key || "card_id"]) m[r[key || "card_id"]] = r; }); return m; }
 
   /* 一張卡現在的狀態：todo（還沒看）、confirmed、held（先不要）、stale（確認後卡片改過，要重看） */
-  function cardState(card, review) {
+  function cardState(card, review, deck) {
     if (!review || !review.status) return "todo";
-    if (review.card_hash && review.card_hash !== cardHash(card)) return "stale";
+    if (review.card_hash && review.card_hash !== cardHash(card, deck)) return "stale";
     return review.status === "confirmed" ? "confirmed" : "held";
   }
   var STATE_LABELS = { todo: "還沒看", confirmed: "已確認", held: "先不要", stale: "卡片改過，要重看" };
 
-  function summary(cards, reviews) {
+  function summary(cards, reviews, deck) {
     var m = byId(reviews), s = { total: 0, todo: 0, confirmed: 0, held: 0, stale: 0 };
-    (Array.isArray(cards) ? cards : []).forEach(function (c) { s.total++; s[cardState(c, m[c.id])]++; });
+    (Array.isArray(cards) ? cards : []).forEach(function (c) { s.total++; s[cardState(c, m[c.id], deck)]++; });
     return s;
   }
 
   /* 篩選：todo 包含 stale（都要人看）；all 全部 */
-  function filter(cards, reviews, which) {
+  function filter(cards, reviews, which, deck) {
     var m = byId(reviews);
     return order(cards).filter(function (c) {
-      var st = cardState(c, m[c.id]);
+      var st = cardState(c, m[c.id], deck);
       if (which === "all") return true;
       if (which === "todo") return st === "todo" || st === "stale";
       return st === which;
@@ -131,7 +136,7 @@
     var m = byId(confirmedRows);
     return cards.filter(function (c) {
       var r = m[c.id];
-      return !!r && (r.status == null || r.status === "confirmed") && !!r.card_hash && r.card_hash === cardHash(c);
+      return !!r && (r.status == null || r.status === "confirmed") && !!r.card_hash && r.card_hash === cardHash(c, deck);
     }).map(function (c) { var out = merge(c, m[c.id].edits); out.status = "confirmed"; out.confirmed_at = m[c.id].reviewed_at || null; return out; });
   }
 
@@ -154,6 +159,16 @@
     });
     return out;
   }
+  /* 名單題要給人看的名單：每份一行（科目或處室、人數、官網連結、名字） */
+  function staffLists(card, deck) {
+    return staffFor(card, deck).map(function (l) {
+      var people = (Array.isArray(l.people) ? l.people : []).map(function (p) {
+        var extra = str(p && (p.role || p.teaches));
+        return str(p && p.name) + (extra ? "（" + extra + "）" : "");
+      }).filter(Boolean);
+      return { id: str(l.id), title: str(l.subject || l.office), kind: str(l.kind), url: /^https:\/\//.test(str(l.url)) ? str(l.url) : "", note: str(l.note), fetched: str(l.fetched), people: people };
+    });
+  }
   function offices(card, deck) {
     var o = byId(deck && deck.offices, "id");
     return list(card && card.offices).map(function (id) { var x = o[id]; return x ? { id: id, name: str(x.name), contact: str(x.contact), duties: str(x.duties) } : { id: id, name: id, contact: "", duties: "" }; });
@@ -171,5 +186,5 @@
 
   return { EDITABLE: EDITABLE, LABELS: LABELS, LIST_FIELDS: LIST_FIELDS, STATE_LABELS: STATE_LABELS, cardHash: cardHash, flags: flags,
     needsJudgement: needsJudgement, order: order, merge: merge, lines: lines, diffEdits: diffEdits, cardState: cardState, summary: summary,
-    filter: filter, confirmedDeck: confirmedDeck, sources: sources, links: links, offices: offices, friendly: friendly };
+    filter: filter, confirmedDeck: confirmedDeck, sources: sources, links: links, staffLists: staffLists, offices: offices, friendly: friendly };
 });
