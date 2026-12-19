@@ -11,7 +11,7 @@
   var anchor = document.querySelector("#viewAdmin > .section-heading");
   if (!anchor || document.getElementById("qintentPanel")) return;
   var controller = Auth.createController();
-  var SCHOOL = "cysh", DECK_URL = "data/qa-intents/cysh.json?v=2";
+  var SCHOOL = "cysh", DECK_URL = "data/qa-intents/cysh.json?v=3";
 
   var css = document.createElement("style");
   css.textContent =

@@ -137,6 +137,23 @@ const src = I.sources(card, deck);
 assert.equal(src.length, card.fact_refs.length);
 assert(src.every((s) => s.text && (!s.url || s.url.startsWith("https://"))));
 assert.equal(I.sources({ fact_refs: ["missing-1"] }, deck)[0].title, "missing-1");
+
+/* 法規條文（law_refs）：每個引用都找得到條文，條文只來自全國法規資料庫或教育部主管法規查詢系統；
+   法條算進雜湊，沒有法條的卡雜湊不受影響（已確認的卡不會因為加了 laws 欄位而失效） */
+const lawIds = new Set((deck.laws || []).map((l) => l.id));
+assert(deck.intents.every((c) => (c.law_refs || []).every((r) => lawIds.has(r))), "every law ref resolves");
+assert((deck.laws || []).every((l) => l.type === "law" && l.text && /^https:\/\/(law\.moj\.gov\.tw|edu\.law\.moe\.gov\.tw)\//.test(l.url)), "laws come from the two official databases");
+assert((deck.laws || []).every((l) => /^lw-[A-Z]{1,2}\d{6,7}-\d+(-\d+)?$/.test(l.id)));
+const proposal = deck.intents.find((c) => c.id === "care_proposal");
+if (proposal && (proposal.law_refs || []).length) {
+  const ls = I.sources(proposal, deck).filter((s) => s.law);
+  assert.equal(ls.length, proposal.law_refs.length);
+  assert(ls.every((s) => s.text && s.url && /第.+[條點]/.test(s.title)));
+  assert.notEqual(I.cardHash(proposal), I.cardHash(Object.assign({}, proposal, { law_refs: [] })), "adding a law citation needs a new confirmation");
+}
+assert.equal(I.cardHash({ id: "x", answer: "a" }), I.cardHash({ id: "x", answer: "a", law_refs: [] }), "no citation, same hash as before");
+assert.deepEqual(I.sources({ law_refs: ["lw-H0000000-1"] }, deck)[0].text, "");
+assert.equal(I.sources({ law_refs: ["x"] }, { laws: [{ id: "x", law: "甲", article: "第1條", text: "t", url: "https://evil.example/" }] })[0].url, "", "only official law sites are linked");
 assert(I.offices(card, deck)[0].name.length > 0);
 
 /* 錯誤訊息 */
@@ -171,7 +188,7 @@ for (const f of I.EDITABLE) assert(sql.includes("'" + f + "'"), f + " is allowed
 
 /* 頁面、離線殼層、隱私說明 */
 const index = read("docs/index.html"), sw = read("docs/sw.js"), legal = read("docs/legal.html");
-for (const f of ["qa-intent-review.js?v=2", "admin-qa-intent-ui.js?v=2", "admin-shell.js?v=3"]) {
+for (const f of ["qa-intent-review.js?v=3", "admin-qa-intent-ui.js?v=3", "admin-shell.js?v=3"]) {
   assert(index.includes('<script src="' + f + '" defer></script>'), f + " in index.html");
   assert(sw.includes('"./' + f + '"'), f + " in sw.js SHELL");
 }
@@ -230,7 +247,7 @@ function fakeDom() {
   };
   global.window = { CyNewsQaIntentReview: I, CyNewsAccountAuth: { createController: () => controller } };
   global.document = document;
-  global.fetch = (url) => { assert.match(url, /^data\/qa-intents\/cysh\.json\?v=2$/); return Promise.resolve({ ok: true, json: () => Promise.resolve(JSON.parse(JSON.stringify(deck))) }); };
+  global.fetch = (url) => { assert.match(url, /^data\/qa-intents\/cysh\.json\?v=3$/); return Promise.resolve({ ok: true, json: () => Promise.resolve(JSON.parse(JSON.stringify(deck))) }); };
   require(path.join(repo, "docs", "admin-qa-intent-ui.js"));
   const tick = async () => { for (let i = 0; i < 12; i++) await new Promise((r) => setTimeout(r, 0)); };
   await tick();

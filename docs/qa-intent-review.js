@@ -28,7 +28,9 @@
     card = card || {};
     return JSON.stringify([str(card.id), str(card.title), list(card.questions), str(card.answer), list(card.conditions),
       list(card.not_covered), list(card.offices), card.valid_until || null, str(card.answer_kind), card.events_query || null, list(card.fact_refs),
-      card.link || null, card.source_links || null, staffFor(card, deck).map(function (l) { return [l.id || l.subject || l.office, l.url || (l.source_unofficial && l.source_unofficial.page) || "", l.people]; })]);
+      card.link || null, card.source_links || null, staffFor(card, deck).map(function (l) { return [l.id || l.subject || l.office, l.url || (l.source_unofficial && l.source_unofficial.page) || "", l.people]; })]
+      /* 引用的法規條文（law_refs）：有引用才加進雜湊，沒有法條的卡雜湊和以前一樣，確認紀錄不會失效 */
+      .concat(list(card.law_refs).length ? [["law_refs", list(card.law_refs)]] : []));
   }
   /* FNV-1a 32 位元，兩輪（正向、反向）接成 16 個十六進位字。只用來偵測「卡片改過沒有」，不是安全用途。 */
   function fnv(s) {
@@ -141,15 +143,21 @@
     }).map(function (c) { var out = merge(c, m[c.id].edits); out.status = "confirmed"; out.confirmed_at = m[c.id].reviewed_at || null; return out; });
   }
 
-  /* 出處：資訊條原文＋https 連結 */
+  /* 出處：資訊條原文＋https 連結；再接上引用的法規條文（全國法規資料庫、教育部主管法規查詢系統，只留這兩個網站的 https 連結） */
+  var LAW_URL = /^https:\/\/(law\.moj\.gov\.tw|edu\.law\.moe\.gov\.tw)\//;
   function sources(card, deck) {
-    var facts = byId(deck && deck.facts, "id");
+    var facts = byId(deck && deck.facts, "id"), laws = byId(deck && deck.laws, "id");
     return list(card && card.fact_refs).map(function (id) {
       var f = facts[id];
       if (!f) return { id: id, title: id, text: "", url: "" };
       var url = /^https:\/\//.test(str(f.url)) ? str(f.url) : "";
       return { id: id, title: str(f.source_title) || id, text: str(f.text), url: url };
-    });
+    }).concat(list(card && card.law_refs).map(function (id) {
+      var l = laws[id];
+      if (!l) return { id: id, title: id, text: "", url: "", law: true };
+      return { id: id, title: str(l.law) + " " + str(l.article) + (l.kind === "行政規則" ? "（行政規則）" : ""), text: str(l.text),
+        url: LAW_URL.test(str(l.url)) ? str(l.url) : "", law: true };
+    }));
   }
   /* 卡上要給學生的連結（非官方連結、官網頁面），只留 https */
   function links(card) {
