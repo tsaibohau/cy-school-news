@@ -35,6 +35,21 @@ s = R.summarize([3, 4, 5].map((d, i) => ({ id: i + 1, created_at: t(d), total: 2
 assert.equal(s.streak, 3);
 assert.equal(s.cleared, true);
 assert.equal(R.summarize([]).streak, 0);
+
+/* 校準輪：另外列出、不計入連續紀錄、審完顯示「已審完」而不是通過／未通過 */
+s = R.summarize([
+  { id: 1, created_at: t(10), total: 20, reviewed: 20, correct: 15 },
+  { id: 2, created_at: t(11), total: 50, reviewed: 50, correct: 10, kind: "calibration" },
+  { id: 3, created_at: t(12), total: 20, reviewed: 20, correct: 16 },
+  { id: 4, created_at: t(13), total: 50, reviewed: 3, correct: 3, kind: "calibration" },
+]);
+assert.deepEqual(s.rounds.map((r) => [r.id, r.no, r.state, r.kind]), [[1, 1, "pass", "gate"], [3, 2, "pass", "gate"]]);
+assert.deepEqual(s.calibration.map((r) => [r.id, r.no, r.state, r.pass_mark]), [[2, 1, "done", 0], [4, 2, "open", 0]]);
+assert.equal(s.streak, 2, "a calibration round with few correct answers does not break the streak");
+assert.equal(R.roundName(s.calibration[0]), "校準第 1 輪");
+assert.equal(R.roundName(s.rounds[1]), "第 2 輪");
+assert.equal(R.stateLabel("done"), "已審完");
+assert.match(R.friendly({ message: "calibration_items_must_be_dev" }), /dev/);
 assert.equal(R.summarize(null).rounds.length, 0);
 
 /* 出處：只允許 https 連結 */
@@ -72,9 +87,21 @@ assert.match(sql, /grant execute on function private\.create_qa_review_round\(bi
 assert.match(sql, /round_items_must_be_holdout/, "rounds only draw from holdout");
 assert.doesNotMatch(sql, /to anon/, "nothing is granted to anon");
 
+/* 校準輪 migration：只能從 dev 抽、只給 service_role 建立；列輪次仍先檢查審核員 */
+const cal = read("supabase/migrations/20261218130000_qa_review_calibration.sql");
+assert.match(cal, /add column if not exists kind text not null default 'gate'/);
+assert.match(cal, /check \(kind in \('gate', 'calibration'\)\)/);
+assert.match(cal, /calibration_items_must_be_dev/);
+assert.match(cal, /s\.part = 'dev'/);
+assert.match(cal, /revoke all on function private\.create_qa_calibration_round\(bigint, text, text, jsonb, text\) from public, anon, authenticated/);
+assert.match(cal, /grant execute on function private\.create_qa_calibration_round\(bigint, text, text, jsonb, text\) to service_role/);
+assert.match(cal.split("create function public.qa_review_list_rounds()")[1].split("$function$;")[0], /if not public\.is_qa_reviewer\(\) then\s+raise exception 'reviewer_only'/);
+assert.match(cal, /revoke all on function public\.qa_review_list_rounds\(\) from public, anon;/);
+assert.doesNotMatch(cal, /to anon/);
+
 /* 頁面、離線殼層、隱私說明 */
 const index = read("docs/index.html"), sw = read("docs/sw.js"), legal = read("docs/legal.html");
-for (const f of ["qa-review.js?v=2", "admin-qa-review-ui.js?v=2"]) {
+for (const f of ["qa-review.js?v=3", "admin-qa-review-ui.js?v=3"]) {
   assert(index.includes('<script src="' + f + '" defer></script>'), f + " in index.html");
   assert(sw.includes('"./' + f + '"'), f + " in sw.js SHELL");
 }
@@ -118,7 +145,10 @@ function fakeDom() {
       calls.push([name, args]);
       const data = {
         is_qa_reviewer: true,
-        qa_review_list_rounds: [{ id: 7, seed: 99, engine_version: "e6af4488", draw_method: "mulberry32", created_at: t(16), total: 2, reviewed: items.filter((i) => i.verdict).length, correct: items.filter((i) => i.verdict === "correct").length }],
+        qa_review_list_rounds: [
+          { id: 5, seed: 1, engine_version: "e6af4488", draw_method: "mulberry32", created_at: t(15), total: 20, reviewed: 20, correct: 15, kind: "gate" },
+          { id: 7, seed: 99, engine_version: "e6af4488", draw_method: "mulberry32", created_at: t(16), total: 2, kind: "calibration",
+            reviewed: items.filter((i) => i.verdict).length, correct: items.filter((i) => i.verdict === "correct").length }],
         qa_review_round_items: items.map((i) => Object.assign({}, i)),
         qa_review_mark: "2026-12-16T10:00:00Z",
         owner_list_qa_reviewers: [{ user_id: "u1", username: "owner1", admin_role: "owner", can_review: true }],
@@ -142,8 +172,15 @@ function fakeDom() {
   const panel = byId.qreviewPanel;
   assert.equal(panel.hidden, false, "reviewer sees the panel");
   assert.equal(byId.qreviewManage.hidden, false, "owner sees reviewer management");
-  assert.match(byId.qreviewStreak.textContent, /連續通過0 \/ 3/);
+  assert.match(byId.qreviewStreak.textContent, /連續通過1 \/ 3/, "only the gate round counts");
   assert.equal(byId.qreviewRound.hidden, false, "the open round opens by itself");
+  assert.match(byId.qreviewRounds.textContent, /第 1 輪・通過/);
+  assert.match(byId.qreviewRounds.textContent, /校準第 1 輪・審核中/);
+  assert.match(byId.qreviewRounds.textContent, /不計入過關/);
+  assert.match(byId.qreviewRoundInfo.textContent, /^校準第 1 輪：已審 0\/2，答對 0。這是校準輪，不計入過關。/);
+  assert.match(panel._html, /評分規則 2\.2 版/);
+  assert.match(panel._html, /只說「某條規定在講這個，請點開原文」算錯/);
+  assert.match(panel._html, /禮貌說「嘉中的資料裡沒有」就算對/);
   const buttons = () => byId.qreviewItems.all().filter((e) => e.tagName === "BUTTON");
   assert.equal(buttons().length, 4, "two buttons per item");
   assert.match(byId.qreviewItems.textContent, /改寫過的測試題一/);

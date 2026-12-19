@@ -52,6 +52,9 @@ jobs:
       - name: Run QA question bank matrix
         if: always()
         run: supabase test db --local supabase/tests/database/qa_question_bank.test.sql
+      - name: Run QA review calibration matrix
+        if: always()
+        run: supabase test db --local supabase/tests/database/qa_review_calibration.test.sql
       - name: Stop local Supabase
         if: always()
         run: supabase stop
