@@ -101,6 +101,11 @@ const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
   assert.match(fn, /allowedOrigins = new Set\(\["https:\/\/tsaibohau\.github\.io"\]\)/);
   assert.ok(fn.indexOf("qa_rag_take_quota") < fn.indexOf("qa_rag_term_passages"), "先扣額度再查全文");
   assert.match(fn, /不要寫出教職員的姓名/);
+  /* 提示詞：用字不同但同一件事要用；先讀完資料、真的找不到才說沒寫；仍不准補細節或套別的情境 */
+  assert.match(fn, /學生的說法跟標題用字不同沒關係/);
+  assert.match(fn, /資料裡真的找不到同一件事，才說「學校的公告和規定裡沒有寫到這點」/);
+  assert.match(fn, /不要補資料沒寫的細節，也不要把別的情境的規定拿來套用/);
+  assert.ok(!/寧可說沒寫/.test(fn), "不再鼓勵說沒寫");
   const termSql = read("supabase/migrations/20261218120000_qa_rag_term_passages.sql");
   assert.match(termSql, /not public\.is_app_admin\(\)/);
   assert.match(termSql, /like 'cysh-%'/);
