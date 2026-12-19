@@ -11,7 +11,7 @@
   var anchor = document.querySelector("#viewAdmin > .section-heading");
   if (!anchor || document.getElementById("qintentPanel")) return;
   var controller = Auth.createController();
-  var SCHOOL = "cysh", DECK_URL = "data/qa-intents/cysh.json?v=1";
+  var SCHOOL = "cysh", DECK_URL = "data/qa-intents/cysh.json?v=2";
 
   var css = document.createElement("style");
   css.textContent =
@@ -73,7 +73,7 @@
   function knownOffices() { var m = {}; (deck.offices || []).forEach(function (o) { m[o.id] = true; }); return m; }
 
   function renderFilters() {
-    var box = node("qintentFilters"), s = I.summary(deck.intents, reviews); box.textContent = "";
+    var box = node("qintentFilters"), s = I.summary(deck.intents, reviews, deck); box.textContent = "";
     FILTERS.forEach(function (f) {
       var n = f[0] === "todo" ? s.todo + s.stale : f[0] === "all" ? s.total : s[f[0]];
       var b = el("button", "btn-ghost", f[1] + " " + n); b.type = "button";
@@ -97,7 +97,7 @@
   }
 
   function renderCard(base) {
-    var review = reviewOf(base), card = I.merge(base, review && review.edits), state = I.cardState(base, review);
+    var review = reviewOf(base), card = I.merge(base, review && review.edits), state = I.cardState(base, review, deck);
     var box = el("article", "qintent-card");
     box.appendChild(el("h4", "", card.title));
     box.appendChild(el("p", "qintent-sub", (card.group || "") + "・題庫 " + ((card.bank_count && card.bank_count.total) || 0) + " 題・" + I.STATE_LABELS[state]));
@@ -112,6 +112,23 @@
     addList(box, "條件和例外", card.conditions);
     addList(box, "資料沒寫的部分（會老實說沒寫）", card.not_covered);
     addList(box, "處室", I.offices(card, deck).map(function (o) { return o.name + (o.contact ? "：" + o.contact : ""); }));
+    var staff = I.staffLists(card, deck);
+    if (staff.length) {
+      var std = el("details"); std.appendChild(el("summary", "", "名單（" + staff.length + " 份，共 " + staff.reduce(function (n, l) { return n + l.people.length; }, 0) + " 人）"));
+      var stl = el("ul", "qintent-src");
+      staff.forEach(function (l) {
+        var li = el("li"), small = el("small");
+        var head = (l.unofficial ? "【非官方】" : "") + l.title + "・" + l.people.length + " 人" + (l.fetched ? "・" + l.fetched + " 抓取" : "") + (l.note ? "・" + l.note : "");
+        if (l.url) { var a = el("a", "", head); a.href = l.url; a.target = "_blank"; a.rel = "noopener"; small.appendChild(a); } else small.textContent = head;
+        if (l.unofficial) {
+          small.appendChild(document.createTextNode("・" + l.source + "・"));
+          if (l.license_url) { var la = el("a", "", l.license || "授權"); la.href = l.license_url; la.target = "_blank"; la.rel = "noopener"; small.appendChild(la); }
+        }
+        li.appendChild(small); li.appendChild(document.createTextNode(l.people.join("、")));
+        stl.appendChild(li);
+      });
+      std.appendChild(stl); box.appendChild(std);
+    }
     var lk = I.links(card);
     if (lk.length) {
       box.appendChild(el("div", "qintent-label", "回答附的連結"));
@@ -225,7 +242,7 @@
   function render() {
     if (!deck) return;
     renderFilters();
-    list = I.filter(deck.intents, reviews, which);
+    list = I.filter(deck.intents, reviews, which, deck);
     if (pos >= list.length) pos = Math.max(0, list.length - 1);
     var view = node("qintentView"); view.textContent = "";
     node("qintentNav").hidden = !list.length;
@@ -241,9 +258,9 @@
     status("存檔中…");
     try {
       var at = await rpc("qa_intent_mark", { p_school: SCHOOL, p_card_id: base.id, p_status: statusValue, p_edits: edits || {},
-        p_note: note || "", p_card_hash: I.cardHash(base), p_deck_version: (deck.meta && deck.meta.version) || "" });
+        p_note: note || "", p_card_hash: I.cardHash(base, deck), p_deck_version: (deck.meta && deck.meta.version) || "" });
       reviews = reviews.filter(function (r) { return r.card_id !== base.id; });
-      if (statusValue) reviews.push({ card_id: base.id, status: statusValue, edits: edits || {}, note: (note || "").trim(), card_hash: I.cardHash(base), reviewed_at: at, reviewed_by_name: "我" });
+      if (statusValue) reviews.push({ card_id: base.id, status: statusValue, edits: edits || {}, note: (note || "").trim(), card_hash: I.cardHash(base, deck), reviewed_at: at, reviewed_by_name: "我" });
       editing = false;
       // 在「還沒看」裡按完，下一張會自動補上同一個位置；其他篩選停在原處
       render();

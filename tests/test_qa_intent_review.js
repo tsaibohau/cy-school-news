@@ -41,10 +41,33 @@ if (tfacts) assert(I.links(tfacts).length > 0 && I.links(tfacts).every((l) => !l
 assert.notEqual(I.cardHash({ id: "x", link: { url: "https://a" } }), I.cardHash({ id: "x", link: { url: "https://b" } }), "changing a link needs a new confirmation");
 assert.deepEqual(I.links({ link: { url: "javascript:alert(1)" }, source_links: [{ url: "http://x" }] }), []);
 
+/* 名單題：名單只來自學校官網 https 頁面；名單算進雜湊，改一個名字就要重新確認；不是名單題的卡不受影響 */
+if (tfacts && tfacts.answer_kind === "staff_lookup") {
+  const lists = I.staffLists(tfacts, deck);
+  const unofficial = deck.staff_lists_unofficial || [];
+  assert(lists.length === deck.staff_lists.length + unofficial.length && lists.length > 0);
+  assert(lists.filter((l) => !l.unofficial).every((l) => /^https:\/\/www\.cysh\.cy\.edu\.tw\//.test(l.url) && l.people.length > 0), "official lists come from the school site");
+  const wiki = lists.filter((l) => l.unofficial);
+  assert.equal(wiki.length, unofficial.length);
+  assert(wiki.every((l) => /^https:\/\/cysh\.cywiki\.win\//.test(l.url) && l.license === "CC BY-SA 3.0" && l.license_url === "https://creativecommons.org/licenses/by-sa/3.0/"), "wiki lists carry the source and license");
+  assert(unofficial.every((l) => l.people.every((p) => Object.keys(p).every((k) => k === "name" || k === "role"))), "wiki lists keep only names and roles, no descriptions");
+  assert(deck.staff_lists.concat(unofficial).every((l) => l.people.every((p) => !/評價|兇|好不好|很爛|推薦/.test(JSON.stringify(p)))), "no opinions in staff lists");
+  assert(I.flags(tfacts).some((f) => f.label === "名單題"));
+  const changed = JSON.parse(JSON.stringify(deck)); changed.staff_lists[0].people[0].name += "甲";
+  assert.notEqual(I.cardHash(tfacts, deck), I.cardHash(tfacts, changed), "a changed name needs a new confirmation");
+  assert.equal(I.cardHash(deck.intents[0], deck), I.cardHash(deck.intents[0], changed), "other cards are not affected");
+  const r = [{ card_id: tfacts.id, status: "confirmed", edits: {}, card_hash: I.cardHash(tfacts, deck) }];
+  assert.equal(I.confirmedDeck(deck, r).length, 1);
+  assert.equal(I.confirmedDeck(changed, r).length, 0, "the gate holds back a staff card whose list changed");
+  assert.equal(I.cardState(tfacts, r[0], changed), "stale");
+}
+assert.deepEqual(I.staffLists(deck.intents[0], deck), [], "only staff cards show lists");
+
 /* CLAUDE.md：老師姓名只可取自學校官網，不寫評價、不收旭陵維基老師頁內文 */
 const rules = read("CLAUDE.md");
-assert.match(rules, /只可寫學校官網公開的老師姓名與任教科別/);
-assert.match(rules, /不寫任何對老師的評價，不收旭陵維基老師頁的內文/);
+assert.match(rules, /可寫官網公開的老師姓名與任教科別、處室頁公開的職務與姓名/);
+assert.match(rules, /不寫任何對老師的評價/);
+assert.match(rules, /旭陵維基.*CC BY-SA 3\.0/);
 
 /* 待確認標記：矛盾、推論、推定處室、查不到卡、時間題 */
 const harass = deck.intents.find((c) => c.id === "care_sex_harass");
@@ -148,7 +171,7 @@ for (const f of I.EDITABLE) assert(sql.includes("'" + f + "'"), f + " is allowed
 
 /* 頁面、離線殼層、隱私說明 */
 const index = read("docs/index.html"), sw = read("docs/sw.js"), legal = read("docs/legal.html");
-for (const f of ["qa-intent-review.js?v=1", "admin-qa-intent-ui.js?v=1", "admin-shell.js?v=3"]) {
+for (const f of ["qa-intent-review.js?v=2", "admin-qa-intent-ui.js?v=2", "admin-shell.js?v=3"]) {
   assert(index.includes('<script src="' + f + '" defer></script>'), f + " in index.html");
   assert(sw.includes('"./' + f + '"'), f + " in sw.js SHELL");
 }
@@ -207,7 +230,7 @@ function fakeDom() {
   };
   global.window = { CyNewsQaIntentReview: I, CyNewsAccountAuth: { createController: () => controller } };
   global.document = document;
-  global.fetch = (url) => { assert.match(url, /^data\/qa-intents\/cysh\.json\?v=1$/); return Promise.resolve({ ok: true, json: () => Promise.resolve(JSON.parse(JSON.stringify(deck))) }); };
+  global.fetch = (url) => { assert.match(url, /^data\/qa-intents\/cysh\.json\?v=2$/); return Promise.resolve({ ok: true, json: () => Promise.resolve(JSON.parse(JSON.stringify(deck))) }); };
   require(path.join(repo, "docs", "admin-qa-intent-ui.js"));
   const tick = async () => { for (let i = 0; i < 12; i++) await new Promise((r) => setTimeout(r, 0)); };
   await tick();

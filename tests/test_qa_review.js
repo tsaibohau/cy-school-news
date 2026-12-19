@@ -101,7 +101,7 @@ assert.doesNotMatch(cal, /to anon/);
 
 /* 頁面、離線殼層、隱私說明 */
 const index = read("docs/index.html"), sw = read("docs/sw.js"), legal = read("docs/legal.html");
-for (const f of ["qa-review.js?v=3", "admin-qa-review-ui.js?v=3"]) {
+for (const f of ["qa-review.js?v=3", "admin-qa-review-ui.js?v=4"]) {
   assert(index.includes('<script src="' + f + '" defer></script>'), f + " in index.html");
   assert(sw.includes('"./' + f + '"'), f + " in sw.js SHELL");
 }

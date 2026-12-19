@@ -3009,3 +3009,16 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
 - 使用者在意圖卡任務選了「列出官網姓名」（原話）。CLAUDE.md 鐵則由「資訊條不寫教職員姓名」改成：只可寫學校官網公開的老師姓名與任教科別，不寫任何對老師的評價，不收旭陵維基老師頁內文；舊條文保留在 git 歷史和這裡。`docs/source-rights-audit.md` 的旭陵維基小節同步改寫（維基上的姓名與評價仍然不收）。
 - 卡片 JSON 同步到 107 張（多了「評價老師」「認識老師」）。確認介面會顯示卡上的連結，非官方連結會標示；連結也算進內容雜湊，改連結要重新確認。
 - 「認識老師」卡要列出的官網姓名，由意圖卡任務補進卡片後再同步進這個分支。
+
+## 2026-12-19 意圖卡：PR #192 合併、正式資料庫套用；老師與處室名單同步（分支 `claude/qa-intent-staff-sync`，草稿 PR）
+
+- 成功點：使用者說「合併」後，PR #192 squash 合併（b216458e）。套用前確認正式資料庫沒有任何 qa_intent 開頭的表或函式（純新增，沒有要覆寫的東西）；migration `qa_intent_reviews` 已套用（正式環境版本 20261219135229）。套用後檢查：兩張表都開 RLS、anon／authenticated 讀不到表、anon 不能呼叫 list／mark、authenticated 可以呼叫 mark（函式內再檢查審核員）、anon 可以呼叫 qa_intent_confirmed（目前 0 筆）、private.qa_intent_edits_ok 對 authenticated 關閉。
+- 這個分支：
+  - 卡片 JSON 同步成意圖卡任務的最新版：「認識老師」卡改成名單題（answer_kind staff_lookup），新增 `staff_lists`（4 份科目師資名單、9 個處室職務名單，共 13 份、70 人，全部來自學校官網，照官網原樣，含遮字和只寫姓氏的）。gzip 約 66 KB。
+  - 確認介面顯示名單（每份附官網連結、抓取日期、備註）；名單算進內容雜湊，改一個名字就要重新確認。
+  - CLAUDE.md 鐵則：使用者說「加處室名單」，所以除了老師姓名與任教科別，也可以寫官網處室頁公開的職務與姓名，照官網原樣。
+  - 審核畫面評分說明（2.2 版 F 條）改成「照官網公開的姓名回答，或官網沒寫時用職稱或處室回答，都算對」，不然說明和鐵則矛盾。代理評分的 2.2 規則（scratchpad）也要同步這一條。
+  - 版本號：qa-intent-review.js v2、admin-qa-intent-ui.js v2、admin-qa-review-ui.js v4、卡片 JSON ?v=2、cache cy-news-v218。
+- 驗證：test_qa_intent_review（加名單題、雜湊、閘門）、test_qa_review、test_admin_shell_visit、test_account_auth、test_pwa_notification、test_ui_visual_contract、test_assistant_qa、test_rls_sql_contract、check-legal-compliance 全過。
+- 下一步：使用者說「合併」再合併。之後把問校務接到查卡回答。
+- 2026-12-19 補充（同一分支）：使用者選「收在職，全用維基全名」。卡片 JSON 加入 `staff_lists_unofficial`（旭陵維基在職老師 298 人、19 份，只有姓名與科別或職務，附來源頁與 CC BY-SA 3.0 授權）。確認介面把這些名單標「非官方」並附授權連結；名單算進雜湊。CLAUDE.md 與 `docs/source-rights-audit.md` 同步改寫。之後問校務回答用到維基名單時，畫面上必須署名並附授權連結（接上查卡回答時要做）。
