@@ -154,6 +154,8 @@
   /* opts: base（向量檔網址前綴）、fetchJson(url)、fetchBuffer(url)、loadEmbedder() → { embed(text) → Float32Array, convert(text) }、
      model、dtype、onState(state)（只有狀態名稱，沒有任何內容）。 */
   /* opts.factsBase（可省略）：資訊條檔案的網址前綴；讀不到時照樣可以用段落向量，只是沒有資訊條。 */
+  /* opts.cardsBase（可省略）：問校務意圖卡的問法向量（data/qa-intents/cysh-vectors.*，和資訊條同一種格式，id 是卡號）。
+     讀不到時照樣可以用段落向量；search() 的 cards 就是 null，意圖卡改用字詞比對。只有 search() 帶了 cardQuestion 才下載。 */
   function create(opts) {
     var state = "idle", index = null, embedder = null, starting = null, facts = null;
     function set(next) { state = next; try { if (opts.onState) opts.onState(next); } catch (_) { /* ignore */ } }
@@ -171,6 +173,16 @@
         .then(function (pair) { return parseFacts(pair[0], pair[1], { model: opts.model || MODEL_ID, dtype: opts.dtype || DTYPE }); })
         .catch(function () { return null; });
     }
+    /* 只有呼叫 search() 時帶了 cardQuestion（目前只有管理員試用）才下載，一般使用者不多下載任何東西。 */
+    var cardsLoading = null;
+    function loadCards() {
+      if (cardsLoading) return cardsLoading;
+      if (!opts.cardsBase) return (cardsLoading = Promise.resolve(null));
+      cardsLoading = Promise.all([opts.fetchJson(opts.cardsBase + "cysh-vectors.json"), opts.fetchBuffer(opts.cardsBase + "cysh-vectors.bin")])
+        .then(function (pair) { var c = parseFacts(pair[0], pair[1], { model: opts.model || MODEL_ID, dtype: opts.dtype || DTYPE }); return index && c.dim === index.dim ? c : null; })
+        .catch(function () { return null; });
+      return cardsLoading;
+    }
     function start() {
       if (starting) return starting;
       set("loading");
@@ -185,17 +197,26 @@
       return starting;
     }
     /* null：還沒準備好或失敗（呼叫端照舊用關鍵字引擎）。 */
-    function search(question, n) {
+    /* cardQuestion（可省略）：拿去比意圖卡的句子（切掉閒聊前綴後的問題）；和 question 不同時另外算一次向量。 */
+    function search(question, n, cardQuestion) {
       if (state !== "ready") return Promise.resolve(null);
       var text = String(question || "").trim();
       if (!text) return Promise.resolve(null);
-      var converted = embedder.convert ? embedder.convert(text) : text;
-      return Promise.resolve(embedder.embed(converted)).then(function (vec) {
+      var convert = function (t) { return embedder.convert ? embedder.convert(t) : t; };
+      var cardText = String(cardQuestion || "").trim();
+      return Promise.resolve(embedder.embed(convert(text))).then(function (vec) {
         var rows = rankDocuments(index, vec, n || 20);
-        return { ids: rows.map(function (r) { return r.id; }), scores: rows.map(function (r) { return r.score; }), facts: rankFacts(facts, vec, 12) };
+        var out = { ids: rows.map(function (r) { return r.id; }), scores: rows.map(function (r) { return r.score; }), facts: rankFacts(facts, vec, 12) };
+        if (cardQuestion == null) return out;
+        out.cards = null;
+        return loadCards().then(function (cards) {
+          if (!cards) return out;
+          if (!cardText || cardText === text) { out.cards = rankFacts(cards, vec, 40); return out; }
+          return Promise.resolve(embedder.embed(convert(cardText))).then(function (cv) { out.cards = rankFacts(cards, cv, 40); return out; });
+        }).catch(function () { return out; });
       }).catch(function () { return null; });
     }
-    return { start: start, search: search, state: function () { return state; }, isReady: function () { return state === "ready"; }, stats: function () { return index ? { docs: index.docIds.length, passages: index.passages, dim: index.dim, facts: facts ? facts.ids.length : 0 } : null; } };
+    return { start: start, search: search, state: function () { return state; }, isReady: function () { return state === "ready"; }, stats: function () { return index ? { docs: index.docIds.length, passages: index.passages, dim: index.dim, facts: facts ? facts.ids.length : 0 } : null; }, };
   }
 
   /* ---------- 瀏覽器：模型載入 ---------- */
@@ -258,7 +279,8 @@
     cfg = cfg || {};
     function getJson(url) { return root.fetch(url).then(function (r) { if (!r.ok) throw new Error("HTTP"); return r.json(); }); }
     function getBuffer(url) { return root.fetch(url).then(function (r) { if (!r.ok) throw new Error("HTTP"); return r.arrayBuffer(); }); }
-    return create({ base: cfg.base || "data/qa-vectors/", factsBase: cfg.factsBase === undefined ? "data/qa-facts/" : cfg.factsBase, fetchJson: getJson, fetchBuffer: getBuffer, loadEmbedder: browserLoader(cfg), onState: cfg.onState });
+    return create({ base: cfg.base || "data/qa-vectors/", factsBase: cfg.factsBase === undefined ? "data/qa-facts/" : cfg.factsBase,
+      cardsBase: cfg.cardsBase === undefined ? "data/qa-intents/" : cfg.cardsBase, fetchJson: getJson, fetchBuffer: getBuffer, loadEmbedder: browserLoader(cfg), onState: cfg.onState });
   }
 
   return {

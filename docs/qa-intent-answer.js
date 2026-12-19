@@ -1,0 +1,254 @@
+/* 問校務「照意圖卡回答」的純邏輯（2026-12-19，第一版只給管理員並排試用，學生看到的答案不變）。
+   - 對卡：先切掉「……對了，」這種閒聊前綴，再和每張「已確認」卡的標題＋常見問法比；
+     語意分數（bge-small-zh，網站原本的模型）≥ threshold 而且比第二像的卡高 margin 才用卡。
+     語意模型還沒載好時，改用兩字一組的字詞重疊（比較保守的門檻）。
+   - 組答案：短答案 → 條件 → 資料沒寫的部分 → 處室與分機 → 出處（手冊、處室頁、法規）；非官方連結一律標明。
+   - 時間題：從行事曆查今天以後的日期填進卡上的大括號。課表、處室職掌、名單題這一版交回原本的引擎。
+   - 開關：data/qa-intents/config.json（students＝給學生用、admin_trial＝管理員並排試用）。
+   門檻在 dev 題（529 題）上選的，見 PROJECT_LEDGER.md 2026-12-19「照意圖卡回答」。holdout 沒有用來調參。 */
+(function (root, factory) {
+  var api = factory(function () {
+    if (root && root.CyNewsQaIntentReview) return root.CyNewsQaIntentReview;
+    return typeof module === "object" && module.exports ? require("./qa-intent-review.js") : null;
+  });
+  if (typeof module === "object" && module.exports) module.exports = api;
+  if (root) root.CyNewsQaIntentAnswer = api;
+})(typeof window !== "undefined" ? window : null, function (getReview) {
+  "use strict";
+  var Review = null;
+  function R() { return Review || (Review = getReview()); }
+
+  var DEFAULTS = { students: false, admin_trial: true, threshold: 0.72, margin: 0.02, lexical_threshold: 0.4, lexical_margin: 0 };
+  var KINDS_HANDLED = { rule: true, none: true, calendar: true, link: true };
+  var MAX_CONDITIONS = 3;
+
+  function str(v) { return v == null ? "" : String(v); }
+  function list(v) { return Array.isArray(v) ? v.map(str).map(function (s) { return s.trim(); }).filter(Boolean) : []; }
+  function num(v, d) { var n = Number(v); return isFinite(n) ? n : d; }
+
+  /* 開關：檔案讀不到或欄位不對就用預設值（學生關、管理員試用開）。 */
+  function config(raw) {
+    raw = raw && typeof raw === "object" ? raw : {};
+    return {
+      students: raw.students === true,
+      admin_trial: raw.admin_trial !== false,
+      threshold: num(raw.threshold, DEFAULTS.threshold),
+      margin: num(raw.margin, DEFAULTS.margin),
+      lexical_threshold: num(raw.lexical_threshold, DEFAULTS.lexical_threshold),
+      lexical_margin: num(raw.lexical_margin, DEFAULTS.lexical_margin)
+    };
+  }
+
+  /* 「……好煩喔，對了，請問 X」→「請問 X」：只拿最後一個「對了／順便問一下」之後的部分去比。 */
+  var PIVOT = /(?:欸|誒)?對了|順便問(?:一下)?|話說回來/g;
+  function coreQuestion(question) {
+    var q = str(question).trim(), parts = q.split(PIVOT);
+    var tail = parts.length > 1 ? parts[parts.length - 1].replace(/^[\s，,、。:：]+/, "").trim() : "";
+    return tail.replace(/[^\u3400-\u9fffA-Za-z0-9]/g, "").length >= 4 ? tail : q;
+  }
+
+  function today(asOf) {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(str(asOf))) return str(asOf);
+    return new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+  }
+  /* 過了有效期限的卡下線（管理員頁要重看）；沒有期限的卡（例如時間題）一直有效。 */
+  function usable(card, asOf) {
+    if (!card) return false;
+    var until = str(card.valid_until);
+    return !until || !/^\d{4}-\d{2}-\d{2}$/.test(until) || until >= today(asOf);
+  }
+  /* 已確認、內容沒改過、沒過期、而且這一版會照卡回答的種類。 */
+  function liveCards(deck, confirmedRows, asOf) {
+    if (!R() || !deck) return [];
+    return R().confirmedDeck(deck, confirmedRows).filter(function (c) { return usable(c, asOf); });
+  }
+  function phrasings(card) { return [str(card.title)].concat(list(card.questions)).filter(Boolean); }
+
+  /* ---------- 字詞重疊（模型沒載好時的備案） ---------- */
+  function bigrams(text) {
+    var s = str(text).replace(/[^\u3400-\u9fffA-Za-z0-9]/g, ""), out = {}, n = 0;
+    for (var i = 0; i + 1 < s.length; i++) { var g = s.slice(i, i + 2); if (!out[g]) { out[g] = true; n++; } }
+    return { set: out, n: n };
+  }
+  function overlap(a, b) {
+    if (!a.n || !b.n) return 0;
+    var hit = 0;
+    for (var k in a.set) if (b.set[k]) hit++;
+    return hit / Math.sqrt(a.n * b.n);
+  }
+  function lexicalRanking(question, cards) {
+    var q = bigrams(question);
+    return cards.map(function (c) {
+      var best = 0;
+      phrasings(c).forEach(function (p) { var s = overlap(q, bigrams(p)); if (s > best) best = s; });
+      return { id: c.id, score: best };
+    }).sort(function (a, b) { return b.score - a.score; });
+  }
+
+  /* ---------- 語意分數 ---------- */
+  /* rows：卡片向量檔排出來的 [{ id: 卡號, text: 問法, score }]。只認現在卡上還有的問法（卡片改過、向量還沒重建時，舊問法不算）。 */
+  function semanticRanking(rows, cards) {
+    if (!Array.isArray(rows) || !rows.length) return null;
+    var byId = {};
+    cards.forEach(function (c) { var ok = {}; phrasings(c).forEach(function (p) { ok[p] = true; }); byId[c.id] = ok; });
+    var best = {};
+    rows.forEach(function (r) {
+      if (!r || !byId[r.id] || !byId[r.id][str(r.text)]) return;
+      var s = Number(r.score);
+      if (isFinite(s) && (best[r.id] == null || s > best[r.id])) best[r.id] = s;
+    });
+    var out = Object.keys(best).map(function (id) { return { id: id, score: best[id] }; }).sort(function (a, b) { return b.score - a.score; });
+    return out.length ? out : null;
+  }
+
+  /* 對卡。opts = { semantic: [{id,text,score}] | null, config, asOf }。
+     回傳 { card, via, score, second, ranked } 或 { card: null, reason, ranked }。 */
+  function match(question, cards, opts) {
+    opts = opts || {};
+    var cfg = config(opts.config), core = coreQuestion(question);
+    if (!Array.isArray(cards) || !cards.length || !core) return { card: null, reason: "no_cards", ranked: [], core: core };
+    var sem = semanticRanking(opts.semantic, cards), via = sem ? "semantic" : "lexical";
+    var ranked = sem || lexicalRanking(core, cards);
+    var top = ranked[0], second = ranked[1] || { id: "", score: 0 };
+    var T = via === "semantic" ? cfg.threshold : cfg.lexical_threshold, M = via === "semantic" ? cfg.margin : cfg.lexical_margin;
+    var byId = {};
+    cards.forEach(function (c) { byId[c.id] = c; });
+    var view = ranked.slice(0, 3).map(function (r) { return { id: r.id, title: str(byId[r.id] && byId[r.id].title), score: Math.round(r.score * 1000) / 1000 }; });
+    var base = { via: via, score: top ? top.score : 0, second: second.score, ranked: view, core: core };
+    if (!top || top.score < T) return Object.assign({ card: null, reason: "below_threshold" }, base);
+    if (top.score - second.score < M) return Object.assign({ card: null, reason: "too_close" }, base);
+    return Object.assign({ card: byId[top.id] }, base);
+  }
+
+  /* ---------- 時間題：從行事曆填日期 ---------- */
+  var WEEKDAY = "日一二三四五六";
+  function evStart(ev) { return str(ev && (ev.start_date || ev.start || ev.date)); }
+  function evEnd(ev) { return str(ev && (ev.end_date || ev.end)) || evStart(ev); }
+  function md(iso) { return Number(iso.slice(5, 7)) + "/" + Number(iso.slice(8, 10)); }
+  function dayLabel(iso) { return md(iso) + "（週" + WEEKDAY.charAt(new Date(Date.parse(iso + "T00:00:00Z")).getUTCDay()) + "）"; }
+  function eventLine(ev) {
+    var a = evStart(ev), b = evEnd(ev);
+    return str(ev.title) + " " + (a === b ? dayLabel(a) : dayLabel(a) + "～" + dayLabel(b));
+  }
+  function asList(v) { return Array.isArray(v) ? v.map(str).filter(Boolean) : str(v) ? [str(v)] : []; }
+  function eventsFor(card, events, asOf) {
+    var q = card.events_query || {}, day = today(asOf);
+    var want = asList(q.title_contains), skip = asList(q.exclude_contains);
+    var limit = q.window_days ? new Date(Date.parse(day + "T00:00:00Z") + Number(q.window_days) * 86400000).toISOString().slice(0, 10) : "";
+    return (Array.isArray(events) ? events : []).filter(function (ev) {
+      var t = str(ev && ev.title), a = evStart(ev);
+      if (!t || !/^\d{4}-\d{2}-\d{2}$/.test(a)) return false;
+      if (ev.school_id && ev.school_id !== "cysh") return false;
+      if (want.length && !want.some(function (w) { return t.indexOf(w) !== -1; })) return false;
+      if (skip.some(function (w) { return t.indexOf(w) !== -1; })) return false;
+      if (evEnd(ev) < day) return false;
+      return !limit || a <= limit;
+    }).sort(function (x, y) { return evStart(x) < evStart(y) ? -1 : evStart(x) > evStart(y) ? 1 : 0; });
+  }
+  /* 卡上的「（依行事曆即時產生）……{event}……」→ 填好日期的句子；查不到接下來的日期時，整句換成老實說。 */
+  function calendarText(card, events, asOf) {
+    var text = str(card.answer).replace(/^（[^）]*產生）/, "").trim();
+    var q = card.events_query || {};
+    if (q.list_semesters) {
+      var sems = {};
+      (Array.isArray(events) ? events : []).forEach(function (ev) { if (ev && ev.semester) sems[ev.semester] = true; });
+      var names = Object.keys(sems).sort();
+      return { text: text.replace(/\{semesters\}/g, names.length ? names.join("、") : "目前沒有"), found: names.length > 0 };
+    }
+    var rows = eventsFor(card, events, asOf);
+    if (!rows.length) return { text: "", found: false };
+    var first = eventLine(rows[0]), all = rows.slice(0, 5).map(eventLine).join("；");
+    text = text.replace(/\{next_exam\}|\{event\}/g, first).replace(/\{exams\}|\{events\}/g, all);
+    /* 「沒有就說……」是寫給人看的說明，有日期時拿掉 */
+    text = text.replace(/沒有就說「[^」]*」[^。]*。?/g, "").trim();
+    return { text: text, found: !/\{[a-z_]+\}/.test(text) };
+  }
+
+  /* ---------- 組答案 ---------- */
+  function composeAnswer(card, deck, opts) {
+    opts = opts || {};
+    if (!card || !KINDS_HANDLED[card.answer_kind]) return null;
+    var lead = str(card.answer), calendarMissing = false;
+    if (card.answer_kind === "calendar") {
+      var filled = calendarText(card, opts.events || (deck && deck.events), opts.asOf);
+      if (filled.found) lead = filled.text;
+      else {
+        /* 沒有日期可填：留下卡上不用填日期的句子（例如「由註冊組辦理」），再老實說查不到。 */
+        var keep = str(card.answer).replace(/^（[^）]*產生）/, "").split("。").filter(function (t) { return t.trim() && !/\{[a-z_]+\}|沒有就說/.test(t); }).map(function (t) { return t.trim() + "。"; }).join("");
+        lead = keep + "行事曆上目前查不到接下來的日期，新行事曆公布後會更新。";
+        calendarMissing = true;
+      }
+    }
+    if (/\{[a-z_]+\}/.test(lead)) return null;
+    var conditions = list(card.conditions);
+    var offices = R() ? R().offices(card, deck) : [];
+    var officeLine = offices.map(function (o) { return o.name + (o.contact ? "（" + o.contact + "）" : ""); }).join("、");
+    var gaps = list(card.not_covered);
+    var sources = R() ? R().sources(card, deck).filter(function (s) { return s.url; }) : [];
+    var links = R() ? R().links(card) : [];
+    return {
+      status: "answered", mode: "intent_card", card_id: card.id, card_title: str(card.title), answer_kind: str(card.answer_kind),
+      lead: lead, conditions: conditions.slice(0, MAX_CONDITIONS), more_conditions: conditions.slice(MAX_CONDITIONS), gaps: gaps,
+      office: officeLine, calendar_missing: calendarMissing,
+      sources: sources.map(function (s) { return { title: s.title, url: s.url, law: !!s.law }; }),
+      links: links, unofficial: links.some(function (l) { return l.unofficial; }),
+      confirmed_at: str(card.confirmed_at)
+    };
+  }
+
+  /* 一次做完：live 卡 → 對卡 → 組答案。對不到或這類卡還不能照卡答時，answer 是 null（交給原本的引擎）。 */
+  function answer(question, deck, confirmedRows, opts) {
+    opts = opts || {};
+    var cards = liveCards(deck, confirmedRows, opts.asOf);
+    var m = match(question, cards, opts);
+    var a = m.card ? composeAnswer(m.card, deck, opts) : null;
+    if (m.card && !a) m = Object.assign({}, m, { reason: "kind_not_ready" });
+    return { match: m, answer: a, live: cards.length };
+  }
+
+  /* ---------- 管理員並排試用的卡片（只有管理員看得到） ---------- */
+  function esc(s) { return str(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  var REASONS = { no_cards: "還沒有可用的已確認卡片。", below_threshold: "沒有夠像的卡，會交給原本的引擎。", too_close: "有兩張卡一樣像，不硬選，會交給原本的引擎。",
+    kind_not_ready: "對到的是課表、處室或名單類的卡，這一版還是交給原本的引擎。", unavailable: "卡片資料讀不到，這次沒有比對。" };
+  function rankedLine(m) {
+    var r = (m && m.ranked) || [];
+    if (!r.length) return "";
+    return '<p class="intent-trial-meta">最像的卡（' + (m.via === "semantic" ? "語意" : "字詞") + "）：" +
+      r.map(function (x) { return esc(x.title || x.id) + " " + esc(x.score.toFixed(2)); }).join("、") + "</p>";
+  }
+  function renderTrial(found) {
+    var head = '<div class="intent-trial-head"><strong>照卡回答（試用中）</strong><span>只有管理員看得到，學生看到的是上面的答案</span></div>';
+    if (!found || found.pending) return '<section class="intent-trial is-pending" aria-live="polite">' + head + "<p>正在比對已確認的意圖卡…</p></section>";
+    if (found.error) return '<section class="intent-trial is-error">' + head + "<p>" + esc(REASONS[found.error] || REASONS.unavailable) + "</p></section>";
+    var a = found.answer, m = found.match || {};
+    if (!a) return '<section class="intent-trial is-miss" aria-live="polite">' + head + "<p>" + esc(REASONS[m.reason] || REASONS.below_threshold) + "</p>" + rankedLine(m) + "</section>";
+    var html = "<p><strong>" + esc(a.lead) + "</strong></p>";
+    if (a.conditions.length || a.more_conditions.length) {
+      html += "<ul>" + a.conditions.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>";
+      if (a.more_conditions.length) html += "<details><summary>還有 " + a.more_conditions.length + " 條</summary><ul>" + a.more_conditions.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul></details>";
+    }
+    if (a.gaps.length) html += a.gaps.map(function (g) { return '<p class="intent-trial-gap">' + esc(g) + "</p>"; }).join("");
+    if (a.office) html += '<p class="intent-trial-office">找誰：' + esc(a.office) + "</p>";
+    if (a.links.length) html += '<p class="intent-trial-links">' + a.links.map(function (l) {
+      return '<a href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + "</a>" + (l.unofficial ? "（非官方）" : "");
+    }).join("、") + "</p>";
+    if (a.sources.length) html += '<p class="intent-trial-src">出處：' + a.sources.slice(0, 4).map(function (s) {
+      return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.title) + "</a>";
+    }).join("、") + "</p>";
+    html += '<p class="intent-trial-meta">卡片：' + esc(a.card_title) + "（人工確認過）</p>" + rankedLine(m);
+    return '<section class="intent-trial" aria-live="polite">' + head + html + "</section>";
+  }
+
+  /* 管理員才試用；危機、閒聊與防範的訊息不比對。 */
+  function shouldTry(ctx) {
+    ctx = ctx || {};
+    var cfg = config(ctx.config);
+    if (!cfg.admin_trial || !ctx.isAdmin || ctx.urgent) return false;
+    var r = ctx.result;
+    return !(r && (r.crisis || r.mode === "chat"));
+  }
+
+  return { DEFAULTS: DEFAULTS, config: config, coreQuestion: coreQuestion, usable: usable, liveCards: liveCards, phrasings: phrasings,
+    lexicalRanking: lexicalRanking, semanticRanking: semanticRanking, match: match, eventsFor: eventsFor, calendarText: calendarText,
+    composeAnswer: composeAnswer, answer: answer, renderTrial: renderTrial, shouldTry: shouldTry };
+});

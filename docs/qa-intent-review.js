@@ -52,6 +52,9 @@
     if (card.link && card.link.unofficial) out.push({ kind: "link", label: "非官方連結", text: "回答會附上非官方網站的連結：" + str(card.link.label) + "。只連到固定頁面，不轉述內容。" });
     if (card.answer_kind === "staff_lookup") out.push({ kind: "staff", label: "名單題", text: "答案從學校官網的老師名單、處室職務名單產生；官網沒有的科目用旭陵維基的在職名單（非官方，附授權）。名單改了要重新確認。" });
     if (card.answer_kind === "timetable") out.push({ kind: "calendar", label: "課表題", text: "要先知道班級，答案從課表產生。" });
+    /* 過了有效期限：問校務不再照這張卡回答（docs/qa-intent-answer.js usable），要重看、更新期限 */
+    var today = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(str(card.valid_until)) && str(card.valid_until) < today) out.push({ kind: "expired", label: "過期", text: "有效期限 " + str(card.valid_until) + " 已過，問校務不會照這張卡回答；請重看內容、更新期限。" });
     return out;
   }
   function needsJudgement(card) { return flags(card).some(function (f) { return f.kind === "conflict" || f.kind === "note" || f.kind === "inferred"; }); }
