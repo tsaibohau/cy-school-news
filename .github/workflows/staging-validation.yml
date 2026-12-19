@@ -77,6 +77,7 @@ jobs:
           tests/test_assistant_send_feedback.js
           tests/test_qa_rag_trial.js
           tests/test_qa_review.js
+          tests/test_qa_intent_review.js
       - name: Search ranking train and holdout gate
         run: node tools/evaluate-search-ranking.js --strict
       - name: Assistant QA train and holdout gate

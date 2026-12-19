@@ -22,7 +22,7 @@
     var id = node.id || "", cls = " " + (node.className || "") + " ";
     if (id === "adminOverview") return "overview";
     if (id === "memberCapabilityEditor" || id === "publicCapabilityEditor") return "access";
-    if (id === "qbankPanel") return "qa";
+    if (id === "qbankPanel" || id === "qintentPanel") return "qa";
     if (id === "qreviewPanel") return "review";
     if (id === "labelPanel" || cls.indexOf(" admin-cleanup ") >= 0) return "news";
     if (id === "adminTabs" || id === "adminTitleRow") return "";
