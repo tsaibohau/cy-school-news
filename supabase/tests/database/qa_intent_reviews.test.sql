@@ -28,6 +28,7 @@ select throws_ok($$select public.qa_intent_mark('cysh','fac_repair','confirmed',
 select ok(public.qa_intent_mark('cysh','fac_repair','held','{}'::jsonb,'先等等','0123456789abcdef','d1') is not null,'reviewer holds a card');
 select ok(public.qa_intent_mark('cysh','fac_repair','confirmed','{"answer":"改過"}'::jsonb,'','0123456789abcdef','d1') is not null,'reviewer confirms with an edit');
 select is((select status from public.qa_intent_list_reviews('cysh') where card_id='fac_repair'),'confirmed','list shows the latest state');
+reset role;
 select is((select previous->>'status' from private.qa_intent_review_log where card_id='fac_repair' order by id desc limit 1),'held','the previous version is backed up before overwrite');
 
 set local role anon;
