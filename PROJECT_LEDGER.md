@@ -3033,3 +3033,23 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
 - 確認紀錄：抽檢第 1、3 張的「對」已備份（project-files `qa-intent-cards/review-2026-12-19-laws/`），刪除時資料庫工具要使用者確認、沒有回覆，所以還沒刪；合併後這兩張雜湊改變，自動變成「卡片改過，要重看」。重新代判的 32 張（雜湊依新卡算好）放在同資料夾 `pending-reviews.json`，合併後再寫入；4 張（性騷擾 221／222、性別友善、免費衛生棉處室推定、自主學習辦法未抓）先不標。
 - 驗證：test_qa_intent_review、test_qa_knowledge、test_assistant_qa、test_admin_shell_visit、test_ui_visual_contract、test_account_auth、test_pwa_notification、check-legal-compliance 全過；test_load_performance 等 6 個測試在 main 上原本就失敗，與本分支無關。
 - 下一步：使用者說「合併」再合併並寫入 pending reviews；之後把問校務接到查卡回答，回答時附法條連結。
+
+### 2026-12-19 補記：PR #194 合併後寫入確認紀錄
+
+- PR #194 合併（bba757b5）、網站換成新卡片 JSON 後，把 `pending-reviews.json` 的 32 筆代判寫進 `private.qa_intent_reviews`（15:46 UTC，同一批時間戳），含抽檢第 1、3 張（care_proposal、course_portfolio，依接法條後的新答案重判）和拆出來的 rule_nap、rule_smoking。紀錄表 `qa_intent_review_log` 0 筆（沒有覆寫既有紀錄的情形）。
+- 寫完的狀態：91 張 confirmed（全部 reviewed_by 為空、note 標 Claude 代判），18 張沒有紀錄（例如性騷擾分機 221／222 待確認、性別友善、免費衛生棉處室推定、自主學習辦法未抓、Wi-Fi、學生信箱、冷氣卡、認識老師）。`qa_intent_confirmed('cysh')` 回 91 筆，網站閘門用現在的卡片 JSON 算雜湊，91 張全部放行（2026-12-19 本機逐張比對）。
+
+## 2026-12-19 問校務照意圖卡回答：管理員並排試用（分支 `claude/qa-intent-answer`，草稿 PR）
+
+- 起因：dev 529 題代理評分（crisis-4d9d97aa，v2.1）裡，校務題 281 題只答對 51 題；卡片是人看過的答案，對到就幾乎不會講錯。做法說明寫在 project-files `qa-intent-cards/answer-from-cards-plan.md`，使用者選「照建議做」（原話）：門檻用平衡、第一版不記錄對不到的問句、先給管理員並排試用、學生答案不變。
+- dev 估計（只用 dev，holdout 沒碰；題目原文只在私人資料庫，用完刪掉）：用網站同一顆 bge-small-zh（本機用 onnxruntime 跑，沒有繁轉簡），問句對每張卡「標題＋常見問法」取最高分。校務題第一名命中 79%，切掉「……對了，」前綴後 84%，前三名 89%。門檻 0.72＋領先第二名 0.02：194 題用卡、183 題對到對的卡（94%），151 題錯→對、2 題對→錯；非校務題 19 題會被誤用卡（前面的閒聊、防範關卡多半接得住）。整體 dev 樂觀 61～63%，把資料不完整的卡和一題問兩件事各算半分約 56～58%（現在 35%）。卡上問法是看過題庫寫的，數字偏樂觀，要看 holdout 和上線後。模型沒載好時的字詞備案（兩字一組、門檻 0.4）：114 題用卡、96% 對。
+- 這個分支：
+  - `docs/qa-intent-answer.js`：切閒聊前綴、只用已確認＋雜湊相符＋沒過期的卡、語意門檻與差距（卡片向量裡已經不在卡上的問法不算）、字詞備案、組答案（短答案→最多 3 條條件→資料沒寫的部分→處室與分機→出處與法規連結，非官方連結標明）、時間題從行事曆填今天以後的日期（查不到就留下不用日期的句子並老實說）。課表、處室職掌、名單題這一版交回原本引擎。
+  - `docs/data/qa-intents/config.json`：開關。`students: false`（學生答案不變；之後開給學生時，出問題改回 false 就回到舊引擎）、`admin_trial: true`、門檻。
+  - `docs/app.js`：管理員在嘉中範圍問問題時，正式答案下面多一張「照卡回答（試用中）」；危機、閒聊與防範不比對。確認紀錄從 `qa_intent_confirmed`（匿名可讀）拿。答案被裁判更正重畫時卡片會放回去。
+  - `docs/qa-semantic.js`：`search(question, n, cardQuestion)` 帶了 cardQuestion 才下載卡片向量並排卡片問法（只有管理員帶）；一般使用者不多下載任何東西，原本的回傳不變。
+  - `tools/qa-intents/build_card_vectors.js`＋`.github/workflows/qa-intent-vectors.yml`：卡片標題或問法改了就在 Actions 重算 `docs/data/qa-intents/cysh-vectors.json／.bin`（資訊條同格式），推回同一個分支；沒有排程、不用 secret。向量還沒產生前，試用卡片用字詞比對。
+  - `docs/qa-intent-review.js`：過期的卡在確認介面標「過期」。
+  - 版本號：app.js v163、style.css v128、qa-semantic.js v4、qa-intent-answer.js v1、cache cy-news-v220。
+- 驗證：新增 `tests/test_qa_intent_answer.js`（加進 staging-validation）；正式資料庫的 91 筆確認紀錄在本機全部通過閘門、89 張能組出答案（另 2 張是課表、處室職掌）。test_qa_semantic、test_qa_intent_review、test_account_auth、test_pwa_notification、test_ui_visual_contract、test_calendar_browser_load_order、check-legal-compliance、evaluate-assistant-qa --strict 全過；test_load_performance 等 6 個測試在 main 上原本就失敗。沒能在真的瀏覽器裡看畫面（沒有 Chromium）。
+- 下一步：使用者說「合併」再合併；管理員試用一陣子後，PR 2 讓學生也照卡回答（接在危機→閒聊與防範→捷徑之後、原本引擎之前），上線前代理評分 dev 重跑、holdout 人工校準輪。

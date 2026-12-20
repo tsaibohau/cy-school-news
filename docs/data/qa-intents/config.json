@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "note": "問校務照意圖卡回答的開關。students：學生也照卡回答（false＝學生看到的答案和以前一樣，出問題時改回 false 就好）；admin_trial：管理員在正式答案下面並排看到卡片答案。門檻在 dev 題上選的，見 PROJECT_LEDGER.md 2026-12-19。",
+  "students": false,
+  "admin_trial": true,
+  "threshold": 0.72,
+  "margin": 0.02,
+  "lexical_threshold": 0.4,
+  "lexical_margin": 0
+}

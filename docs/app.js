@@ -2883,6 +2883,7 @@
       el.assistantAnswer.innerHTML = '<div class="assistant-result chat-answer">' + html + '</div>';
       typeAnswer(el.assistantAnswer.firstChild);
       if (turn && turn.ragHtml) ragTrialSlot(el.assistantAnswer, turn.ragHtml);
+      if (turn && turn.intentHtml) intentTrialSlot(el.assistantAnswer, turn.intentHtml);
       recordAssistantSources(index);
     }
     function assistantOptions(scope) {
@@ -3400,7 +3401,7 @@
       semanticState = new Promise(function (resolve) {
         if (window.CyNewsSemantic) { resolve(window.CyNewsSemantic); return; }
         var script = document.createElement("script");
-        script.src = "qa-semantic.js?v=3";
+        script.src = "qa-semantic.js?v=4";
         script.onload = function () { resolve(window.CyNewsSemantic || null); };
         script.onerror = function () { resolve(null); };
         document.head.appendChild(script);
@@ -3417,7 +3418,9 @@
       return semanticState.then(function (controller) {
         /* The same normalized question for every phrasing (校名、請問、問號 do not move the ranking). */
         var qa = window.CyNewsAssistantQA, text = qa && qa.semanticQuery ? qa.semanticQuery(question) : question;
-        return controller && controller.isReady() ? controller.search(text, 20) : null;
+        /* 管理員試用「照意圖卡回答」：另外排卡片問法（切掉閒聊前綴後的問題）；一般使用者不帶，什麼都不多下載。 */
+        var cards = intentTrialWanted() ? window.CyNewsQaIntentAnswer.coreQuestion(text) : undefined;
+        return controller && controller.isReady() ? controller.search(text, 20, cards) : null;
       }).catch(function () { return null; });
     }
     /* 按下傳送（按鈕、Enter、建議問題）都走這裡：
@@ -3565,6 +3568,7 @@
           if (el.assistantStatus) el.assistantStatus.textContent = "";
           judgeLater(result, turnIndex, target);
           ragTrialLater(question, result, turnIndex, target, { urgent: urgent, found: found, candidates: candidates, details: details, engine: result });
+          intentTrialLater(question, result, turnIndex, target, { urgent: urgent, found: found, scope: scope });
           return result;
           });
         });
@@ -3629,6 +3633,51 @@
           return R.ask(question, materials, { fetch: fetch.bind(window), url: cfg.supabaseUrl, anonKey: cfg.supabaseAnonKey, accessToken: session && session.access_token });
         });
       }).then(show, function () { show({ error: "unavailable" }); });
+    }
+    /* 照意圖卡回答（docs/qa-intent-answer.js，管理員試用）：正式答案照常顯示，下面多一張「照卡回答」並排比較。
+       只用按過「對」、內容沒改、沒過期的卡；危機、閒聊與防範的訊息不比對。學生看到的答案不變。
+       開關在 data/qa-intents/config.json（admin_trial）；卡片確認紀錄從 qa_intent_confirmed 讀（匿名可讀，只有卡號、改過的欄位、雜湊）。 */
+    var intentTrial = { config: null, deck: null, confirmed: null, at: 0 };
+    function intentTrialWanted() {
+      var A = window.CyNewsQaIntentAnswer;
+      return !!(A && isAdminAccount() && (!intentTrial.config || intentTrial.config.admin_trial));
+    }
+    function intentTrialSlot(target, html) {
+      if (!target || typeof target.querySelector !== "function" || typeof document.createElement !== "function") return;
+      var slot = target.querySelector(".intent-trial-slot");
+      if (!slot) { slot = document.createElement("div"); slot.className = "intent-trial-slot"; target.appendChild(slot); }
+      slot.innerHTML = html;
+    }
+    function intentTrialData() {
+      var cfg = window.CYNEWS_ACCOUNT_CONFIG || {}, fresh = Date.now() - intentTrial.at < 5 * 60000;
+      if (fresh && intentTrial.deck && intentTrial.confirmed) return Promise.resolve(intentTrial);
+      var getJson = function (url) { return fetch(url, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("HTTP"); return r.json(); }); };
+      var confirmed = cfg.supabaseUrl && cfg.supabaseAnonKey ? fetch(cfg.supabaseUrl + "/rest/v1/rpc/qa_intent_confirmed", {
+        method: "POST", headers: { apikey: cfg.supabaseAnonKey, Authorization: "Bearer " + cfg.supabaseAnonKey, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_school: "cysh" })
+      }).then(function (r) { if (!r.ok) throw new Error("HTTP"); return r.json(); }) : Promise.reject(new Error("CONFIG"));
+      return Promise.all([getJson("data/qa-intents/config.json"), intentTrial.deck ? Promise.resolve(intentTrial.deck) : getJson("data/qa-intents/cysh.json?v=4"), confirmed]).then(function (parts) {
+        intentTrial = { config: window.CyNewsQaIntentAnswer.config(parts[0]), deck: parts[1], confirmed: Array.isArray(parts[2]) ? parts[2] : [], at: Date.now() };
+        return intentTrial;
+      });
+    }
+    function intentTrialLater(question, result, turnIndex, target, ctx) {
+      var A = window.CyNewsQaIntentAnswer;
+      if (!A || !ctx || !ctx.scope || ctx.scope.id !== "cysh") return;
+      if (!A.shouldTry({ isAdmin: isAdminAccount(), urgent: ctx.urgent, result: result, config: intentTrial.config || undefined })) return;
+      var turn = state.assistantTurns[turnIndex];
+      if (!turn) return;
+      var show = function (found) {
+        if (state.assistantTurns[turnIndex] !== turn) return;
+        turn.intentHtml = A.renderTrial(found);
+        intentTrialSlot(target, turn.intentHtml);
+      };
+      show({ pending: true });
+      intentTrialData().then(function (data) {
+        if (!data.config.admin_trial) { turn.intentHtml = ""; intentTrialSlot(target, ""); return; }
+        var qa = window.CyNewsAssistantQA, text = qa && qa.semanticQuery ? qa.semanticQuery(question) : question;
+        show(A.answer(text, data.deck, data.confirmed, { semantic: ctx.found && ctx.found.cards, config: data.config, events: state.officialEvents && state.officialEvents.length ? state.officialEvents : null }));
+      }).catch(function () { show({ error: "unavailable" }); });
     }
     function judgeLater(result, turnIndex, target) {
       var J = window.CyNewsJudge, QA = window.CyNewsAssistantQA;
