@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-20T16:15:04+08:00",
+ "generated_at": "2026-12-20T22:41:48+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -6424,7 +6424,7 @@
   "626": {
    "page_id": 626,
    "status": "announcement_list",
-   "checked_at": "2026-10-31T20:15:33+08:00",
+   "checked_at": "2026-12-20T22:41:42+08:00",
    "path": [
     "行政單位",
     "學務處",
@@ -6445,7 +6445,7 @@
   "652": {
    "page_id": 652,
    "status": "announcement_list",
-   "checked_at": "2026-10-31T20:15:35+08:00",
+   "checked_at": "2026-12-20T22:41:44+08:00",
    "path": [
     "行政單位",
     "總務處",
@@ -6536,7 +6536,7 @@
   "661": {
    "page_id": 661,
    "status": "ok",
-   "checked_at": "2026-10-31T20:15:37+08:00",
+   "checked_at": "2026-12-20T22:41:46+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -6554,9 +6554,40 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-661.json",
-   "detail_revision": "2e075a588c5788246839f97396a7ea17782d99592a066f48256cf447cfba21fd",
+   "detail_revision": "58ffbddc6c6f48897771aa17c36832b3af452b0827892fbb81ebaa6829d73d80",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [],
+    "segments": [
+     {
+      "s": 2,
+      "t": [
+       "中正",
+       "嘉大",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 10,
+      "t": [
+       "中正",
+       "嘉大",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 15,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "664": {
    "page_id": 664,
@@ -52123,8 +52154,39 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-661.json",
-   "detail_revision": "2e075a588c5788246839f97396a7ea17782d99592a066f48256cf447cfba21fd",
-   "detail_status": "parsed"
+   "detail_revision": "58ffbddc6c6f48897771aa17c36832b3af452b0827892fbb81ebaa6829d73d80",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [],
+    "segments": [
+     {
+      "s": 2,
+      "t": [
+       "中正",
+       "嘉大",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 10,
+      "t": [
+       "中正",
+       "嘉大",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 15,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-664",
@@ -90512,5 +90574,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-20T16:15:04+08:00"
+ "last_run_at": "2026-12-20T22:41:48+08:00"
 }
