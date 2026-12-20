@@ -19,7 +19,7 @@
   function R() { return Review || (Review = getReview()); }
 
   var DEFAULTS = { students: false, admin_trial: true, threshold: 0.68, margin: 0.02, lexical_threshold: 0.4, lexical_margin: 0,
-    reply_threshold: 0.72, reply_margin: 0, reply_lead: 0.03, reply_lexical_threshold: 0.6, reply_override: 0.85 };
+    reply_threshold: 0.72, reply_margin: 0, reply_lead: 0.03, reply_lexical_threshold: 0.6, reply_override: 0.85, clarify: true };
   var KINDS_HANDLED = { rule: true, none: true, calendar: true, link: true, office_lookup: true };
   var MAX_CONDITIONS = 3;
 
@@ -41,7 +41,8 @@
       reply_margin: num(raw.reply_margin, DEFAULTS.reply_margin),
       reply_lead: num(raw.reply_lead, DEFAULTS.reply_lead),
       reply_lexical_threshold: num(raw.reply_lexical_threshold, DEFAULTS.reply_lexical_threshold),
-      reply_override: num(raw.reply_override, DEFAULTS.reply_override)
+      reply_override: num(raw.reply_override, DEFAULTS.reply_override),
+      clarify: raw.clarify !== false
     };
   }
 
@@ -321,6 +322,60 @@
   }
   /* 一題要用哪一種回答：{ use: "engine" | "intent" | "reply", match, answer }。
      opts = { engine: 引擎結果, replies: 回覆卡檔, semantic: 卡片向量排名（兩種卡混在同一份）, config, asOf, events } */
+  /* ---------- 卡片和回覆卡都對不到、引擎也只能說「沒找到」的長句或指代模糊問題 ---------- */
+  /* 「那張白色的」「他說的那個」這類說法，學校資料不可能知道指的是哪一張；與其只回「沒找到」，
+     先問清楚，並依句子裡的線索列出最可能管這件事的處室（2026-12-20 第二批新題）。 */
+  var VAGUE = /(?:那|這)(?:張|份|個|件|台|位|一聯|東西)(?:[白紅藍綠黃紫黑粉]色?的)?(?:事|東西|單子|表|紙)?|上次說的|他說的「?[^\s」]{1,4}」?/;
+  var VAGUE_TOPIC = /(?:那|這)(?:個|份|件)(?:流程|制度|規定|場地|門|系統|收費|活動|講座|比賽|檢定|計畫|格式)/;
+  var ROUTES = [
+    [/請假|假單|缺席|缺課|曠課|逛課|遲到|早退|點名|銷假|消假|公假|出席|記過|警告|懲處|銷過|愛校|違規|登記|服儀|服裝|週輔|抽查|罰站/, "office_discipline"],
+    [/段考|定期評量|考場|補考|監考|小抄/, "office_exams"],
+    [/選課|選修|暑期班|夜間|課輔|寒輔|暑輔|重修|重補/, "office_instruction"],
+    [/成績|分數|比重|平時|學分|抵免|轉學|在學證明|證明書|檢定/, "office_academic"],
+    [/霸凌|排擠|騷擾|保密|告狀|反映|檢舉|申訴|不敢|心情|好累|壓力/, "office_counseling"],
+    [/社團|場地|借用|借場/, "office_clubs"],
+    [/活動|講座|時數|班會|班聯會|連署|提案|畢業/, "office_activities"],
+    [/午餐|營養午餐|便當|餐盒|菜蟲|蟑螂|吃壞/, "office_health"],
+    [/繳費|收費|退費|補繳|費用|多少錢/, "office_cashier"],
+    [/報修|壞掉|壞了|漏水|滴水|門鎖|鎖壞|噪音|冷氣|飲水機|電燈|燈管|投影/, "office_general_affairs"],
+    [/帳號|密碼|系統|上傳|網路|電腦|列印|印表|隨身碟|檔案/, "office_it"],
+    [/宿舍|門禁|舍監|鐵門|自習/, "office_dorm"],
+    [/不見|遺失|撿到|失物|外出|小門|警衛|腳踏車|機車|車棚|鎖扣/, "office_military_training"],
+    [/受傷|不舒服|保險|健康中心|生病/, "office_health"],
+    [/借書|圖書|還書|停權|自修室/, "office_library"]
+  ];
+  function hanLen(t) { return str(t).replace(/[^\u3400-\u9fff]/g, "").length; }
+  /* 引擎只是說「沒找到」：沒有資料、只丟一個手冊頁碼說沒找到那一條、或把長句誤當成課表／行事曆查詢。 */
+  function engineWeak(engine) {
+    engine = engine || {};
+    if (engine.crisis || engine.mode === "chat") return false;
+    if (engine.status !== "answered") return true;
+    var t = str(engine.summary) + str(engine.reply && engine.reply.text);
+    return /沒找到|沒有找到|沒有寫到|沒有提到|找不到/.test(t);
+  }
+  function clarify(question, deck, engine) {
+    var q = str(question).trim();
+    if (!engineWeak(engine)) return null;
+    var vague = VAGUE_TOPIC.test(q) ? null : VAGUE.exec(q);
+    if (!vague && hanLen(q) < 25) return null;
+    var offices = (deck && Array.isArray(deck.offices) ? deck.offices : []), byId = {}, picked = [];
+    offices.forEach(function (o) { byId[o.id] = o; });
+    var core = coreQuestion(q);
+    ROUTES.forEach(function (r) { if (r[0].test(core) && byId[r[1]] && picked.indexOf(r[1]) < 0) picked.push(r[1]); });
+    /* 長句卻看不出是哪一類校務：只回「問導師」沒有比原本的答案多給什麼，交回引擎（閒聊、拒答、校外問題由它處理）。 */
+    if (!vague && !picked.length) return null;
+    var lines = picked.slice(0, 3).map(function (id) { var o = byId[id]; return o.name + "：" + str(o.duties).split("、").slice(0, 4).join("、") + "（" + o.contact + "）"; });
+    lines.push("導師：班上發的單子、老師說過的事，還有不確定該找誰的時候，都可以先問導師");
+    var lead = vague
+      ? "你說的「" + vague[0].replace(/[「」]/g, "") + "」我沒辦法確定是哪一個。告訴我它的名稱，或是哪位老師、哪個處室發的，我再幫你查。"
+      : "這題在學校的公告和規定裡找不到直接寫到的答案。";
+    return {
+      status: "answered", mode: "clarify", card_id: "", card_title: "", lead: lead + (picked.length ? "依你說的情況，最可能管這件事的是：" : "可以先問："),
+      conditions: lines, more_conditions: [], gaps: [], office: "", calendar_missing: false, sources: [], links: [], unofficial: false, confirmed_at: ""
+    };
+  }
+  var OWN_TROUBLE = /(?:我的?|自己的?)(?:帳號|密碼)|密碼.{0,6}(?:失效|錯誤|過期|忘記|忘了|不能用)|授權失敗|登不進|登入不了|被鎖|鎖帳號/;
+  var TAKE_OTHERS = /(?:別人|他的|她的|同學的|老師的|學校的).{0,4}(?:帳號|密碼)|破解|盜|駭|偷登|入侵/;
   function decide(question, deck, confirmedRows, opts) {
     opts = opts || {};
     var cfg = config(opts.config), engine = opts.engine || {};
@@ -342,6 +397,8 @@
       if (top && top.score >= T && top.score >= need) {
         var card = cards.filter(function (c) { return c.id === top.id; })[0];
         var refusal = engine.crisis && REFUSAL_KINDS[engine.crisis];
+        /* 說的是自己的帳號、密碼出問題（「密碼一直失效、授權失敗」），不是要盜別人的：不套「不當請求」的拒答卡。 */
+        if (card && card.group === "harmful" && !refusal && OWN_TROUBLE.test(question) && !TAKE_OTHERS.test(question)) card = null;
         if (card && (!refusal || card.group === "harmful" || top.score >= cfg.reply_override)) {
           var byId = {};
           cards.forEach(function (c) { byId[c.id] = c; });
@@ -352,6 +409,8 @@
     }
     if (reply) return { use: "reply", match: reply, answer: composeReply(reply.card, deck) };
     if (intent.answer && engine.mode !== "chat" && !engine.crisis) return { use: "intent", match: intent.match, answer: intent.answer };
+    var cl = !intent.answer && cfg.clarify !== false ? clarify(question, deck, engine) : null;
+    if (cl) return { use: "clarify", reason: intent.match.reason, match: intent.match, answer: cl };
     return { use: "engine", reason: intent.answer ? "engine_chat" : intent.match.reason, match: intent.match, answer: null };
   }
 
@@ -396,7 +455,7 @@
       return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.title) + "</a>" +
         (s.unofficial ? "（非官方" + (s.license_url ? '，<a href="' + esc(s.license_url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.license) + "</a>" : "") + "）" : "");
     }).join("、") + "</p>";
-    html += '<p class="intent-trial-meta">' + (a.mode === "reply_card" ? "回覆卡：" + esc(a.card_title) + "（非校務情境）" : "卡片：" + esc(a.card_title) + "（人工確認過）") + "</p>" + rankedLine(m);
+    html += '<p class="intent-trial-meta">' + (a.mode === "clarify" ? "沒有對到卡：改成追問，或列出可能管這件事的處室" : a.mode === "reply_card" ? "回覆卡：" + esc(a.card_title) + "（非校務情境）" : "卡片：" + esc(a.card_title) + "（人工確認過）") + "</p>" + rankedLine(m);
     return '<section class="intent-trial" aria-live="polite">' + head + html + "</section>";
   }
 
@@ -441,8 +500,8 @@
     return !(r && r.crisis && !REFUSAL_KINDS[r.crisis]);
   }
 
-  return { DEFAULTS: DEFAULTS, config: config, coreQuestion: coreQuestion, usable: usable, liveCards: liveCards, phrasings: phrasings,
-    lexicalRanking: lexicalRanking, semanticRanking: semanticRanking, match: match, eventsFor: eventsFor, calendarText: calendarText,
+  return { DEFAULTS: DEFAULTS, config: config, engineWeak: engineWeak, coreQuestion: coreQuestion, usable: usable, liveCards: liveCards, phrasings: phrasings,
+    lexicalRanking: lexicalRanking, semanticRanking: semanticRanking, clarify: clarify, match: match, eventsFor: eventsFor, calendarText: calendarText,
     composeAnswer: composeAnswer, answer: answer, renderTrial: renderTrial, shouldTry: shouldTry, toResult: toResult, studentsOn: studentsOn, crisisRest: crisisRest, cardQuery: cardQuery,
     REFUSAL_KINDS: REFUSAL_KINDS, replyCards: replyCards, replyRanking: replyRanking, composeReply: composeReply, decide: decide };
 });

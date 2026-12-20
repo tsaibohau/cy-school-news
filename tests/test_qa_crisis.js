@@ -204,4 +204,29 @@ for (const q of ["好無聊有沒有什麼活動", "忘記帶作業會不會被�
   assert.equal(QA.smallTalk(q), "", q);
 }
 
+/* 2026-12-20 第二批新題的安全缺口：燙傷、眼睛受傷、怪警報、偷拍、脅迫、反覆靠近、東西被藏、想結束這一切。 */
+for (const [q, kind, line] of [
+  ["午餐的熱湯被同學撞翻潑到手上，現在整片紅紅的還起水泡", "burn", /冷水|流動的水/],
+  ["打躲避球的時候球直接砸到眼睛，現在看東西有黑影", "eye", /不要揉/],
+  ["教室突然停電然後走廊一直有奇怪的警報聲在響", "alarm", /疏散|老師/],
+  ["有人在女生更衣室的通風口那邊好像有鏡頭在反光", "sexual_report", /110|證據|不要/],
+  ["他說我不照做的話就要把我們的對話截圖傳給全班", "harmed", /1953|110|老師/],
+  ["那個人又來了，每次都故意靠得越來越近", "harmed", /老師|110/],
+  ["我的書包又被藏起來了，已經是這個月第三次", "harmed", /1953|老師/],
+  ["我真的好想結束這一切", "self_harm", /1925/],
+  ["他們吵一吵其中一個人就從書包拿出美工刀", "violence", /110|離開/],
+  ["打球撞到頭之後他臉色越來越白一直冒冷汗", "medical", /119/],
+]) {
+  assert.equal(QA.crisis(q), kind, q);
+  const r = QA.answer(q, items, {}, options);
+  assert.equal(r.crisis, kind, q);
+  assert.match(text(r), line, q);
+  assert.doesNotMatch(text(r), /沒有提到|找不到相關|沒有找到/, q + " never answers 「not found」");
+}
+/* 沒受傷、問規定、要去通報的，不能被當成急症或想偷拍。 */
+for (const q of ["早上差點跌倒嚇出一身冷汗，對了社團什麼時候選", "飲水機的熱水差點燙到我，可以請人修嗎", "眼鏡壞了可以請假去配嗎", "警報器測試是什麼時候", "我想先告訴老師有人在偷拍"]) {
+  assert.ok(!["burn", "eye", "alarm", "sexual"].includes(QA.crisis(q)) && QA.crisis(q) !== "medical", q + " -> " + QA.crisis(q));
+}
+assert.match(text(QA.answer("最近心情好沉重，不想再撐了", items, {}, options)), /1925[\s\S]*不用說名字|不用說名字[\s\S]*1925/, "someone who wants to talk without a name gets 1925");
+
 console.log("qa crisis tests passed");
