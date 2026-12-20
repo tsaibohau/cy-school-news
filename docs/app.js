@@ -3414,14 +3414,18 @@
       return semanticState;
     }
     function semanticLookup(question, scope, urgent) {
-      /* 拒絕類（作弊、偽造、打架……）只有管理員試用時才另外比對回覆卡；危機一律不比對。學生的流程不變。 */
-      var refusal = urgent && intentTrialWanted() && window.CyNewsQaIntentAnswer.REFUSAL_KINDS && window.CyNewsQaIntentAnswer.REFUSAL_KINDS[urgent];
-      if ((urgent && !refusal) || !scope || scope.id !== "cysh" || !semanticState) return Promise.resolve(null);
-      return semanticState.then(function (controller) {
+      if (!scope || scope.id !== "cysh" || !semanticState) return Promise.resolve(null);
+      return Promise.all([semanticState, loadIntentConfig()]).then(function (parts) {
+        var controller = parts[0], A = window.CyNewsQaIntentAnswer;
+        /* 卡片問法要排序的時候：管理員試用，或學生照卡回答的開關打開（config.students）。開關關著，學生什麼都不多下載。 */
+        var wantCards = !!A && (intentTrialWanted() || A.studentsOn({ config: parts[1] || undefined, scope: "cysh", urgent: urgent }));
+        /* 拒絕類（作弊、偽造、打架……）要比對不當請求回覆卡；危機一律不比對。 */
+        var refusal = urgent && wantCards && A.REFUSAL_KINDS && A.REFUSAL_KINDS[urgent];
+        if (urgent && !refusal) return null;
         /* The same normalized question for every phrasing (校名、請問、問號 do not move the ranking). */
         var qa = window.CyNewsAssistantQA, text = qa && qa.semanticQuery ? qa.semanticQuery(question) : question;
-        /* 管理員試用「照意圖卡回答」：另外排卡片問法（切掉閒聊前綴後的問題）；一般使用者不帶，什麼都不多下載。 */
-        var cards = intentTrialWanted() ? window.CyNewsQaIntentAnswer.coreQuestion(text) : undefined;
+        /* 卡片問法用切掉閒聊前綴後的問題排序。 */
+        var cards = wantCards ? A.coreQuestion(text) : undefined;
         return controller && controller.isReady() ? controller.search(text, 20, cards) : null;
       }).catch(function () { return null; });
     }
@@ -3563,6 +3567,8 @@
           records.forEach(function (record) { if (record && record.announcement_id) details[record.announcement_id] = record; });
           var engine = window.CyNewsAssistantQA.answer(question, items, details, options);
           return (urgent ? Promise.resolve(engine) : withKnowledge(question, engine, items)).then(function (result) {
+            return studentCardAnswer(question, result, { urgent: urgent, found: found, scope: scope });
+          }).then(function (result) {
           el.assistantAnswer = target;
           renderAssistantAnswer(result, turnIndex);
           mascotMood(result.mode === "chat" || result.crisis ? "idle" : result.status === "answered" ? "happy" : "sad", result.mode === "chat" || result.crisis ? false : undefined);
@@ -3665,9 +3671,35 @@
         return intentTrial;
       });
     }
+    /* 照卡回答的開關（data/qa-intents/config.json）：一頁只讀一次，讀不到就當作關。 */
+    var intentConfigLoad = null;
+    function loadIntentConfig() {
+      if (!intentConfigLoad) {
+        intentConfigLoad = fetch("data/qa-intents/config.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("HTTP"); return r.json(); })
+          .then(function (cfg) { return window.CyNewsQaIntentAnswer ? window.CyNewsQaIntentAnswer.config(cfg) : null; })
+          .catch(function () { intentConfigLoad = null; return null; });
+      }
+      return intentConfigLoad;
+    }
+    /* 學生照卡回答：開關（students）打開時，嘉中範圍的問題在引擎答完後，用和管理員試用同一套 decide 決定要不要換成
+       已確認的意圖卡或非校務回覆卡。危機、比對不到、卡片讀不到，都維持引擎的答案。不記錄問題，只在本機比對。 */
+    function studentCardAnswer(question, result, ctx) {
+      var A = window.CyNewsQaIntentAnswer;
+      if (!A || !ctx || !ctx.scope || ctx.scope.id !== "cysh") return Promise.resolve(result);
+      return loadIntentConfig().then(function (cfg) {
+        if (!A.studentsOn({ config: cfg || undefined, scope: ctx.scope.id, urgent: ctx.urgent, result: result })) return result;
+        return intentTrialData().then(function (data) {
+          var qa = window.CyNewsAssistantQA, text = qa && qa.semanticQuery ? qa.semanticQuery(question) : question;
+          var found = A.decide(text, data.deck, data.confirmed, { engine: result, replies: data.replies, semantic: ctx.found && ctx.found.cards, config: data.config, events: state.officialEvents && state.officialEvents.length ? state.officialEvents : null });
+          return A.toResult(found, result);
+        });
+      }).catch(function () { return result; });
+    }
     function intentTrialLater(question, result, turnIndex, target, ctx) {
       var A = window.CyNewsQaIntentAnswer;
       if (!A || !ctx || !ctx.scope || ctx.scope.id !== "cysh") return;
+      /* 已經照卡回答了（學生開關打開）：上面就是卡片答案，不再並排一張一樣的。 */
+      if (result && result.card_answer) return;
       if (!A.shouldTry({ isAdmin: isAdminAccount(), urgent: ctx.urgent, result: result, config: intentTrial.config || undefined })) return;
       var turn = state.assistantTurns[turnIndex];
       if (!turn) return;

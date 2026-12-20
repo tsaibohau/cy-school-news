@@ -3105,3 +3105,14 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
 - 問法向量本機用同一顆模型重算（730 句）；`--check` 一致。
 - 版本號：app.js v166、qa-intent-answer.js v4、assistant-qa.js v113、卡片檔 `cysh.json?v=6`、cache cy-news-v223。
 - 驗證：staging-validation 的測試、evaluate-assistant-qa --strict、check-legal-compliance 通過；test_pksh_staging_overlay、test_reviewed_validity_cases 在 main 上原本就失敗。
+
+## 2026-12-20 問校務學生照卡回答（開關關著）（分支 `claude/qa-intent-students`，草稿 PR，接在 #199 後面）
+
+- 起因：「把問校務答對率拉到 75%」路線的下一步：學生也能照已確認的意圖卡、非校務回覆卡回答。這個 PR 只接好程式，`config.json` 的 `students` 仍是 `false`，學生看到的答案不變；打開要使用者決定。
+- 做法：
+  - `docs/qa-intent-answer.js`：`studentsOn`（開關打開、嘉中範圍、不是危機；拒絕類可以比對不當請求回覆卡）、`toResult`（卡片答案換成問校務畫面的格式：主句、條件列點、資料沒寫的部分和找誰放在後面、資料來源；開放授權來源標「非官方」和授權）。
+  - `docs/app.js`：引擎和知識層答完後走 `studentCardAnswer`，用和管理員試用同一套 `decide`；沒對到、危機、卡片讀不到都維持引擎答案。開關打開時才排卡片問法、下載卡片向量（開關關著，學生什麼都不多下載）。已經照卡回答時不再並排試用卡。
+  - 不記錄問題：比對都在本機，卡片確認紀錄走原本匿名可讀的 `qa_intent_confirmed`，只帶學校代碼。
+- 版本號：app.js v167、qa-intent-answer.js v5、cache cy-news-v224。
+- 驗證：test_qa_intent_answer 加開關、危機、格式、接線的測試；staging-validation 其他測試、evaluate-assistant-qa --strict 通過；test_pksh_staging_overlay、test_reviewed_validity_cases 在 main 上原本就失敗。
+- 打開前還要做：#199 合併後重新確認改過的卡；用 2.2 版評分重跑 dev 全流程；新題驗收。

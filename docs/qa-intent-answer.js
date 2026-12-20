@@ -307,6 +307,34 @@
     return '<section class="intent-trial" aria-live="polite">' + head + html + "</section>";
   }
 
+  /* ---------- 學生照卡回答（config.students） ----------
+     decide 選了卡片時，把卡片答案換成問校務畫面用的答案格式（reply.text／bullets／tail／source、sources、links）。
+     沒選卡（use: "engine"）就原樣回傳引擎答案。開放授權（CC BY-SA）的出處寫在資料來源那行，標非官方和授權。 */
+  function toResult(found, engine) {
+    var a = found && found.use !== "engine" ? found.answer : null;
+    if (!a) return engine;
+    var bullets = list(a.conditions).concat(list(a.more_conditions));
+    var office = a.office ? (a.mode === "reply_card" ? "可以找：" : "找誰：") + a.office + "。" : "";
+    var srcs = sourceList(a.sources || []);
+    var names = srcs.map(function (s) { return str(s.title) + (s.unofficial ? "（非官方" + (s.license ? "，" + s.license : "") + "）" : ""); });
+    return {
+      status: "answered", mode: a.mode, card_id: a.card_id, card_title: a.card_title, card_answer: true, engine_mode: str(engine && engine.mode),
+      query: engine && engine.query || "", summary: a.lead, answer_lines: [a.lead], key_points: [], evidence: [], related: [], notes: [], also: [],
+      confidence: "high", layers_checked: ["intent_card"],
+      sources: srcs.map(function (s) { return { title: str(s.title), url: s.url, kind: s.law ? "law" : "card_source", unofficial: !!s.unofficial }; }),
+      links: (Array.isArray(a.links) ? a.links : []).filter(function (l) { return l && /^https:\/\//.test(str(l.url)); }).map(function (l) { return { name: str(l.label) + (l.unofficial ? "（非官方）" : ""), url: l.url }; }),
+      reply: { text: a.lead, bullets: bullets, tail: list(a.gaps).concat(office ? [office] : []).join(" "), source: names.length ? "資料來源：" + names.join("、") : "" }
+    };
+  }
+  /* 學生端要不要照卡：開關打開、嘉中範圍、不是危機（拒絕類可以，要比對不當請求回覆卡）。 */
+  function studentsOn(ctx) {
+    ctx = ctx || {};
+    var cfg = config(ctx.config);
+    if (!cfg.students || ctx.scope !== "cysh" || (ctx.urgent && !REFUSAL_KINDS[ctx.urgent])) return false;
+    var r = ctx.result;
+    return !(r && r.crisis && !REFUSAL_KINDS[r.crisis]);
+  }
+
   /* 管理員才試用；危機不比對（閒聊和拒絕類回覆要比對回覆卡）。 */
   function shouldTry(ctx) {
     ctx = ctx || {};
@@ -318,6 +346,6 @@
 
   return { DEFAULTS: DEFAULTS, config: config, coreQuestion: coreQuestion, usable: usable, liveCards: liveCards, phrasings: phrasings,
     lexicalRanking: lexicalRanking, semanticRanking: semanticRanking, match: match, eventsFor: eventsFor, calendarText: calendarText,
-    composeAnswer: composeAnswer, answer: answer, renderTrial: renderTrial, shouldTry: shouldTry,
+    composeAnswer: composeAnswer, answer: answer, renderTrial: renderTrial, shouldTry: shouldTry, toResult: toResult, studentsOn: studentsOn,
     REFUSAL_KINDS: REFUSAL_KINDS, replyCards: replyCards, replyRanking: replyRanking, composeReply: composeReply, decide: decide };
 });
