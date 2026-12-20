@@ -161,8 +161,8 @@ const fakeEmbed = (text) => { const v = new Float32Array(DIM); for (const ch of 
 
   /* ---------- 頁面接線 ---------- */
   const index = read("docs/index.html"), sw = read("docs/sw.js"), app = read("docs/app.js");
-  assert(/data-lazy-src="qa-intent-answer\.js\?v=7"/.test(index), "loaded with the assistant scripts");
-  assert(sw.includes('"./qa-intent-answer.js?v=7"'), "cached by the service worker");
+  assert(/data-lazy-src="qa-intent-answer\.js\?v=8"/.test(index), "loaded with the assistant scripts");
+  assert(sw.includes('"./qa-intent-answer.js?v=8"'), "cached by the service worker");
   assert(/intentTrialLater\(question, result, turnIndex, target/.test(app), "trial card runs after the answer is shown");
   assert(/turn\.intentHtml\) intentTrialSlot/.test(app), "the trial card survives a re-render");
   assert(/rpc\/qa_intent_confirmed/.test(app), "confirmations come from the anon-readable gate");
@@ -224,5 +224,24 @@ const fakeEmbed = (text) => { const v = new Float32Array(DIM); for (const ch of 
   assert(headWho.lead.indexOf(principal) !== -1 && headWho.sources.some((x) => /412-1008-239/.test(x.url)), "the principal's name comes from the official page, with the page as source");
   assert(/學校官網沒寫/.test(A.composeAnswer(roleCard, deck, { question: "教務主任是誰" }).lead), "no name on the official pages: say so");
   assert(!/負責：[^。]*是[^。]*。/.test(A.composeAnswer(roleCard, deck, { question: "教官室是在管什麼的？" }).lead.split("負責")[0]), "a duties question gets no name");
+  /* ---------- 長句、指代模糊：卡片對不到、引擎只會說沒找到時，追問或列出可能處室（2026-12-20） ---------- */
+  const weak = { status: "insufficient", mode: "rule", reply: { text: "資料裡沒有找到" } };
+  const vague = A.clarify("老師上次發的那張白色的單子要交給誰", deck, weak);
+  assert(vague && vague.mode === "clarify" && /沒辦法確定是哪一個/.test(vague.lead), "a vague reference is asked back");
+  assert(vague.conditions.some((l) => /^導師/.test(l)), "the homeroom teacher is always listed");
+  const longQ = A.clarify("我上禮拜有一天早上身體不舒服所以晚到，後來去學務處說要消假，可是系統上還是顯示曠課怎麼辦", deck, weak);
+  assert(longQ && longQ.conditions[0].indexOf(deck.offices.find((o) => o.id === "office_discipline").name) === 0, "a long question lists the office that handles it");
+  assert.equal(A.clarify("請假要怎麼請", deck, weak), null, "a short clear question is not asked back");
+  assert.equal(A.clarify("我昨天晚上看了一部電影結局超級感人然後今天早上起床發現眼睛腫起來好丟臉喔", deck, weak), null, "a long message with no school office to suggest stays with the engine");
+  assert.equal(A.clarify("老師上次發的那張白色的單子要交給誰", deck, { status: "answered", reply: { text: "答案" } }), null, "an engine answer stays");
+  assert.equal(A.clarify("我好想死那個東西好難", deck, { crisis: "self_harm" }), null, "never on a crisis");
+  assert.equal(A.clarify("那個流程是什麼", deck, weak), null, "「那個流程」is a topic, not a vague reference");
+  const lunch = A.clarify("今天中午的營養午餐裡面吃到一隻蟑螂，班上好幾個人都看到了，這種事情應該要去跟哪個單位反應比較好", deck, weak);
+  assert(lunch && /衛生|健康/.test(lunch.conditions[0]), "food goes to the health office, not the cashier");
+  const viaDecide = A.decide("老師上次發的那張白色的單子要交給誰", deck, rows, { engine: weak, config: on });
+  assert.equal(viaDecide.use, "clarify");
+  const shownClarify = A.toResult(viaDecide, weak);
+  assert(shownClarify.mode === "clarify" && shownClarify.reply.bullets.length >= 1);
+  assert.equal(A.decide("老師上次發的那張白色的單子要交給誰", deck, rows, { engine: weak, config: Object.assign({}, on, { clarify: false }) }).use, "engine", "clarify can be switched off");
   console.log("test_qa_intent_answer: ok");
 })().catch((e) => { console.error(e); process.exit(1); });

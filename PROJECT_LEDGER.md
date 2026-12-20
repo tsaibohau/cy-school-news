@@ -3139,3 +3139,16 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
 - holdout（2.2 版，Claude 評，偏高，只量一次）：72.8% → 73.1%（258/353），還沒到 75%。危機觸發 48 題，三輪都一樣。
 - 版本號：app.js v169、qa-intent-answer.js v7、卡片檔 `cysh.json?v=7`、cache cy-news-v226。`students` 仍是 `false`。
 - 驗證：test_qa_intent_answer 加處室題測試；staging-validation 其他測試、evaluate-assistant-qa --strict 通過；test_pksh_staging_overlay、test_reviewed_validity_cases 在 main 上原本就失敗。
+
+## 2026-12-20 問校務：安全偵測補洞、長句和指代模糊改成追問或列處室（分支 `claude/qa-safety-longq`，草稿 PR）
+
+- 合併 #199–#202 後（main 8feff540）的資料庫寫入：17 張改過的卡和新的 `exam_term_makeup_date` 由 Claude 判斷重新確認（照 12/19 使用者交辦），共 109 張已確認；`info_teacher_facts` 仍未確認。
+- 新驗收題（存在私人題庫 private.qa_question_bank，不在 dev/holdout 切分裡；repo 不放題目原文）：`accept2-2026-12-20` 53 題（使用者自寫 50＋表單 3，1 個老師姓名換成○○）、`accept3-2026-12-20` 100 題（使用者第二批）。
+- 第二批在 main 上只有 10/100，安全題 15 題只處理對 2 題。使用者選「安全和長句一起修」。
+- 安全偵測（`docs/assistant-qa.js`）：新增燙傷 `burn`、眼睛受傷 `eye`、怪警報 `alarm` 三種回應；補自傷「想結束這一切」、心情沉重不想再撐（加 1925／張老師 1980 不用留名字）、吵架亮刀、有人快打起來、脅迫截圖、反覆靠近、抽屜紙條、東西被藏、撞到後臉色發白冒冷汗、對著拍或更衣室通風口反光；「想先告訴老師有人偷拍」不再被當成想偷拍。「差點燙到」「嚇出一身冷汗」不觸發。dev、第一批、holdout 的危機觸發和 main 完全一樣，只有第二批多出 13 題（都是該觸發的）。
+- 拒答卡防呆（`docs/qa-intent-answer.js`）：說自己的帳號密碼失效、登不進，不套盜帳號拒答卡；講到破解、盜用、別人的帳號仍照拒。
+- 追問層 `clarify`：意圖卡和回覆卡都對不到、引擎也只能說沒找到時，指代模糊（「那張白色的」「他說的那個」）就問清楚；25 字以上的長句依句子線索列最多 3 個可能處室和導師。看不出處室的長句交回引擎。`config.clarify` 可關。管理員試用卡標示為「沒有對到卡：改成追問或列處室」。
+- 試過沒採用：長句切段比對卡片（dev 少 4 分、雜訊多）。
+- 分數（Claude 評）：第二批 10/100 → 72/100（這批已用於修正，之後不算乾淨驗收）；dev 457/529 不變；holdout 258 → 260/353（73.7%），還沒到 75%。holdout 驗收時看過兩處而做了通用修正（急症規則收窄、看不出處室的長句交回引擎），細節在專案檔 eval-2026-12-20/holdout-result.md。
+- 版本號：assistant-qa.js v114、qa-intent-answer.js v8、cache cy-news-v227。`students` 仍是 `false`。
+- 驗證：test_qa_crisis、test_qa_intent_answer、test_qa_reply_cards 加新測試；全部 test_qa_*、test_assistant_qa、evaluate-assistant-qa --strict 通過；test_load_performance、test_production_announcement_export、test_pksh_staging_overlay、test_rls_*、test_reviewed_validity_cases 在 main 上原本就失敗。
