@@ -3075,6 +3075,17 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
 - 驗證：test_qa_* 全部、test_ui_visual_contract、test_admin_shell_visit、test_account_auth、test_pwa_notification、test_calendar_browser_load_order、check-legal-compliance（preview gate）通過；test_load_performance 等 6 個測試在 main 上原本就失敗。
 - 下一步：使用者說「合併」再合併；合併後重新確認 7 張卡。教育部統計處開放資料（學生數、班級數）這次下載不到，之後可再試。
 
+## 2026-12-20 問校務意圖卡門檻 0.72 → 0.68、11 張卡補通用問法（分支 `claude/qa-intent-tune`，草稿 PR）
+
+- 起因：「把問校務答對率拉到 75%」路線（使用者選「照建議開工」）的第二步：門檻與問法。
+- 門檻：用網站同一套 `decide` 和線上 108 張已確認卡，在 dev 529 題掃門檻（只用 dev，holdout 沒碰）：0.72 約 78.1%、0.70 約 80.5%、0.68 約 82.6%、0.66 約 83.0%（Claude 判、偏寬）。選 0.68：0.66 只多 2 題，誤對的卡開始變多。差距（margin 0.02）和回覆卡門檻不變。
+- 問法：11 張卡各補 1～2 句一般學生會怎麼問的說法（17 句，不照抄題庫）：fac_repair、admin_lost_found、trans_bike、trans_bus、food_delivery、course_portfolio、att_sick、att_menstrual、care_counsel_privacy、rule_phone、dorm_noise。只補卡片答案已經涵蓋的問法。dev 再多 1 題（82.8%），換來 4 題改對、3 題改由引擎回答；通用問法對 dev 影響小，表示沒有在 dev 上過度擬合。
+- 試過沒採用：把長問句拆成短句各自比對、取最高分，dev 反而少 3 題（雜話短句被回覆卡接走）。
+- 卡片改了問法，雜湊會變：這 11 張卡合併後要在管理員頁重新確認（交給 Claude 判，使用者抽檢）；重新確認前，管理員試用看不到這 11 張卡。學生答案不變（`students: false`）。
+- 問法向量本機用同一顆模型重算（730 句）；`--check` 一致。
+- 版本號：app.js v166、qa-intent-answer.js v4、卡片檔 `cysh.json?v=6`、cache cy-news-v223。
+- 驗證：staging-validation 的測試、evaluate-assistant-qa --strict、check-legal-compliance 通過；test_pksh_staging_overlay、test_reviewed_validity_cases 在 main 上原本就失敗。
+
 ## 2026-12-20 問校務非校務回覆卡：閒聊、範圍外、不當請求、抱怨、問身分（分支 `claude/qa-reply-cards`，草稿 PR）
 
 - 起因：使用者問「有辦法讓答對率來到75%嗎？你來監工」，看過分析（project-files `qa-intent-cards/path-to-75.md`）後選「照建議開工」（原話）。分析：照卡回答之後，dev 最大的缺口是非校務題（248 題答對 135 題）——閒聊多半回同一句制式話（2.2 版規定閒聊不能是制式句），範圍外的題被硬塞手冊或說「行事曆沒寫台積電股價」，不當請求用同一段拒絕、沒回應嚴重性。

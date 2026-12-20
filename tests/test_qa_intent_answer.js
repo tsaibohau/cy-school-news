@@ -21,7 +21,7 @@ assert.equal(cfgFile.admin_trial, true);
 assert.deepEqual(A.config(null), A.config({}));
 assert.equal(A.config(null).students, false, "unreadable config never switches students on");
 assert.equal(A.config({ students: "true" }).students, false, "only a real true switches students on");
-assert.equal(A.config(cfgFile).threshold, 0.72);
+assert.equal(A.config(cfgFile).threshold, 0.68);
 assert.equal(A.config(cfgFile).margin, 0.02);
 
 /* ---------- 切閒聊前綴 ---------- */
@@ -52,7 +52,7 @@ const sem = (pairs) => pairs.map(([id, text, score]) => ({ id, text, score }));
 let m = A.match("投影機壞了找誰", live, { semantic: sem([[repair.id, repair.questions[0], 0.83], [phone.id, phone.questions[0], 0.70]]) });
 assert.equal(m.card && m.card.id, repair.id);
 assert.equal(m.via, "semantic");
-m = A.match("投影機壞了找誰", live, { semantic: sem([[repair.id, repair.questions[0], 0.70], [phone.id, phone.questions[0], 0.60]]) });
+m = A.match("投影機壞了找誰", live, { semantic: sem([[repair.id, repair.questions[0], 0.66], [phone.id, phone.questions[0], 0.60]]) });
 assert.equal(m.card, null); assert.equal(m.reason, "below_threshold");
 m = A.match("投影機壞了找誰", live, { semantic: sem([[repair.id, repair.questions[0], 0.80], [phone.id, phone.questions[0], 0.79]]) });
 assert.equal(m.card, null); assert.equal(m.reason, "too_close", "two cards equally close: do not pick");
@@ -161,8 +161,8 @@ const fakeEmbed = (text) => { const v = new Float32Array(DIM); for (const ch of 
 
   /* ---------- 頁面接線 ---------- */
   const index = read("docs/index.html"), sw = read("docs/sw.js"), app = read("docs/app.js");
-  assert(/data-lazy-src="qa-intent-answer\.js\?v=3"/.test(index), "loaded with the assistant scripts");
-  assert(sw.includes('"./qa-intent-answer.js?v=3"'), "cached by the service worker");
+  assert(/data-lazy-src="qa-intent-answer\.js\?v=4"/.test(index), "loaded with the assistant scripts");
+  assert(sw.includes('"./qa-intent-answer.js?v=4"'), "cached by the service worker");
   assert(/intentTrialLater\(question, result, turnIndex, target/.test(app), "trial card runs after the answer is shown");
   assert(/turn\.intentHtml\) intentTrialSlot/.test(app), "the trial card survives a re-render");
   assert(/rpc\/qa_intent_confirmed/.test(app), "confirmations come from the anon-readable gate");

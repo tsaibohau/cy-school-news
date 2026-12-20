@@ -18,7 +18,7 @@
   var Review = null;
   function R() { return Review || (Review = getReview()); }
 
-  var DEFAULTS = { students: false, admin_trial: true, threshold: 0.72, margin: 0.02, lexical_threshold: 0.4, lexical_margin: 0,
+  var DEFAULTS = { students: false, admin_trial: true, threshold: 0.68, margin: 0.02, lexical_threshold: 0.4, lexical_margin: 0,
     reply_threshold: 0.72, reply_margin: 0, reply_lexical_threshold: 0.6, reply_override: 0.85 };
   var KINDS_HANDLED = { rule: true, none: true, calendar: true, link: true };
   var MAX_CONDITIONS = 3;
