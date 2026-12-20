@@ -1,14 +1,15 @@
 {
   "version": 1,
-  "note": "問校務照意圖卡回答的開關。students：學生也照卡回答（false＝學生看到的答案和以前一樣，出問題時改回 false 就好）；admin_trial：管理員在正式答案下面並排看到卡片答案。門檻在 dev 題上選的，見 PROJECT_LEDGER.md 2026-12-19。 reply_*：非校務回覆卡（data/qa-replies/）的門檻——語意分數 ≥ reply_threshold、不比最像的校務卡低超過 reply_margin 才用；字詞備案用 reply_lexical_threshold；引擎的拒絕類回覆只讓不當請求類或分數 ≥ reply_override 的卡取代。",
+  "note": "問校務照意圖卡回答的開關。students：學生也照卡回答（false＝學生看到的答案和以前一樣，出問題時改回 false 就好）；admin_trial：管理員在正式答案下面並排看到卡片答案。門檻在 dev 題上選的，見 PROJECT_LEDGER.md 2026-12-19。 reply_*：非校務回覆卡（data/qa-replies/）的門檻——語意分數 ≥ reply_threshold、不比最像的校務卡低超過 reply_margin 才用（已經對到校務卡時，要比它高 reply_lead 才換）；字詞備案用 reply_lexical_threshold；引擎的拒絕類回覆只讓不當請求類或分數 ≥ reply_override 的卡取代。",
   "students": false,
   "admin_trial": true,
   "threshold": 0.68,
   "margin": 0.02,
   "lexical_threshold": 0.4,
   "lexical_margin": 0,
-  "reply_threshold": 0.72,
+  "reply_threshold": 0.68,
   "reply_margin": 0,
   "reply_lexical_threshold": 0.6,
-  "reply_override": 0.85
+  "reply_override": 0.85,
+  "reply_lead": 0.03
 }

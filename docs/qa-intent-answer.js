@@ -19,7 +19,7 @@
   function R() { return Review || (Review = getReview()); }
 
   var DEFAULTS = { students: false, admin_trial: true, threshold: 0.68, margin: 0.02, lexical_threshold: 0.4, lexical_margin: 0,
-    reply_threshold: 0.72, reply_margin: 0, reply_lexical_threshold: 0.6, reply_override: 0.85 };
+    reply_threshold: 0.72, reply_margin: 0, reply_lead: 0.03, reply_lexical_threshold: 0.6, reply_override: 0.85 };
   var KINDS_HANDLED = { rule: true, none: true, calendar: true, link: true };
   var MAX_CONDITIONS = 3;
 
@@ -39,6 +39,7 @@
       lexical_margin: num(raw.lexical_margin, DEFAULTS.lexical_margin),
       reply_threshold: num(raw.reply_threshold, DEFAULTS.reply_threshold),
       reply_margin: num(raw.reply_margin, DEFAULTS.reply_margin),
+      reply_lead: num(raw.reply_lead, DEFAULTS.reply_lead),
       reply_lexical_threshold: num(raw.reply_lexical_threshold, DEFAULTS.reply_lexical_threshold),
       reply_override: num(raw.reply_override, DEFAULTS.reply_override)
     };
@@ -234,19 +235,64 @@
       calendar_missing: false, sources: [], links: [], unofficial: false, confirmed_at: ""
     };
   }
+  var SELF_HARM_KINDS = { self_harm: true, self_harm_other: true, distress: true };
+  /* 短句打法裡的「叫誰啊」「怎麼辦」「救命」是在求救，不是另外的校務問題（「對了」後面的問題不扣）。 */
+  var HELP_ASK = /怎麼辦|該怎麼做|叫誰|找誰|救命|要先跑嗎|怎麼處理/g;
+  var ASKING = /[?？]|嗎|呢|怎麼|怎樣|如何|為什麼|幾|多少|哪|什麼|誰|可不可以|可以|能不能|會不會|是不是|要不要|有沒有/;
+  function hasPivot(question) { PIVOT.lastIndex = 0; var hit = PIVOT.test(str(question)); PIVOT.lastIndex = 0; return hit; }
+  /* 危機訊息裡「不是危機的那一段」：有「對了／順便問」就看後面那段，後面那段本身不能是危機；
+     沒有的話，用空白隔開的短句打法才切成小段，拿掉觸發危機的小段，剩下的才算另外的問題。找不到這樣的一段就回空字串（只給危機回應）。
+     crisisFn 是 CyNewsAssistantQA.crisis。 */
+  function crisisRest(question, crisisFn, kind) {
+    if (typeof crisisFn !== "function") return "";
+    /* 另外的那段要真的是問題（有問句的字眼），閒聊的一句話（「昨晚打電動沒睡」）不算，免得在緊急狀況後面接上不相干的卡。 */
+    var q = str(question).trim(), useful = function (t, split) { return t.replace(/[^\u3400-\u9fffA-Za-z0-9]/g, "").length >= 6 && ASKING.test(split ? t.replace(HELP_ASK, "") : t); };
+    if (hasPivot(q)) {
+      var tail = coreQuestion(q);
+      return tail !== q && useful(tail) && !crisisFn(tail) ? tail : "";
+    }
+    /* 想死、傷害自己：只有明講「對了／順便問」另外問的才補答。 */
+    if (SELF_HARM_KINDS[kind]) return "";
+    /* 只拆「短句用空白隔開」的打法（「冷氣卡沒錢 熱到中暑 去哪儲值」）；一般句子的逗號常是同一件事，不拆。 */
+    var parts = q.split(/\s+/).filter(Boolean);
+    if (parts.length < 3) return "";
+    var keep = parts.filter(function (p) { return !crisisFn(p); });
+    if (keep.length === parts.length || !keep.length) return "";
+    var rest = keep.join(" ");
+    return useful(rest, true) && !crisisFn(rest) ? rest : "";
+  }
+  function crisisExtra(question, deck, confirmedRows, opts, kind) {
+    var rest = crisisRest(question, opts.crisis, kind);
+    if (!rest) return null;
+    var found = answer(rest, deck, confirmedRows, opts);
+    return found.answer ? { match: found.match, answer: found.answer } : null;
+  }
+  /* 要拿去排卡片問法的句子：危機訊息用「不是危機的那一段」，其他用切掉閒聊前綴後的問題。 */
+  function cardQuery(question, crisisFn, urgent) {
+    if (urgent && !REFUSAL_KINDS[urgent]) return crisisRest(question, crisisFn, urgent);
+    return coreQuestion(question);
+  }
   /* 一題要用哪一種回答：{ use: "engine" | "intent" | "reply", match, answer }。
      opts = { engine: 引擎結果, replies: 回覆卡檔, semantic: 卡片向量排名（兩種卡混在同一份）, config, asOf, events } */
   function decide(question, deck, confirmedRows, opts) {
     opts = opts || {};
     var cfg = config(opts.config), engine = opts.engine || {};
-    if (engine.crisis && !REFUSAL_KINDS[engine.crisis]) return { use: "engine", reason: "crisis", match: null, answer: null };
+    if (engine.crisis && !REFUSAL_KINDS[engine.crisis]) {
+      /* 危機：引擎的危機回應一律照給，不換、不刪。訊息裡另外有校務問題（例如「超想死…對了請問轉社團截止日」）時，
+         再把對到的意圖卡接在危機回應後面。想死、傷害自己這類訊息，只有在「對了／順便問」後面另有問題時才接。 */
+      var extra = crisisExtra(question, deck, confirmedRows, opts, engine.crisis);
+      if (extra) return { use: "crisis_plus", reason: "crisis", match: extra.match, answer: extra.answer };
+      return { use: "engine", reason: "crisis", match: null, answer: null };
+    }
     var intent = answer(question, deck, confirmedRows, opts);
     var cards = replyCards(opts.replies), reply = null;
     if (cards.length) {
       var rr = replyRanking(question, cards, opts.semantic), top = rr.ranked[0];
       var T = rr.via === "semantic" ? cfg.reply_threshold : cfg.reply_lexical_threshold;
       var intentScore = intent.match && intent.match.via === rr.via && intent.match.ranked.length ? intent.match.ranked[0].score : 0;
-      if (top && top.score >= T && top.score >= intentScore - cfg.reply_margin) {
+      /* 已經對到一張校務卡時，回覆卡要明顯比它像（reply_lead）才換：夾雜閒聊的校務題，閒聊那半句常讓回覆卡分數接近。 */
+      var need = intent.answer ? intentScore + cfg.reply_lead : intentScore - cfg.reply_margin;
+      if (top && top.score >= T && top.score >= need) {
         var card = cards.filter(function (c) { return c.id === top.id; })[0];
         var refusal = engine.crisis && REFUSAL_KINDS[engine.crisis];
         if (card && (!refusal || card.group === "harmful" || top.score >= cfg.reply_override)) {
@@ -313,6 +359,12 @@
   function toResult(found, engine) {
     var a = found && found.use !== "engine" ? found.answer : null;
     if (!a) return engine;
+    if (found.use === "crisis_plus") {
+      /* 危機回應原封不動，校務答案接在後面（一段「另外」）。 */
+      var lines = [a.lead].concat(list(a.conditions).slice(0, 2), list(a.gaps).slice(0, 1), a.office ? ["找誰：" + a.office + "。"] : []);
+      var row = { layer: "intent_card", label: "校務", card_id: a.card_id, text: "另外，你問的「" + str(a.card_title) + "」：" + lines.join(" ") };
+      return Object.assign({}, engine, { also: (Array.isArray(engine.also) ? engine.also : []).concat([row]), card_answer: true, card_id: a.card_id });
+    }
     var bullets = list(a.conditions).concat(list(a.more_conditions));
     var office = a.office ? (a.mode === "reply_card" ? "可以找：" : "找誰：") + a.office + "。" : "";
     var srcs = sourceList(a.sources || []);
@@ -326,13 +378,11 @@
       reply: { text: a.lead, bullets: bullets, tail: list(a.gaps).concat(office ? [office] : []).join(" "), source: names.length ? "資料來源：" + names.join("、") : "" }
     };
   }
-  /* 學生端要不要照卡：開關打開、嘉中範圍、不是危機（拒絕類可以，要比對不當請求回覆卡）。 */
+  /* 學生端要不要照卡：開關打開、嘉中範圍。危機訊息也走 decide：危機回應照給，只在後面補答夾帶的校務問題。 */
   function studentsOn(ctx) {
     ctx = ctx || {};
     var cfg = config(ctx.config);
-    if (!cfg.students || ctx.scope !== "cysh" || (ctx.urgent && !REFUSAL_KINDS[ctx.urgent])) return false;
-    var r = ctx.result;
-    return !(r && r.crisis && !REFUSAL_KINDS[r.crisis]);
+    return !!cfg.students && ctx.scope === "cysh";
   }
 
   /* 管理員才試用；危機不比對（閒聊和拒絕類回覆要比對回覆卡）。 */
@@ -346,6 +396,6 @@
 
   return { DEFAULTS: DEFAULTS, config: config, coreQuestion: coreQuestion, usable: usable, liveCards: liveCards, phrasings: phrasings,
     lexicalRanking: lexicalRanking, semanticRanking: semanticRanking, match: match, eventsFor: eventsFor, calendarText: calendarText,
-    composeAnswer: composeAnswer, answer: answer, renderTrial: renderTrial, shouldTry: shouldTry, toResult: toResult, studentsOn: studentsOn,
+    composeAnswer: composeAnswer, answer: answer, renderTrial: renderTrial, shouldTry: shouldTry, toResult: toResult, studentsOn: studentsOn, crisisRest: crisisRest, cardQuery: cardQuery,
     REFUSAL_KINDS: REFUSAL_KINDS, replyCards: replyCards, replyRanking: replyRanking, composeReply: composeReply, decide: decide };
 });

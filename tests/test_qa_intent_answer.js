@@ -161,8 +161,8 @@ const fakeEmbed = (text) => { const v = new Float32Array(DIM); for (const ch of 
 
   /* ---------- 頁面接線 ---------- */
   const index = read("docs/index.html"), sw = read("docs/sw.js"), app = read("docs/app.js");
-  assert(/data-lazy-src="qa-intent-answer\.js\?v=5"/.test(index), "loaded with the assistant scripts");
-  assert(sw.includes('"./qa-intent-answer.js?v=5"'), "cached by the service worker");
+  assert(/data-lazy-src="qa-intent-answer\.js\?v=6"/.test(index), "loaded with the assistant scripts");
+  assert(sw.includes('"./qa-intent-answer.js?v=6"'), "cached by the service worker");
   assert(/intentTrialLater\(question, result, turnIndex, target/.test(app), "trial card runs after the answer is shown");
   assert(/turn\.intentHtml\) intentTrialSlot/.test(app), "the trial card survives a re-render");
   assert(/rpc\/qa_intent_confirmed/.test(app), "confirmations come from the anon-readable gate");
@@ -182,7 +182,7 @@ const fakeEmbed = (text) => { const v = new Float32Array(DIM); for (const ch of 
   const on = Object.assign({}, cfgFile, { students: true });
   assert.equal(A.studentsOn({ config: on, scope: "cysh" }), true);
   assert.equal(A.studentsOn({ config: on, scope: "cygh" }), false, "only 嘉中 has cards");
-  assert.equal(A.studentsOn({ config: on, scope: "cysh", urgent: "self_harm" }), false, "crisis messages keep the engine");
+  assert.equal(A.studentsOn({ config: on, scope: "cysh", urgent: "self_harm" }), true, "crisis messages go through decide, which keeps the crisis reply");
   assert.equal(A.studentsOn({ config: on, scope: "cysh", urgent: "cheat" }), true, "refusals may use the harmful reply cards");
   const engineRes = { status: "insufficient", mode: "rule", query: "q", reply: { text: "引擎" } };
   assert.equal(A.toResult({ use: "engine", answer: null }, engineRes), engineRes, "no card: the engine answer stays");
@@ -197,5 +197,19 @@ const fakeEmbed = (text) => { const v = new Float32Array(DIM); for (const ch of 
   assert(/function studentCardAnswer/.test(app) && /A\.studentsOn\(/.test(app), "the student path is wired");
   assert(/studentCardAnswer\(question, result, \{ urgent: urgent, found: found, scope: scope \}\)/.test(app), "it runs after the engine and knowledge layer");
   assert(/result && result\.card_answer\) return;/.test(app), "no duplicate trial card under a card answer");
+  /* ---------- 危機訊息：危機回應照給，只補答夾帶的校務問題 ---------- */
+  const QA = require("../docs/assistant-qa.js");
+  assert.equal(A.crisisRest("我覺得活著好累，想從頂樓跳下去", QA.crisis, "self_harm"), "", "a crisis alone has no other question");
+  assert.equal(A.crisisRest("昨天打球手指腫起來痛死了 對了如果段考考卷老師算錯分數要找誰", QA.crisis, "injury"), "如果段考考卷老師算錯分數要找誰");
+  assert.equal(A.crisisRest("書包被倒廚餘 錄影發限動 笑我 好想死", QA.crisis, "self_harm"), "", "self-harm messages only get a second answer after 對了");
+  assert.equal(A.crisisRest("有人在男廁裡面暈倒門又反鎖，敲門都沒有回應怎麼辦？", QA.crisis, "locked_in"), "", "an ordinary sentence is not cut into pieces");
+  const crisisEngine = { status: "answered", crisis: "injury", mode: "crisis", reply: { text: "先找老師或健康中心", bullets: ["打 119"] }, also: [] };
+  const both = A.toResult({ use: "crisis_plus", answer: filled }, crisisEngine);
+  assert.equal(both.reply, crisisEngine.reply, "the crisis reply is kept as it is");
+  assert.equal(both.crisis, "injury");
+  assert(both.also.length === 1 && /^另外，你問的/.test(both.also[0].text) && both.also[0].text.indexOf(filled.lead) !== -1, "the school answer comes after it");
+  const alone = A.decide("我覺得活著好累，想從頂樓跳下去", deck, rows, { engine: { crisis: "self_harm" }, crisis: QA.crisis, config: on });
+  assert.equal(alone.use, "engine", "a crisis alone keeps only the engine's crisis reply");
+  assert.equal(A.cardQuery("我覺得活著好累，想從頂樓跳下去", QA.crisis, "self_harm"), "", "nothing is ranked for a crisis alone");
   console.log("test_qa_intent_answer: ok");
 })().catch((e) => { console.error(e); process.exit(1); });
