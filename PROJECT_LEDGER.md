@@ -3136,5 +3136,6 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
 - 「某處室或職位負責什麼」卡（`info_staff_role`，office_lookup）以前一律交回引擎，現在照卡片檔的處室資料回答負責業務和電話；問「某某主任」時說是哪個處室的主管；問校長答職稱和校長室分機，不提供教職員姓名。對不到處室就交回引擎。
 - 8 張卡補 11 句通用問法（處室職掌、英文問路／請病假／學生證、東西掉了、何時開性平會、愛校服務給誰簽、健康中心會不會告訴家長）；卡片向量重算 757 句。改過問法的卡合併後要重新確認。
 - dev（Claude 判、偏寬）：85.6% → 86.4%（457/529）。
+- holdout（2.2 版，Claude 評，偏高，只量一次）：72.8% → 73.1%（258/353），還沒到 75%。危機觸發 48 題，三輪都一樣。
 - 版本號：app.js v169、qa-intent-answer.js v7、卡片檔 `cysh.json?v=7`、cache cy-news-v226。`students` 仍是 `false`。
 - 驗證：test_qa_intent_answer 加處室題測試；staging-validation 其他測試、evaluate-assistant-qa --strict 通過；test_pksh_staging_overlay、test_reviewed_validity_cases 在 main 上原本就失敗。
