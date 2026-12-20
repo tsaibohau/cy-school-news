@@ -3129,3 +3129,12 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
 - holdout（2.2 版，Claude 評，偏高）：70.3% → 72.8%（257/353）。危機觸發 48 題，前後一樣；其中 4 題現在另外補答了夾帶的校務問題，沒有誤接。
 - 版本號：app.js v168、qa-intent-answer.js v6、回覆卡檔 `?v=2`、cache cy-news-v225。`students` 仍是 `false`。
 - 驗證：test_qa_intent_answer 加危機補答測試（單純危機不補、想死只在「對了」後補、一般句子不拆、危機回應原封不動）；staging-validation 其他測試、evaluate-assistant-qa --strict 通過；test_pksh_staging_overlay、test_reviewed_validity_cases 在 main 上原本就失敗。
+
+## 2026-12-20 問校務：處室和職位題照處室資料回答、補問法（分支 `claude/qa-intent-more`，草稿 PR，接在 #201 後面）
+
+- 起因：holdout 72.8% 後繼續補。只用 dev 找錯和調整；holdout 只量一次分數。
+- 「某處室或職位負責什麼」卡（`info_staff_role`，office_lookup）以前一律交回引擎，現在照卡片檔的處室資料回答負責業務和電話；問「某某主任」時說是哪個處室的主管；問校長答職稱和校長室分機，不提供教職員姓名。對不到處室就交回引擎。
+- 8 張卡補 11 句通用問法（處室職掌、英文問路／請病假／學生證、東西掉了、何時開性平會、愛校服務給誰簽、健康中心會不會告訴家長）；卡片向量重算 757 句。改過問法的卡合併後要重新確認。
+- dev（Claude 判、偏寬）：85.6% → 86.4%（457/529）。
+- 版本號：app.js v169、qa-intent-answer.js v7、卡片檔 `cysh.json?v=7`、cache cy-news-v226。`students` 仍是 `false`。
+- 驗證：test_qa_intent_answer 加處室題測試；staging-validation 其他測試、evaluate-assistant-qa --strict 通過；test_pksh_staging_overlay、test_reviewed_validity_cases 在 main 上原本就失敗。

@@ -3668,7 +3668,7 @@
       }).then(function (r) { if (!r.ok) throw new Error("HTTP"); return r.json(); }) : Promise.reject(new Error("CONFIG"));
       /* 非校務回覆卡（閒聊、範圍外、不當請求、抱怨、問身分）：讀不到就只比校務卡。 */
       var replies = intentTrial.replies ? Promise.resolve(intentTrial.replies) : getJson("data/qa-replies/cysh.json?v=2").catch(function () { return null; });
-      return Promise.all([getJson("data/qa-intents/config.json"), intentTrial.deck ? Promise.resolve(intentTrial.deck) : getJson("data/qa-intents/cysh.json?v=6"), confirmed, replies]).then(function (parts) {
+      return Promise.all([getJson("data/qa-intents/config.json"), intentTrial.deck ? Promise.resolve(intentTrial.deck) : getJson("data/qa-intents/cysh.json?v=7"), confirmed, replies]).then(function (parts) {
         intentTrial = { config: window.CyNewsQaIntentAnswer.config(parts[0]), deck: parts[1], confirmed: Array.isArray(parts[2]) ? parts[2] : [], replies: parts[3], at: Date.now() };
         return intentTrial;
       });

@@ -20,7 +20,7 @@
 
   var DEFAULTS = { students: false, admin_trial: true, threshold: 0.68, margin: 0.02, lexical_threshold: 0.4, lexical_margin: 0,
     reply_threshold: 0.72, reply_margin: 0, reply_lead: 0.03, reply_lexical_threshold: 0.6, reply_override: 0.85 };
-  var KINDS_HANDLED = { rule: true, none: true, calendar: true, link: true };
+  var KINDS_HANDLED = { rule: true, none: true, calendar: true, link: true, office_lookup: true };
   var MAX_CONDITIONS = 3;
 
   function str(v) { return v == null ? "" : String(v); }
@@ -170,11 +170,40 @@
     return { text: text, found: !/\{[a-z_]+\}/.test(text) };
   }
 
+  /* ---------- 處室或職位負責什麼（office_lookup）：從卡片檔的處室資料回答，不提供教職員姓名 ---------- */
+  var OFFICE_WORDS = [
+    [/生輔組|生活輔導組/, "office_discipline"], [/訓育組/, "office_activities"], [/社團活動組|社活組/, "office_clubs"],
+    [/衛生組|健康中心|保健室/, "office_health"], [/教官|校安中心/, "office_military_training"], [/輔導室|輔導主任|輔導老師/, "office_counseling"],
+    [/庶務組/, "office_general_affairs"], [/出納組/, "office_cashier"], [/註冊組/, "office_registry"], [/教學組/, "office_instruction"],
+    [/實研組/, "office_exams"], [/設備組/, "office_equipment"], [/體育組/, "office_sports"], [/圖書館|教學資料中心/, "office_library"],
+    [/網管|資訊媒體組|電腦教室/, "office_it"], [/合作社|福利社/, "office_coop"], [/舍監|宿舍|陽明學苑/, "office_dorm"],
+    [/學務處|學務主任/, "office_student_affairs"], [/總務處|總務主任/, "office_general"], [/教務處|教務主任/, "office_academic"]
+  ];
+  function officeLookup(question, deck) {
+    var q = str(question), offices = {};
+    (deck && Array.isArray(deck.offices) ? deck.offices : []).forEach(function (o) { offices[o.id] = o; });
+    if (/校長/.test(q)) return { lead: "校長是學校的首長，綜理全校校務；校長室分機 201。校長的姓名請看學校官網。", office: "" };
+    for (var i = 0; i < OFFICE_WORDS.length; i++) {
+      var o = OFFICE_WORDS[i][0].test(q) && offices[OFFICE_WORDS[i][1]];
+      if (!o) continue;
+      var role = (q.match(/(教務|學務|總務|輔導)主任|主任教官/) || [])[0];
+      var lead = (role ? role + "是" + o.name + "的主管。" : "") + o.name + "負責：" + str(o.duties) + "。";
+      return { lead: lead, office: o.name + (o.contact ? "（" + o.contact + "）" : "") };
+    }
+    return null;
+  }
+
   /* ---------- 組答案 ---------- */
   function composeAnswer(card, deck, opts) {
     opts = opts || {};
     if (!card || !KINDS_HANDLED[card.answer_kind]) return null;
-    var lead = str(card.answer), calendarMissing = false;
+    var lead = str(card.answer), calendarMissing = false, lookup = null;
+    if (card.answer_kind === "office_lookup") {
+      /* 問到的處室或職位對不到處室資料，就交回引擎。 */
+      lookup = officeLookup(opts.question, deck);
+      if (!lookup) return null;
+      lead = lookup.lead;
+    }
     if (card.answer_kind === "calendar") {
       var filled = calendarText(card, opts.events || (deck && deck.events), opts.asOf);
       if (filled.found) lead = filled.text;
@@ -188,7 +217,7 @@
     if (/\{[a-z_]+\}/.test(lead)) return null;
     var conditions = list(card.conditions);
     var offices = R() ? R().offices(card, deck) : [];
-    var officeLine = offices.map(function (o) { return o.name + (o.contact ? "（" + o.contact + "）" : ""); }).join("、");
+    var officeLine = lookup ? lookup.office : offices.map(function (o) { return o.name + (o.contact ? "（" + o.contact + "）" : ""); }).join("、");
     var gaps = list(card.not_covered);
     var sources = R() ? R().sources(card, deck).filter(function (s) { return s.url; }) : [];
     var links = R() ? R().links(card) : [];
@@ -207,7 +236,7 @@
     opts = opts || {};
     var cards = liveCards(deck, confirmedRows, opts.asOf);
     var m = match(question, cards, opts);
-    var a = m.card ? composeAnswer(m.card, deck, opts) : null;
+    var a = m.card ? composeAnswer(m.card, deck, Object.assign({}, opts, { question: question })) : null;
     if (m.card && !a) m = Object.assign({}, m, { reason: "kind_not_ready" });
     return { match: m, answer: a, live: cards.length };
   }

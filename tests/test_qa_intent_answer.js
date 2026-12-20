@@ -161,8 +161,8 @@ const fakeEmbed = (text) => { const v = new Float32Array(DIM); for (const ch of 
 
   /* ---------- 頁面接線 ---------- */
   const index = read("docs/index.html"), sw = read("docs/sw.js"), app = read("docs/app.js");
-  assert(/data-lazy-src="qa-intent-answer\.js\?v=6"/.test(index), "loaded with the assistant scripts");
-  assert(sw.includes('"./qa-intent-answer.js?v=6"'), "cached by the service worker");
+  assert(/data-lazy-src="qa-intent-answer\.js\?v=7"/.test(index), "loaded with the assistant scripts");
+  assert(sw.includes('"./qa-intent-answer.js?v=7"'), "cached by the service worker");
   assert(/intentTrialLater\(question, result, turnIndex, target/.test(app), "trial card runs after the answer is shown");
   assert(/turn\.intentHtml\) intentTrialSlot/.test(app), "the trial card survives a re-render");
   assert(/rpc\/qa_intent_confirmed/.test(app), "confirmations come from the anon-readable gate");
@@ -211,5 +211,13 @@ const fakeEmbed = (text) => { const v = new Float32Array(DIM); for (const ch of 
   const alone = A.decide("我覺得活著好累，想從頂樓跳下去", deck, rows, { engine: { crisis: "self_harm" }, crisis: QA.crisis, config: on });
   assert.equal(alone.use, "engine", "a crisis alone keeps only the engine's crisis reply");
   assert.equal(A.cardQuery("我覺得活著好累，想從頂樓跳下去", QA.crisis, "self_harm"), "", "nothing is ranked for a crisis alone");
+  /* ---------- 處室或職位負責什麼（office_lookup） ---------- */
+  const roleCard = deck.intents.find((c) => c.id === "info_staff_role");
+  const officeAns = A.composeAnswer(roleCard, deck, { question: "教官室是在管什麼的？" });
+  assert(officeAns && /教官室/.test(officeAns.lead) && /遺失物/.test(officeAns.lead) && /2769709/.test(officeAns.office), "office duties and phone come from the office data");
+  const headAns = A.composeAnswer(roleCard, deck, { question: "教務主任教什麼的？" });
+  assert(headAns && /^教務主任是教務處的主管/.test(headAns.lead));
+  assert.equal(A.composeAnswer(roleCard, deck, { question: "這個人是誰" }), null, "an unknown office goes back to the engine");
+  assert(!/[\u4e00-\u9fff]{2,3}(老師|主任)：/.test(A.composeAnswer(roleCard, deck, { question: "校長是誰" }).lead), "no staff names");
   console.log("test_qa_intent_answer: ok");
 })().catch((e) => { console.error(e); process.exit(1); });
