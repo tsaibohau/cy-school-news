@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-19T22:08:03+08:00",
- "hot_cutoff": "2025-12-19",
+ "generated_at": "2026-12-20T09:54:25+08:00",
+ "hot_cutoff": "2025-12-20",
  "school": {
   "id": "cysh",
   "name": "國立嘉義高級中學",
@@ -9,6 +9,258 @@
   "base": "https://www.cysh.cy.edu.tw"
  },
  "items": [
+  {
+   "id": "cysh-134582",
+   "title": "【漏洞預警】Fortinet 旗下多項產品發布重大資安公告(CVE-2025-59718) (CVE-2025-59719)",
+   "date": "2025-12-19",
+   "source_category": "資安訊息",
+   "school": "cysh",
+   "school_name": "嘉中",
+   "url": "https://www.cysh.cy.edu.tw/p/406-1008-134582,r19.php",
+   "category": "教職員",
+   "first_seen": "2026-08-12T00:00:23+08:00",
+   "detail_status": "parsed",
+   "detail_attempts": 1,
+   "snippet_tried": true,
+   "summary_version": "extractive-v4",
+   "tokens": {
+    "v": 1,
+    "title": [],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "網路"
+      ],
+      "k": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "cysh-133968",
+   "title": "📢114-2 高一充實補強課程線上選課",
+   "date": "2025-12-19",
+   "source_category": "彈性學習【充實補強.微課程】",
+   "school": "cysh",
+   "school_name": "嘉中",
+   "url": "https://www.cysh.cy.edu.tw/p/406-1008-133968,r464.php",
+   "category": "選課",
+   "first_seen": "2026-08-11T14:33:34+08:00",
+   "detail_status": "parsed",
+   "detail_attempts": 2,
+   "snippet_tried": true,
+   "summary_version": "extractive-v4",
+   "body_condensed": 2,
+   "audience": {
+    "grades": [
+     1
+    ],
+    "classes": [],
+    "all_school": false
+   },
+   "tokens": {
+    "v": 1,
+    "title": [
+     "選課",
+     "#course",
+     "#remedial"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "選課",
+       "#course",
+       "#remedial"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 1,
+      "t": [
+       "#admission",
+       "#national"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 2,
+      "t": [
+       "彈性學習",
+       "志願",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "#remedial"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [
+       "選課",
+       "#course"
+      ],
+      "k": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "cysh-133967",
+   "title": "📢114-2 高一微課程(前八週)選課重要事項",
+   "date": "2025-12-19",
+   "source_category": "彈性學習【充實補強.微課程】",
+   "school": "cysh",
+   "school_name": "嘉中",
+   "url": "https://www.cysh.cy.edu.tw/p/406-1008-133967,r464.php",
+   "category": "選課",
+   "first_seen": "2026-08-11T14:33:34+08:00",
+   "detail_status": "parsed",
+   "detail_attempts": 2,
+   "snippet_tried": true,
+   "summary_version": "extractive-v4",
+   "body_condensed": 2,
+   "audience": {
+    "grades": [
+     1
+    ],
+    "classes": [
+     "120"
+    ],
+    "all_school": false
+   },
+   "tokens": {
+    "v": 1,
+    "title": [
+     "微課程",
+     "選課",
+     "#course",
+     "#microcourse"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "選課",
+       "微課程",
+       "#course",
+       "#microcourse"
+      ],
+      "k": [
+       "audience",
+       "method"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 1,
+      "t": [
+       "志願",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 2,
+      "t": [
+       "#admission"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 3,
+      "t": [
+       "選課",
+       "#course"
+      ],
+      "k": [
+       "method",
+       "allow"
+      ]
+     },
+     {
+      "s": 4,
+      "t": [
+       "選課",
+       "#course"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "選課"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 6,
+      "t": [
+       "費用",
+       "選課",
+       "#course"
+      ],
+      "k": [
+       "fee"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "cysh-133965",
+   "title": "「114-115年度COVID-19疫苗接種計畫」公費接種對象自115年1月1日起擴大為「滿6個月以上尚未接種之民眾」，配合宣導。",
+   "date": "2025-12-19",
+   "source_category": "宣導事項",
+   "school": "cysh",
+   "school_name": "嘉中",
+   "url": "https://www.cysh.cy.edu.tw/p/406-1008-133965,r21.php",
+   "category": "研習活動",
+   "first_seen": "2026-08-11T12:52:49+08:00",
+   "detail_status": "parsed",
+   "detail_attempts": 2,
+   "snippet_tried": true,
+   "summary_version": "extractive-v4",
+   "body_condensed": 2,
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#health",
+     "#event"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#health",
+       "#event"
+      ],
+      "k": [
+       "audience"
+      ]
+     }
+    ]
+   }
+  },
   {
    "id": "cysh-133928",
    "title": "📢114-2高一微課程【進階資安攻防】申請12/18中午前",

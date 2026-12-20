@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-19T22:20:48+08:00",
+ "generated_at": "2026-12-20T10:09:51+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -6284,7 +6284,7 @@
   "593": {
    "page_id": 593,
    "status": "ok",
-   "checked_at": "2026-10-31T20:15:27+08:00",
+   "checked_at": "2026-12-20T10:09:48+08:00",
    "path": [
     "行政單位",
     "學務處",
@@ -6300,14 +6300,37 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-593.json",
-   "detail_revision": "598ca8541346ecde88a4589cbe8d8448f3e3aa510cd06a95654c6d333641aa80",
+   "detail_revision": "647f97f5a621a89b85860b010b54dc1a25160d7a8c8d84dcb4d67214e42e73e7",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處",
+     "教官室"
+    ],
+    "segments": [
+     {
+      "s": 4,
+      "t": [
+       "#safety"
+      ],
+      "k": []
+     },
+     {
+      "s": 6,
+      "t": [
+       "#safety"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "595": {
    "page_id": 595,
    "status": "ok",
-   "checked_at": "2026-10-31T20:15:29+08:00",
+   "checked_at": "2026-12-20T10:09:50+08:00",
    "path": [
     "行政單位",
     "學務處",
@@ -6323,9 +6346,28 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-595.json",
-   "detail_revision": "eb53ebdcae5a879a5992e3a97a47b88593e5a7009ed116ba21a5db51cc40906c",
+   "detail_revision": "b661220b7a8582bf650d45c5978551cacfdd4ac92da9818c245a4ff8cd0e9d60",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處",
+     "教官室",
+     "#event"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#safety"
+      ],
+      "k": [
+       "place"
+      ]
+     }
+    ]
+   }
   },
   "616": {
    "page_id": 616,
@@ -51892,8 +51934,31 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-593.json",
-   "detail_revision": "598ca8541346ecde88a4589cbe8d8448f3e3aa510cd06a95654c6d333641aa80",
-   "detail_status": "parsed"
+   "detail_revision": "647f97f5a621a89b85860b010b54dc1a25160d7a8c8d84dcb4d67214e42e73e7",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處",
+     "教官室"
+    ],
+    "segments": [
+     {
+      "s": 4,
+      "t": [
+       "#safety"
+      ],
+      "k": []
+     },
+     {
+      "s": 6,
+      "t": [
+       "#safety"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-595",
@@ -51912,8 +51977,27 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-595.json",
-   "detail_revision": "eb53ebdcae5a879a5992e3a97a47b88593e5a7009ed116ba21a5db51cc40906c",
-   "detail_status": "parsed"
+   "detail_revision": "b661220b7a8582bf650d45c5978551cacfdd4ac92da9818c245a4ff8cd0e9d60",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處",
+     "教官室",
+     "#event"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#safety"
+      ],
+      "k": [
+       "place"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-618",
@@ -90428,5 +90512,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-19T22:20:48+08:00"
+ "last_run_at": "2026-12-20T10:09:51+08:00"
 }
