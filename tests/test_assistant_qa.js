@@ -37,4 +37,14 @@ let feedback = Feedback.record({}, "announcement:a1", "add_task", "2026-08-27T00
 feedback = Feedback.record(feedback, "announcement:a1", "dismiss", "2026-08-27T01:00:00Z");
 assert.equal(Feedback.score(feedback, "announcement:a1"), -6);
 assert.equal(Feedback.score(Feedback.record({}, "bad key", "complete"), "bad key"), 0);
+/* 空白申請表的欄位（獎學金申請表把「不及格」「小過」和姓名、學號欄黏成一句）不能被當成處分或辦法引用。 */
+{
+  const form = "國立嘉義高級中學 學年度「林正常校友運動績優獎學金」申請表姓名 申請日期 年 月 日班級 出生年月日學號 身分證字號電話 行動電話通訊住址前學期二科(含)以上不及格曾有小過(含)以上懲處運動表現(附成績證明文件影本) 申請人 簽章 家長 簽章 導師 簽章";
+  const item = { id: "cysh-info-4313", kind: "school_info", title: "學務處 › 體育組 › 運動績優獎學金", school: "cysh", school_name: "嘉中", url: "https://www.cysh.cy.edu.tw/p/412-1008-4313.php", category: "校園資訊", keywords: ["獎學金", "不及格", "懲處"] };
+  const detail = { announcement_id: item.id, provenance: "official_article", title: item.title, summary: { text: form, items: [{ text: form, provenance: "official_attachment" }] },
+    attachments: [{ provenance: "official_attachment", parse_status: "parsed", embedded_text: form }] };
+  const r = QA.answer("這學期國文如果不及格該怎麼辦", [item], { [item.id]: detail }, { scopeLabel: "嘉中", schoolId: "cysh", asOf: "2026-12-20" });
+  const shown = JSON.stringify([r.reply, r.also, r.answer_lines]);
+  assert(!/申請表姓名|身分證字號/.test(shown), "blank form fields are never quoted as a rule");
+}
 console.log("Assistant QA and feedback tests passed");

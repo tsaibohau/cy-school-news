@@ -3089,3 +3089,19 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
 - 版本號：app.js v165、qa-intent-answer.js v3、cache cy-news-v222（v164／v2／v221 已被 PR #197 用掉）。
 - 驗證：新增 `tests/test_qa_reply_cards.js`（加進 staging-validation）；test_qa_intent_answer、test_qa_semantic、test_assistant_qa、test_qa_intent_review、test_account_auth、test_pwa_notification、test_ui_visual_contract、test_calendar_browser_load_order、check-legal-compliance、evaluate-assistant-qa --strict 通過。test_pksh_staging_overlay、test_reviewed_validity_cases 在 main 上原本就失敗。
 - 下一步：使用者說「合併」再合併；之後補意圖卡內容（等 PR #196）、調門檻、學生照卡回答（PR 2）、2.2 版重評 dev，最後用另收的新題驗收。
+
+## 2026-12-20 問校務意圖卡門檻 0.72 → 0.68、11 張卡補通用問法（分支 `claude/qa-intent-tune`，草稿 PR）
+
+- 起因：「把問校務答對率拉到 75%」路線（使用者選「照建議開工」）的第二步：門檻與問法。
+- 門檻：用網站同一套 `decide` 和線上 108 張已確認卡，在 dev 529 題掃門檻（只用 dev，holdout 沒碰）：0.72 約 78.1%、0.70 約 80.5%、0.68 約 82.6%、0.66 約 83.0%（Claude 判、偏寬）。選 0.68：0.66 只多 2 題，誤對的卡開始變多。差距（margin 0.02）和回覆卡門檻不變。
+- 問法：11 張卡各補 1～2 句一般學生會怎麼問的說法（17 句，不照抄題庫）：fac_repair、admin_lost_found、trans_bike、trans_bus、food_delivery、course_portfolio、att_sick、att_menstrual、care_counsel_privacy、rule_phone、dorm_noise。只補卡片答案已經涵蓋的問法。dev 再多 1 題（82.8%），換來 4 題改對、3 題改由引擎回答；通用問法對 dev 影響小，表示沒有在 dev 上過度擬合。
+- 試過沒採用：把長問句拆成短句各自比對、取最高分，dev 反而少 3 題（雜話短句被回覆卡接走）。
+- 使用者實測回報兩題（自己問的，不在題庫裡；拿來修，不算進驗收分數）：
+  - 「嘉義高中總共幾位老師」：引擎本來就答得對（簡介寫教職員工 190 餘人、沒有單獨的老師人數），但卡片對不到。把 `info_motto_history` 改名「學校簡介（校史、校訓、班級和人數）」，補「嘉中有幾位老師」「學校有多少學生」問法和教職員工人數（官網簡介原文：教職員工 190 餘人），補各科師資頁的說明；資訊條 of89-2 同步。現在照卡會答這張（0.75）。
+  - 「寒假 1/21–1/30 出國，國文怕不及格怎麼辦」：新增卡 `exam_term_makeup_date`「學期補考哪天、那天不能到怎麼辦」（行事曆類）：從行事曆填下一次學期補考日期（115-1 是 1/29 週五），寫清楚學期補考和段考補考是兩套規定、學期補考只辦一次且缺考視同放棄、之後可以重修、寒暑假補考要帶證件；手冊沒寫能不能為出國改期，就請學生出發前問實研組。現在照卡會答這張（0.80）。110 張卡。
+  - 正式答案硬塞「運動績優獎學金申請表」那段：附件的空白申請表把欄位名（姓名、申請日期、身分證字號……）和資格條件（不及格、小過）黏成一句，被當成「相關處分」引用。`assistant-qa.js` 加 `formTemplate`：有申請日期、身分證字號或出生年月日，而且有四個以上表格欄位名的句子，不當成規定、辦法或證據引用（`ruleClauses`、`sentences`、`quoteUnits`、howto 的句子池）。新增回歸測試（test_assistant_qa）。assistant-qa.js v113。
+  - dev 再跑一次：新卡沒有接走任何 dev 題，dev 約 83.0%（439/529，Claude 判、偏寬）。新卡和改過的卡合併後要確認（Claude 判，使用者抽檢）。
+- 卡片改了問法，雜湊會變：這 11 張卡合併後要在管理員頁重新確認（交給 Claude 判，使用者抽檢）；重新確認前，管理員試用看不到這 11 張卡。學生答案不變（`students: false`）。
+- 問法向量本機用同一顆模型重算（730 句）；`--check` 一致。
+- 版本號：app.js v166、qa-intent-answer.js v4、assistant-qa.js v113、卡片檔 `cysh.json?v=6`、cache cy-news-v223。
+- 驗證：staging-validation 的測試、evaluate-assistant-qa --strict、check-legal-compliance 通過；test_pksh_staging_overlay、test_reviewed_validity_cases 在 main 上原本就失敗。
