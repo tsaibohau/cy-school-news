@@ -170,7 +170,7 @@
     return { text: text, found: !/\{[a-z_]+\}/.test(text) };
   }
 
-  /* ---------- 處室或職位負責什麼（office_lookup）：從卡片檔的處室資料回答，不提供教職員姓名 ---------- */
+  /* ---------- 處室或職位負責什麼（office_lookup）：從卡片檔的處室資料回答；問「誰」照官網公開姓名，官網沒寫就答職稱 ---------- */
   var OFFICE_WORDS = [
     [/生輔組|生活輔導組/, "office_discipline"], [/訓育組/, "office_activities"], [/社團活動組|社活組/, "office_clubs"],
     [/衛生組|健康中心|保健室/, "office_health"], [/教官|校安中心/, "office_military_training"], [/輔導室|輔導主任|輔導老師/, "office_counseling"],
@@ -179,16 +179,33 @@
     [/網管|資訊媒體組|電腦教室/, "office_it"], [/合作社|福利社/, "office_coop"], [/舍監|宿舍|陽明學苑/, "office_dorm"],
     [/學務處|學務主任/, "office_student_affairs"], [/總務處|總務主任/, "office_general"], [/教務處|教務主任/, "office_academic"]
   ];
+  /* 問「誰」：照官網處室頁公開的姓名和職稱回答（2026-12-19 使用者決定；CLAUDE.md「教職員姓名」）；官網沒寫姓名的職務只答職稱和處室。 */
+  var ROLE_LISTS = { office_discipline: "roles_discipline", office_activities: "roles_activities", office_clubs: "roles_clubs", office_health: "roles_health",
+    office_sports: "roles_sports", office_military_training: "roles_military", office_cashier: "roles_cashier", office_counseling: "roles_counseling" };
+  function staffList(deck, id) { return (deck && Array.isArray(deck.staff_lists) ? deck.staff_lists : []).filter(function (l) { return l && l.id === id; })[0] || null; }
+  function namedRole(list, role) {
+    if (!list || !role) return null;
+    var p = (Array.isArray(list.people) ? list.people : []).filter(function (x) { return x && x.name && str(x.role).indexOf(role) !== -1; })[0];
+    return p ? { name: str(p.name), role: str(p.role), url: str(list.url) } : null;
+  }
   function officeLookup(question, deck) {
-    var q = str(question), offices = {};
+    var q = str(question), offices = {}, asksWho = /誰|名字|姓名|叫什麼/.test(q);
     (deck && Array.isArray(deck.offices) ? deck.offices : []).forEach(function (o) { offices[o.id] = o; });
-    if (/校長/.test(q)) return { lead: "校長是學校的首長，綜理全校校務；校長室分機 201。校長的姓名請看學校官網。", office: "" };
+    if (/校長/.test(q)) {
+      var head = namedRole(staffList(deck, "roles_principal"), "校長");
+      return { lead: (head ? "校長是" + head.name + "（學校官網校長室頁）。" : "校長的姓名，學校資料沒寫。") + "校長綜理全校校務；校長室分機 201。", office: "", url: head ? head.url : "" };
+    }
     for (var i = 0; i < OFFICE_WORDS.length; i++) {
       var o = OFFICE_WORDS[i][0].test(q) && offices[OFFICE_WORDS[i][1]];
       if (!o) continue;
-      var role = (q.match(/(教務|學務|總務|輔導)主任|主任教官/) || [])[0];
-      var lead = (role ? role + "是" + o.name + "的主管。" : "") + o.name + "負責：" + str(o.duties) + "。";
-      return { lead: lead, office: o.name + (o.contact ? "（" + o.contact + "）" : "") };
+      var role = (q.match(/(教務|學務|總務|輔導)主任|主任教官|[^\s，。？?]{0,3}組長|護理師/) || [])[0];
+      var lead = (role ? role + "是" + o.name + (/主任/.test(role) ? "的主管" : "的人員") + "。" : "") + o.name + "負責：" + str(o.duties) + "。";
+      if (asksWho) {
+        var who = namedRole(staffList(deck, ROLE_LISTS[o.id]), role || (o.id === "office_military_training" ? "主任教官" : "組長"));
+        lead = (who ? "學校官網寫的" + who.role + "是" + who.name + "。" : "這個職務的姓名，學校官網沒寫。") + o.name + "負責：" + str(o.duties) + "。";
+        return { lead: lead, office: o.name + (o.contact ? "（" + o.contact + "）" : ""), url: who ? who.url : "" };
+      }
+      return { lead: lead, office: o.name + (o.contact ? "（" + o.contact + "）" : ""), url: "" };
     }
     return null;
   }
@@ -220,6 +237,7 @@
     var officeLine = lookup ? lookup.office : offices.map(function (o) { return o.name + (o.contact ? "（" + o.contact + "）" : ""); }).join("、");
     var gaps = list(card.not_covered);
     var sources = R() ? R().sources(card, deck).filter(function (s) { return s.url; }) : [];
+    if (lookup && lookup.url) sources = [{ title: "學校官網處室頁", url: lookup.url }].concat(sources);
     var links = R() ? R().links(card) : [];
     return {
       status: "answered", mode: "intent_card", card_id: card.id, card_title: str(card.title), answer_kind: str(card.answer_kind),

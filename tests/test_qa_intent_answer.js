@@ -218,6 +218,11 @@ const fakeEmbed = (text) => { const v = new Float32Array(DIM); for (const ch of 
   const headAns = A.composeAnswer(roleCard, deck, { question: "教務主任教什麼的？" });
   assert(headAns && /^教務主任是教務處的主管/.test(headAns.lead));
   assert.equal(A.composeAnswer(roleCard, deck, { question: "這個人是誰" }), null, "an unknown office goes back to the engine");
-  assert(!/[\u4e00-\u9fff]{2,3}(老師|主任)：/.test(A.composeAnswer(roleCard, deck, { question: "校長是誰" }).lead), "no staff names");
+  /* 問「誰」照官網公開的姓名回答（2026-12-19 使用者決定），官網沒寫姓名就說沒寫 */
+  const principal = deck.staff_lists.find((l) => l.id === "roles_principal").people[0].name;
+  const headWho = A.composeAnswer(roleCard, deck, { question: "校長是誰" });
+  assert(headWho.lead.indexOf(principal) !== -1 && headWho.sources.some((x) => /412-1008-239/.test(x.url)), "the principal's name comes from the official page, with the page as source");
+  assert(/學校官網沒寫/.test(A.composeAnswer(roleCard, deck, { question: "教務主任是誰" }).lead), "no name on the official pages: say so");
+  assert(!/負責：[^。]*是[^。]*。/.test(A.composeAnswer(roleCard, deck, { question: "教官室是在管什麼的？" }).lead.split("負責")[0]), "a duties question gets no name");
   console.log("test_qa_intent_answer: ok");
 })().catch((e) => { console.error(e); process.exit(1); });
