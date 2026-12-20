@@ -3124,6 +3124,8 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
 - 回覆卡門檻 0.72 → 0.68；已經對到校務卡時，回覆卡要高出 0.03（`reply_lead`）才換，避免夾雜閒聊的校務題被閒聊卡接走。dev 掃 0.70／0.68／0.66，選 0.68（0.66 多搶走校務題）。
 - 回覆卡補 9 句通用說法（解題、翻譯潤稿、翻牆、嫌系統爛、抱怨教官、文具店和速食店）；卡片向量重算 746 句。
 - 試過沒採用：意圖卡差距 margin 0.02 → 0／0.01（dev 多出好幾題對錯卡）。
+- 危機補答的防呆：另外的那段要有問句字眼；短句打法裡的「叫誰／找誰／怎麼辦／救命」算求救、不算另外的問題。這條是 holdout 驗收時看到一題緊急狀況（昏倒抽搐）後面被接上宿舍吵鬧卡而補上的，屬於安全修正；之後的 holdout 分數因此看過這一題。
 - dev（Claude 判、偏寬）：約 83.0% → 85.6%（453/529）。
+- holdout（2.2 版，Claude 評，偏高）：70.3% → 72.8%（257/353）。危機觸發 48 題，前後一樣；其中 4 題現在另外補答了夾帶的校務問題，沒有誤接。
 - 版本號：app.js v168、qa-intent-answer.js v6、回覆卡檔 `?v=2`、cache cy-news-v225。`students` 仍是 `false`。
 - 驗證：test_qa_intent_answer 加危機補答測試（單純危機不補、想死只在「對了」後補、一般句子不拆、危機回應原封不動）；staging-validation 其他測試、evaluate-assistant-qa --strict 通過；test_pksh_staging_overlay、test_reviewed_validity_cases 在 main 上原本就失敗。

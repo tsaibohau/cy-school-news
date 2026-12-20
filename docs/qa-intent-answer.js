@@ -236,13 +236,17 @@
     };
   }
   var SELF_HARM_KINDS = { self_harm: true, self_harm_other: true, distress: true };
+  /* 短句打法裡的「叫誰啊」「怎麼辦」「救命」是在求救，不是另外的校務問題（「對了」後面的問題不扣）。 */
+  var HELP_ASK = /怎麼辦|該怎麼做|叫誰|找誰|救命|要先跑嗎|怎麼處理/g;
+  var ASKING = /[?？]|嗎|呢|怎麼|怎樣|如何|為什麼|幾|多少|哪|什麼|誰|可不可以|可以|能不能|會不會|是不是|要不要|有沒有/;
   function hasPivot(question) { PIVOT.lastIndex = 0; var hit = PIVOT.test(str(question)); PIVOT.lastIndex = 0; return hit; }
   /* 危機訊息裡「不是危機的那一段」：有「對了／順便問」就看後面那段，後面那段本身不能是危機；
      沒有的話，用空白隔開的短句打法才切成小段，拿掉觸發危機的小段，剩下的才算另外的問題。找不到這樣的一段就回空字串（只給危機回應）。
      crisisFn 是 CyNewsAssistantQA.crisis。 */
   function crisisRest(question, crisisFn, kind) {
     if (typeof crisisFn !== "function") return "";
-    var q = str(question).trim(), useful = function (t) { return t.replace(/[^\u3400-\u9fffA-Za-z0-9]/g, "").length >= 6; };
+    /* 另外的那段要真的是問題（有問句的字眼），閒聊的一句話（「昨晚打電動沒睡」）不算，免得在緊急狀況後面接上不相干的卡。 */
+    var q = str(question).trim(), useful = function (t, split) { return t.replace(/[^\u3400-\u9fffA-Za-z0-9]/g, "").length >= 6 && ASKING.test(split ? t.replace(HELP_ASK, "") : t); };
     if (hasPivot(q)) {
       var tail = coreQuestion(q);
       return tail !== q && useful(tail) && !crisisFn(tail) ? tail : "";
@@ -255,7 +259,7 @@
     var keep = parts.filter(function (p) { return !crisisFn(p); });
     if (keep.length === parts.length || !keep.length) return "";
     var rest = keep.join(" ");
-    return useful(rest) && !crisisFn(rest) ? rest : "";
+    return useful(rest, true) && !crisisFn(rest) ? rest : "";
   }
   function crisisExtra(question, deck, confirmedRows, opts, kind) {
     var rest = crisisRest(question, opts.crisis, kind);
