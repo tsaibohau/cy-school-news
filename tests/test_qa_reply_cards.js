@@ -35,7 +35,7 @@ assert.deepEqual(A.replyCards(null), []);
 assert.equal(A.replyCards({ cards: [{ id: "x" }] }).length, 0, "a card without a reply is skipped");
 
 /* ---------- 開關 ---------- */
-assert.equal(cfg.reply_threshold, 0.72);
+assert.equal(cfg.reply_threshold, 0.68);
 assert.equal(cfg.reply_margin, 0);
 assert.equal(A.config(null).reply_override, 0.85);
 
@@ -102,9 +102,9 @@ assert.equal(meta.source_hash, B.sourceHash(prow, Sem.MODEL_ID), "vector file is
 
 /* ---------- 頁面接線 ---------- */
 const app = read("docs/app.js"), wf = read(".github/workflows/qa-intent-vectors.yml");
-assert(/data\/qa-replies\/cysh\.json\?v=1/.test(app), "the admin trial loads the reply cards");
+assert(/data\/qa-replies\/cysh\.json\?v=2/.test(app), "the admin trial loads the reply cards");
 assert(/A\.decide\(text, data\.deck, data\.confirmed, \{ engine: result, replies: data\.replies/.test(app), "the trial decides with the engine result");
-assert(/REFUSAL_KINDS\[urgent\]/.test(app), "refusals are compared only in the admin trial");
+assert(/REFUSAL_KINDS\[urgent\]/.test(app), "refusals keep their own handling");
 assert(wf.includes("docs/data/qa-replies/cysh.json"), "changing reply cards rebuilds the vectors");
 assert(!/students\s*[:=]\s*true/.test(app), "students are not switched on in code");
 console.log("test_qa_reply_cards: ok");

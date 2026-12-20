@@ -3116,3 +3116,14 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
 - 版本號：app.js v167、qa-intent-answer.js v5、cache cy-news-v224。
 - 驗證：test_qa_intent_answer 加開關、危機、格式、接線的測試；staging-validation 其他測試、evaluate-assistant-qa --strict 通過；test_pksh_staging_overlay、test_reviewed_validity_cases 在 main 上原本就失敗。
 - 打開前還要做：#199 合併後重新確認改過的卡；用 2.2 版評分重跑 dev 全流程；新題驗收。
+
+## 2026-12-20 問校務：危機訊息補答校務問題、回覆卡門檻 0.68（分支 `claude/qa-intent-fixes`，草稿 PR，接在 #200 後面）
+
+- 起因：holdout 驗收 70.3%（PR #199＋#200 設定）後，照四類錯題繼續改。只用 dev 題調整，holdout 只驗收、不看逐題內容調參。
+- 危機訊息（`decide` 的 `crisis_plus`）：危機回應一律照給、不換不刪、偵測不放寬。訊息裡另外有校務問題時，才把對到的意圖卡接在危機回應後面（「另外，你問的…」）。「另外的問題」的認定：有「對了／順便問」時看後面那段，而且那段本身不能觸發危機；沒有的話只拆「空白隔開的短句」打法，拿掉觸發危機的小段。想死、傷害自己這類訊息，只有明講「對了／順便問」另外問的才補答。一般句子不拆（dev 上拆逗號會把迷路、反鎖暈倒接到不相干的卡）。dev：危機觸發 83 題不變，3 題補答校務且都對、沒有誤接。
+- 回覆卡門檻 0.72 → 0.68；已經對到校務卡時，回覆卡要高出 0.03（`reply_lead`）才換，避免夾雜閒聊的校務題被閒聊卡接走。dev 掃 0.70／0.68／0.66，選 0.68（0.66 多搶走校務題）。
+- 回覆卡補 9 句通用說法（解題、翻譯潤稿、翻牆、嫌系統爛、抱怨教官、文具店和速食店）；卡片向量重算 746 句。
+- 試過沒採用：意圖卡差距 margin 0.02 → 0／0.01（dev 多出好幾題對錯卡）。
+- dev（Claude 判、偏寬）：約 83.0% → 85.6%（453/529）。
+- 版本號：app.js v168、qa-intent-answer.js v6、回覆卡檔 `?v=2`、cache cy-news-v225。`students` 仍是 `false`。
+- 驗證：test_qa_intent_answer 加危機補答測試（單純危機不補、想死只在「對了」後補、一般句子不拆、危機回應原封不動）；staging-validation 其他測試、evaluate-assistant-qa --strict 通過；test_pksh_staging_overlay、test_reviewed_validity_cases 在 main 上原本就失敗。

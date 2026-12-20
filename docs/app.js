@@ -3419,13 +3419,13 @@
         var controller = parts[0], A = window.CyNewsQaIntentAnswer;
         /* 卡片問法要排序的時候：管理員試用，或學生照卡回答的開關打開（config.students）。開關關著，學生什麼都不多下載。 */
         var wantCards = !!A && (intentTrialWanted() || A.studentsOn({ config: parts[1] || undefined, scope: "cysh", urgent: urgent }));
-        /* 拒絕類（作弊、偽造、打架……）要比對不當請求回覆卡；危機一律不比對。 */
-        var refusal = urgent && wantCards && A.REFUSAL_KINDS && A.REFUSAL_KINDS[urgent];
-        if (urgent && !refusal) return null;
+        /* 危機訊息只在要比對卡片時才排序（危機回應照給，卡片只補答夾帶的校務問題）；不需要卡片就不比對。 */
+        if (urgent && !wantCards) return null;
         /* The same normalized question for every phrasing (校名、請問、問號 do not move the ranking). */
         var qa = window.CyNewsAssistantQA, text = qa && qa.semanticQuery ? qa.semanticQuery(question) : question;
-        /* 卡片問法用切掉閒聊前綴後的問題排序。 */
-        var cards = wantCards ? A.coreQuestion(text) : undefined;
+        /* 卡片問法用切掉閒聊前綴後的問題排序；危機訊息只用「不是危機的那一段」，沒有那一段就不排。 */
+        var cards = wantCards ? A.cardQuery(text, qa && qa.crisis, urgent) : undefined;
+        if (urgent && !cards && !(A.REFUSAL_KINDS && A.REFUSAL_KINDS[urgent])) return null;
         return controller && controller.isReady() ? controller.search(text, 20, cards) : null;
       }).catch(function () { return null; });
     }
@@ -3560,7 +3560,9 @@
         var listOnly = window.CyNewsAssistantQA.browsePlan && window.CyNewsAssistantQA.browsePlan(question);
         /* 語意檢索（已載入好才用；沒載好、失敗、非嘉中範圍就維持純關鍵字）：找到的文件也進候選。 */
         return semanticLookup(question, scope, urgent).then(function (found) {
-        if (found && window.CyNewsAssistantQA.semanticPlan) options.semantic = window.CyNewsAssistantQA.semanticPlan(found.ids, SEMANTIC_TUNING, found.scores, found.facts);
+        /* 危機訊息的引擎答案不受語意檢索影響（排序只拿來比對卡片）；拒絕類照舊。 */
+        var crisisTurn = urgent && !(window.CyNewsQaIntentAnswer && window.CyNewsQaIntentAnswer.REFUSAL_KINDS && window.CyNewsQaIntentAnswer.REFUSAL_KINDS[urgent]);
+        if (found && !crisisTurn && window.CyNewsAssistantQA.semanticPlan) options.semantic = window.CyNewsAssistantQA.semanticPlan(found.ids, SEMANTIC_TUNING, found.scores, found.facts);
         var candidates = listOnly ? [] : window.CyNewsAssistantQA.readList(question, items, options).map(function (item) { return { item: item }; });
         return Promise.all(candidates.map(function (row) { return assistantDetail(row.item); })).then(function (records) {
           var details = {};
@@ -3665,7 +3667,7 @@
         body: JSON.stringify({ p_school: "cysh" })
       }).then(function (r) { if (!r.ok) throw new Error("HTTP"); return r.json(); }) : Promise.reject(new Error("CONFIG"));
       /* 非校務回覆卡（閒聊、範圍外、不當請求、抱怨、問身分）：讀不到就只比校務卡。 */
-      var replies = intentTrial.replies ? Promise.resolve(intentTrial.replies) : getJson("data/qa-replies/cysh.json?v=1").catch(function () { return null; });
+      var replies = intentTrial.replies ? Promise.resolve(intentTrial.replies) : getJson("data/qa-replies/cysh.json?v=2").catch(function () { return null; });
       return Promise.all([getJson("data/qa-intents/config.json"), intentTrial.deck ? Promise.resolve(intentTrial.deck) : getJson("data/qa-intents/cysh.json?v=6"), confirmed, replies]).then(function (parts) {
         intentTrial = { config: window.CyNewsQaIntentAnswer.config(parts[0]), deck: parts[1], confirmed: Array.isArray(parts[2]) ? parts[2] : [], replies: parts[3], at: Date.now() };
         return intentTrial;
@@ -3690,7 +3692,7 @@
         if (!A.studentsOn({ config: cfg || undefined, scope: ctx.scope.id, urgent: ctx.urgent, result: result })) return result;
         return intentTrialData().then(function (data) {
           var qa = window.CyNewsAssistantQA, text = qa && qa.semanticQuery ? qa.semanticQuery(question) : question;
-          var found = A.decide(text, data.deck, data.confirmed, { engine: result, replies: data.replies, semantic: ctx.found && ctx.found.cards, config: data.config, events: state.officialEvents && state.officialEvents.length ? state.officialEvents : null });
+          var found = A.decide(text, data.deck, data.confirmed, { engine: result, replies: data.replies, semantic: ctx.found && ctx.found.cards, config: data.config, crisis: qa && qa.crisis, events: state.officialEvents && state.officialEvents.length ? state.officialEvents : null });
           return A.toResult(found, result);
         });
       }).catch(function () { return result; });
