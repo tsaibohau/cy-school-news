@@ -161,8 +161,8 @@ const fakeEmbed = (text) => { const v = new Float32Array(DIM); for (const ch of 
 
   /* ---------- 頁面接線 ---------- */
   const index = read("docs/index.html"), sw = read("docs/sw.js"), app = read("docs/app.js");
-  assert(/data-lazy-src="qa-intent-answer\.js\?v=4"/.test(index), "loaded with the assistant scripts");
-  assert(sw.includes('"./qa-intent-answer.js?v=4"'), "cached by the service worker");
+  assert(/data-lazy-src="qa-intent-answer\.js\?v=5"/.test(index), "loaded with the assistant scripts");
+  assert(sw.includes('"./qa-intent-answer.js?v=5"'), "cached by the service worker");
   assert(/intentTrialLater\(question, result, turnIndex, target/.test(app), "trial card runs after the answer is shown");
   assert(/turn\.intentHtml\) intentTrialSlot/.test(app), "the trial card survives a re-render");
   assert(/rpc\/qa_intent_confirmed/.test(app), "confirmations come from the anon-readable gate");
@@ -176,5 +176,26 @@ const fakeEmbed = (text) => { const v = new Float32Array(DIM); for (const ch of 
   assert(filled && /1\/29（週五）/.test(filled.lead) && /缺考視同自動放棄/.test(filled.lead), "the term make-up date comes from the calendar");
   const none = A.composeAnswer(makeup, deck, { asOf: "2027-02-01", events: [{ title: "115-1學期補考", start: "2027-01-29", end: "2027-01-29" }] });
   assert(none && none.calendar_missing && !/\{event\}/.test(none.lead), "no date: say so honestly");
+  /* ---------- 學生照卡回答（開關 students） ---------- */
+  assert.equal(A.config(cfgFile).students, false, "students stay off in this PR");
+  assert.equal(A.studentsOn({ config: cfgFile, scope: "cysh" }), false, "off by default");
+  const on = Object.assign({}, cfgFile, { students: true });
+  assert.equal(A.studentsOn({ config: on, scope: "cysh" }), true);
+  assert.equal(A.studentsOn({ config: on, scope: "cygh" }), false, "only 嘉中 has cards");
+  assert.equal(A.studentsOn({ config: on, scope: "cysh", urgent: "self_harm" }), false, "crisis messages keep the engine");
+  assert.equal(A.studentsOn({ config: on, scope: "cysh", urgent: "cheat" }), true, "refusals may use the harmful reply cards");
+  const engineRes = { status: "insufficient", mode: "rule", query: "q", reply: { text: "引擎" } };
+  assert.equal(A.toResult({ use: "engine", answer: null }, engineRes), engineRes, "no card: the engine answer stays");
+  const shownCard = A.toResult({ use: "intent", answer: filled }, engineRes);
+  assert.equal(shownCard.status, "answered"); assert.equal(shownCard.card_answer, true); assert.equal(shownCard.mode, "intent_card");
+  assert.equal(shownCard.reply.text, filled.lead);
+  assert(shownCard.reply.bullets.length >= 3 && /實研組/.test(shownCard.reply.tail), "conditions as points, gaps and office after");
+  assert(/^資料來源：/.test(shownCard.reply.source) && shownCard.sources.every((x) => /^https:\/\//.test(x.url)), "sources keep their links");
+  const wiki = A.toResult({ use: "intent", answer: { mode: "intent_card", card_id: "x", card_title: "x", lead: "a", conditions: [], more_conditions: [], gaps: [], office: "", links: [],
+    sources: [{ title: "旭陵維基", url: "https://cysh.cywiki.win/x", unofficial: true, license: "CC BY-SA 3.0" }] } }, engineRes);
+  assert(/非官方，CC BY-SA 3\.0/.test(wiki.reply.source), "open-licence sources say unofficial and the licence");
+  assert(/function studentCardAnswer/.test(app) && /A\.studentsOn\(/.test(app), "the student path is wired");
+  assert(/studentCardAnswer\(question, result, \{ urgent: urgent, found: found, scope: scope \}\)/.test(app), "it runs after the engine and knowledge layer");
+  assert(/result && result\.card_answer\) return;/.test(app), "no duplicate trial card under a card answer");
   console.log("test_qa_intent_answer: ok");
 })().catch((e) => { console.error(e); process.exit(1); });
