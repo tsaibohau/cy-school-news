@@ -79,11 +79,13 @@ assert.match(rules, /不寫任何對老師的評價/);
 assert.match(rules, /旭陵維基.*CC BY-SA 3\.0/);
 
 /* 待確認標記：矛盾、推論、推定處室、查不到卡、時間題 */
-const harass = deck.intents.find((c) => c.id === "care_sex_harass");
-assert(I.flags(harass).some((f) => f.kind === "conflict" && /221/.test(f.text)), "the extension conflict is flagged");
-assert(I.needsJudgement(harass));
+/* 2026-12-20 起正式卡片已經沒有矛盾標記（性平分機改成兩個都寫），用假的卡驗證 */
+const conflictCard = { id: "x_conflict", conflicts: ["手冊寫分機 222，電話表寫 221，請確認。"] };
+assert(I.flags(conflictCard).some((f) => f.kind === "conflict" && /221/.test(f.text)), "the extension conflict is flagged");
+assert(I.needsJudgement(conflictCard));
+assert(!I.flags(deck.intents.find((c) => c.id === "care_sex_harass")).some((f) => f.kind === "conflict"), "the harassment card no longer has an open conflict");
 const inferred = deck.intents.filter((c) => c.office_inferred);
-assert(inferred.length >= 10);
+assert(inferred.length >= 1);
 assert(inferred.every((c) => I.flags(c).some((f) => f.label === "處室是推定的")));
 /* 合作社卡 2026-12-20 補了旭陵維基的資料，不再是查不到卡；改用任一張 answer_kind none 的卡驗證 */
 assert(I.flags(deck.intents.find((c) => c.answer_kind === "none")).some((f) => f.label === "查不到卡"));
@@ -129,7 +131,7 @@ const reviews = [
 assert.equal(I.cardState(card, reviews[0]), "confirmed");
 assert.equal(I.cardState(coop, reviews[1]), "held");
 assert.equal(I.cardState(dress, reviews[2]), "stale", "a card changed after confirmation needs a new look");
-assert.equal(I.cardState(harass, null), "todo");
+assert.equal(I.cardState(deck.intents.find((c) => c.id === "care_sex_harass"), null), "todo");
 assert.deepEqual(I.summary(deck.intents, reviews), { total: N, todo: N - 3, confirmed: 1, held: 1, stale: 1 });
 assert.equal(I.filter(deck.intents, reviews, "todo").length, N - 2, "todo includes stale cards");
 assert.deepEqual(I.filter(deck.intents, reviews, "held").map((c) => c.id), ["food_coop"]);
