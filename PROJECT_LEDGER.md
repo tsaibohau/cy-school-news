@@ -3053,3 +3053,13 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
   - 版本號：app.js v163、style.css v128、qa-semantic.js v4、qa-intent-answer.js v1、cache cy-news-v220。
 - 驗證：新增 `tests/test_qa_intent_answer.js`（加進 staging-validation）；正式資料庫的 91 筆確認紀錄在本機全部通過閘門、89 張能組出答案（另 2 張是課表、處室職掌）。test_qa_semantic、test_qa_intent_review、test_account_auth、test_pwa_notification、test_ui_visual_contract、test_calendar_browser_load_order、check-legal-compliance、evaluate-assistant-qa --strict 全過；test_load_performance 等 6 個測試在 main 上原本就失敗。沒能在真的瀏覽器裡看畫面（沒有 Chromium）。
 - 下一步：使用者說「合併」再合併；管理員試用一陣子後，PR 2 讓學生也照卡回答（接在危機→閒聊與防範→捷徑之後、原本引擎之前），上線前代理評分 dev 重跑、holdout 人工校準輪。
+
+## 2026-12-20 補完還沒確認的 18 張意圖卡（分支 `claude/qa-intent-remaining`，草稿 PR）
+
+- 起因：照卡回答只用已確認的卡，18 張沒確認（約 40 題 dev 校務題用不到卡）。使用者 2026-12-19 把意圖卡確認交給 Claude 判斷、本人抽檢。
+- 找資料：學校官網公告（自主學習 Q&A 137257、無線網路 1428／1425、行事曆公告日期）、處室頁（性平會規定 1085、衛生組職掌與清掃專區、健康中心、教官室、校長室計畫、社團活動組國際教育旅行）、手冊原文；教育部 2023-03-08 生理用品新聞稿（資訊條不附連結，卡片資訊條只連學校官網）。新增 14 條資訊條（415 → 429）。
+- 卡片：17 張改寫。性平分機兩種說法都寫（性平規定 #222、電話表生輔組 221），拿掉矛盾標記；自主學習補流程與時程；拿掉推論句（快煮鍋、制服沒分男女、宿舍反映管道、行事曆開學前公告、班會紀錄本＝綜合活動紀錄簿）；Wi-Fi 改依官網說明（帳號給教職員與訪客）；午餐異物、衛生紙的處室改依衛生組職掌，不再標推定。7 張「查不到卡」處室仍標推定，答案老實說沒資料並給可以問的單位。
+- 旭陵維基名單：抽查物理、地球科學，名字一致，但有備註寫退休仍列在職；掃整頁備註後移出 3 位到待確認（298 → 295）。
+- 測試：test_qa_intent_review 原本拿正式卡片驗證「分機矛盾會被標出」「推定處室至少 10 張」，正式卡片已不再有這些，改用假的卡驗證；其餘通過：test_qa_intent_review、test_qa_intent_answer、test_qa_intent_layer、test_qa_service_intents、test_qa_knowledge、test_assistant_qa、test_qa_semantic、test_admin_shell_visit、test_ui_visual_contract、check-legal-compliance（preview gate）。
+- 確認紀錄：17 張 confirm 的雜湊依這個分支算好，放在 project-files `qa-intent-cards/review-2026-12-20/pending-reviews.json`；合併、網站換新卡片後再寫入。認識老師卡先不標，等使用者抽看名單。
+- 下一步：使用者說「合併」再合併並寫入確認紀錄；課業輔導實施要點仍沒抄。
