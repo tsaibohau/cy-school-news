@@ -190,7 +190,7 @@
       status: "answered", mode: "intent_card", card_id: card.id, card_title: str(card.title), answer_kind: str(card.answer_kind),
       lead: lead, conditions: conditions.slice(0, MAX_CONDITIONS), more_conditions: conditions.slice(MAX_CONDITIONS), gaps: gaps,
       office: officeLine, calendar_missing: calendarMissing,
-      sources: sources.map(function (s) { return { title: s.title, url: s.url, law: !!s.law }; }),
+      sources: sources.map(function (s) { return { title: s.title, url: s.url, law: !!s.law, unofficial: !!s.unofficial, license: s.license || "", license_url: s.license_url || "" }; }),
       links: links, unofficial: links.some(function (l) { return l.unofficial; }),
       confirmed_at: str(card.confirmed_at)
     };
@@ -216,6 +216,16 @@
     return '<p class="intent-trial-meta">最像的卡（' + (m.via === "semantic" ? "語意" : "字詞") + "）：" +
       r.map(function (x) { return esc(x.title || x.id) + " " + esc(x.score.toFixed(2)); }).join("、") + "</p>";
   }
+  /* 出處：官網和法條最多 4 個；開放授權來源每頁都列（同一頁只列一次），因為 CC BY-SA 要署名 */
+  function sourceList(sources) {
+    var seen = {}, official = [], open = [];
+    sources.forEach(function (s) {
+      if (seen[s.url]) return;
+      seen[s.url] = true;
+      (s.unofficial ? open : official).push(s);
+    });
+    return official.slice(0, 4).concat(open);
+  }
   function renderTrial(found) {
     var head = '<div class="intent-trial-head"><strong>照卡回答（試用中）</strong><span>只有管理員看得到，學生看到的是上面的答案</span></div>';
     if (!found || found.pending) return '<section class="intent-trial is-pending" aria-live="polite">' + head + "<p>正在比對已確認的意圖卡…</p></section>";
@@ -232,8 +242,9 @@
     if (a.links.length) html += '<p class="intent-trial-links">' + a.links.map(function (l) {
       return '<a href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + "</a>" + (l.unofficial ? "（非官方）" : "");
     }).join("、") + "</p>";
-    if (a.sources.length) html += '<p class="intent-trial-src">出處：' + a.sources.slice(0, 4).map(function (s) {
-      return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.title) + "</a>";
+    if (a.sources.length) html += '<p class="intent-trial-src">出處：' + sourceList(a.sources).map(function (s) {
+      return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.title) + "</a>" +
+        (s.unofficial ? "（非官方" + (s.license_url ? '，<a href="' + esc(s.license_url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.license) + "</a>" : "") + "）" : "");
     }).join("、") + "</p>";
     html += '<p class="intent-trial-meta">卡片：' + esc(a.card_title) + "（人工確認過）</p>" + rankedLine(m);
     return '<section class="intent-trial" aria-live="polite">' + head + html + "</section>";

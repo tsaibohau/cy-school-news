@@ -3656,7 +3656,7 @@
         method: "POST", headers: { apikey: cfg.supabaseAnonKey, Authorization: "Bearer " + cfg.supabaseAnonKey, "Content-Type": "application/json" },
         body: JSON.stringify({ p_school: "cysh" })
       }).then(function (r) { if (!r.ok) throw new Error("HTTP"); return r.json(); }) : Promise.reject(new Error("CONFIG"));
-      return Promise.all([getJson("data/qa-intents/config.json"), intentTrial.deck ? Promise.resolve(intentTrial.deck) : getJson("data/qa-intents/cysh.json?v=4"), confirmed]).then(function (parts) {
+      return Promise.all([getJson("data/qa-intents/config.json"), intentTrial.deck ? Promise.resolve(intentTrial.deck) : getJson("data/qa-intents/cysh.json?v=5"), confirmed]).then(function (parts) {
         intentTrial = { config: window.CyNewsQaIntentAnswer.config(parts[0]), deck: parts[1], confirmed: Array.isArray(parts[2]) ? parts[2] : [], at: Date.now() };
         return intentTrial;
       });
