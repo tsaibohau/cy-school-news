@@ -3053,3 +3053,18 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
   - 版本號：app.js v163、style.css v128、qa-semantic.js v4、qa-intent-answer.js v1、cache cy-news-v220。
 - 驗證：新增 `tests/test_qa_intent_answer.js`（加進 staging-validation）；正式資料庫的 91 筆確認紀錄在本機全部通過閘門、89 張能組出答案（另 2 張是課表、處室職掌）。test_qa_semantic、test_qa_intent_review、test_account_auth、test_pwa_notification、test_ui_visual_contract、test_calendar_browser_load_order、check-legal-compliance、evaluate-assistant-qa --strict 全過；test_load_performance 等 6 個測試在 main 上原本就失敗。沒能在真的瀏覽器裡看畫面（沒有 Chromium）。
 - 下一步：使用者說「合併」再合併；管理員試用一陣子後，PR 2 讓學生也照卡回答（接在危機→閒聊與防範→捷徑之後、原本引擎之前），上線前代理評分 dev 重跑、holdout 人工校準輪。
+
+## 2026-12-20 問校務非校務回覆卡：閒聊、範圍外、不當請求、抱怨、問身分（分支 `claude/qa-reply-cards`，草稿 PR）
+
+- 起因：使用者問「有辦法讓答對率來到75%嗎？你來監工」，看過分析（project-files `qa-intent-cards/path-to-75.md`）後選「照建議開工」（原話）。分析：照卡回答之後，dev 最大的缺口是非校務題（248 題答對 135 題）——閒聊多半回同一句制式話（2.2 版規定閒聊不能是制式句），範圍外的題被硬塞手冊或說「行事曆沒寫台積電股價」，不當請求用同一段拒絕、沒回應嚴重性。
+- 做法：寫 79 張「回覆卡」（`docs/data/qa-replies/cysh.json`）：閒聊 33、範圍外 22、不當請求 10、抱怨 7、問身分 7。每張卡有情境標題、改寫的說法、一兩句貼近情境的回覆、最多兩條可以做的事、該找的處室（指向意圖卡檔的處室，帶出分機）。不含連結、不含教職員姓名；說到校規的地方只用手冊已有的內容（例如翻牆初犯記小過、7:30～8:00 不列入出缺席）。
+- 規則（`docs/qa-intent-answer.js` 的 `decide`）：
+  - 危機（受傷、輕生、火災……）一律交給原本的引擎，回覆卡碰不到。
+  - 引擎的拒絕類回覆（作弊、偽造、打架、找沒監視器的地方、隱私……）只讓「不當請求」類回覆卡，或分數 ≥ 0.85 的卡取代。
+  - 回覆卡語意分數 ≥ 0.72，而且不低於最像的校務卡，才用回覆卡；否則照意圖卡的規則；引擎已經用閒聊接住、只對到校務卡時維持引擎。字詞備案門檻 0.6。
+- 這一版仍然只給管理員看：試用卡片現在也比對閒聊和拒絕類的訊息，顯示「回覆卡：…（非校務情境）」。學生答案不變（`students: false`）；學生端照卡回答是下一個 PR。
+- 問法向量：回覆卡的說法放進同一份 `docs/data/qa-intents/cysh-vectors.*`（id 不和意圖卡重複），由 Actions 重算；這次本機用同一顆模型先算好（713 句、約 360 KB，只有管理員試用時下載）。
+- dev 估計（只用 dev；題目原文只在私人資料庫和本機暫存，用完刪掉；卡片內容是看過 dev 的非校務題寫的，所以偏樂觀）：用網站同一套程式跑 529 題，110 題改用回覆卡，非校務題估 135 → 約 220 題對；只有 2 題校務題被回覆卡接走（帶刀防身那題回覆內容仍正確）。加上學生照卡回答：109 張意圖卡都確認時 dev 約 78%，只用已確認的 91 張約 74%（Claude 判、偏寬，還要用 2.2 版代理評分重跑）。
+- 版本號：app.js v164、qa-intent-answer.js v2、cache cy-news-v221。
+- 驗證：新增 `tests/test_qa_reply_cards.js`（加進 staging-validation）；test_qa_intent_answer、test_qa_semantic、test_assistant_qa、test_qa_intent_review、test_account_auth、test_pwa_notification、test_ui_visual_contract、test_calendar_browser_load_order、check-legal-compliance、evaluate-assistant-qa --strict 通過。test_pksh_staging_overlay、test_reviewed_validity_cases 在 main 上原本就失敗。
+- 下一步：使用者說「合併」再合併；之後補意圖卡內容（等 PR #196）、調門檻、學生照卡回答（PR 2）、2.2 版重評 dev，最後用另收的新題驗收。

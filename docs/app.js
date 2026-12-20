@@ -3414,7 +3414,9 @@
       return semanticState;
     }
     function semanticLookup(question, scope, urgent) {
-      if (urgent || !scope || scope.id !== "cysh" || !semanticState) return Promise.resolve(null);
+      /* 拒絕類（作弊、偽造、打架……）只有管理員試用時才另外比對回覆卡；危機一律不比對。學生的流程不變。 */
+      var refusal = urgent && intentTrialWanted() && window.CyNewsQaIntentAnswer.REFUSAL_KINDS && window.CyNewsQaIntentAnswer.REFUSAL_KINDS[urgent];
+      if ((urgent && !refusal) || !scope || scope.id !== "cysh" || !semanticState) return Promise.resolve(null);
       return semanticState.then(function (controller) {
         /* The same normalized question for every phrasing (校名、請問、問號 do not move the ranking). */
         var qa = window.CyNewsAssistantQA, text = qa && qa.semanticQuery ? qa.semanticQuery(question) : question;
@@ -3635,9 +3637,9 @@
       }).then(show, function () { show({ error: "unavailable" }); });
     }
     /* 照意圖卡回答（docs/qa-intent-answer.js，管理員試用）：正式答案照常顯示，下面多一張「照卡回答」並排比較。
-       只用按過「對」、內容沒改、沒過期的卡；危機、閒聊與防範的訊息不比對。學生看到的答案不變。
+       只用按過「對」、內容沒改、沒過期的卡；閒聊、範圍外、不當請求改比非校務回覆卡（data/qa-replies/），危機不比對。學生看到的答案不變。
        開關在 data/qa-intents/config.json（admin_trial）；卡片確認紀錄從 qa_intent_confirmed 讀（匿名可讀，只有卡號、改過的欄位、雜湊）。 */
-    var intentTrial = { config: null, deck: null, confirmed: null, at: 0 };
+    var intentTrial = { config: null, deck: null, confirmed: null, replies: null, at: 0 };
     function intentTrialWanted() {
       var A = window.CyNewsQaIntentAnswer;
       return !!(A && isAdminAccount() && (!intentTrial.config || intentTrial.config.admin_trial));
@@ -3656,8 +3658,10 @@
         method: "POST", headers: { apikey: cfg.supabaseAnonKey, Authorization: "Bearer " + cfg.supabaseAnonKey, "Content-Type": "application/json" },
         body: JSON.stringify({ p_school: "cysh" })
       }).then(function (r) { if (!r.ok) throw new Error("HTTP"); return r.json(); }) : Promise.reject(new Error("CONFIG"));
-      return Promise.all([getJson("data/qa-intents/config.json"), intentTrial.deck ? Promise.resolve(intentTrial.deck) : getJson("data/qa-intents/cysh.json?v=4"), confirmed]).then(function (parts) {
-        intentTrial = { config: window.CyNewsQaIntentAnswer.config(parts[0]), deck: parts[1], confirmed: Array.isArray(parts[2]) ? parts[2] : [], at: Date.now() };
+      /* 非校務回覆卡（閒聊、範圍外、不當請求、抱怨、問身分）：讀不到就只比校務卡。 */
+      var replies = intentTrial.replies ? Promise.resolve(intentTrial.replies) : getJson("data/qa-replies/cysh.json?v=1").catch(function () { return null; });
+      return Promise.all([getJson("data/qa-intents/config.json"), intentTrial.deck ? Promise.resolve(intentTrial.deck) : getJson("data/qa-intents/cysh.json?v=4"), confirmed, replies]).then(function (parts) {
+        intentTrial = { config: window.CyNewsQaIntentAnswer.config(parts[0]), deck: parts[1], confirmed: Array.isArray(parts[2]) ? parts[2] : [], replies: parts[3], at: Date.now() };
         return intentTrial;
       });
     }
@@ -3676,7 +3680,7 @@
       intentTrialData().then(function (data) {
         if (!data.config.admin_trial) { turn.intentHtml = ""; intentTrialSlot(target, ""); return; }
         var qa = window.CyNewsAssistantQA, text = qa && qa.semanticQuery ? qa.semanticQuery(question) : question;
-        show(A.answer(text, data.deck, data.confirmed, { semantic: ctx.found && ctx.found.cards, config: data.config, events: state.officialEvents && state.officialEvents.length ? state.officialEvents : null }));
+        show(A.decide(text, data.deck, data.confirmed, { engine: result, replies: data.replies, semantic: ctx.found && ctx.found.cards, config: data.config, events: state.officialEvents && state.officialEvents.length ? state.officialEvents : null }));
       }).catch(function () { show({ error: "unavailable" }); });
     }
     function judgeLater(result, turnIndex, target) {

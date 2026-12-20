@@ -1,6 +1,6 @@
 name: 問校務意圖卡問法向量
 
-# 卡片 JSON（docs/data/qa-intents/cysh.json）的標題或常見問法改了，就用網站同一顆模型重算問法向量，
+# 卡片 JSON（docs/data/qa-intents/cysh.json）或非校務回覆卡（docs/data/qa-replies/cysh.json）的標題或常見問法改了，就用網站同一顆模型重算問法向量，
 # 寫回同一個分支的 docs/data/qa-intents/cysh-vectors.json／.bin。問法沒變時不提交。
 # 只讀 repo 裡的卡片，不讀學校網站、不讀資料庫，不用任何 secret。log 只印數字。
 # 沒有排程：卡片或建檔程式被推上任何分支時觸發，或手動觸發。
@@ -8,6 +8,7 @@ on:
   push:
     paths:
       - 'docs/data/qa-intents/cysh.json'
+      - 'docs/data/qa-replies/cysh.json'
       - 'tools/qa-intents/build_card_vectors.js'
       - '.github/workflows/qa-intent-vectors.yml'
   workflow_dispatch:
