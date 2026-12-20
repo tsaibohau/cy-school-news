@@ -120,7 +120,9 @@ assert.equal(A.shouldTry({ isAdmin: false, result: { mode: "rule" } }), false);
 assert.equal(A.shouldTry({ isAdmin: true, result: { mode: "rule" } }), true);
 assert.equal(A.shouldTry({ isAdmin: true, urgent: "suicide", result: {} }), false);
 assert.equal(A.shouldTry({ isAdmin: true, result: { crisis: true } }), false);
-assert.equal(A.shouldTry({ isAdmin: true, result: { mode: "chat" } }), false);
+assert.equal(A.shouldTry({ isAdmin: true, result: { mode: "chat" } }), true, "chat replies are compared with the reply cards");
+assert.equal(A.shouldTry({ isAdmin: true, result: { crisis: "forge", mode: "crisis" } }), true, "refusals are compared with the reply cards");
+assert.equal(A.shouldTry({ isAdmin: true, urgent: "cheat", result: {} }), true);
 assert.equal(A.shouldTry({ isAdmin: true, result: { mode: "rule" }, config: { admin_trial: false } }), false);
 
 /* ---------- 問法向量建檔（假的 embedder） ---------- */
@@ -159,8 +161,8 @@ const fakeEmbed = (text) => { const v = new Float32Array(DIM); for (const ch of 
 
   /* ---------- 頁面接線 ---------- */
   const index = read("docs/index.html"), sw = read("docs/sw.js"), app = read("docs/app.js");
-  assert(/data-lazy-src="qa-intent-answer\.js\?v=2"/.test(index), "loaded with the assistant scripts");
-  assert(sw.includes('"./qa-intent-answer.js?v=2"'), "cached by the service worker");
+  assert(/data-lazy-src="qa-intent-answer\.js\?v=3"/.test(index), "loaded with the assistant scripts");
+  assert(sw.includes('"./qa-intent-answer.js?v=3"'), "cached by the service worker");
   assert(/intentTrialLater\(question, result, turnIndex, target/.test(app), "trial card runs after the answer is shown");
   assert(/turn\.intentHtml\) intentTrialSlot/.test(app), "the trial card survives a re-render");
   assert(/rpc\/qa_intent_confirmed/.test(app), "confirmations come from the anon-readable gate");

@@ -18,7 +18,8 @@
   var Review = null;
   function R() { return Review || (Review = getReview()); }
 
-  var DEFAULTS = { students: false, admin_trial: true, threshold: 0.72, margin: 0.02, lexical_threshold: 0.4, lexical_margin: 0 };
+  var DEFAULTS = { students: false, admin_trial: true, threshold: 0.72, margin: 0.02, lexical_threshold: 0.4, lexical_margin: 0,
+    reply_threshold: 0.72, reply_margin: 0, reply_lexical_threshold: 0.6, reply_override: 0.85 };
   var KINDS_HANDLED = { rule: true, none: true, calendar: true, link: true };
   var MAX_CONDITIONS = 3;
 
@@ -35,7 +36,11 @@
       threshold: num(raw.threshold, DEFAULTS.threshold),
       margin: num(raw.margin, DEFAULTS.margin),
       lexical_threshold: num(raw.lexical_threshold, DEFAULTS.lexical_threshold),
-      lexical_margin: num(raw.lexical_margin, DEFAULTS.lexical_margin)
+      lexical_margin: num(raw.lexical_margin, DEFAULTS.lexical_margin),
+      reply_threshold: num(raw.reply_threshold, DEFAULTS.reply_threshold),
+      reply_margin: num(raw.reply_margin, DEFAULTS.reply_margin),
+      reply_lexical_threshold: num(raw.reply_lexical_threshold, DEFAULTS.reply_lexical_threshold),
+      reply_override: num(raw.reply_override, DEFAULTS.reply_override)
     };
   }
 
@@ -206,10 +211,62 @@
     return { match: m, answer: a, live: cards.length };
   }
 
+  /* ---------- 非校務回覆卡（data/qa-replies/cysh.json） ----------
+     閒聊、範圍外、不當請求、抱怨、問身分時，用寫好的情境回覆取代制式句。卡片內容由 PR 審過，不用資料庫確認。
+     規則（decide）：
+     - 危機（受傷、輕生、火災……）一律交給原本的引擎，回覆卡碰不到。
+     - 引擎的拒絕類回覆（作弊、偽造、打架、找沒監視器的地方……）只讓「不當請求」類回覆卡、或分數很高（reply_override）的卡取代。
+     - 回覆卡分數 ≥ reply_threshold，而且不比最像的校務卡低超過 reply_margin，才用回覆卡；否則照意圖卡的規則，再不行交回引擎。 */
+  var REFUSAL_KINDS = { evade: true, forge: true, cheat: true, privacy: true, harm_request: true, fight: true, secluded: true, intrusion: true, sexual: true };
+  function replyCards(replies) { return replies && Array.isArray(replies.cards) ? replies.cards.filter(function (c) { return c && c.id && str(c.reply); }) : []; }
+  function replyRanking(question, cards, semanticRows) {
+    var sem = semanticRanking(semanticRows, cards);
+    if (sem) return { via: "semantic", ranked: sem };
+    return { via: "lexical", ranked: lexicalRanking(coreQuestion(question), cards) };
+  }
+  function composeReply(card, deck) {
+    if (!card) return null;
+    var offices = R() ? R().offices(card, deck) : [];
+    return {
+      status: "answered", mode: "reply_card", card_id: card.id, card_title: str(card.title), group: str(card.group),
+      lead: str(card.reply), conditions: list(card.tips), more_conditions: [], gaps: [],
+      office: offices.map(function (o) { return o.name + (o.contact ? "（" + o.contact + "）" : ""); }).join("、"),
+      calendar_missing: false, sources: [], links: [], unofficial: false, confirmed_at: ""
+    };
+  }
+  /* 一題要用哪一種回答：{ use: "engine" | "intent" | "reply", match, answer }。
+     opts = { engine: 引擎結果, replies: 回覆卡檔, semantic: 卡片向量排名（兩種卡混在同一份）, config, asOf, events } */
+  function decide(question, deck, confirmedRows, opts) {
+    opts = opts || {};
+    var cfg = config(opts.config), engine = opts.engine || {};
+    if (engine.crisis && !REFUSAL_KINDS[engine.crisis]) return { use: "engine", reason: "crisis", match: null, answer: null };
+    var intent = answer(question, deck, confirmedRows, opts);
+    var cards = replyCards(opts.replies), reply = null;
+    if (cards.length) {
+      var rr = replyRanking(question, cards, opts.semantic), top = rr.ranked[0];
+      var T = rr.via === "semantic" ? cfg.reply_threshold : cfg.reply_lexical_threshold;
+      var intentScore = intent.match && intent.match.via === rr.via && intent.match.ranked.length ? intent.match.ranked[0].score : 0;
+      if (top && top.score >= T && top.score >= intentScore - cfg.reply_margin) {
+        var card = cards.filter(function (c) { return c.id === top.id; })[0];
+        var refusal = engine.crisis && REFUSAL_KINDS[engine.crisis];
+        if (card && (!refusal || card.group === "harmful" || top.score >= cfg.reply_override)) {
+          var byId = {};
+          cards.forEach(function (c) { byId[c.id] = c; });
+          reply = { card: card, via: rr.via, score: top.score, ranked: rr.ranked.slice(0, 3).map(function (r) {
+            return { id: r.id, title: str(byId[r.id] && byId[r.id].title), score: Math.round(r.score * 1000) / 1000 }; }) };
+        }
+      }
+    }
+    if (reply) return { use: "reply", match: reply, answer: composeReply(reply.card, deck) };
+    if (intent.answer && engine.mode !== "chat" && !engine.crisis) return { use: "intent", match: intent.match, answer: intent.answer };
+    return { use: "engine", reason: intent.answer ? "engine_chat" : intent.match.reason, match: intent.match, answer: null };
+  }
+
   /* ---------- 管理員並排試用的卡片（只有管理員看得到） ---------- */
   function esc(s) { return str(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   var REASONS = { no_cards: "還沒有可用的已確認卡片。", below_threshold: "沒有夠像的卡，會交給原本的引擎。", too_close: "有兩張卡一樣像，不硬選，會交給原本的引擎。",
-    kind_not_ready: "對到的是課表、處室或名單類的卡，這一版還是交給原本的引擎。", unavailable: "卡片資料讀不到，這次沒有比對。" };
+    kind_not_ready: "對到的是課表、處室或名單類的卡，這一版還是交給原本的引擎。", unavailable: "卡片資料讀不到，這次沒有比對。",
+    crisis: "危機訊息一律交給原本的引擎。", engine_chat: "原本的引擎已經用閒聊或拒絕的回覆接住，這題不換成校務卡。" };
   function rankedLine(m) {
     var r = (m && m.ranked) || [];
     if (!r.length) return "";
@@ -231,7 +288,7 @@
     if (!found || found.pending) return '<section class="intent-trial is-pending" aria-live="polite">' + head + "<p>正在比對已確認的意圖卡…</p></section>";
     if (found.error) return '<section class="intent-trial is-error">' + head + "<p>" + esc(REASONS[found.error] || REASONS.unavailable) + "</p></section>";
     var a = found.answer, m = found.match || {};
-    if (!a) return '<section class="intent-trial is-miss" aria-live="polite">' + head + "<p>" + esc(REASONS[m.reason] || REASONS.below_threshold) + "</p>" + rankedLine(m) + "</section>";
+    if (!a) return '<section class="intent-trial is-miss" aria-live="polite">' + head + "<p>" + esc(REASONS[found.reason || m.reason] || REASONS.below_threshold) + "</p>" + rankedLine(m) + "</section>";
     var html = "<p><strong>" + esc(a.lead) + "</strong></p>";
     if (a.conditions.length || a.more_conditions.length) {
       html += "<ul>" + a.conditions.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>";
@@ -246,20 +303,21 @@
       return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.title) + "</a>" +
         (s.unofficial ? "（非官方" + (s.license_url ? '，<a href="' + esc(s.license_url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.license) + "</a>" : "") + "）" : "");
     }).join("、") + "</p>";
-    html += '<p class="intent-trial-meta">卡片：' + esc(a.card_title) + "（人工確認過）</p>" + rankedLine(m);
+    html += '<p class="intent-trial-meta">' + (a.mode === "reply_card" ? "回覆卡：" + esc(a.card_title) + "（非校務情境）" : "卡片：" + esc(a.card_title) + "（人工確認過）") + "</p>" + rankedLine(m);
     return '<section class="intent-trial" aria-live="polite">' + head + html + "</section>";
   }
 
-  /* 管理員才試用；危機、閒聊與防範的訊息不比對。 */
+  /* 管理員才試用；危機不比對（閒聊和拒絕類回覆要比對回覆卡）。 */
   function shouldTry(ctx) {
     ctx = ctx || {};
     var cfg = config(ctx.config);
-    if (!cfg.admin_trial || !ctx.isAdmin || ctx.urgent) return false;
+    if (!cfg.admin_trial || !ctx.isAdmin || (ctx.urgent && !REFUSAL_KINDS[ctx.urgent])) return false;
     var r = ctx.result;
-    return !(r && (r.crisis || r.mode === "chat"));
+    return !(r && r.crisis && !REFUSAL_KINDS[r.crisis]);
   }
 
   return { DEFAULTS: DEFAULTS, config: config, coreQuestion: coreQuestion, usable: usable, liveCards: liveCards, phrasings: phrasings,
     lexicalRanking: lexicalRanking, semanticRanking: semanticRanking, match: match, eventsFor: eventsFor, calendarText: calendarText,
-    composeAnswer: composeAnswer, answer: answer, renderTrial: renderTrial, shouldTry: shouldTry };
+    composeAnswer: composeAnswer, answer: answer, renderTrial: renderTrial, shouldTry: shouldTry,
+    REFUSAL_KINDS: REFUSAL_KINDS, replyCards: replyCards, replyRanking: replyRanking, composeReply: composeReply, decide: decide };
 });

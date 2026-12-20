@@ -16,14 +16,17 @@ const crypto = require("node:crypto");
 
 const ROOT = path.resolve(__dirname, "..", "..");
 const DECK = path.join(ROOT, "docs", "data", "qa-intents", "cysh.json");
+/* 非校務回覆卡（閒聊、範圍外、不當請求、抱怨、問身分）的問法也放進同一份向量檔，id 不和意圖卡重複。 */
+const REPLIES = path.join(ROOT, "docs", "data", "qa-replies", "cysh.json");
+function readReplies() { try { return JSON.parse(fs.readFileSync(REPLIES, "utf8")); } catch (_) { return null; } }
 const OUT = path.join(ROOT, "docs", "data", "qa-intents");
 const NAME = "cysh-vectors";
 const FORMAT_VERSION = 1;
 
 /* 一列一個問法：[{ id: 卡號, text }]，標題在前、問法照卡上的順序，重複的去掉。 */
-function phrasingRows(deck) {
+function phrasingRows(deck, replies) {
   const rows = [];
-  for (const card of deck.intents || []) {
+  for (const card of [].concat((deck && deck.intents) || [], (replies && replies.cards) || [])) {
     const seen = new Set();
     for (const text of [card.title].concat(card.questions || [])) {
       const t = String(text || "").trim();
@@ -56,14 +59,14 @@ function readBuilt(dir = OUT) {
 }
 function check(dir = OUT) {
   const Sem = require(path.join(ROOT, "docs", "qa-semantic.js"));
-  const rows = phrasingRows(JSON.parse(fs.readFileSync(DECK, "utf8")));
+  const rows = phrasingRows(JSON.parse(fs.readFileSync(DECK, "utf8")), readReplies());
   const meta = readBuilt(dir);
   return { rows: rows.length, built: !!meta, current: !!meta && meta.source_hash === sourceHash(rows, Sem.MODEL_ID) };
 }
 
 async function build() {
   const Sem = require(path.join(ROOT, "docs", "qa-semantic.js"));
-  const rows = phrasingRows(JSON.parse(fs.readFileSync(DECK, "utf8")));
+  const rows = phrasingRows(JSON.parse(fs.readFileSync(DECK, "utf8")), readReplies());
   const old = readBuilt();
   if (old && old.source_hash === sourceHash(rows, Sem.MODEL_ID) && fs.existsSync(path.join(OUT, NAME + ".bin"))) {
     console.log("問法沒有變動", rows.length);
@@ -84,4 +87,4 @@ if (require.main === module) {
   } else build().catch((e) => { console.error(e && e.message || e); process.exit(1); });
 }
 
-module.exports = { phrasingRows, sourceHash, encode, check, NAME, FORMAT_VERSION };
+module.exports = { phrasingRows, sourceHash, encode, check, readReplies, NAME, FORMAT_VERSION };
