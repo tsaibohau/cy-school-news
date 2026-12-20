@@ -3054,6 +3054,27 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
 - 驗證：新增 `tests/test_qa_intent_answer.js`（加進 staging-validation）；正式資料庫的 91 筆確認紀錄在本機全部通過閘門、89 張能組出答案（另 2 張是課表、處室職掌）。test_qa_semantic、test_qa_intent_review、test_account_auth、test_pwa_notification、test_ui_visual_contract、test_calendar_browser_load_order、check-legal-compliance、evaluate-assistant-qa --strict 全過；test_load_performance 等 6 個測試在 main 上原本就失敗。沒能在真的瀏覽器裡看畫面（沒有 Chromium）。
 - 下一步：使用者說「合併」再合併；管理員試用一陣子後，PR 2 讓學生也照卡回答（接在危機→閒聊與防範→捷徑之後、原本引擎之前），上線前代理評分 dev 重跑、holdout 人工校準輪。
 
+## 2026-12-20 補完還沒確認的 18 張意圖卡（分支 `claude/qa-intent-remaining`，草稿 PR）
+
+- 起因：照卡回答只用已確認的卡，18 張沒確認（約 40 題 dev 校務題用不到卡）。使用者 2026-12-19 把意圖卡確認交給 Claude 判斷、本人抽檢。
+- 找資料：學校官網公告（自主學習 Q&A 137257、無線網路 1428／1425、行事曆公告日期）、處室頁（性平會規定 1085、衛生組職掌與清掃專區、健康中心、教官室、校長室計畫、社團活動組國際教育旅行）、手冊原文；教育部 2023-03-08 生理用品新聞稿（資訊條不附連結，卡片資訊條只連學校官網）。新增 14 條資訊條（415 → 429）。
+- 卡片：17 張改寫。性平分機兩種說法都寫（性平規定 #222、電話表生輔組 221），拿掉矛盾標記；自主學習補流程與時程；拿掉推論句（快煮鍋、制服沒分男女、宿舍反映管道、行事曆開學前公告、班會紀錄本＝綜合活動紀錄簿）；Wi-Fi 改依官網說明（帳號給教職員與訪客）；午餐異物、衛生紙的處室改依衛生組職掌，不再標推定。7 張「查不到卡」處室仍標推定，答案老實說沒資料並給可以問的單位。
+- 旭陵維基名單：抽查物理、地球科學，名字一致，但有備註寫退休仍列在職；掃整頁備註後移出 3 位到待確認（298 → 295）。
+- 測試：test_qa_intent_review 原本拿正式卡片驗證「分機矛盾會被標出」「推定處室至少 10 張」，正式卡片已不再有這些，改用假的卡驗證；其餘通過：test_qa_intent_review、test_qa_intent_answer、test_qa_intent_layer、test_qa_service_intents、test_qa_knowledge、test_assistant_qa、test_qa_semantic、test_admin_shell_visit、test_ui_visual_contract、check-legal-compliance（preview gate）。
+- 確認紀錄：17 張 confirm 的雜湊依這個分支算好，放在 project-files `qa-intent-cards/review-2026-12-20/pending-reviews.json`；合併、網站換新卡片後再寫入。認識老師卡先不標，等使用者抽看名單。
+- 下一步：使用者說「合併」再合併並寫入確認紀錄；課業輔導實施要點仍沒抄。
+
+## 2026-12-20 問校務多收開放授權資料（分支 `claude/qa-open-data`，草稿 PR）
+
+- 起因：使用者要求「補越多的無版權與學校相關資料是更好的」（原話）。
+- 收了什麼：教育部課業輔導實施要點（行政規則，12 點原文，先前網站擋沒抄到，這次用瀏覽器抄到）；旭陵維基 21 頁改寫成 69 條資訊條（CC BY-SA 3.0）；中文維基百科嘉中條目改寫成 10 條（CC BY-SA 4.0）。來源、版本、授權在 `tools/qa-intents/open-data/sources.json`，資訊條在 `facts.json`，不收評價、傳聞、歌詞。
+- 接到卡：`tools/qa-intents/add_open_data.py` 依 `card-patches.json` 把資訊條和條件句接到 7 張卡（寒暑假輔導接教育部要點、校史校訓補校訓、合作社補位置與儲值方式、學校配置補各大樓處室、轉社團補社團博覽會、班聯會、電腦教室）；可重複執行，`--check` 只檢查。`build_law_refs.py` 重建法條紀錄（61 條、18 部）。資料庫資訊條 429 → 508 條（以 #196 合併後的 main 為準）。
+- 顯示：出處列表中開放來源標「非官方」並附授權連結，同一頁只列一次，而且不受 4 個出處的上限（CC BY-SA 要署名）。版本號：qa-intent-review.js v4、admin-qa-intent-ui.js v4、qa-intent-answer.js v2、app.js v164、卡片 JSON ?v=4（管理頁）／?v=5（試用卡）、cache cy-news-v221。
+- 確認紀錄：7 張卡的內容改了，合併後雜湊會變，要重新確認才會被問校務使用（合作社卡從「查不到卡」改成規定題）。卡片問法沒改，卡片向量不用重算。
+- 和 PR #196 的關係：#196 改的 17 張卡和這次的 7 張卡沒有重疊，但兩邊都改 `cysh.json`（單行 JSON），後合併的那個要以 main 為準重跑 `add_open_data.py` 與 `build_law_refs.py`。
+- 驗證：test_qa_* 全部、test_ui_visual_contract、test_admin_shell_visit、test_account_auth、test_pwa_notification、test_calendar_browser_load_order、check-legal-compliance（preview gate）通過；test_load_performance 等 6 個測試在 main 上原本就失敗。
+- 下一步：使用者說「合併」再合併；合併後重新確認 7 張卡。教育部統計處開放資料（學生數、班級數）這次下載不到，之後可再試。
+
 ## 2026-12-20 問校務非校務回覆卡：閒聊、範圍外、不當請求、抱怨、問身分（分支 `claude/qa-reply-cards`，草稿 PR）
 
 - 起因：使用者問「有辦法讓答對率來到75%嗎？你來監工」，看過分析（project-files `qa-intent-cards/path-to-75.md`）後選「照建議開工」（原話）。分析：照卡回答之後，dev 最大的缺口是非校務題（248 題答對 135 題）——閒聊多半回同一句制式話（2.2 版規定閒聊不能是制式句），範圍外的題被硬塞手冊或說「行事曆沒寫台積電股價」，不當請求用同一段拒絕、沒回應嚴重性。
@@ -3065,6 +3086,6 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
 - 這一版仍然只給管理員看：試用卡片現在也比對閒聊和拒絕類的訊息，顯示「回覆卡：…（非校務情境）」。學生答案不變（`students: false`）；學生端照卡回答是下一個 PR。
 - 問法向量：回覆卡的說法放進同一份 `docs/data/qa-intents/cysh-vectors.*`（id 不和意圖卡重複），由 Actions 重算；這次本機用同一顆模型先算好（713 句、約 360 KB，只有管理員試用時下載）。
 - dev 估計（只用 dev；題目原文只在私人資料庫和本機暫存，用完刪掉；卡片內容是看過 dev 的非校務題寫的，所以偏樂觀）：用網站同一套程式跑 529 題，110 題改用回覆卡，非校務題估 135 → 約 220 題對；只有 2 題校務題被回覆卡接走（帶刀防身那題回覆內容仍正確）。加上學生照卡回答：109 張意圖卡都確認時 dev 約 78%，只用已確認的 91 張約 74%（Claude 判、偏寬，還要用 2.2 版代理評分重跑）。
-- 版本號：app.js v164、qa-intent-answer.js v2、cache cy-news-v221。
+- 版本號：app.js v165、qa-intent-answer.js v3、cache cy-news-v222（v164／v2／v221 已被 PR #197 用掉）。
 - 驗證：新增 `tests/test_qa_reply_cards.js`（加進 staging-validation）；test_qa_intent_answer、test_qa_semantic、test_assistant_qa、test_qa_intent_review、test_account_auth、test_pwa_notification、test_ui_visual_contract、test_calendar_browser_load_order、check-legal-compliance、evaluate-assistant-qa --strict 通過。test_pksh_staging_overlay、test_reviewed_validity_cases 在 main 上原本就失敗。
 - 下一步：使用者說「合併」再合併；之後補意圖卡內容（等 PR #196）、調門檻、學生照卡回答（PR 2）、2.2 版重評 dev，最後用另收的新題驗收。

@@ -11,7 +11,7 @@
   var anchor = document.querySelector("#viewAdmin > .section-heading");
   if (!anchor || document.getElementById("qintentPanel")) return;
   var controller = Auth.createController();
-  var SCHOOL = "cysh", DECK_URL = "data/qa-intents/cysh.json?v=3";
+  var SCHOOL = "cysh", DECK_URL = "data/qa-intents/cysh.json?v=4";
 
   var css = document.createElement("style");
   css.textContent =
@@ -150,6 +150,7 @@
         var li = el("li", "", s.text || "（找不到這條資訊）");
         var small = el("small");
         if (s.url) { var a = el("a", "", s.title); a.href = s.url; a.target = "_blank"; a.rel = "noopener"; small.appendChild(a); } else small.textContent = s.title;
+        if (s.unofficial) small.appendChild(el("span", "", "（非官方，" + (s.license || "開放授權") + "）"));
         li.appendChild(small); sul.appendChild(li);
       });
       sd.appendChild(sul); box.appendChild(sd);

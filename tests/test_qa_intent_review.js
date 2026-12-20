@@ -25,7 +25,16 @@ for (const c of deck.intents) {
 const factIds = new Set(deck.facts.map((f) => f.id)), officeIds = new Set(deck.offices.map((o) => o.id));
 assert(deck.intents.every((c) => c.fact_refs.every((r) => factIds.has(r))), "every fact ref resolves");
 assert(deck.intents.every((c) => c.offices.every((o) => officeIds.has(o))), "every office ref resolves");
-assert(deck.facts.every((f) => !f.url || /^https:\/\/www\.cysh\.cy\.edu\.tw\//.test(f.url)), "only the school's own https pages");
+assert(deck.facts.every((f) => !f.url || /^https:\/\/www\.cysh\.cy\.edu\.tw\//.test(f.url) ||
+  (f.source_unofficial && /^https:\/\/(cysh\.cywiki\.win|zh\.wikipedia\.org)\//.test(f.url) && /^https:\/\/creativecommons\.org\//.test(f.source_unofficial.license_url))),
+  "only the school's own https pages, or open-licensed pages marked unofficial with a license link");
+/* 開放來源的資訊條：出處標非官方並帶授權 */
+const openFact = deck.facts.find((f) => f.source_unofficial);
+if (openFact) {
+  const card = deck.intents.find((c) => c.fact_refs.includes(openFact.id)) || { fact_refs: [openFact.id] };
+  const s = I.sources(card, deck).find((x) => x.id === openFact.id);
+  assert(s.unofficial && /^CC BY-SA/.test(s.license) && /^https:\/\/creativecommons\.org\//.test(s.license_url), "open sources carry license");
+}
 assert(!/"bank_question"|"question_text"|"raw_question"/.test(read("docs/data/qa-intents/cysh.json")), "no question-bank text fields");
 
 /* 老師卡：評價卡只連旭陵維基固定的分類頁（非官方、網址不帶問句）；認識老師卡的連結只連學校官網 */
@@ -70,13 +79,16 @@ assert.match(rules, /不寫任何對老師的評價/);
 assert.match(rules, /旭陵維基.*CC BY-SA 3\.0/);
 
 /* 待確認標記：矛盾、推論、推定處室、查不到卡、時間題 */
-const harass = deck.intents.find((c) => c.id === "care_sex_harass");
-assert(I.flags(harass).some((f) => f.kind === "conflict" && /221/.test(f.text)), "the extension conflict is flagged");
-assert(I.needsJudgement(harass));
+/* 2026-12-20 起正式卡片已經沒有矛盾標記（性平分機改成兩個都寫），用假的卡驗證 */
+const conflictCard = { id: "x_conflict", conflicts: ["手冊寫分機 222，電話表寫 221，請確認。"] };
+assert(I.flags(conflictCard).some((f) => f.kind === "conflict" && /221/.test(f.text)), "the extension conflict is flagged");
+assert(I.needsJudgement(conflictCard));
+assert(!I.flags(deck.intents.find((c) => c.id === "care_sex_harass")).some((f) => f.kind === "conflict"), "the harassment card no longer has an open conflict");
 const inferred = deck.intents.filter((c) => c.office_inferred);
-assert(inferred.length >= 10);
+assert(inferred.length >= 1);
 assert(inferred.every((c) => I.flags(c).some((f) => f.label === "處室是推定的")));
-assert(I.flags(deck.intents.find((c) => c.id === "food_coop")).some((f) => f.label === "查不到卡"));
+/* 合作社卡 2026-12-20 補了旭陵維基的資料，不再是查不到卡；改用任一張 answer_kind none 的卡驗證 */
+assert(I.flags(deck.intents.find((c) => c.answer_kind === "none")).some((f) => f.label === "查不到卡"));
 assert(I.flags(deck.intents.find((c) => c.id === "act_events")).some((f) => f.label === "時間題"));
 
 /* 排序：要人判斷的卡排前面，其餘依題數多到少 */
@@ -119,7 +131,7 @@ const reviews = [
 assert.equal(I.cardState(card, reviews[0]), "confirmed");
 assert.equal(I.cardState(coop, reviews[1]), "held");
 assert.equal(I.cardState(dress, reviews[2]), "stale", "a card changed after confirmation needs a new look");
-assert.equal(I.cardState(harass, null), "todo");
+assert.equal(I.cardState(deck.intents.find((c) => c.id === "care_sex_harass"), null), "todo");
 assert.deepEqual(I.summary(deck.intents, reviews), { total: N, todo: N - 3, confirmed: 1, held: 1, stale: 1 });
 assert.equal(I.filter(deck.intents, reviews, "todo").length, N - 2, "todo includes stale cards");
 assert.deepEqual(I.filter(deck.intents, reviews, "held").map((c) => c.id), ["food_coop"]);
@@ -188,7 +200,7 @@ for (const f of I.EDITABLE) assert(sql.includes("'" + f + "'"), f + " is allowed
 
 /* 頁面、離線殼層、隱私說明 */
 const index = read("docs/index.html"), sw = read("docs/sw.js"), legal = read("docs/legal.html");
-for (const f of ["qa-intent-review.js?v=3", "admin-qa-intent-ui.js?v=3", "admin-shell.js?v=3"]) {
+for (const f of ["qa-intent-review.js?v=4", "admin-qa-intent-ui.js?v=4", "admin-shell.js?v=3"]) {
   assert(index.includes('<script src="' + f + '" defer></script>'), f + " in index.html");
   assert(sw.includes('"./' + f + '"'), f + " in sw.js SHELL");
 }
@@ -247,7 +259,7 @@ function fakeDom() {
   };
   global.window = { CyNewsQaIntentReview: I, CyNewsAccountAuth: { createController: () => controller } };
   global.document = document;
-  global.fetch = (url) => { assert.match(url, /^data\/qa-intents\/cysh\.json\?v=3$/); return Promise.resolve({ ok: true, json: () => Promise.resolve(JSON.parse(JSON.stringify(deck))) }); };
+  global.fetch = (url) => { assert.match(url, /^data\/qa-intents\/cysh\.json\?v=4$/); return Promise.resolve({ ok: true, json: () => Promise.resolve(JSON.parse(JSON.stringify(deck))) }); };
   require(path.join(repo, "docs", "admin-qa-intent-ui.js"));
   const tick = async () => { for (let i = 0; i < 12; i++) await new Promise((r) => setTimeout(r, 0)); };
   await tick();
