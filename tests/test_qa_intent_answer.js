@@ -170,5 +170,11 @@ const fakeEmbed = (text) => { const v = new Float32Array(DIM); for (const ch of 
   const wf = read(".github/workflows/qa-intent-vectors.yml");
   assert(!/schedule:/.test(wf) && !/secrets\./.test(wf), "no schedule and no secrets");
   assert(/git add docs\/data\/qa-intents\/cysh-vectors\.json docs\/data\/qa-intents\/cysh-vectors\.bin/.test(wf), "commits only the vector files");
+  /* 學期補考的日期從行事曆填（使用者實測：寒假出國會不會撞到補考） */
+  const makeup = deck.intents.find((c) => c.id === "exam_term_makeup_date");
+  const filled = A.composeAnswer(makeup, deck, { asOf: "2026-12-20", events: [{ title: "115-1學期補考", start: "2027-01-29", end: "2027-01-29" }] });
+  assert(filled && /1\/29（週五）/.test(filled.lead) && /缺考視同自動放棄/.test(filled.lead), "the term make-up date comes from the calendar");
+  const none = A.composeAnswer(makeup, deck, { asOf: "2027-02-01", events: [{ title: "115-1學期補考", start: "2027-01-29", end: "2027-01-29" }] });
+  assert(none && none.calendar_missing && !/\{event\}/.test(none.lead), "no date: say so honestly");
   console.log("test_qa_intent_answer: ok");
 })().catch((e) => { console.error(e); process.exit(1); });

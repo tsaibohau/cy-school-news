@@ -225,7 +225,7 @@
       cur = { text: text, meta: meta, index: index };
     });
     if (cur) out.push(cur);
-    return out.filter(function (u) { return u.text.length >= 6; });
+    return out.filter(function (u) { return u.text.length >= 6 && !formTemplate(u.text); });
   }
   function detailText(record) {
     if (!DETAIL_TEXT_CACHE || !record || typeof record !== "object") return detailTextRaw(record);
@@ -948,7 +948,7 @@
     return ranked.filter(function (row) { return row.score >= floor; });
   }
   function sentences(value) {
-    return clean(value).split(/(?<=[。！？!?；;])|\n+/).map(clean).filter(function (row) { return row.length >= 8 && row.length <= 420; });
+    return clean(value).split(/(?<=[。！？!?；;])|\n+/).map(clean).filter(function (row) { return row.length >= 8 && row.length <= 420 && !formTemplate(row); });
   }
   /* 「什麼時候／幾號」 asks for the day the thing happens, not the sign-up deadline, unless the question
      itself talks about signing up (報名、截止、期限、申請…). */
@@ -1745,6 +1745,14 @@
   /* Basis, purpose and scope lines and revision dates are never the answer, unless the question asks for them. */
   var ASKS_BOILERPLATE = /依據|根據什麼|法源|目的|宗旨|為什麼要|為何要|定義|適用|對象|範圍|修訂|修正|何時(?:訂|修|通過)|哪一年|什麼時候(?:訂|修|通過)/;
   function boilerplate(clause, query) { return (RULE_SKIP.test(clause) || REVISION_HISTORY.test(clause) || revisionLog(clause)) && !ASKS_BOILERPLATE.test(query || ""); }
+  /* 空白申請表的欄位（姓名 申請日期 班級 學號……）不是規定：附件表格常把欄位名和資格條件黏成一句，
+     例如獎學金申請表的「前學期二科以上不及格 曾有小過以上懲處」，不能當成處分、規定或辦法引用。
+     條文偶爾也會列「填寫班級、姓名」，所以要四個以上欄位名，而且有申請日期、身分證字號或出生年月日這種只在表格出現的欄位。 */
+  var FORM_FIELDS = /姓名|申請日期|班級|學號|座號|身分證字號|出生年月日|電話|住址|簽章|審核意見/g;
+  function formTemplate(s) {
+    var c = compact(s);
+    return /申請日期|身分證字號|出生年月日/.test(c) && (c.match(FORM_FIELDS) || []).length >= 4;
+  }
   function ruleClauses(text) {
     var out = [], current = "", previous = "";
     String(text || "").split(/\n/).forEach(function (line) {
@@ -1760,7 +1768,7 @@
       previous = line;
     });
     if (current) out.push(current);
-    return out.map(clean).filter(function (c) { return c.length >= 6; });
+    return out.map(clean).filter(function (c) { return c.length >= 6 && !formTemplate(c); });
   }
   /* A list item inherits the heading above it: 「學生有下列情形之一者，記小過：」 then
      「(一)考試時夾帶…」 means 考試時夾帶 → 記小過. Returns [{ text, ctx, heading }]. */
@@ -4415,9 +4423,9 @@
     var docFirst = function (row) { return row.penaltyDoc ? 0 : isSchoolDoc(row.item) ? 1 : 2; };
     rows = rows.map(function (row, i) { return { row: row, i: i }; }).sort(function (a, b) { return docFirst(a.row) - docFirst(b.row) || a.i - b.i; }).map(function (x) { return x.row; });
     var pool = [];
-    rows.forEach(function (row) { if (isSchoolDoc(row.item)) detailSegments(row.detail || (details || {})[row.item.id]).forEach(function (seg) { pool.push({ text: seg.text, id: row.item.id, about: true }); }); });
+    rows.forEach(function (row) { if (isSchoolDoc(row.item)) detailSegments(row.detail || (details || {})[row.item.id]).forEach(function (seg) { if (!formTemplate(seg.text)) pool.push({ text: seg.text, id: row.item.id, about: true }); }); });
     (overview.evidence || []).forEach(function (row) { pool.push({ text: row.text, id: row.announcement_id }); });
-    rows.forEach(function (row) { if (!isSchoolDoc(row.item)) detailSegments(row.detail || (details || {})[row.item.id]).forEach(function (seg) { pool.push({ text: seg.text, id: row.item.id, about: true }); }); });
+    rows.forEach(function (row) { if (!isSchoolDoc(row.item)) detailSegments(row.detail || (details || {})[row.item.id]).forEach(function (seg) { if (!formTemplate(seg.text)) pool.push({ text: seg.text, id: row.item.id, about: true }); }); });
     /* A penalty sentence that names the subject (考試舞弊者，記大過) beats one that only sits in the
        same document (記大過以上通知家長). A list item counts with its heading (記小過：(一)考試…). */
     var hit = null, loose = null;
