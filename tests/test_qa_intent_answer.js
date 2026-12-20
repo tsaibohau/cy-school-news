@@ -159,8 +159,8 @@ const fakeEmbed = (text) => { const v = new Float32Array(DIM); for (const ch of 
 
   /* ---------- 頁面接線 ---------- */
   const index = read("docs/index.html"), sw = read("docs/sw.js"), app = read("docs/app.js");
-  assert(/data-lazy-src="qa-intent-answer\.js\?v=1"/.test(index), "loaded with the assistant scripts");
-  assert(sw.includes('"./qa-intent-answer.js?v=1"'), "cached by the service worker");
+  assert(/data-lazy-src="qa-intent-answer\.js\?v=2"/.test(index), "loaded with the assistant scripts");
+  assert(sw.includes('"./qa-intent-answer.js?v=2"'), "cached by the service worker");
   assert(/intentTrialLater\(question, result, turnIndex, target/.test(app), "trial card runs after the answer is shown");
   assert(/turn\.intentHtml\) intentTrialSlot/.test(app), "the trial card survives a re-render");
   assert(/rpc\/qa_intent_confirmed/.test(app), "confirmations come from the anon-readable gate");

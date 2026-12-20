@@ -3053,3 +3053,15 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
   - 版本號：app.js v163、style.css v128、qa-semantic.js v4、qa-intent-answer.js v1、cache cy-news-v220。
 - 驗證：新增 `tests/test_qa_intent_answer.js`（加進 staging-validation）；正式資料庫的 91 筆確認紀錄在本機全部通過閘門、89 張能組出答案（另 2 張是課表、處室職掌）。test_qa_semantic、test_qa_intent_review、test_account_auth、test_pwa_notification、test_ui_visual_contract、test_calendar_browser_load_order、check-legal-compliance、evaluate-assistant-qa --strict 全過；test_load_performance 等 6 個測試在 main 上原本就失敗。沒能在真的瀏覽器裡看畫面（沒有 Chromium）。
 - 下一步：使用者說「合併」再合併；管理員試用一陣子後，PR 2 讓學生也照卡回答（接在危機→閒聊與防範→捷徑之後、原本引擎之前），上線前代理評分 dev 重跑、holdout 人工校準輪。
+
+## 2026-12-20 問校務多收開放授權資料（分支 `claude/qa-open-data`，草稿 PR）
+
+- 起因：使用者要求「補越多的無版權與學校相關資料是更好的」（原話）。
+- 收了什麼：教育部課業輔導實施要點（行政規則，12 點原文，先前網站擋沒抄到，這次用瀏覽器抄到）；旭陵維基 21 頁改寫成 69 條資訊條（CC BY-SA 3.0）；中文維基百科嘉中條目改寫成 10 條（CC BY-SA 4.0）。來源、版本、授權在 `tools/qa-intents/open-data/sources.json`，資訊條在 `facts.json`，不收評價、傳聞、歌詞。
+- 接到卡：`tools/qa-intents/add_open_data.py` 依 `card-patches.json` 把資訊條和條件句接到 7 張卡（寒暑假輔導接教育部要點、校史校訓補校訓、合作社補位置與儲值方式、學校配置補各大樓處室、轉社團補社團博覽會、班聯會、電腦教室）；可重複執行，`--check` 只檢查。`build_law_refs.py` 重建法條紀錄（61 條、18 部）。資料庫資訊條 415 → 494 條。
+- 顯示：出處列表中開放來源標「非官方」並附授權連結，同一頁只列一次，而且不受 4 個出處的上限（CC BY-SA 要署名）。版本號：qa-intent-review.js v4、admin-qa-intent-ui.js v4、qa-intent-answer.js v2、app.js v164、卡片 JSON ?v=4（管理頁）／?v=5（試用卡）、cache cy-news-v221。
+- 確認紀錄：7 張卡的內容改了，合併後雜湊會變，要重新確認才會被問校務使用（合作社卡從「查不到卡」改成規定題）。卡片問法沒改，卡片向量不用重算。
+- 和 PR #196 的關係：#196 改的 17 張卡和這次的 7 張卡沒有重疊，但兩邊都改 `cysh.json`（單行 JSON），後合併的那個要以 main 為準重跑 `add_open_data.py` 與 `build_law_refs.py`。
+- 驗證：test_qa_* 全部、test_ui_visual_contract、test_admin_shell_visit、test_account_auth、test_pwa_notification、test_calendar_browser_load_order、check-legal-compliance（preview gate）通過；test_load_performance 等 6 個測試在 main 上原本就失敗。
+- 下一步：使用者說「合併」再合併；合併後重新確認 7 張卡。教育部統計處開放資料（學生數、班級數）這次下載不到，之後可再試。
+

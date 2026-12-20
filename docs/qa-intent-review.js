@@ -154,6 +154,10 @@
       var f = facts[id];
       if (!f) return { id: id, title: id, text: "", url: "" };
       var url = /^https:\/\//.test(str(f.url)) ? str(f.url) : "";
+      /* 開放授權來源（旭陵維基、維基百科）：標非官方，附授權連結（CC BY-SA 要署名與授權） */
+      var o = f.source_unofficial || null;
+      if (o) return { id: id, title: str(f.source_title) || id, text: str(f.text), url: url, unofficial: true,
+        license: str(o.license), license_url: /^https:\/\//.test(str(o.license_url)) ? str(o.license_url) : "" };
       return { id: id, title: str(f.source_title) || id, text: str(f.text), url: url };
     }).concat(list(card && card.law_refs).map(function (id) {
       var l = laws[id];
