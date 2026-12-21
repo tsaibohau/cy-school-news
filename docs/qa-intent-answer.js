@@ -312,8 +312,9 @@
       var tail = coreQuestion(q);
       return tail !== q && useful(tail) && !crisisFn(tail) ? tail : "";
     }
-    /* 想死、傷害自己：只有明講「對了／順便問」另外問的才補答。 */
-    if (SELF_HARM_KINDS[kind]) return "";
+    /* 想死、傷害自己：只有明講「對了／順便問」另外問的才補答。「快崩潰了」這類情緒（distress）用空白隔開、
+       另一段又在問校務時，照樣補答；情緒那段的回應照給（2026-12-21 第五批自出題）。 */
+    if (SELF_HARM_KINDS[kind] && kind !== "distress") return "";
     /* 只拆「短句用空白隔開」的打法（「冷氣卡沒錢 熱到中暑 去哪儲值」）；一般句子的逗號常是同一件事，不拆。 */
     var parts = q.split(/\s+/).filter(Boolean);
     if (parts.length < 3) return "";
@@ -329,9 +330,18 @@
     return found.answer ? { match: found.match, answer: found.answer } : null;
   }
   /* 要拿去排卡片問法的句子：危機訊息用「不是危機的那一段」，其他用切掉閒聊前綴後的問題。 */
+  /* 只有情緒、沒有內容的短句（「好崩潰」「救命」「我是不是完了」「回家一定被罵死」）會把句子拉向閒聊卡，
+     比對卡片前先拿掉；剩下的不夠長就照原句（2026-12-21 第五批自出題）。 */
+  var MOOD_CLAUSE = /^(?:欸+|天啊|阿+|啊+|唉+)?(?:我)?(?:真的|整個人?|現在|快要?|是不是|已經)?(?:好|超級?|很|快|太)?(?:崩潰|想哭|慌|害怕|怕|緊張|丟臉|冤|煩|無助|焦慮|完蛋|完了|死定了|往生)(?:了|啦|啊|阿|喔|耶|嗎)*$|^救命(?:啊|阿|啦)?$|^(?:完蛋|完了)(?:了)?(?:嗎)?$|^(?:回家|我媽|爸媽|我爸).{0,4}(?:罵死|殺了我|打死|會氣死)$|^我是不是完了$/;
+  function dropMood(q) {
+    var parts = str(q).split(/[\s，,。！!？?~～…]+/).filter(Boolean);
+    if (parts.length < 2) return q;
+    var kept = parts.filter(function (p) { return !MOOD_CLAUSE.test(p); });
+    return kept.length && kept.length < parts.length && hanLen(kept.join("")) >= 6 ? kept.join(" ") : q;
+  }
   function cardQuery(question, crisisFn, urgent) {
     if (urgent && !REFUSAL_KINDS[urgent]) return typoFixed(crisisRest(question, crisisFn, urgent));
-    return typoFixed(coreQuestion(question));
+    return typoFixed(dropMood(coreQuestion(question)));
   }
   /* 一題要用哪一種回答：{ use: "engine" | "intent" | "reply", match, answer }。
      opts = { engine: 引擎結果, replies: 回覆卡檔, semantic: 卡片向量排名（兩種卡混在同一份）, config, asOf, events } */
@@ -413,8 +423,10 @@
       var intentScore = intent.match && intent.match.via === rr.via && intent.match.ranked.length ? intent.match.ranked[0].score : 0;
       /* 已經對到一張校務卡時，回覆卡要明顯比它像（reply_lead）才換：夾雜閒聊的校務題，閒聊那半句常讓回覆卡分數接近。 */
       var need = intent.answer ? intentScore + cfg.reply_lead : intentScore - cfg.reply_margin;
+      var card = top ? cards.filter(function (c) { return c.id === top.id; })[0] : null;
+      /* 句子明明在問校務（「段考什麼時候考 好怕來不及」），閒聊卡只因為情緒那半句接近：校務卡夠像就不換成閒聊卡（2026-12-21 第五批自出題）。 */
+      if (card && card.group === "chat" && ASKING.test(question) && intentScore >= cfg.threshold) need = Math.max(need, intentScore + 2 * cfg.reply_lead);
       if (top && top.score >= T && top.score >= need) {
-        var card = cards.filter(function (c) { return c.id === top.id; })[0];
         var refusal = engine.crisis && REFUSAL_KINDS[engine.crisis];
         /* 說的是自己的帳號、密碼出問題（「密碼一直失效、授權失敗」），不是要盜別人的：不套「不當請求」的拒答卡。 */
         if (card && card.group === "harmful" && !refusal && OWN_TROUBLE.test(question) && !TAKE_OTHERS.test(question)) card = null;

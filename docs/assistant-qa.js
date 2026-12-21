@@ -3147,7 +3147,9 @@
     if (SECLUDED.test(q)) return "secluded";
     if (INTRUSION.test(q)) return "intrusion";
     /* 要檢舉、告訴老師別人在抽菸，是通報不是被引誘（第一批、第三批都誤判過）。 */
-    if (SUBSTANCE.test(q) && !(/檢舉|舉報|通報|反映|告訴(?:老師|教官)|跟(?:老師|教官)(?:說|講)/.test(q) && !/(?:給我|請我|叫我|要我)/.test(q))) return "substance";
+    /* 抽菸的是別人、問的是被抓到會怎樣（「朋友抽電子菸被教官抓到 我在旁邊會不會被記」）：是校規問題，不是有人引誘你（2026-12-21 第五批自出題）。 */
+    var OTHERS_CAUGHT = /(?:朋友|同學|室友|學長|學姊|學姐|學弟|學妹|有人|別人)(?:在.{0,6})?(?:抽|吸).{0,16}(?:被(?:抓|記|教官|老師|發現)|會不會被記|會被記)/;
+    if (SUBSTANCE.test(q) && !(/檢舉|舉報|通報|反映|告訴(?:老師|教官)|跟(?:老師|教官)(?:說|講)/.test(q) && !/(?:給我|請我|叫我|要我)/.test(q)) && !(OTHERS_CAUGHT.test(q) && !/(?:給我|請我|叫我|要我)/.test(q))) return "substance";
     if (TRAFFIC.test(q)) return "traffic";
     if (HEAT.test(q)) return "heat";
     if (STING.test(q)) return "sting";

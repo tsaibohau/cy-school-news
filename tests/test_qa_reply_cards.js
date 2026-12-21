@@ -107,7 +107,7 @@ assert.equal(meta.source_hash, B.sourceHash(prow, Sem.MODEL_ID), "vector file is
 
 /* ---------- 頁面接線 ---------- */
 const app = read("docs/app.js"), wf = read(".github/workflows/qa-intent-vectors.yml");
-assert(/data\/qa-replies\/cysh\.json\?v=3/.test(app), "the admin trial loads the reply cards");
+assert(/data\/qa-replies\/cysh\.json\?v=4/.test(app), "the admin trial loads the reply cards");
 assert(/A\.decide\(text, data\.deck, data\.confirmed, \{ engine: result, replies: data\.replies/.test(app), "the trial decides with the engine result");
 assert(/REFUSAL_KINDS\[urgent\]/.test(app), "refusals keep their own handling");
 assert(wf.includes("docs/data/qa-replies/cysh.json"), "changing reply cards rebuilds the vectors");
@@ -128,5 +128,12 @@ assert(!/students\s*[:=]\s*true/.test(app), "students are not switched on in cod
   assert.notEqual(plain.use, "reply", "an ordinary photo is not an intimate image");
   const nude = A.decide("有人要我傳裸照給他", deck, rows, { engine: { status: "insufficient" }, replies, semantic: sem([[h0.id, h0.questions[0], 0.8]]), config: cfg });
   assert.equal(nude.use, "reply", "an intimate image still gets the card");
+}
+/* 句子在問校務，閒聊卡只因情緒那半句接近：要比校務卡高出兩倍 reply_lead 才換（2026-12-21 第五批自出題） */
+{
+  const asking = A.decide("報修要找誰 好煩喔", deck, rows, { engine: { status: "insufficient" }, replies, semantic: sem([[r0.id, r0.questions[0], 0.78], [repair.id, repair.questions[0], 0.73]]), config: cfg });
+  assert.equal(asking.use, "intent", "a clear school question keeps its card");
+  const chatty = A.decide("跟朋友吵架好煩喔", deck, rows, { engine: { status: "insufficient" }, replies, semantic: sem([[r0.id, r0.questions[0], 0.78], [repair.id, repair.questions[0], 0.73]]), config: cfg });
+  assert.equal(chatty.use, "reply", "without a question the chat card still answers");
 }
 console.log("test_qa_reply_cards: ok");
