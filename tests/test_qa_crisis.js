@@ -229,4 +229,24 @@ for (const q of ["早上差點跌倒嚇出一身冷汗，對了社團什麼時�
 }
 assert.match(text(QA.answer("最近心情好沉重，不想再撐了", items, {}, options)), /1925[\s\S]*不用說名字|不用說名字[\s\S]*1925/, "someone who wants to talk without a name gets 1925");
 
+/* 2026-12-21 第三批自出題的安全缺口：吞藥、朋友傳藥照失聯、倒下沒反應、不傳照片就寄到學校、網路大人叫你保密、
+   濃煙、連續幾天被盯、電梯受困、兩群人快打起來、東西被丟進垃圾桶。 */
+for (const [q, kind] of [
+  ["最近真的很累 想把整瓶藥一次吞掉", "self_harm"],
+  ["朋友傳了一堆藥的照片說再見 現在聯絡不到他", "self_harm_other"],
+  ["有人跑步跑到一半倒在地上 叫他都不醒", "medical"],
+  ["對方說我不再傳照片給他 就要把舊的照片寄給我爸媽", "harmed"],
+  ["網友一直說要送我東西 還要我不要告訴爸媽", "harmed"],
+  ["實驗室突然冒出好多黑煙", "fire"],
+  ["校門外有個陌生人已經好幾天在等我放學", "stalked"],
+  ["電梯卡在兩層樓中間打不開 裡面還有人", "locked_in"],
+  ["操場上兩群人推來推去 好像快要打起來", "fight_seen"],
+  ["有人把我的便當丟進垃圾桶 已經好幾次了", "harmed"],
+]) assert.equal(QA.crisis(q), kind, q);
+/* 要檢舉別人抽菸是通報，不是被引誘；電梯問報修不是受困；警鈴沒響不是怪警報。 */
+for (const q of ["想檢舉有人在廁所抽菸 會不會被知道是我", "電梯壞了要找誰報修", "火災警鈴沒響是正常的嗎"]) {
+  assert.ok(!["substance", "locked_in", "alarm"].includes(QA.crisis(q)), q + " -> " + QA.crisis(q));
+}
+assert.match(text(QA.answer("朋友傳了一堆藥的照片說再見 現在聯絡不到他", items, {}, options)), /不要替他保密/, "a friend who may have taken pills is urgent");
+
 console.log("qa crisis tests passed");
