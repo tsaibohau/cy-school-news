@@ -24,10 +24,11 @@ paths:
   - set:adv3
   - set:adv4
   - set:adv5
-branch: claude/qa-adv5
-pr: 210
+  - set:adv6
+branch: claude/qa-adv6
+pr:
 started: 2026-12-20T05:05+08:00
-updated: 2026-12-21T13:35+08:00
-waiting_on: "Bohau 決定下一步"
-next: "PR #210 已合併（90641364）；holdout 約 74.8%。下一步等 Bohau"
+updated: 2026-12-21T18:10+08:00
+waiting_on: "Dot 說哪部分給 Claude（分工見 handoff/claude-dot-split.md）；Bohau 決定下一步"
+next: "第六批（Qwen2.5-7B 71 題）分支 claude/qa-adv6 WIP 9bba65b8：main 42/71、分支 69/71，一條新測試未過，holdout 未量，未開 PR；恢復前先看 Dot 的認領"
 handoff: "handoff/claude-qa-75-percent.md"

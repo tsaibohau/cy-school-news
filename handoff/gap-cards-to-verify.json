@@ -1,0 +1,475 @@
+{
+ "note": "16 張缺漏意圖卡草稿的答案句（Claude 寫的草稿、尚未確認），給 Dot 做出處查證用。只放答案和出處 id，不放問法（問法可能來自私人題庫）。fact_refs 對應 main 的 docs/data/qa-intents/cysh.json 裡 facts[].id。Dot 只填 verdict（對/改/查不到）、source_url、checked_at、notes，不改卡片檔。",
+ "source": "/mnt/project-files/qa-intent-cards/gaps-2026-12-21/new-cards.draft.json（專案檔，repo 外）",
+ "based_on_main": "0c1c3b0a",
+ "cards": [
+  {
+   "id": "health_insurance",
+   "title": "學生團體保險怎麼申請理賠",
+   "group": "健康",
+   "data_status": "partial",
+   "answer": "受傷或生病要申請學生團體保險（學生平安保險）理賠或諮詢，到學務處衛生組健康中心辦理（衛生組分機 222、健康中心分機 223）。",
+   "conditions": [
+    "保險由教育部辦理，保險期間一學年（8 月 1 日到隔年 7 月 31 日）。"
+   ],
+   "not_covered": [
+    "理賠要帶哪些文件（診斷書、收據）、多久內申請、眼鏡等物品損壞能不能賠：資料沒寫，問健康中心"
+   ],
+   "offices": [
+    "office_health"
+   ],
+   "fact_refs": [
+    "of829-1",
+    "of371-2"
+   ],
+   "valid_until": "2027-07-31",
+   "priority": 3,
+   "risk": "中",
+   "fact_refs_missing_on_main": [],
+   "verdict": null,
+   "source_url": null,
+   "checked_at": null,
+   "notes": null
+  },
+  {
+   "id": "club_join",
+   "title": "社團怎麼選、怎麼成立新社團",
+   "group": "活動",
+   "data_status": "has",
+   "answer": "嘉中社團分學術性、藝術性、康樂性、體能性、技藝性、服務性六類，由學務處社團活動組管理（分機 221，club@cysh.cy.edu.tw）。新學年選社前有社團博覽會；想成立新社團，在每學年第二學期 3 月到 5 月申請，要 15 位以上同學發起、擬好章程和招募辦法，填「學生自組社團申請表」送社團活動組，核准後下學年成立。",
+   "conditions": [
+    "社團活動課是正式課程，不能無故缺席、曠課、遲到或早退。",
+    "當社長的條件：前一學年沒有記過以上處分，而且前一學年學業平均 70 分以上。",
+    "團練每週最多三次（含週六日），早上不早於 8 點、晚上不晚於 9 點；期中考、期末考前一週不能練習。",
+    "社辦鑰匙由警衛室管理，使用要經社團活動組同意。"
+   ],
+   "not_covered": [
+    "全部社團名單：學校網站社團總覽頁只寫六大類，沒有逐一列出"
+   ],
+   "offices": [
+    "office_clubs"
+   ],
+   "fact_refs": [
+    "hb38-01",
+    "hb38-11",
+    "hb38-02",
+    "hb38-06",
+    "hb38-10",
+    "hb38-04",
+    "hb38-09",
+    "of362-1"
+   ],
+   "valid_until": "2027-07-31",
+   "priority": 2,
+   "risk": "低",
+   "fact_refs_missing_on_main": [],
+   "verdict": null,
+   "source_url": null,
+   "checked_at": null,
+   "notes": null
+  },
+  {
+   "id": "new_student",
+   "title": "新生入學：新生訓練、編班、制服",
+   "group": "入學",
+   "data_status": "partial",
+   "answer": "新生的編班名單、新生訓練、新生健康檢查、校服購買、選課注意事項，都公告在教務處註冊組「新生專區」。高一普通班依國中會考總成績用 S 型常態編班；科學班、音樂班、美術班、雙語實驗班各一班。",
+   "conditions": [
+    "旭陵維基（非官方）寫：新生訓練通常兩天，第一天在樹人堂認識處室、領制服，回班上處理班務、發書；第二天看社團表演、校園巡禮。",
+    "想住宿的高一新生，在新生報到時填住宿申請單並繳戶籍謄本影本。"
+   ],
+   "not_covered": [
+    "今年新生訓練日期和要帶的東西：看新生專區公告"
+   ],
+   "offices": [
+    "office_registry",
+    "office_activities"
+   ],
+   "fact_refs": [
+    "of552-1",
+    "hb05-10",
+    "wk-orient-01",
+    "wk-orient-02",
+    "hb28-02"
+   ],
+   "valid_until": "2027-07-31",
+   "priority": 3,
+   "risk": "低",
+   "fact_refs_missing_on_main": [],
+   "verdict": null,
+   "source_url": null,
+   "checked_at": null,
+   "notes": null
+  },
+  {
+   "id": "award_rules",
+   "title": "怎麼得到嘉獎、小功（比賽敘獎）",
+   "group": "獎懲",
+   "data_status": "has",
+   "answer": "獎勵分嘉獎、小功、大功。比賽得獎依「學生獎勵標準表」敘獎：分校內、全縣市或校際、分區以上（含全國）三級，依名次和個人或團隊人數，給嘉獎到大功不等，比賽層級越高獎勵越大。",
+   "conditions": [
+    "記小功的情形包括代表學校參加校外活動增進校譽、擔任幹部負責盡職成績優異、熱心公益、見義勇為、拾物不昧等。",
+    "嘉獎、小功由相關老師填獎懲建議單，學務主任核定；大功以上要獎懲委員會審議。",
+    "團隊比賽：5 人以內全隊同等獎勵，人數更多時分級給獎。"
+   ],
+   "not_covered": [
+    "校外檢定成績單還沒寄到能不能先登記：資料沒寫，問承辦老師或生輔組"
+   ],
+   "offices": [
+    "office_discipline"
+   ],
+   "fact_refs": [
+    "hb14-01",
+    "hb30-01",
+    "hb14-06",
+    "hb14-07",
+    "hb14-02",
+    "hb30-02"
+   ],
+   "valid_until": "2027-07-31",
+   "priority": 2,
+   "risk": "低",
+   "fact_refs_missing_on_main": [],
+   "verdict": null,
+   "source_url": null,
+   "checked_at": null,
+   "notes": null
+  },
+  {
+   "id": "grad_awards",
+   "title": "畢業全勤獎、榮譽獎章、體育獎章",
+   "group": "獎懲",
+   "data_status": "has",
+   "answer": "應屆畢業生全勤獎要在校期間（含畢業典禮和預演）升旗、集會、上課都沒有缺曠、遲到早退，也沒請過事假、病假。畢業生榮譽獎章分一、二、三等，曾被記小過以上的不能遴選。兩者都要自己申請：班長統計人數後向訓育組領申請表，依行事曆期限申請，逾期不受理。",
+   "conditions": [
+    "體育獎章要在高三下學期畢業前兩個月申請；在學期間有小過以上處分的不能申請。",
+    "名單五月下旬在學校網站公布。"
+   ],
+   "not_covered": [],
+   "offices": [
+    "office_activities",
+    "office_sports"
+   ],
+   "fact_refs": [
+    "hb36-01",
+    "hb36-02",
+    "hb36-06",
+    "hb37-01",
+    "hb37-02"
+   ],
+   "valid_until": "2027-07-31",
+   "priority": 3,
+   "risk": "低",
+   "fact_refs_missing_on_main": [],
+   "verdict": null,
+   "source_url": null,
+   "checked_at": null,
+   "notes": null
+  },
+  {
+   "id": "class_cadre",
+   "title": "班級幹部有哪些、要做什麼",
+   "group": "班務",
+   "data_status": "has",
+   "answer": "每班設班長、副班長、學藝、服務、康樂、事務、風紀、輔導、圖書資訊、環保股長和班級代表。班長綜理班務；副班長點名、班長不在時代理；學藝寫教室日誌和教室佈置；服務負責衛生整潔；康樂辦康樂體育活動；事務管班費；風紀維持秩序和午休秩序；輔導協助輔導室；圖書資訊聯絡圖書館；環保督導打掃和垃圾分類。",
+   "conditions": [
+    "幹部每學期初由全班選舉，任期一學期，可以連選連任；班級代表任期原則一學年。",
+    "當幹部的獎勵另見「當幹部、模範生的獎勵與資格」。"
+   ],
+   "not_covered": [],
+   "offices": [
+    "office_activities"
+   ],
+   "fact_refs": [
+    "hb31-01",
+    "hb31-02",
+    "hb31-05"
+   ],
+   "valid_until": "2027-07-31",
+   "priority": 3,
+   "risk": "低",
+   "fact_refs_missing_on_main": [],
+   "verdict": null,
+   "source_url": null,
+   "checked_at": null,
+   "notes": null
+  },
+  {
+   "id": "dorm_apply",
+   "title": "怎麼申請住宿",
+   "group": "宿舍",
+   "data_status": "partial",
+   "answer": "住宿以一學期為原則，住家不在嘉義市、或通勤時間一小時以上（以 Google 地圖設定 7:20 抵達計算）可以申請；優先給球隊、家住偏遠或交通不便、特殊境遇的學生，床位不夠時依家境清寒、住家距離排序。舊生在每學期期末考前二週申請，高一新生在新生報到時填住宿申請單並繳戶籍謄本影本。",
+   "conditions": [
+    "在校外租屋有問題，可以找學務處教官室（05-2769709），教官室提供租屋安全資訊和租賃契約範本。"
+   ],
+   "not_covered": [
+    "住宿費多少：資料沒寫，問舍監室（分機 230）或生輔組"
+   ],
+   "offices": [
+    "office_dorm",
+    "office_discipline",
+    "office_military_training"
+   ],
+   "fact_refs": [
+    "hb28-02",
+    "hb28-03",
+    "of586-1"
+   ],
+   "valid_until": "2027-07-31",
+   "priority": 2,
+   "risk": "低",
+   "fact_refs_missing_on_main": [],
+   "verdict": null,
+   "source_url": null,
+   "checked_at": null,
+   "notes": null
+  },
+  {
+   "id": "exam_mock_review",
+   "title": "模擬考、複習考是什麼",
+   "group": "考試成績",
+   "data_status": "partial",
+   "answer": "依旭陵維基（非官方）：模擬考是出版商辦的全國性考試，從 116 年學測考生開始改為考四次學測模擬考；複習考是高二、高三的校內考試，目的是複習學測範圍，自然科不一起考。校內所有考試（含模擬考、複習考）都適用學生考試要點。",
+   "conditions": [
+    "旭陵維基寫：特殊班會加考模擬考，有多的名額時開放普通班同學參加。"
+   ],
+   "not_covered": [
+    "這學期模擬考、複習考日期：看行事曆或教務處公告",
+    "成績什麼時候發：資料沒寫，問導師或實研組"
+   ],
+   "offices": [
+    "office_exams"
+   ],
+   "fact_refs": [
+    "wk-mock-01",
+    "wk-review-01",
+    "wk-review-02",
+    "wk-mock-02",
+    "hb09-01"
+   ],
+   "valid_until": "2027-07-31",
+   "priority": 3,
+   "risk": "低",
+   "fact_refs_missing_on_main": [],
+   "verdict": null,
+   "source_url": null,
+   "checked_at": null,
+   "notes": null
+  },
+  {
+   "id": "exam_scope",
+   "title": "段考範圍在哪裡看",
+   "group": "考試成績",
+   "data_status": "partial",
+   "answer": "考試範圍公告的連結放在圖書館「網路系統服務」頁面；各科實際範圍以任課老師公布的為準。",
+   "conditions": [],
+   "not_covered": [
+    "各科這次的範圍：卡片不收錄，問任課老師或看考試範圍公告"
+   ],
+   "offices": [
+    "office_exams",
+    "office_library"
+   ],
+   "fact_refs": [
+    "of5084-1"
+   ],
+   "valid_until": "2027-07-31",
+   "priority": 2,
+   "risk": "低",
+   "fact_refs_missing_on_main": [],
+   "verdict": null,
+   "source_url": null,
+   "checked_at": null,
+   "notes": null
+  },
+  {
+   "id": "course_tutoring",
+   "title": "第八節課輔、暑期輔導",
+   "group": "課程學習",
+   "data_status": "partial",
+   "answer": "暑期輔導和課業輔導的實施計畫、同意書和收費公告在教務處教學組「課業輔導」頁面（教學組分機 204）。依學生手冊，輔導課不能先教進度，也不能考列入成績的考試。",
+   "conditions": [
+    "寒暑假輔導日期另見「寒暑假輔導」。"
+   ],
+   "not_covered": [
+    "能不能不參加、收費金額：看當學期教學組公告的實施計畫和同意書"
+   ],
+   "offices": [
+    "office_instruction"
+   ],
+   "fact_refs": [
+    "of1436-1",
+    "hb17-08"
+   ],
+   "valid_until": "2027-07-31",
+   "priority": 3,
+   "risk": "低",
+   "fact_refs_missing_on_main": [],
+   "verdict": null,
+   "source_url": null,
+   "checked_at": null,
+   "notes": null
+  },
+  {
+   "id": "pe_teams_venue",
+   "title": "校隊、運動代表隊、球場開放",
+   "group": "體育",
+   "data_status": "partial",
+   "answer": "運動代表隊的選拔訓練、運動會和各項比賽由學務處體育組負責（分機 224）。室外籃球場、排球場在非上課時間和例假日開放給本校在學學生使用，照明設備用到晚上 7 點。",
+   "conditions": [
+    "林正常校友運動績優獎學金：獎勵田徑、游泳和亞奧運正式項目，每學年約四名，每名 6000 元；每年三月申請，表格找體育組。"
+   ],
+   "not_covered": [
+    "各校隊招募時間和名單：資料沒寫，問體育組"
+   ],
+   "offices": [
+    "office_sports"
+   ],
+   "fact_refs": [
+    "of918-1",
+    "of922-1",
+    "of4313-1"
+   ],
+   "valid_until": "2027-07-31",
+   "priority": 3,
+   "risk": "低",
+   "fact_refs_missing_on_main": [],
+   "verdict": null,
+   "source_url": null,
+   "checked_at": null,
+   "notes": null
+  },
+  {
+   "id": "it_account_hacked",
+   "title": "帳號被盜、點到釣魚連結怎麼辦",
+   "group": "設施",
+   "data_status": "none",
+   "answer": "學校帳號被盜或點到可疑連結，先改密碼，再聯絡網管中心（分機 248）或圖書館資訊媒體組（分機 303）處理。遇到可疑電話或投資訊息，先冷靜查證，再報警或撥 165 反詐騙專線。",
+   "conditions": [],
+   "not_covered": [
+    "學校的資安事件通報流程：網路管理「資安事件通報及應變管理程序」頁面卡片沒收錄",
+    "能不能幫忙查 IP、清除紀錄：資料沒寫，問網管中心"
+   ],
+   "offices": [
+    "office_it"
+   ],
+   "fact_refs": [
+    "of4862-1"
+   ],
+   "valid_until": "2027-07-31",
+   "priority": 3,
+   "risk": "中",
+   "fact_refs_missing_on_main": [],
+   "verdict": null,
+   "source_url": null,
+   "checked_at": null,
+   "notes": null
+  },
+  {
+   "id": "cctv_request",
+   "title": "可以調閱監視器嗎",
+   "group": "校園資訊",
+   "data_status": "none",
+   "answer": "學校網站和學生手冊沒有寫學生能不能申請調閱監視器。東西被偷或被欺負，先向教官室（05-2769709）或生輔組（分機 221）反映，由學校判斷怎麼處理；涉及刑事可以報警，由警方調閱。",
+   "conditions": [],
+   "not_covered": [
+    "調閱監視器的程序：資料沒寫"
+   ],
+   "offices": [
+    "office_military_training",
+    "office_discipline"
+   ],
+   "fact_refs": [],
+   "valid_until": "2027-07-31",
+   "priority": 3,
+   "risk": "中",
+   "fact_refs_missing_on_main": [],
+   "verdict": null,
+   "source_url": null,
+   "checked_at": null,
+   "notes": null
+  },
+  {
+   "id": "form_lost",
+   "title": "學校發的單子弄丟或弄壞了",
+   "group": "行政",
+   "data_status": "none",
+   "answer": "學校網站沒有統一的補發規定。單子是誰發的就找誰：先問導師是哪個處室或老師發的，再到那個處室重拿一張；很多表單也可以在各處室網頁的「表格下載」找到自己印。",
+   "conditions": [
+    "請假、補請假、銷過相關表單可以在學務處生輔組拿。"
+   ],
+   "not_covered": [
+    "每種單子的補發方式：資料沒寫"
+   ],
+   "offices": [
+    "office_student_affairs"
+   ],
+   "fact_refs": [
+    "of202-1"
+   ],
+   "valid_until": "2027-07-31",
+   "priority": 2,
+   "risk": "低",
+   "fact_refs_missing_on_main": [],
+   "verdict": null,
+   "source_url": null,
+   "checked_at": null,
+   "notes": null
+  },
+  {
+   "id": "special_needs",
+   "title": "身心障礙或特殊需求學生的協助",
+   "group": "輔導",
+   "data_status": "partial",
+   "answer": "身心障礙學生的學業與生活適應、IEP 會議和申請相關服務補助，找輔導室資源班和特教老師（輔導室分機 243）。",
+   "conditions": [
+    "身心障礙學生和身心障礙人士子女可以辦學雜費減免，另見「學雜費減免」。"
+   ],
+   "not_covered": [
+    "考試調整（延長時間、獨立考場）怎麼申請：卡片沒收錄特教校內法規，問特教老師"
+   ],
+   "offices": [
+    "office_counseling"
+   ],
+   "fact_refs": [
+    "of790-4",
+    "hb07-01"
+   ],
+   "valid_until": "2027-07-31",
+   "priority": 3,
+   "risk": "高",
+   "fact_refs_missing_on_main": [],
+   "verdict": null,
+   "source_url": null,
+   "checked_at": null,
+   "notes": null
+  },
+  {
+   "id": "air_quality_pe",
+   "title": "空氣品質不好還要上體育課嗎",
+   "group": "體育",
+   "data_status": "has",
+   "answer": "依衛生組的空氣品質防護措施：AQI 101～150（橘色）可以戶外活動但減少長時間劇烈運動；151～200（紅色）避免長時間劇烈運動並增加休息；201 以上（紫色、褐紅色）立即停止戶外活動，改在室內上課。",
+   "conditions": [
+    "有氣喘等身體狀況，先告訴體育老師。"
+   ],
+   "not_covered": [],
+   "offices": [
+    "office_health",
+    "office_sports"
+   ],
+   "fact_refs": [
+    "of479-1"
+   ],
+   "valid_until": "2027-07-31",
+   "priority": 3,
+   "risk": "中",
+   "fact_refs_missing_on_main": [],
+   "verdict": null,
+   "source_url": null,
+   "checked_at": null,
+   "notes": null
+  }
+ ]
+}
