@@ -1,0 +1,15 @@
+id: dot-qa-question-intake
+agent: dot
+session: "福爾摩斯 Dot"
+task: "問校務：開源模型出題、表單整理、獨立驗收題組"
+status: active
+lock: exclusive
+paths:
+  - ext:dot-qa-question-intake
+branch:
+pr:
+started: 2026-12-21T17:57+08:00
+updated: 2026-12-21T17:57+08:00
+waiting_on: 
+next: "開源生成題與盲測分開；不動既有 holdout、accept 題組或資料庫"
+handoff: "由 Bohau 在私人對話交接，公開認領表不放資料原文"
