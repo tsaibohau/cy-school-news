@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-21T10:19:34+08:00",
+ "generated_at": "2026-12-21T17:06:10+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -6925,7 +6925,7 @@
   "678": {
    "page_id": 678,
    "status": "ok",
-   "checked_at": "2026-10-31T20:15:48+08:00",
+   "checked_at": "2026-12-21T17:06:04+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -6940,9 +6940,26 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-678.json",
-   "detail_revision": "f7f96357d909e237fc2e6eb97d5dd2bebf0bb569459de25d275082a1209e0743",
+   "detail_revision": "dcc73ffbb7c7fb0b34ac9a2fbd4f260adee3dbf3a3900b89062fd0ac88b03d4f",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#contact"
+      ],
+      "k": [
+       "contact"
+      ]
+     }
+    ]
+   }
   },
   "696": {
    "page_id": 696,
@@ -7612,7 +7629,7 @@
   "716": {
    "page_id": 716,
    "status": "ok",
-   "checked_at": "2026-10-31T20:16:11+08:00",
+   "checked_at": "2026-12-21T17:06:06+08:00",
    "path": [
     "協同單位",
     "校友會",
@@ -7633,14 +7650,86 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-716.json",
-   "detail_revision": "f4c90a37f040f94ccc5db8ffcf2af77a7b2d7e2a5136423c2ea4b694383f73d8",
+   "detail_revision": "0f8e3244a06e6b2bd1433507d36a4ee2d8caca324ff221f9e19b8727e8c082ed",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 2,
+      "t": [],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "獎學金",
+       "旅遊",
+       "#scholarship",
+       "#safety",
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 7,
+      "t": [
+       "獎學金",
+       "比賽",
+       "#scholarship",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 8,
+      "t": [
+       "宿舍",
+       "#accommodation"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 10,
+      "t": [
+       "獎學金",
+       "#scholarship"
+      ],
+      "k": []
+     },
+     {
+      "s": 13,
+      "t": [],
+      "k": [
+       "contact"
+      ]
+     }
+    ]
+   }
   },
   "790": {
    "page_id": 790,
    "status": "ok",
-   "checked_at": "2026-10-31T20:16:14+08:00",
+   "checked_at": "2026-12-21T17:06:08+08:00",
    "path": [
     "行政單位",
     "輔導室",
@@ -7663,9 +7752,333 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-790.json",
-   "detail_revision": "e7642d8a3287921019a8cb638a88f0fe9a2bb48736bbe9140232cf837fb740f8",
+   "detail_revision": "f973623879297423925106328e7c39ac81943f361e57032c5a82f145511ab1b9",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "輔導室",
+     "#school_profile"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "輔導室",
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 2,
+      "t": [
+       "輔導室"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [
+       "導師"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "教官室",
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 10,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 12,
+      "t": [
+       "輔導室"
+      ],
+      "k": []
+     },
+     {
+      "s": 13,
+      "t": [
+       "處室"
+      ],
+      "k": []
+     },
+     {
+      "s": 17,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 18,
+      "t": [
+       "#health"
+      ],
+      "k": []
+     },
+     {
+      "s": 19,
+      "t": [
+       "申訴",
+       "#appeal"
+      ],
+      "k": []
+     },
+     {
+      "s": 24,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 25,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 26,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 27,
+      "t": [
+       "選課"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 28,
+      "t": [
+       "#certificate"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 29,
+      "t": [
+       "升學",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 31,
+      "t": [
+       "升學",
+       "#admission"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 32,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 35,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       2
+      ]
+     },
+     {
+      "s": 36,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       2
+      ]
+     },
+     {
+      "s": 37,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       2
+      ]
+     },
+     {
+      "s": 38,
+      "t": [
+       "選課"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       2
+      ]
+     },
+     {
+      "s": 40,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       2
+      ]
+     },
+     {
+      "s": 41,
+      "t": [
+       "性平",
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 44,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 45,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 46,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 47,
+      "t": [
+       "#certificate"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 48,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 49,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 50,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 51,
+      "t": [
+       "導師"
+      ],
+      "k": []
+     },
+     {
+      "s": 54,
+      "t": [
+       "生活"
+      ],
+      "k": []
+     },
+     {
+      "s": 55,
+      "t": [
+       "家長"
+      ],
+      "k": []
+     },
+     {
+      "s": 61,
+      "t": [
+       "家長"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "792": {
    "page_id": 792,
@@ -52752,8 +53165,25 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-678.json",
-   "detail_revision": "f7f96357d909e237fc2e6eb97d5dd2bebf0bb569459de25d275082a1209e0743",
-   "detail_status": "parsed"
+   "detail_revision": "dcc73ffbb7c7fb0b34ac9a2fbd4f260adee3dbf3a3900b89062fd0ac88b03d4f",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#contact"
+      ],
+      "k": [
+       "contact"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-696",
@@ -53457,8 +53887,80 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-716.json",
-   "detail_revision": "f4c90a37f040f94ccc5db8ffcf2af77a7b2d7e2a5136423c2ea4b694383f73d8",
-   "detail_status": "parsed"
+   "detail_revision": "0f8e3244a06e6b2bd1433507d36a4ee2d8caca324ff221f9e19b8727e8c082ed",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 2,
+      "t": [],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "獎學金",
+       "旅遊",
+       "#scholarship",
+       "#safety",
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 7,
+      "t": [
+       "獎學金",
+       "比賽",
+       "#scholarship",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 8,
+      "t": [
+       "宿舍",
+       "#accommodation"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 10,
+      "t": [
+       "獎學金",
+       "#scholarship"
+      ],
+      "k": []
+     },
+     {
+      "s": 13,
+      "t": [],
+      "k": [
+       "contact"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-790",
@@ -53485,8 +53987,332 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-790.json",
-   "detail_revision": "e7642d8a3287921019a8cb638a88f0fe9a2bb48736bbe9140232cf837fb740f8",
-   "detail_status": "parsed"
+   "detail_revision": "f973623879297423925106328e7c39ac81943f361e57032c5a82f145511ab1b9",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "輔導室",
+     "#school_profile"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "輔導室",
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 2,
+      "t": [
+       "輔導室"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [
+       "導師"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "教官室",
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 10,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 12,
+      "t": [
+       "輔導室"
+      ],
+      "k": []
+     },
+     {
+      "s": 13,
+      "t": [
+       "處室"
+      ],
+      "k": []
+     },
+     {
+      "s": 17,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 18,
+      "t": [
+       "#health"
+      ],
+      "k": []
+     },
+     {
+      "s": 19,
+      "t": [
+       "申訴",
+       "#appeal"
+      ],
+      "k": []
+     },
+     {
+      "s": 24,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 25,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 26,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 27,
+      "t": [
+       "選課"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 28,
+      "t": [
+       "#certificate"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 29,
+      "t": [
+       "升學",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 31,
+      "t": [
+       "升學",
+       "#admission"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 32,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 35,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       2
+      ]
+     },
+     {
+      "s": 36,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       2
+      ]
+     },
+     {
+      "s": 37,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       2
+      ]
+     },
+     {
+      "s": 38,
+      "t": [
+       "選課"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       2
+      ]
+     },
+     {
+      "s": 40,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       2
+      ]
+     },
+     {
+      "s": 41,
+      "t": [
+       "性平",
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 44,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 45,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 46,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 47,
+      "t": [
+       "#certificate"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 48,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 49,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 50,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 51,
+      "t": [
+       "導師"
+      ],
+      "k": []
+     },
+     {
+      "s": 54,
+      "t": [
+       "生活"
+      ],
+      "k": []
+     },
+     {
+      "s": 55,
+      "t": [
+       "家長"
+      ],
+      "k": []
+     },
+     {
+      "s": 61,
+      "t": [
+       "家長"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-792",
@@ -91036,5 +91862,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-21T10:19:34+08:00"
+ "last_run_at": "2026-12-21T17:06:10+08:00"
 }
