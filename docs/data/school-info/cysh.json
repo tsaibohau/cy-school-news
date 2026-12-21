@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-20T22:41:48+08:00",
+ "generated_at": "2026-12-21T10:19:34+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -6592,7 +6592,7 @@
   "664": {
    "page_id": 664,
    "status": "ok",
-   "checked_at": "2026-10-31T20:15:40+08:00",
+   "checked_at": "2026-12-21T10:19:26+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -6614,14 +6614,119 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-664.json",
-   "detail_revision": "3f4f1f23faf9b1a14cb50ad8a920c1f8b70956bea2f324c4b01ddeecf07bfe25",
+   "detail_revision": "40d8db347b6b2fa8e29047232a008dfe80699d4f7873241a2d6419e6efa3c8b1",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#enrollment"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "升學",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 5,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 6,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 8,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 9,
+      "t": [
+       "#enrollment"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 10,
+      "t": [
+       "報名"
+      ],
+      "k": []
+     },
+     {
+      "s": 11,
+      "t": [
+       "報名"
+      ],
+      "k": []
+     },
+     {
+      "s": 12,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 16,
+      "t": [
+       "奧林匹亞",
+       "報名",
+       "比賽",
+       "#contest",
+       "#event"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 17,
+      "t": [
+       "比賽",
+       "展覽",
+       "#contest"
+      ],
+      "k": [
+       "deadline"
+      ]
+     }
+    ]
+   }
   },
   "665": {
    "page_id": 665,
    "status": "ok",
-   "checked_at": "2026-10-31T20:15:42+08:00",
+   "checked_at": "2026-12-21T10:19:28+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -6629,8 +6734,8 @@
     "招生專區",
     "招生簡章"
    ],
-   "changed_at": "2026-10-31T20:15:42+08:00",
-   "content_hash": "bce0231d200a55744444b4334197b3ab332b82090a6c836b775aada45ad7ad3b",
+   "changed_at": "2026-12-21T10:19:28+08:00",
+   "content_hash": "4fa98cd71aea533a64bd22c0ae30625a45aa4bfb137d96a65173708843aefc87",
    "doc_links": [],
    "keywords": [
     "入學",
@@ -6638,14 +6743,57 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-665.json",
-   "detail_revision": "79539990e7eb7c745b331f0319f0840b7c1d63412ebecfb7bc736746f05e9876",
+   "detail_revision": "3203166a900ce03725dd93066b2d61e4e19cdd85dbc8dacaebc026be42370756",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#enrollment"
+    ],
+    "segments": [
+     {
+      "s": 8,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 12,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 16,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 20,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 24,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "668": {
    "page_id": 668,
    "status": "ok",
-   "checked_at": "2026-10-31T20:15:44+08:00",
+   "checked_at": "2026-12-21T10:19:30+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -6659,14 +6807,14 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-668.json",
-   "detail_revision": "55f538793931bf1be5a083b043a12b55c62c324579231d91455bc86d43117785",
+   "detail_revision": "f2483bca8ad6adc54f4405381eda7b55ac3d5c3f2d6b02c38c3604df97cadd5f",
    "detail_status": "empty",
    "attachments": []
   },
   "669": {
    "page_id": 669,
    "status": "ok",
-   "checked_at": "2026-10-31T20:15:46+08:00",
+   "checked_at": "2026-12-21T10:19:32+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -6687,9 +6835,92 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-669.json",
-   "detail_revision": "391c4433c9786392df3b01b8dbffd9f2387412cb6d5b5da24381b426d623f0f0",
+   "detail_revision": "690e915340207a29799a3b4fa75d0e19e1418cc5b5f647a8f851c6af5b035aa1",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [],
+    "segments": [
+     {
+      "s": 1,
+      "t": [
+       "中正",
+       "嘉大",
+       "考試",
+       "#exam",
+       "#enrollment"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 3,
+      "t": [
+       "中正",
+       "嘉大",
+       "教務處",
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [
+       "註冊組",
+       "教務處",
+       "學務處",
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 6,
+      "t": [
+       "家長",
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 7,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "考試",
+       "#exam"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 10,
+      "t": [
+       "升學",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 12,
+      "t": [
+       "中正",
+       "嘉大",
+       "教務處",
+       "教官室",
+       "#school_profile"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "678": {
    "page_id": 678,
@@ -52210,8 +52441,113 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-664.json",
-   "detail_revision": "3f4f1f23faf9b1a14cb50ad8a920c1f8b70956bea2f324c4b01ddeecf07bfe25",
-   "detail_status": "parsed"
+   "detail_revision": "40d8db347b6b2fa8e29047232a008dfe80699d4f7873241a2d6419e6efa3c8b1",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#enrollment"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "升學",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 5,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 6,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 8,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 9,
+      "t": [
+       "#enrollment"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 10,
+      "t": [
+       "報名"
+      ],
+      "k": []
+     },
+     {
+      "s": 11,
+      "t": [
+       "報名"
+      ],
+      "k": []
+     },
+     {
+      "s": 12,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 16,
+      "t": [
+       "奧林匹亞",
+       "報名",
+       "比賽",
+       "#contest",
+       "#event"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 17,
+      "t": [
+       "比賽",
+       "展覽",
+       "#contest"
+      ],
+      "k": [
+       "deadline"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-665",
@@ -52222,7 +52558,7 @@
    "url": "https://www.cysh.cy.edu.tw/p/412-1008-665.php",
    "category": "校園資訊",
    "date": "",
-   "updated_at": "2026-10-31",
+   "updated_at": "2026-12-21",
    "attachment_names": [],
    "keywords": [
     "入學",
@@ -52230,8 +52566,51 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-665.json",
-   "detail_revision": "79539990e7eb7c745b331f0319f0840b7c1d63412ebecfb7bc736746f05e9876",
-   "detail_status": "parsed"
+   "detail_revision": "3203166a900ce03725dd93066b2d61e4e19cdd85dbc8dacaebc026be42370756",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#enrollment"
+    ],
+    "segments": [
+     {
+      "s": 8,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 12,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 16,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 20,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 24,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-668",
@@ -52247,7 +52626,7 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-668.json",
-   "detail_revision": "55f538793931bf1be5a083b043a12b55c62c324579231d91455bc86d43117785",
+   "detail_revision": "f2483bca8ad6adc54f4405381eda7b55ac3d5c3f2d6b02c38c3604df97cadd5f",
    "detail_status": "empty"
   },
   {
@@ -52271,8 +52650,91 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-669.json",
-   "detail_revision": "391c4433c9786392df3b01b8dbffd9f2387412cb6d5b5da24381b426d623f0f0",
-   "detail_status": "parsed"
+   "detail_revision": "690e915340207a29799a3b4fa75d0e19e1418cc5b5f647a8f851c6af5b035aa1",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [],
+    "segments": [
+     {
+      "s": 1,
+      "t": [
+       "中正",
+       "嘉大",
+       "考試",
+       "#exam",
+       "#enrollment"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 3,
+      "t": [
+       "中正",
+       "嘉大",
+       "教務處",
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [
+       "註冊組",
+       "教務處",
+       "學務處",
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 6,
+      "t": [
+       "家長",
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 7,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "考試",
+       "#exam"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 10,
+      "t": [
+       "升學",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 12,
+      "t": [
+       "中正",
+       "嘉大",
+       "教務處",
+       "教官室",
+       "#school_profile"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-678",
@@ -90574,5 +91036,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-20T22:41:48+08:00"
+ "last_run_at": "2026-12-21T10:19:34+08:00"
 }
