@@ -1,0 +1,18 @@
+id: claude-agent-collab
+agent: claude
+session: "Claude Duet 頻道「問校務模型訓練自動化助理」"
+task: "多個 AI 代理協作規則與認領表"
+status: review
+lock: exclusive
+paths:
+  - AGENT_COLLAB.md
+  - AGENTS.md
+  - CLAUDE.md
+  - GEMINI.md
+branch: claude/agent-collab
+pr:
+started: 2026-12-21T09:55+08:00
+updated: 2026-12-21T10:00+08:00
+waiting_on: "Bohau 說「合併」"
+next: "合併後把這份移到 claims/done/"
+handoff: "PR 說明"

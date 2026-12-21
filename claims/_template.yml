@@ -1,0 +1,16 @@
+id: codex-qa-typo-fix
+agent: codex
+session: "Codex 雲端任務：錯字容錯"
+task: "問校務：常見錯字也能對到意圖卡"
+status: active            # active | waiting | review | done | dropped
+lock: exclusive           # exclusive | soft
+paths:
+  - docs/qa-typo.js
+  - tests/test_qa_typo.js
+branch: codex/qa-typo-fix
+pr:
+started: 2026-12-21T10:00+08:00
+updated: 2026-12-21T10:00+08:00
+waiting_on:
+next: "補錯字表並加測試"
+handoff: "PR 說明"

@@ -1,0 +1,22 @@
+id: claude-qa-75-percent
+agent: claude
+session: "Claude Duet 頻道「問校務模型訓練自動化助理」"
+task: "把問校務答對率拉到 75%（以 holdout 和乾淨新題驗收）"
+status: waiting
+lock: soft
+paths:
+  - docs/assistant-qa.js
+  - docs/qa-intent-answer.js
+  - docs/data/qa-intents/**
+  - docs/data/qa-replies/**
+  - db:private.qa_intent_reviews
+  - db:private.qa_question_bank
+  - set:holdout
+  - set:accept*
+branch:
+pr:
+started: 2026-12-20T05:05+08:00
+updated: 2026-12-21T10:00+08:00
+waiting_on: "Bohau：要不要繼續補；收題表單收到夠多新題後才量乾淨新題"
+next: "收到新題後去個資、存成獨立題組、量一次分數；學生開關 students 維持 false，只有 Bohau 能打開"
+handoff: "handoff/claude-qa-75-percent.md"
