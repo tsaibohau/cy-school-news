@@ -1,0 +1,15 @@
+id: dot-qa-gap-evidence
+agent: dot
+session: "福爾摩斯 Dot"
+task: "問校務：剩餘 16 張缺漏卡官網查證"
+status: waiting
+lock: soft
+paths:
+  - ext:dot-qa-gap-evidence
+branch:
+pr:
+started: 2026-12-21T17:57+08:00
+updated: 2026-12-21T17:57+08:00
+waiting_on: "原草稿"
+next: "拿到原草稿後逐張核對，只交查核結果"
+handoff: "由 Bohau 在私人對話交接，公開認領表不放資料原文"
