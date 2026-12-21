@@ -20,7 +20,7 @@
 
   var DEFAULTS = { students: false, admin_trial: true, threshold: 0.68, margin: 0.02, lexical_threshold: 0.4, lexical_margin: 0,
     reply_threshold: 0.72, reply_margin: 0, reply_lead: 0.03, reply_lexical_threshold: 0.6, reply_override: 0.85, clarify: true };
-  var KINDS_HANDLED = { rule: true, none: true, calendar: true, link: true, office_lookup: true };
+  var KINDS_HANDLED = { rule: true, none: true, calendar: true, link: true, office_lookup: true, announcements: true };
   var MAX_CONDITIONS = 3;
 
   function str(v) { return v == null ? "" : String(v); }
@@ -184,6 +184,43 @@
     return { text: text, found: !/\{[a-z_]+\}/.test(text) };
   }
 
+  /* ---------- 公告主題卡（announcements，2026-12-21）：卡上寫固定說明和處室，再從公告列表帶出本學年、沒過期的最新幾則。
+     不一則公告一張卡（會過期、確認不完）。條件在卡上的 announcement_topic：categories（公告分類，空＝不限）、title_regex、max。
+     過期判斷：學年開始（8/1）以前的公告一律不用；公告效力模組判為 exclude（截止日已過等）的不用。 */
+  var ValidityMod = null;
+  function validityModule() {
+    if (ValidityMod) return ValidityMod;
+    if (typeof window !== "undefined" && window.CyNewsAnnouncementValidity) return (ValidityMod = window.CyNewsAnnouncementValidity);
+    if (typeof module === "object" && module.exports) { try { ValidityMod = require("./announcement-validity.js"); } catch (e) { ValidityMod = null; } }
+    return ValidityMod;
+  }
+  function schoolYearStart(asOf) {
+    var d = today(asOf), y = Number(d.slice(0, 4)), m = Number(d.slice(5, 7));
+    return (m >= 8 ? y : y - 1) + "-08-01";
+  }
+  function announcementsFor(card, items, asOf) {
+    var t = card.announcement_topic || {}, cats = asList(t.categories), rx = null, day = today(asOf), since = schoolYearStart(asOf);
+    try { rx = t.title_regex ? new RegExp(str(t.title_regex)) : null; } catch (e) { return []; }
+    var V = validityModule(), max = Math.max(1, Math.min(5, Number(t.max) || 3)), seen = {};
+    return (Array.isArray(items) ? items : []).filter(function (a) {
+      if (!a || !str(a.title) || !/^https:\/\//.test(str(a.url))) return false;
+      if (a.school && a.school !== "cysh") return false;
+      var date = str(a.date);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < since || date > day) return false;
+      if (cats.length && cats.indexOf(str(a.category)) === -1) return false;
+      if (rx && !rx.test(str(a.title))) return false;
+      var v = a.validity || null;
+      if (!v && V && typeof V.analyze === "function") { try { v = V.analyze(a, null, { asOf: day }); } catch (e) { v = null; } }
+      return !(v && v.answer_policy === "exclude");
+    }).sort(function (x, y) { return str(x.date) < str(y.date) ? 1 : str(x.date) > str(y.date) ? -1 : 0; }).filter(function (a) {
+      /* 同標題公告（同一則貼兩次）只列一次 */
+      var k = str(a.title).replace(/\s+/g, "");
+      if (seen[k]) return false;
+      seen[k] = true;
+      return true;
+    }).slice(0, max);
+  }
+
   /* ---------- 處室或職位負責什麼（office_lookup）：從卡片檔的處室資料回答；問「誰」照官網公開姓名，官網沒寫就答職稱 ---------- */
   var OFFICE_WORDS = [
     [/生輔組|生活輔導組/, "office_discipline"], [/訓育組/, "office_activities"], [/社團活動組|社活組/, "office_clubs"],
@@ -245,6 +282,12 @@
         calendarMissing = true;
       }
     }
+    var annLinks = [];
+    if (card.answer_kind === "announcements") {
+      var anns = announcementsFor(card, opts.announcements, opts.asOf);
+      if (anns.length) annLinks = anns.map(function (a) { return { label: str(a.date) + " " + str(a.title), url: str(a.url), unofficial: false }; });
+      else lead += "本學年目前查不到這類還有效的公告。";
+    }
     if (/\{[a-z_]+\}/.test(lead)) return null;
     var conditions = list(card.conditions);
     var offices = R() ? R().offices(card, deck) : [];
@@ -252,7 +295,7 @@
     var gaps = list(card.not_covered);
     var sources = R() ? R().sources(card, deck).filter(function (s) { return s.url; }) : [];
     if (lookup && lookup.url) sources = [{ title: "學校官網處室頁", url: lookup.url }].concat(sources);
-    var links = R() ? R().links(card) : [];
+    var links = annLinks.concat(R() ? R().links(card) : []);
     return {
       status: "answered", mode: "intent_card", card_id: card.id, card_title: str(card.title), answer_kind: str(card.answer_kind),
       lead: lead, conditions: conditions.slice(0, MAX_CONDITIONS), more_conditions: conditions.slice(MAX_CONDITIONS), gaps: gaps,
@@ -344,7 +387,7 @@
     return typoFixed(dropMood(coreQuestion(question)));
   }
   /* 一題要用哪一種回答：{ use: "engine" | "intent" | "reply", match, answer }。
-     opts = { engine: 引擎結果, replies: 回覆卡檔, semantic: 卡片向量排名（兩種卡混在同一份）, config, asOf, events } */
+     opts = { engine: 引擎結果, replies: 回覆卡檔, semantic: 卡片向量排名（兩種卡混在同一份）, config, asOf, events, announcements（公告列表，給公告主題卡） } */
   /* ---------- 卡片和回覆卡都對不到、引擎也只能說「沒找到」的長句或指代模糊問題 ---------- */
   /* 「那張白色的」「他說的那個」這類說法，學校資料不可能知道指的是哪一張；與其只回「沒找到」，
      先問清楚，並依句子裡的線索列出最可能管這件事的處室（2026-12-20 第二批新題）。 */
@@ -537,6 +580,6 @@
 
   return { DEFAULTS: DEFAULTS, config: config, engineWeak: engineWeak, coreQuestion: coreQuestion, usable: usable, liveCards: liveCards, phrasings: phrasings,
     lexicalRanking: lexicalRanking, semanticRanking: semanticRanking, clarify: clarify, match: match, eventsFor: eventsFor, calendarText: calendarText,
-    composeAnswer: composeAnswer, answer: answer, renderTrial: renderTrial, shouldTry: shouldTry, toResult: toResult, studentsOn: studentsOn, crisisRest: crisisRest, cardQuery: cardQuery,
+    composeAnswer: composeAnswer, announcementsFor: announcementsFor, answer: answer, renderTrial: renderTrial, shouldTry: shouldTry, toResult: toResult, studentsOn: studentsOn, crisisRest: crisisRest, cardQuery: cardQuery,
     REFUSAL_KINDS: REFUSAL_KINDS, replyCards: replyCards, replyRanking: replyRanking, composeReply: composeReply, decide: decide };
 });

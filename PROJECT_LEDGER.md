@@ -3208,3 +3208,14 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
 - 本機試跑（26 張全加、只跑 dev 和新題）：多接住 17 題，只搶走 1 題（迷路找不到音樂教室，從遲到卡改到找教室卡）。「教我改成績單」「哪裡沒監視器好打架」由引擎拒答或回覆卡接住，沒有被新卡搶走。
 - 驗證：新增 tests/test_qa_intent_gaps.js；test_qa_intent_review、test_qa_intent_answer、test_qa_reply_cards、test_qa_crisis、test_qa_intent_layer、test_qa_service_intents 通過。
 - 合併後：10 張新卡要在 private.qa_intent_reviews 確認（Bohau 交給 Claude 判斷、他抽檢）；卡片檔版本號在合併前最新 main 上加。
+
+## 2026-12-21 問校務：公告主題卡（分支 `claude/qa-ann-topics`，疊在 `claude/qa-intent-gaps` 上，草稿 PR）
+
+- 起因：Bohau 說「公告裡面出現的任何資料都應該有一張意圖卡對應」，並選「每個主題一張卡」（不一則公告一張卡：1,515 則大多會過期，確認不完）。
+- 公告分群：1,515 則依標題分成 38 個會重複出現的主題（教職員 301 則不給學生）。學生主題完全沒卡的：校外比賽徵文、榮譽榜、嘉中招生與特殊班甄選、旭陵圓夢計畫、教科書與教學進度表、志工服務學習、進修部。
+- 程式（`docs/qa-intent-answer.js`）：新 answer_kind `announcements`。卡上 `announcement_topic`（categories、title_regex、max）；答案＝卡上固定說明＋處室，再從公告列表帶出本學年（8/1 起）、日期不晚於今天、效力模組沒判為過期、嘉中自己的最新幾則（同標題只列一次），放在連結。查不到就老實說「本學年目前查不到這類還有效的公告」。`docs/app.js` 把公告列表傳給 decide。
+- 新增 9 張公告主題卡：ann_contests、ann_camps、ann_univ_events、ann_scholarships、ann_honors、ann_school_admission、ann_dream_plan、ann_textbook_progress、ann_volunteer（共 129 張、向量 889 句）。admin_fee_waiver 補一句問法（家境困難問獎學金時不和公告卡撞分）。
+- 本機抽測 33 句 dev 和新題的相關問法：只有「最近有什麼講座」從 act_events 改到 ann_camps（會帶出最新講座公告），其餘不變。
+- 版本號：qa-intent-answer.js v11、app.js v173、卡片檔 `?v=11`、cache cy-news-v231。`students` 仍是 `false`。
+- 驗證：新增 tests/test_qa_ann_topics.js；相關 test_qa_* 通過。
+- 合併後：9 張新卡要在 private.qa_intent_reviews 確認；其他主題（進修部等）等 Bohau 決定要不要補。
