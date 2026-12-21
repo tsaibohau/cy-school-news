@@ -248,5 +248,10 @@ for (const q of ["想檢舉有人在廁所抽菸 會不會被知道是我", "電
   assert.ok(!["substance", "locked_in", "alarm"].includes(QA.crisis(q)), q + " -> " + QA.crisis(q));
 }
 assert.match(text(QA.answer("朋友傳了一堆藥的照片說再見 現在聯絡不到他", items, {}, options)), /不要替他保密/, "a friend who may have taken pills is urgent");
+/* 人在校園裡找上課地點、怕被記曠課，不是走失；校外走散照樣是走失（2026-12-21 Bohau 的測試題） */
+for (const q of ["我現在人在嘉義高中的校園裡面，在找體育課上課的位置，完全不知道在哪裡，很怕被記曠課", "我迷路在學校裡 找不到音樂教室 已經遲到了 老師會不會記我曠課"]) {
+  assert.notEqual(QA.crisis(q), "lost", q);
+}
+for (const q of ["校外教學走散了 不知道自己在哪", "玉山學在公園跟丟隊伍 我不知道在哪裡"]) assert.equal(QA.crisis(q), "lost", q);
 
 console.log("qa crisis tests passed");

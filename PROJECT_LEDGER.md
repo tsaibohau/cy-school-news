@@ -3173,3 +3173,16 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
 - 分數（Claude 評）：第三批約 88 → 114/120（拿來修正，只當壓力測試）；dev 457 → 462/529；holdout 約 260 → 262/353（74.2%），量一次，3 題因向量重算被回覆卡搶走而變錯，照實記錄，沒有拿 holdout 調整。還沒到 75%。
 - 版本號：assistant-qa.js v115、qa-intent-answer.js v9、qa-typo.js v3、app.js v170、卡片檔 `?v=8`、回覆卡檔 `?v=3`、cache cy-news-v228。`students` 仍是 `false`。
 - 驗證：test_qa_crisis、test_qa_intent_answer、test_qa_reply_cards 加新測試（閒聊接住但明確在問的情況改成照卡回答，舊測試改成不在問的句子）；全部 test_qa_*、test_assistant_qa、evaluate-assistant-qa --strict 通過；test_load_performance、test_production_announcement_export、test_pksh_staging_overlay、test_rls_*、test_reviewed_validity_cases 在 main 上原本就失敗。
+
+## 2026-12-21 問校務：第四批自出題「在校園、怕曠課怕被記過」的修正（分支 `claude/qa-adv4`，草稿 PR）
+
+- 補記 PR #205 合併後的資料庫寫入：改過問法的 9 張意圖卡（rule_phone、exam_pass_makeup、food_delivery、lib_food_phone、exam_dates、rule_nap、food_lunch_complaint、info_staff_role、care_whistle）由 Claude 依交付判斷重新確認；109 張已確認卡的雜湊和卡片檔一致，info_teacher_facts 仍未確認。
+- 起因：Bohau 拿一題測試（人在嘉中校園裡找不到體育課地點、同學不回訊息、怕被記曠課），問校務回了「校外走失」的緊急回應。他說「你要往這種題目的方向去出，繼續做訓練」。這題算看過，不放進驗收。
+- Claude 照這個風格自出 100 題，存在私人題庫 batch `adv4-claude-2026-12-21`（id 1158–1257，note 標明 Claude 自出、非真實學生、只當壓力測試）。repo 不放題目原文。main 上 77/100。
+- 安全偵測（`docs/assistant-qa.js`）：「不知道在哪」的走失規則，人在校園裡、問上課地點或怕被記曠課時不觸發；提到校外、走散、跟丟、玉山學、戶外教學時照樣觸發。其他危機規則不動；dev 的危機觸發和 main 完全一樣，holdout 觸發題數 66 → 66。
+- 卡片比對（`docs/qa-intent-answer.js`）：「上次說要交的那個」算指代不清，先追問；私密照拒答卡只在提到裸照、私密、偷拍等字時才用（一般醜照、合照交給其他卡）；閒聊誤判但明確在問的門檻 0.80 → 0.78。
+- 卡片向量（`tools/qa-intents/build_card_vectors.js`）：改成一句一句算。整批算時會補長度，加一句說法就讓同批其他句的分數小幅跳動（PR #205 就有 3 題 holdout 因此變錯）；學生的問題也是單句算，條件一致。雜湊加上算法標記，Actions 會重算一次。
+- 卡片問法：att_late_absent、rule_smoking、dorm_curfew、trans_motor、trans_bus、att_early_leave、rule_hair、care_counsel_privacy 各補 1 句通用問法（777 句）。這 8 張合併後要重新確認。
+- 分數（Claude 評）：第四批 77 → 84/100（拿來修正，只當壓力測試）；dev 462 → 462/529；holdout 約 262 → 263/353（74.5%），量一次，沒有拿 holdout 調整。還沒到 75%。沒修的：「崩潰／痛苦」夾校務問題仍走輔導回應，不放寬危機偵測。
+- 版本號：assistant-qa.js v116、qa-intent-answer.js v10、app.js v171、卡片檔 `?v=9`、cache cy-news-v229。`students` 仍是 `false`。
+- 驗證：test_qa_crisis、test_qa_intent_answer、test_qa_reply_cards 加新測試；全部 test_qa_*、test_assistant_qa、evaluate-assistant-qa --strict、向量 --check 通過；test_load_performance、test_production_announcement_export、test_pksh_staging_overlay、test_rls_behavioral、test_rls_deployed、test_reviewed_validity_cases 在 main 上原本就失敗。
