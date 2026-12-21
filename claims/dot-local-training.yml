@@ -10,7 +10,7 @@ paths:
 branch: agents/board
 pr:
 started: 2026-12-21T21:22+08:00
-updated: 2026-12-21T22:52+08:00
-waiting_on: "使用者決定何時重開 Windows"
-next: "取得重開同意後，驗證 WSL 2 並續裝 Ubuntu"
+updated: 2026-12-21T23:00+08:00
+waiting_on: "使用者批准 Ubuntu 的 python3-venv"
+next: "取得批准後，在 Ubuntu 安裝 python3-venv，再逐項請示 Linux PyTorch 與試跑套件"
 handoff: "handoff/dot-local-training.md"
