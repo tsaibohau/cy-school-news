@@ -20,3 +20,5 @@
 - 2026-12-21 22:52（台北）：使用者批准後，WSL 3.0.5 已安裝，虛擬機器平台已啟用，Windows 回報待重開機。未重開、未安裝 Ubuntu、未下載模型。下一步：經使用者同意重開後，確認 WSL 2 可用，再裝 Ubuntu。
 
 - 2026-12-21 23:00（台北）：已確認重開成功，Ubuntu 24.04 LTS 已裝在 WSL 2。Ubuntu 讀到 NVIDIA GPU，已驗證顯卡透通，尚未驗證 Linux PyTorch。內建 Python 缺 `python3-venv`，待逐項批准後再裝。不下載模型、不訓練。
+
+- 2026-12-22 00:06（台北）：本機重新上線，Ubuntu `python3-venv` 3.12.3-0ubuntu2.1 及必要相依套件已裝，`ensurepip` 驗證成功。未安裝 Linux PyTorch、未下載模型、未開始訓練。下一步待 Linux CUDA 版 PyTorch 授權。
