@@ -1,0 +1,20 @@
+id: claude-qa-data-audit
+agent: claude
+session: "Claude Duet 頻道「問校務模型訓練自動化助理」：問校務卡片與資料體檢"
+task: "問校務資料體檢：意圖卡、回覆卡、資訊條、處室、行事曆、法規逐筆對回原文，標出處、查核日期與時效性"
+status: active
+lock: soft
+paths:
+  - reports/qa-data-audit/**        # 新增：體檢報告（獨占）
+  - tools/qa-facts/**               # 修正錯的資訊條（PR #206 合併後才動）
+  - docs/data/qa-facts/**
+  - docs/data/qa-intents/cysh.json  # 與 claude-qa-75-percent 重疊：PR #206 合併前只讀不改
+  - docs/data/qa-replies/cysh.json  # 同上
+  - db:private.qa_intent_reviews    # 只讀；改確認狀態前先備份
+branch: claude/qa-data-audit
+pr:
+started: 2026-12-21T12:10+08:00
+updated: 2026-12-21T12:10+08:00
+waiting_on:
+next: "盤點並逐筆對回原文（只讀）；改卡片檔等 PR #206 合併"
+handoff: "/mnt/project-files/qa-intent-cards/audit-2026-12-21/README.md（專案檔）＋ PR 說明"
