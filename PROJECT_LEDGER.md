@@ -3186,3 +3186,13 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
 - 分數（Claude 評）：第四批 77 → 84/100（拿來修正，只當壓力測試）；dev 462 → 462/529；holdout 約 262 → 263/353（74.5%），量一次，沒有拿 holdout 調整。還沒到 75%。沒修的：「崩潰／痛苦」夾校務問題仍走輔導回應，不放寬危機偵測。
 - 版本號：assistant-qa.js v116、qa-intent-answer.js v10、app.js v171、卡片檔 `?v=9`、cache cy-news-v229。`students` 仍是 `false`。
 - 驗證：test_qa_crisis、test_qa_intent_answer、test_qa_reply_cards 加新測試；全部 test_qa_*、test_assistant_qa、evaluate-assistant-qa --strict、向量 --check 通過；test_load_performance、test_production_announcement_export、test_pksh_staging_overlay、test_rls_behavioral、test_rls_deployed、test_reviewed_validity_cases 在 main 上原本就失敗。
+
+## 2026-12-21 問校務資料體檢（分支 `claude/qa-data-audit`，草稿 PR）
+
+- 起因：Bohau 說「開始體檢」，並指出會進回答的資料不只 110 張卡。先盤點，再逐筆對原文。
+- 盤點：學生現在看到的是舊引擎（`students: false`）；會進回答的還有引擎寫死的文字、舊資訊條 401、語意索引 2,915 份、公告 1,515＋封存 1,010、學校網站 430 頁、課綱與法規、行事曆、課表、HF 裁判。卡片、回覆卡、Workers AI 試寫只有管理員看得到。完整表在 `reports/qa-data-audit/2026-12-21.md`。
+- 查核（只讀）：資訊條 346 個數字對資料庫原文，8 個對不上都查明不是錯；卡片數字對引用資料；行事曆複本對每日檔；法條對法規庫；正式網站重抓電話表、性平收件、工讀、數學科名單、公告日期。沒有找到錯的資料。
+- 確認紀錄：109 張雜湊相符（全部 Claude 代判），info_teacher_facts 仍未確認。資料庫沒有寫入。
+- 新增 `tools/qa-intents/audit/`：`build_audit.py` 產生逐筆體檢清單 `cysh-audit.json`（出處、查核日期、方法、結果、下次重查日），`freshness.py` 列出到期、法規修正、手冊換版、行事曆快用完的項目。不部署、不接 Actions。
+- 要修（PR #206 已合併；等 Bohau 抽檢回「對／改」再改）：引擎 `harm_request` 恐嚇說成一律記大過、`substance` 菸酒檳榔漏了情節嚴重記大過；處室補健康中心 328、教官室 310。
+- 驗證：兩支腳本在 main 685529e4（#206 合併後）上跑過；沒有改網站程式或資料檔。
