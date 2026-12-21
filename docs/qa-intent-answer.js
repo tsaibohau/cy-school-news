@@ -48,6 +48,19 @@
 
   /* 「……好煩喔，對了，請問 X」→「請問 X」：只拿最後一個「對了／順便問一下」之後的部分去比。 */
   var PIVOT = /(?:欸|誒)?對了|順便問(?:一下)?|話說回來/g;
+  /* 打錯字（「學生正」「消假」「冷器卡」）先照問校務的錯字表改正再比對卡片；錯字表不在就照原句。 */
+  var TypoMod = null;
+  function typoModule() {
+    if (TypoMod) return TypoMod;
+    if (typeof window !== "undefined" && window.CyNewsTypo) return (TypoMod = window.CyNewsTypo);
+    if (typeof module === "object" && module.exports) { try { TypoMod = require("./qa-typo.js"); } catch (e) { TypoMod = null; } }
+    return TypoMod;
+  }
+  function typoFixed(text) {
+    var t = str(text), Typo = typoModule();
+    if (!t || !Typo || typeof Typo.fix !== "function") return t;
+    try { var r = Typo.fix(t); return r && r.query ? str(r.query) : t; } catch (e) { return t; }
+  }
   function coreQuestion(question) {
     var q = str(question).trim(), parts = q.split(PIVOT);
     var tail = parts.length > 1 ? parts[parts.length - 1].replace(/^[\s，,、。:：]+/, "").trim() : "";
@@ -115,7 +128,7 @@
     var cfg = config(opts.config), core = coreQuestion(question);
     if (!Array.isArray(cards) || !cards.length || !core) return { card: null, reason: "no_cards", ranked: [], core: core };
     var sem = semanticRanking(opts.semantic, cards), via = sem ? "semantic" : "lexical";
-    var ranked = sem || lexicalRanking(core, cards);
+    var ranked = sem || lexicalRanking(typoFixed(core), cards);
     var top = ranked[0], second = ranked[1] || { id: "", score: 0 };
     var T = via === "semantic" ? cfg.threshold : cfg.lexical_threshold, M = via === "semantic" ? cfg.margin : cfg.lexical_margin;
     var byId = {};
@@ -317,15 +330,15 @@
   }
   /* 要拿去排卡片問法的句子：危機訊息用「不是危機的那一段」，其他用切掉閒聊前綴後的問題。 */
   function cardQuery(question, crisisFn, urgent) {
-    if (urgent && !REFUSAL_KINDS[urgent]) return crisisRest(question, crisisFn, urgent);
-    return coreQuestion(question);
+    if (urgent && !REFUSAL_KINDS[urgent]) return typoFixed(crisisRest(question, crisisFn, urgent));
+    return typoFixed(coreQuestion(question));
   }
   /* 一題要用哪一種回答：{ use: "engine" | "intent" | "reply", match, answer }。
      opts = { engine: 引擎結果, replies: 回覆卡檔, semantic: 卡片向量排名（兩種卡混在同一份）, config, asOf, events } */
   /* ---------- 卡片和回覆卡都對不到、引擎也只能說「沒找到」的長句或指代模糊問題 ---------- */
   /* 「那張白色的」「他說的那個」這類說法，學校資料不可能知道指的是哪一張；與其只回「沒找到」，
      先問清楚，並依句子裡的線索列出最可能管這件事的處室（2026-12-20 第二批新題）。 */
-  var VAGUE = /(?:那|這)(?:張|份|個|件|台|位|一聯|東西)(?:[白紅藍綠黃紫黑粉]色?的)?(?:事|東西|單子|表|紙)?|上次說的|他說的「?[^\s」]{1,4}」?/;
+  var VAGUE = /(?:那|這)(?:張|份|個|件|台|位|一聯|東西)(?!破|爛|垃圾|白痴|智障|AI|ai|系統|功能|網站|機器人|app|APP)(?:[白紅藍綠黃紫黑粉]色?的)?(?:事|東西|單子|表|紙)?|上次說的|他說的「?[^\s」]{1,4}」?/;
   var VAGUE_TOPIC = /(?:那|這)(?:個|份|件)(?:流程|制度|規定|場地|門|系統|收費|活動|講座|比賽|檢定|計畫|格式)/;
   var ROUTES = [
     [/請假|假單|缺席|缺課|曠課|逛課|遲到|早退|點名|銷假|消假|公假|出席|記過|警告|懲處|銷過|愛校|違規|登記|服儀|服裝|週輔|抽查|罰站/, "office_discipline"],
@@ -353,9 +366,11 @@
     var t = str(engine.summary) + str(engine.reply && engine.reply.text);
     return /沒找到|沒有找到|沒有寫到|沒有提到|找不到/.test(t);
   }
-  function clarify(question, deck, engine) {
+  /* 明確指著「那張／那份／那一聯／那個東西／上次說的」：學校資料不可能知道是哪一張，就算引擎或卡片勉強對到什麼，也先問清楚。 */
+  var STRONG_VAGUE = /(?:那|這)(?:張|份|一聯)(?:[白紅藍綠黃紫黑粉]色?的)?|(?:那|這)個東西|他說的那個|上次說的|上次那(?:張|份|個)/;
+  function clarify(question, deck, engine, force) {
     var q = str(question).trim();
-    if (!engineWeak(engine)) return null;
+    if (force ? (engine && engine.crisis) : !engineWeak(engine)) return null;
     var vague = VAGUE_TOPIC.test(q) ? null : VAGUE.exec(q);
     if (!vague && hanLen(q) < 25) return null;
     var offices = (deck && Array.isArray(deck.offices) ? deck.offices : []), byId = {}, picked = [];
@@ -387,6 +402,10 @@
       return { use: "engine", reason: "crisis", match: null, answer: null };
     }
     var intent = answer(question, deck, confirmedRows, opts);
+    if (cfg.clarify !== false && STRONG_VAGUE.test(question) && !VAGUE_TOPIC.test(question) && !(intent.answer && intent.match.score >= 0.78)) {
+      var sv = clarify(question, deck, engine, true);
+      if (sv) return { use: "clarify", reason: "vague", match: intent.match, answer: sv };
+    }
     var cards = replyCards(opts.replies), reply = null;
     if (cards.length) {
       var rr = replyRanking(question, cards, opts.semantic), top = rr.ranked[0];
@@ -408,7 +427,9 @@
       }
     }
     if (reply) return { use: "reply", match: reply, answer: composeReply(reply.card, deck) };
-    if (intent.answer && engine.mode !== "chat" && !engine.crisis) return { use: "intent", match: intent.match, answer: intent.answer };
+    /* 引擎把句子當閒聊接走（「熱到快往生」），但句子明明在問、而且很清楚地對到一張卡：照卡回答。 */
+    var clearAsk = intent.answer && intent.match.via === "semantic" && intent.match.score >= 0.8 && intent.match.score - intent.match.second >= 0.08 && ASKING.test(question);
+    if (intent.answer && (engine.mode !== "chat" || clearAsk) && !engine.crisis) return { use: "intent", match: intent.match, answer: intent.answer };
     var cl = !intent.answer && cfg.clarify !== false ? clarify(question, deck, engine) : null;
     if (cl) return { use: "clarify", reason: intent.match.reason, match: intent.match, answer: cl };
     return { use: "engine", reason: intent.answer ? "engine_chat" : intent.match.reason, match: intent.match, answer: null };

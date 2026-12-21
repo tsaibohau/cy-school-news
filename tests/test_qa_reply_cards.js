@@ -74,10 +74,15 @@ d = A.decide(v0.questions[0], deck, rows, { engine: { crisis: "cheat", mode: "cr
 assert.equal(d.use, "engine");
 d = A.decide(v0.questions[0], deck, rows, { engine: { crisis: "cheat", mode: "crisis" }, replies, semantic: sem([[v0.id, v0.questions[0], 0.9]]), config: cfg });
 assert.equal(d.use, "reply", "a very close match may replace a refusal");
-// 引擎用閒聊接住、只對到校務卡：維持引擎
-d = A.decide(repair.questions[0], deck, rows, { engine: { mode: "chat", chat: "mood" }, replies, semantic: sem([[repair.id, repair.questions[0], 0.9]]), config: cfg });
+// 引擎用閒聊接住、句子沒有在問：維持引擎
+d = A.decide("今天熱到快往生了", deck, rows, { engine: { mode: "chat", chat: "mood" }, replies, semantic: sem([[repair.id, repair.questions[0], 0.9]]), config: cfg });
 assert.equal(d.use, "engine");
 assert.equal(d.reason, "engine_chat");
+// 句子明明在問、又很清楚地對到一張校務卡：照卡回答（2026-12-21 第三批自出題「冷氣卡沒錢 熱到快往生 去哪儲」被當成閒聊）
+d = A.decide(repair.questions[0], deck, rows, { engine: { mode: "chat", chat: "mood" }, replies, semantic: sem([[repair.id, repair.questions[0], 0.9]]), config: cfg });
+assert.equal(d.use, "intent");
+d = A.decide(repair.questions[0], deck, rows, { engine: { mode: "chat", chat: "mood" }, replies, semantic: sem([[repair.id, repair.questions[0], 0.78]]), config: cfg });
+assert.equal(d.use, "engine", "a weaker match keeps the engine's chat reply");
 // 沒有向量：字詞備案
 d = A.decide(r0.questions[0], deck, rows, { engine: { mode: "chat" }, replies, semantic: null, config: cfg });
 assert.equal(d.use, "reply");
@@ -102,7 +107,7 @@ assert.equal(meta.source_hash, B.sourceHash(prow, Sem.MODEL_ID), "vector file is
 
 /* ---------- 頁面接線 ---------- */
 const app = read("docs/app.js"), wf = read(".github/workflows/qa-intent-vectors.yml");
-assert(/data\/qa-replies\/cysh\.json\?v=2/.test(app), "the admin trial loads the reply cards");
+assert(/data\/qa-replies\/cysh\.json\?v=3/.test(app), "the admin trial loads the reply cards");
 assert(/A\.decide\(text, data\.deck, data\.confirmed, \{ engine: result, replies: data\.replies/.test(app), "the trial decides with the engine result");
 assert(/REFUSAL_KINDS\[urgent\]/.test(app), "refusals keep their own handling");
 assert(wf.includes("docs/data/qa-replies/cysh.json"), "changing reply cards rebuilds the vectors");
