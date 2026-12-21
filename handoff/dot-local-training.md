@@ -18,3 +18,5 @@
 - 2026-12-21 21:39（台北）：官方 PyTorch 2.12.0+cu130 已安裝在獨立環境，但 GPU 驗證尚未進入 CUDA：Windows Code Integrity 3077／WinError 4551 阻擋未簽章的 c10.dll。未修改 Windows 安全設定。下一步待使用者批准評估 WSL 2 + Ubuntu；mock 試跑未通過／未執行，沒有下載已條件批准的 27B、沒有開始蒸餾。
 
 - 2026-12-21 22:52（台北）：使用者批准後，WSL 3.0.5 已安裝，虛擬機器平台已啟用，Windows 回報待重開機。未重開、未安裝 Ubuntu、未下載模型。下一步：經使用者同意重開後，確認 WSL 2 可用，再裝 Ubuntu。
+
+- 2026-12-21 23:00（台北）：已確認重開成功，Ubuntu 24.04 LTS 已裝在 WSL 2。Ubuntu 讀到 NVIDIA GPU，已驗證顯卡透通，尚未驗證 Linux PyTorch。內建 Python 缺 `python3-venv`，待逐項批准後再裝。不下載模型、不訓練。
