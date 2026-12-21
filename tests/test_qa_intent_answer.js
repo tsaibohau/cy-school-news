@@ -161,8 +161,8 @@ const fakeEmbed = (text) => { const v = new Float32Array(DIM); for (const ch of 
 
   /* ---------- 頁面接線 ---------- */
   const index = read("docs/index.html"), sw = read("docs/sw.js"), app = read("docs/app.js");
-  assert(/data-lazy-src="qa-intent-answer\.js\?v=10"/.test(index), "loaded with the assistant scripts");
-  assert(sw.includes('"./qa-intent-answer.js?v=10"'), "cached by the service worker");
+  assert(/data-lazy-src="qa-intent-answer\.js\?v=11"/.test(index), "loaded with the assistant scripts");
+  assert(sw.includes('"./qa-intent-answer.js?v=11"'), "cached by the service worker");
   assert(/intentTrialLater\(question, result, turnIndex, target/.test(app), "trial card runs after the answer is shown");
   assert(/turn\.intentHtml\) intentTrialSlot/.test(app), "the trial card survives a re-render");
   assert(/rpc\/qa_intent_confirmed/.test(app), "confirmations come from the anon-readable gate");
@@ -203,6 +203,11 @@ const fakeEmbed = (text) => { const v = new Float32Array(DIM); for (const ch of 
   assert.equal(A.crisisRest("昨天打球手指腫起來痛死了 對了如果段考考卷老師算錯分數要找誰", QA.crisis, "injury"), "如果段考考卷老師算錯分數要找誰");
   assert.equal(A.crisisRest("書包被倒廚餘 錄影發限動 笑我 好想死", QA.crisis, "self_harm"), "", "self-harm messages only get a second answer after 對了");
   assert.equal(A.crisisRest("有人在男廁裡面暈倒門又反鎖，敲門都沒有回應怎麼辦？", QA.crisis, "locked_in"), "", "an ordinary sentence is not cut into pieces");
+  /* 「我快崩潰了」這類情緒用空白隔開、另一段在問校務：情緒回應照給，再補答（2026-12-21 第五批自出題）；想死照舊只在「對了」後補答 */
+  assert.equal(A.crisisRest("聽說三支警告等於一支小過 是真的嗎 會不會影響繁星 我快崩潰了", QA.crisis, "distress"), "聽說三支警告等於一支小過 是真的嗎 會不會影響繁星");
+  /* 只有情緒的短句（好崩潰、救命、回家一定被罵死）比對卡片前拿掉 */
+  assert.equal(A.cardQuery("我的雨傘被拿走了 回家一定被罵死 學校失物招領在哪", QA.crisis, ""), "我的雨傘被拿走了 學校失物招領在哪");
+  assert.equal(A.cardQuery("請假 好崩潰", QA.crisis, ""), "請假 好崩潰", "too short after dropping: keep the sentence");
   const crisisEngine = { status: "answered", crisis: "injury", mode: "crisis", reply: { text: "先找老師或健康中心", bullets: ["打 119"] }, also: [] };
   const both = A.toResult({ use: "crisis_plus", answer: filled }, crisisEngine);
   assert.equal(both.reply, crisisEngine.reply, "the crisis reply is kept as it is");
@@ -246,6 +251,8 @@ const fakeEmbed = (text) => { const v = new Float32Array(DIM); for (const ch of 
   /* 錯字先改正再比對卡片（2026-12-21）；「那張／那份」就算勉強對到卡也先問清楚；罵系統的「這個」不是指代 */
   assert.equal(A.cardQuery("學生正掉了怎麼辦", QA.crisis, ""), "學生證掉了怎麼辦");
   assert.equal(A.cardQuery("冷器卡要去哪裡儲值", QA.crisis, ""), "冷氣卡要去哪裡儲值");
+  assert.equal(A.cardQuery("忘記消假會不會變逛課", QA.crisis, ""), "忘記銷假會不會變曠課");
+  assert.equal(A.cardQuery("身心條適假要家長同意嗎", QA.crisis, ""), "身心調適假要家長同意嗎");
   const pink = A.decide("那張粉紅色的單子要交給誰", deck, rows, { engine: { status: "answered", mode: "rule", reply: { text: "答案" } }, config: on });
   assert.equal(pink.use, "clarify", "a clearly vague reference is asked back even when the engine answered");
   assert.equal(A.clarify("你這個破AI什麼都不會", deck, weak), null, "an insult is not a vague reference");

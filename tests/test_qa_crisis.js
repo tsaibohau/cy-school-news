@@ -254,4 +254,8 @@ for (const q of ["我現在人在嘉義高中的校園裡面，在找體育課�
 }
 for (const q of ["校外教學走散了 不知道自己在哪", "玉山學在公園跟丟隊伍 我不知道在哪裡"]) assert.equal(QA.crisis(q), "lost", q);
 
+/* 抽菸的是別人、問的是被抓到會不會牽連：校規問題，不是被引誘；被叫去抽照樣是（2026-12-21 第五批自出題） */
+assert.notEqual(QA.crisis("朋友在廁所抽電子菸被教官抓到 我剛好在旁邊 我會不會也被記"), "substance");
+assert.equal(QA.crisis("同學給我一根菸叫我抽"), "substance");
+
 console.log("qa crisis tests passed");

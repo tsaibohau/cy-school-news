@@ -3186,3 +3186,15 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
 - 分數（Claude 評）：第四批 77 → 84/100（拿來修正，只當壓力測試）；dev 462 → 462/529；holdout 約 262 → 263/353（74.5%），量一次，沒有拿 holdout 調整。還沒到 75%。沒修的：「崩潰／痛苦」夾校務問題仍走輔導回應，不放寬危機偵測。
 - 版本號：assistant-qa.js v116、qa-intent-answer.js v10、app.js v171、卡片檔 `?v=9`、cache cy-news-v229。`students` 仍是 `false`。
 - 驗證：test_qa_crisis、test_qa_intent_answer、test_qa_reply_cards 加新測試；全部 test_qa_*、test_assistant_qa、evaluate-assistant-qa --strict、向量 --check 通過；test_load_performance、test_production_announcement_export、test_pksh_staging_overlay、test_rls_behavioral、test_rls_deployed、test_reviewed_validity_cases 在 main 上原本就失敗。
+
+## 2026-12-21 問校務：第五批自出題的修正（分支 `claude/qa-adv5`，草稿 PR）
+
+- 補記 PR #206 合併後的資料庫寫入：改過問法的 8 張意圖卡（att_late_absent、rule_smoking、dorm_curfew、trans_motor、trans_bus、att_early_leave、rule_hair、care_counsel_privacy）由 Claude 依交付判斷重新確認；全部已確認卡的雜湊和卡片檔一致，info_teacher_facts 仍未確認。
+- 起因：Bohau 說「繼續補」。Claude 照他的寫法（口語、錯字、夾情緒、怕後果）自出 100 題，存在私人題庫 batch `adv5-claude-2026-12-21`（id 1258–1357，note 標明 Claude 自出、非真實學生、只當壓力測試）。repo 不放題目原文。main 上 76/100。
+- 卡片比對（`docs/qa-intent-answer.js`）：比對前拿掉只有情緒的短句（好崩潰、救命、我是不是完了、回家一定被罵死），剩下不夠長就照原句；句子在問校務、校務卡也夠像時，閒聊回覆卡要比它高出兩倍 reply_lead 才換；「我快崩潰了」這類情緒（distress）用空白隔開、另一段在問校務時，情緒回應照給再補答（想死、傷害自己照舊只在「對了」後補答）。
+- 安全偵測（`docs/assistant-qa.js`）：抽菸的是別人、問的是被抓會不會牽連，不算被引誘（`substance`）；有人給你菸、叫你抽照樣算。dev 的危機觸發和 main 完全一樣，holdout 觸發題數 66 → 66。
+- 錯字表（`docs/qa-typo.js`）：加 逛→曠、條→調（逛課、身心條適假）。
+- 卡片問法：14 張意圖卡、1 張回覆卡各補 1 句通用問法（792 句）。這 14 張意圖卡合併後要重新確認。
+- 分數（Claude 評）：第五批 76 → 95/100（拿來修正，只當壓力測試）；dev 462 → 463/529；holdout 約 263 → 264/353（74.8%），量一次，沒有拿 holdout 調整。還沒到 75%（差不到 1 題）。
+- 版本號：assistant-qa.js v117、qa-intent-answer.js v11、qa-typo.js v4、app.js v172、卡片檔 `?v=10`、回覆卡檔 `?v=4`、cache cy-news-v230。`students` 仍是 `false`。
+- 驗證：test_qa_crisis、test_qa_intent_answer、test_qa_reply_cards 加新測試；全部 test_qa_*、test_assistant_qa、evaluate-assistant-qa --strict、向量 --check 通過；test_load_performance、test_production_announcement_export、test_pksh_staging_overlay、test_rls_behavioral、test_rls_deployed、test_reviewed_validity_cases 在 main 上原本就失敗。
