@@ -3198,3 +3198,13 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
 - 分數（Claude 評）：第五批 76 → 95/100（拿來修正，只當壓力測試）；dev 462 → 463/529；holdout 約 263 → 264/353（74.8%），量一次，沒有拿 holdout 調整。還沒到 75%（差不到 1 題）。
 - 版本號：assistant-qa.js v117、qa-intent-answer.js v11、qa-typo.js v4、app.js v172、卡片檔 `?v=10`、回覆卡檔 `?v=4`、cache cy-news-v230。`students` 仍是 `false`。
 - 驗證：test_qa_crisis、test_qa_intent_answer、test_qa_reply_cards 加新測試；全部 test_qa_*、test_assistant_qa、evaluate-assistant-qa --strict、向量 --check 通過；test_load_performance、test_production_announcement_export、test_pksh_staging_overlay、test_rls_behavioral、test_rls_deployed、test_reviewed_validity_cases 在 main 上原本就失敗。
+
+## 2026-12-21 問校務：缺漏盤點，補 10 張意圖卡（分支 `claude/qa-intent-gaps`，草稿 PR）
+
+- 起因：Bohau 指出學生會問的事不只 110 種意圖。Claude 把私人題庫 1,255 題（dev、holdout、accept2、accept3、adv3、adv4）對到現有卡：扣掉危機訊息，dev 68 題、新題四批 118 題沒有卡；holdout 只算比例（約 22% 沒卡），沒讀題目、沒拿來寫卡。題庫本身窄，所以再從學生三年生活和學校網站各處室頁往回推，21 個面向裡 14 個沒卡或只有一部分；卡片檔裡 247 條資訊條沒有任何卡引用。
+- Bohau 選「先補前 10 張」：health_injury（受傷／不舒服）、campus_find_room（找不到教室或處室）、grad_requirements（畢業學分）、disc_appeal（懲處不服申訴）、care_counsel_book（找輔導老師、心理師）、safety_stranger（校園可疑人士）、admin_fee_waiver（學雜費減免、就學貸款、工讀）、exam_grade_calc（學期成績比例）、univ_admission（繁星、個人申請找誰）、course_track_choose（高一選組）。出處全部用卡片檔既有的資訊條（手冊、處室頁；新生找路一張用到旭陵維基並標非官方），沒有新增資訊條。卡片 120 張、問法向量 850 句（本機重算，和 `--check` 一致）。
+- bank_count：只數 dev 和 12-20、12-21 新題裡對到的題數，holdout 寫 null（沒數）。
+- 其餘 16 張草稿（社團、敘獎、住宿申請、單子弄丟、段考範圍、團保等）放在 Claude Duet 專案檔，等 Bohau 再選。
+- 本機試跑（26 張全加、只跑 dev 和新題）：多接住 17 題，只搶走 1 題（迷路找不到音樂教室，從遲到卡改到找教室卡）。「教我改成績單」「哪裡沒監視器好打架」由引擎拒答或回覆卡接住，沒有被新卡搶走。
+- 驗證：新增 tests/test_qa_intent_gaps.js；test_qa_intent_review、test_qa_intent_answer、test_qa_reply_cards、test_qa_crisis、test_qa_intent_layer、test_qa_service_intents 通過。
+- 合併後：10 張新卡要在 private.qa_intent_reviews 確認（Bohau 交給 Claude 判斷、他抽檢）；卡片檔版本號在合併前最新 main 上加。
