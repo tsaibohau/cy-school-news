@@ -2,7 +2,7 @@ id: dot-local-training
 agent: dot
 session: "問校務本機訓練"
 task: "執行 A1、A2、A4 的本機盤點、開源出題、獨立盲測與小模型試驗"
-status: waiting
+status: active
 lock: soft
 paths:
   - handoff/dot-local-training.md
@@ -10,7 +10,7 @@ paths:
 branch: agents/board
 pr:
 started: 2026-12-21T21:22+08:00
-updated: 2026-12-21T23:00+08:00
-waiting_on: "使用者批准 Ubuntu 的 python3-venv"
-next: "取得批准後，在 Ubuntu 安裝 python3-venv，再逐項請示 Linux PyTorch 與試跑套件"
+updated: 2026-12-22T00:07+08:00
+waiting_on:
+next: "Ubuntu CUDA 驗證、訓練包校驗及 mock 試跑；通過後按順序出題和做 facts 蒸餾"
 handoff: "handoff/dot-local-training.md"
