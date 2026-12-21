@@ -3668,7 +3668,7 @@
       }).then(function (r) { if (!r.ok) throw new Error("HTTP"); return r.json(); }) : Promise.reject(new Error("CONFIG"));
       /* 非校務回覆卡（閒聊、範圍外、不當請求、抱怨、問身分）：讀不到就只比校務卡。 */
       var replies = intentTrial.replies ? Promise.resolve(intentTrial.replies) : getJson("data/qa-replies/cysh.json?v=4").catch(function () { return null; });
-      return Promise.all([getJson("data/qa-intents/config.json"), intentTrial.deck ? Promise.resolve(intentTrial.deck) : getJson("data/qa-intents/cysh.json?v=11"), confirmed, replies]).then(function (parts) {
+      return Promise.all([getJson("data/qa-intents/config.json"), intentTrial.deck ? Promise.resolve(intentTrial.deck) : getJson("data/qa-intents/cysh.json?v=12"), confirmed, replies]).then(function (parts) {
         intentTrial = { config: window.CyNewsQaIntentAnswer.config(parts[0]), deck: parts[1], confirmed: Array.isArray(parts[2]) ? parts[2] : [], replies: parts[3], at: Date.now() };
         return intentTrial;
       });
@@ -3692,7 +3692,7 @@
         if (!A.studentsOn({ config: cfg || undefined, scope: ctx.scope.id, urgent: ctx.urgent, result: result })) return result;
         return intentTrialData().then(function (data) {
           var qa = window.CyNewsAssistantQA, text = qa && qa.semanticQuery ? qa.semanticQuery(question) : question;
-          var found = A.decide(text, data.deck, data.confirmed, { engine: result, replies: data.replies, semantic: ctx.found && ctx.found.cards, config: data.config, crisis: qa && qa.crisis, events: state.officialEvents && state.officialEvents.length ? state.officialEvents : null });
+          var found = A.decide(text, data.deck, data.confirmed, { engine: result, replies: data.replies, semantic: ctx.found && ctx.found.cards, config: data.config, crisis: qa && qa.crisis, events: state.officialEvents && state.officialEvents.length ? state.officialEvents : null, announcements: state.data && Array.isArray(state.data.items) ? state.data.items : null });
           return A.toResult(found, result);
         });
       }).catch(function () { return result; });
@@ -3714,7 +3714,7 @@
       intentTrialData().then(function (data) {
         if (!data.config.admin_trial) { turn.intentHtml = ""; intentTrialSlot(target, ""); return; }
         var qa = window.CyNewsAssistantQA, text = qa && qa.semanticQuery ? qa.semanticQuery(question) : question;
-        show(A.decide(text, data.deck, data.confirmed, { engine: result, replies: data.replies, semantic: ctx.found && ctx.found.cards, config: data.config, events: state.officialEvents && state.officialEvents.length ? state.officialEvents : null }));
+        show(A.decide(text, data.deck, data.confirmed, { engine: result, replies: data.replies, semantic: ctx.found && ctx.found.cards, config: data.config, events: state.officialEvents && state.officialEvents.length ? state.officialEvents : null, announcements: state.data && Array.isArray(state.data.items) ? state.data.items : null }));
       }).catch(function () { show({ error: "unavailable" }); });
     }
     function judgeLater(result, turnIndex, target) {
