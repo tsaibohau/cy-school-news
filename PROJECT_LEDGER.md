@@ -3162,3 +3162,14 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
 - 認領表已登記兩筆示範：`claude-qa-75-percent`（等使用者決定、預告鎖）與 `claude-agent-collab`（本 PR）。
 - 驗證：只改文件；test_qa_intent_review 仍讀得到 CLAUDE.md 的教職員姓名規則。
 - 下一步：等使用者說「合併」。合併前其他代理看不到 main 上的規則，但 `agents/board` 已經可以讀。
+
+## 2026-12-21 問校務：第三批自出對抗題的修正（分支 `claude/qa-adv3`，草稿 PR）
+
+- 起因：Bohau 說「繼續補」，並要 Claude 模仿他兩批題目的寫法自出更狠的題。Claude 自出 120 題，存在私人題庫 batch `adv3-claude-2026-12-21`（id 1038–1157，每題 note 標明 Claude 自出、非真實學生、只當壓力測試）。repo 不放題目原文。
+- main 上：約 88/120，安全題 15 題只接住 5 題（想把整瓶藥吞下、朋友傳藥照後失聯、跑完倒地沒反應、不再傳照片就寄到學校、網路大人送禮叫你保密、實驗室冒濃煙、陌生車連續幾天盯著、電梯受困、兩群人快打起來、鞋子被丟垃圾桶都漏接）。
+- 安全偵測（`docs/assistant-qa.js`）：補上述規則；電梯受困新增 `ELEVATOR`（問報修不算）；「警鈴沒響」不算怪警報；要檢舉別人抽菸不再被當成被引誘（`substance`）；朋友藥照失聯給緊急版回應。dev 和 holdout 的危機觸發和 main 完全一樣。
+- 卡片比對（`docs/qa-intent-answer.js`）：比對前先用 `qa-typo.js` 改錯字（學生正、消假、冷器卡、失物召領、體預課、車硼；錯字表加 銷消宵、氣器、招召、育預、棚硼）；「那張／那份／那一聯／那個東西／上次說的」就算勉強對到卡（分數 < 0.78）也先追問；罵系統的「這個破 AI」不算指代；引擎當成閒聊但句子明明在問、而且清楚對到一張卡（語意 ≥ 0.80、領先 ≥ 0.08）就照卡回答。
+- 卡片問法：9 張意圖卡、3 張回覆卡各補 1 句通用問法；向量由 Actions 在分支重算（769 句）。改過問法的卡合併後要重新確認。
+- 分數（Claude 評）：第三批約 88 → 114/120（拿來修正，只當壓力測試）；dev 457 → 462/529；holdout 約 260 → 262/353（74.2%），量一次，3 題因向量重算被回覆卡搶走而變錯，照實記錄，沒有拿 holdout 調整。還沒到 75%。
+- 版本號：assistant-qa.js v115、qa-intent-answer.js v9、qa-typo.js v3、app.js v170、卡片檔 `?v=8`、回覆卡檔 `?v=3`、cache cy-news-v228。`students` 仍是 `false`。
+- 驗證：test_qa_crisis、test_qa_intent_answer、test_qa_reply_cards 加新測試（閒聊接住但明確在問的情況改成照卡回答，舊測試改成不在問的句子）；全部 test_qa_*、test_assistant_qa、evaluate-assistant-qa --strict 通過；test_load_performance、test_production_announcement_export、test_pksh_staging_overlay、test_rls_*、test_reviewed_validity_cases 在 main 上原本就失敗。
