@@ -1,0 +1,5 @@
+# 只有選「llama-cpp-python」這條路（Linux）才需要。Windows 建議用 Ollama 或 llama.cpp 官方的 llama-server。
+# 要用 GPU：先設 CMAKE_ARGS="-DGGML_CUDA=on" 再 pip install（需要 CUDA Toolkit 和編譯器）。
+llama-cpp-python==0.3.16
+# 選用：把模型偶爾冒出的簡體字轉成繁體（--to-traditional）
+opencc-python-reimplemented
