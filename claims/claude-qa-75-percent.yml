@@ -2,7 +2,7 @@ id: claude-qa-75-percent
 agent: claude
 session: "Claude Duet 頻道「問校務模型訓練自動化助理」"
 task: "把問校務答對率拉到 75%（以 holdout 和乾淨新題驗收）"
-status: active
+status: review
 lock: exclusive
 paths:
   - docs/assistant-qa.js
@@ -25,9 +25,9 @@ paths:
   - set:adv4
   - set:adv5
 branch: claude/qa-adv5
-pr:
+pr: 210
 started: 2026-12-20T05:05+08:00
-updated: 2026-12-21T12:35+08:00
-waiting_on:
-next: "第五批自出題（口語、錯字、夾情緒、一次兩問）；草稿 PR，合併等 Bohau"
+updated: 2026-12-21T14:05+08:00
+waiting_on: "Bohau 說「合併」"
+next: "PR #210 等合併。和 PR #208、#209 改到同一份卡片檔、向量和版本號，後合併的要對齊 main 重算"
 handoff: "handoff/claude-qa-75-percent.md"
