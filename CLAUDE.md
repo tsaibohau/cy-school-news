@@ -1,3 +1,5 @@
+> 開工前先讀 [`AGENT_COLLAB.md`](AGENT_COLLAB.md)（多個 AI 代理的協作與認領規則），再照下面流程做。Read AGENT_COLLAB.md first.
+
 # 專案
 校務公告 PWA。`scraper/` 爬蟲，`docs/` 網站（GitHub Pages）。
 資料流：Actions → scrape.py → announcements.json → 網站。
