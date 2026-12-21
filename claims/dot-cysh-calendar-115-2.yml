@@ -1,0 +1,15 @@
+id: dot-cysh-calendar-115-2
+agent: dot
+session: "福爾摩斯 Dot"
+task: "嘉中 115-2 行事曆：等官網公布並整理資料"
+status: waiting
+lock: soft
+paths:
+  - ext:dot-cysh-calendar-115-2
+branch:
+pr:
+started: 2026-12-21T17:57+08:00
+updated: 2026-12-21T17:57+08:00
+waiting_on: "嘉中 115-2 官網公告"
+next: "等嘉中官網公布，整理成獨立資料；不改站點或流程"
+handoff: "由 Bohau 在私人對話交接，公開認領表不放資料原文"
