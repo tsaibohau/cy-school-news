@@ -61,7 +61,15 @@ def main():
     ap.add_argument("--all-cards", action="store_true", help="每張可改寫的卡都評（不限 test 組）")
     ap.add_argument("--model", help="PyTorch 學生資料夾")
     ap.add_argument("--onnx", help="04 的輸出資料夾")
-    ap.add_argument("--source", default="card", choices=["card", "facts"])
+    ap.add_argument("--source", default="official", choices=["card", "facts", "official"],
+                    help="card：卡片答案句；official：只用 00_official_text.py 重建的官方原文；facts：資訊條摘要（不是原文）")
+    ap.add_argument("--official-dir", default=str(HERE / "official"), help="--source official 用的原文資料夾")
+    ap.add_argument("--with-title", action="store_true", help="official 模式也放卡片主題（Claude 寫的短標題）")
+    ap.add_argument("--with-offices", action="store_true", help="official 模式也放處室名稱")
+    ap.add_argument("--allow-unverified", action="store_true",
+                    help="official 模式也用雜湊對不上網站記錄的章節（文字仍來自官方 PDF）")
+    ap.add_argument("--allow-summaries", action="store_true",
+                    help="--source facts 必須加這個：表示你知道資訊條是摘要，不是官方原文")
     ap.add_argument("--office-contacts", action="store_true", help="輸入附上處室電話分機（改寫就必須保留這些號碼）")
     ap.add_argument("--styles", default="short,friendly,steps")
     ap.add_argument("--beams", type=int, default=2)
@@ -69,10 +77,21 @@ def main():
     ap.add_argument("--batch", type=int, default=8)
     ap.add_argument("--out", default=str(HERE / "out" / "eval.jsonl"))
     args = ap.parse_args()
+    if args.source == "facts" and not args.allow_summaries:
+        sys.exit("--source facts 讀的是資訊條摘要，不是官方原文。要只用原文請用 --source official；"
+                 "確定要用摘要再加 --allow-summaries。")
     if not (args.model or args.onnx):
         sys.exit("要給 --model 或 --onnx")
 
     db = C.load_db(args.db)
+    official = C.load_official(args.official_dir) if args.source == "official" else None
+
+    def make_input(card):
+        if args.source == "official":
+            text, _ = C.card_input_official(card, db, official, args.with_title, args.with_offices,
+                                            args.allow_unverified)
+            return text
+        return C.card_input_text(card, db, args.source, args.office_contacts)
     cards = {c["id"]: c for c in C.rewritable_cards(db)}
     if args.all_cards:
         ids = list(cards)
@@ -85,7 +104,9 @@ def main():
     for cid in ids:
         if cid not in cards:
             continue
-        src = C.card_input_text(cards[cid], db, args.source, args.office_contacts)
+        src = make_input(cards[cid])
+        if not src:
+            continue
         for s in styles:
             items.append({"card_id": cid, "style": s, "input": src,
                           "prompt": f"改寫（{STYLE_NAME.get(s, s)}）：{src}"})
@@ -106,7 +127,7 @@ def main():
     passed = sum(r["check"]["ok"] for r in rows)
     summary = {"model": label, "cards": len(ids), "outputs": len(rows), "passed": passed,
                "pass_rate": round(passed / len(rows), 4), "failures_by_kind": dict(kinds),
-               "cards_all_styles_ok": sum(all(r["check"]["ok"] for r in rows if r["card_id"] == c) for c in ids),
+               "cards_all_styles_ok": sum(all(r["check"]["ok"] for r in rows if r["card_id"] == c) for c in {r["card_id"] for r in rows}),
                "ms_per_output_cpu_or_gpu": round(1000 * secs / len(rows), 1), "details": args.out}
     print(json.dumps(summary, ensure_ascii=False, indent=1))
 

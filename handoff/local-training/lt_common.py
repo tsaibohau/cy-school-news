@@ -19,7 +19,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
-PACK_VERSION = "2026-12-21.1"
+PACK_VERSION = "2026-12-22.1"
 TAIPEI = _dt.timezone(_dt.timedelta(hours=8))
 
 
@@ -57,11 +57,106 @@ def office_short_names(office: dict) -> list[str]:
     return [n.strip() for n in names if n.strip()]
 
 
+def load_official(path) -> dict:
+    """讀 00_official_text.py 的輸出（official/<章 id>.json）。"""
+    out = {}
+    d = Path(path)
+    if not d.is_dir():
+        sys.exit(f"找不到官方原文資料夾 {d}；先跑 00_official_text.py")
+    for f in sorted(d.glob("*.json")):
+        if f.name == "manifest.json":
+            continue
+        rec = json.load(open(f, encoding="utf-8"))
+        out[rec["id"]] = rec
+    return out
+
+
+_ENUM = r"(?:[一二三四五六七八九十]+、|[（(][一二三四五六七八九十0-9]+[)）]|\d+[.、]|第[一二三四五六七八九十百0-9]+條)"
+
+
+def official_sentences(text: str) -> list[str]:
+    """把章節原文切成句子。PDF 抽出的字在中文字之間常有斷行：只拿掉斷行和多餘空白，字不改。
+    條列（一、（一）1. 第一條）開頭的行一定是新句子，章名那一行也自成一句。"""
+    t = re.sub(rf"\n\s*(?={_ENUM})", "\u2029", text)          # 條列開頭：保留成句界
+    t = re.sub(r"(?<=[\u4e00-\u9fff，、（）「」0-9])\s*\n\s*(?=[\u4e00-\u9fff，、（）「」0-9])", "", t)
+    parts = []
+    for chunk in re.split(r"[\u2029\n]", t):
+        parts += re.split(r"(?<=[。；！？])", chunk)
+    return [re.sub(r"[ \t]+", " ", p).strip() for p in parts if len(p.strip()) >= 6]
+
+
+def _bigrams(s: str) -> set:
+    s = re.sub(r"\s+", "", s)
+    return {s[i:i + 2] for i in range(len(s) - 1)}
+
+
+def locate_passages(locators: list[str], doc_text: str, min_score: float = 0.35,
+                    max_chars: int = 700) -> tuple[list[str], int]:
+    """用資訊條（摘要）當「定位器」在原文裡找最像的句子；輸出只有原文句子，摘要的字一個都不放。
+    回傳（依原文順序的句子, 找不到的定位器數）。"""
+    sents = official_sentences(doc_text)
+    grams = [_bigrams(x) for x in sents]
+    picked, missed = set(), 0
+    for loc in locators:
+        g = _bigrams(loc)
+        if not g:
+            continue
+        scores = [len(g & h) / len(g) for h in grams]
+        if not scores or max(scores) < min_score:
+            missed += 1
+            continue
+        best = max(range(len(sents)), key=lambda i: scores[i])
+        picked.add(best)
+        # 摘要常把兩三句併成一條：鄰句也夠像就一起拿
+        for j in (best - 1, best + 1):
+            if 0 <= j < len(sents) and scores[j] >= max(min_score, 0.6 * scores[best]):
+                picked.add(j)
+    out, total = [], 0
+    for i in sorted(picked):
+        if total + len(sents[i]) > max_chars:
+            break
+        out.append(sents[i])
+        total += len(sents[i])
+    return out, missed
+
+
+def card_input_official(card: dict, db: dict, official: dict, with_title: bool = False,
+                        with_offices: bool = False, allow_unverified: bool = False):
+    """--source official：只放官方原文句子。回傳（輸入文字, 說明）；沒有可用原文時輸入是空字串。"""
+    facts = fact_map(db)
+    by_doc: dict[str, list[str]] = {}
+    for ref in card.get("fact_refs") or []:
+        f = facts.get(ref)
+        if f and f.get("source") in official:
+            by_doc.setdefault(f["source"], []).append(f.get("text", ""))
+    info = {"docs": [], "missed_locators": 0, "unverified_docs": []}
+    lines = []
+    for doc_id, locs in by_doc.items():
+        rec = official[doc_id]
+        if not rec.get("revision_match") and not allow_unverified:
+            info["unverified_docs"].append(doc_id)
+            continue
+        sents, missed = locate_passages(locs, rec["text"])
+        info["missed_locators"] += missed
+        if sents:
+            info["docs"].append(doc_id)
+            lines += [f"原文：{x}" for x in sents]
+    if not lines:
+        return "", info
+    head = [f"主題：{card.get('title', '')}"] if with_title else []
+    tail = []
+    if with_offices:
+        offices = office_map(db)
+        tail = [f"處室：{offices[o]['name']}" for o in card.get("offices") or [] if o in offices]
+    return "\n".join(head + lines + tail), info
+
+
 def card_input_text(card: dict, db: dict, source: str = "card", office_contacts: bool = False) -> str:
     """給老師模型和學生模型看的輸入。
 
     source="card"：卡片的答案句、補充條件、處室聯絡（執行時學生模型看到的就是這些）。
-    source="facts"：只用卡片引用的資訊條原文（學生手冊、學校網頁）＋處室聯絡，最嚴格。
+    source="facts"：卡片引用的資訊條文字＋處室。注意：資訊條是整理過的摘要，不是官方原文
+                   （Dot 2026-12-22 查到）；要只用原文請用 card_input_official（--source official）。
     """
     offices = office_map(db)
     facts = fact_map(db)
@@ -223,7 +318,7 @@ class LLM:
         user = messages[-1]["content"]
         if "改寫" in messages[0]["content"]:
             body = [l.split("：", 1)[1] for l in user.splitlines()
-                    if l.startswith(("答案：", "補充：", "資料："))]
+                    if l.startswith(("答案：", "補充：", "資料：", "原文："))]
             off = re.findall(r"處室：([^，\n]+)", user)
             tail = f"有問題可以問{off[0]}。" if off else ""
             return "跟你說，" + "".join(body) + tail

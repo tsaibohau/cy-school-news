@@ -8,8 +8,10 @@
 訓練資料只有兩種來源：卡片檔裡的事實（輸入），和開源老師模型的改寫（目標）。
 不放任何 Claude 寫的題目、問法或句子當目標。
 
---source card ：輸入是卡片答案句＋補充＋處室聯絡（和網站執行時學生模型看到的一樣，預設）
---source facts：輸入只用卡片引用的資訊條原文（學生手冊、學校網頁）＋處室聯絡，最嚴格
+--source card    ：輸入是卡片答案句＋補充＋處室（Claude 整理的卡片文字）
+--source official：（預設）輸入只放官方學生手冊原文句子（先跑 00_official_text.py）。Bohau 2026-12-22 選只讀原文。
+                   資訊條只拿來在原文裡「定位」該抄哪幾句，摘要的字不進輸入。沒有手冊出處的卡會跳過。
+--source facts   ：資訊條文字。資訊條是摘要不是原文，要加 --allow-summaries 才會跑
 
 範例：
   python 02_teacher_rewrites.py --db .../cysh.json --backend llama_cpp \
@@ -39,7 +41,15 @@ def main():
     ap.add_argument("--prompts", default=str(HERE / "prompts.json"))
     ap.add_argument("--out", default=str(HERE / "out" / "teacher_pairs.jsonl"))
     ap.add_argument("--rejected", default=str(HERE / "out" / "teacher_rejected.jsonl"))
-    ap.add_argument("--source", default="card", choices=["card", "facts"])
+    ap.add_argument("--source", default="official", choices=["card", "facts", "official"],
+                    help="card：卡片答案句；official：只用 00_official_text.py 重建的官方原文；facts：資訊條摘要（不是原文）")
+    ap.add_argument("--official-dir", default=str(HERE / "official"), help="--source official 用的原文資料夾")
+    ap.add_argument("--with-title", action="store_true", help="official 模式也放卡片主題（Claude 寫的短標題）")
+    ap.add_argument("--with-offices", action="store_true", help="official 模式也放處室名稱")
+    ap.add_argument("--allow-unverified", action="store_true",
+                    help="official 模式也用雜湊對不上網站記錄的章節（文字仍來自官方 PDF）")
+    ap.add_argument("--allow-summaries", action="store_true",
+                    help="--source facts 必須加這個：表示你知道資訊條是摘要，不是官方原文")
     ap.add_argument("--office-contacts", action="store_true", help="輸入附上處室電話分機（改寫就必須保留這些號碼）")
     ap.add_argument("--samples", type=int, default=3, help="每張卡每種風格產生幾個改寫")
     ap.add_argument("--temperature", type=float, default=0.7)
@@ -48,8 +58,19 @@ def main():
     ap.add_argument("--n-ctx", type=int, default=4096)
     ap.add_argument("--no-hash", action="store_true")
     args = ap.parse_args()
+    if args.source == "facts" and not args.allow_summaries:
+        sys.exit("--source facts 讀的是資訊條摘要，不是官方原文。要只用原文請用 --source official；"
+                 "確定要用摘要再加 --allow-summaries。")
 
     db = C.load_db(args.db)
+    official = C.load_official(args.official_dir) if args.source == "official" else None
+
+    def make_input(card):
+        if args.source == "official":
+            text, _ = C.card_input_official(card, db, official, args.with_title, args.with_offices,
+                                            args.allow_unverified)
+            return text
+        return C.card_input_text(card, db, args.source, args.office_contacts)
     P = json.load(open(args.prompts, encoding="utf-8"))
     cards = C.rewritable_cards(db)
     if args.limit_cards:
@@ -62,9 +83,9 @@ def main():
             done.add((r["card_id"], r["style"], r["sample"]))
     stats, t0 = Counter(), time.time()
     for ci, card in enumerate(cards):
-        src = C.card_input_text(card, db, args.source, args.office_contacts)
-        if args.source == "facts" and "資料：" not in src:
-            stats["skipped_no_facts"] += 1
+        src = make_input(card)
+        if not src or (args.source == "facts" and "資料：" not in src):
+            stats["skipped_no_source"] += 1
             continue
         split = C.split_of(card["id"])
         keep, rej = [], []

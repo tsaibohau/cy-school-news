@@ -109,7 +109,8 @@ def main():
     ap.add_argument("--patience", type=int, default=4, help="val loss 幾個 epoch 沒進步就停")
     ap.add_argument("--max-steps", type=int, default=0, help="試跑用：最多幾步")
     ap.add_argument("--cpu", action="store_true")
-    ap.add_argument("--db", help="repo 的 cysh.json；給了就把整個資料庫的字都留在精簡詞表裡")
+    ap.add_argument("--db", help="repo 的 cysh.json；給了就把整個資料庫的字都留在精簡詞表裡（只取字，不當訓練資料）")
+    ap.add_argument("--official-dir", help="00_official_text.py 的輸出；給了就把官方原文的字都留在精簡詞表裡")
     ap.add_argument("--no-prune-vocab", action="store_true",
                     help="不精簡詞表（原本 21228 個詞，匯出會到 55 MB 左右，超過 30 MB 目標）")
     ap.add_argument("--keep-layers", type=int, default=0,
@@ -138,6 +139,8 @@ def main():
         corpus = [make_source(r) for r in rows] + [r["output"] for r in rows]
         if args.db:
             corpus.append(Path(args.db).read_text(encoding="utf-8"))
+        if args.official_dir:
+            corpus += [f.read_text(encoding="utf-8") for f in Path(args.official_dir).glob("*.json")]
         tok, model = prune_vocab(tok, model, corpus, Path(args.out) / "_vocab")
     if args.keep_layers:
         drop_layers(model, args.keep_layers)
