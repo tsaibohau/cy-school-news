@@ -2,11 +2,13 @@ id: claude-qa-75-percent
 agent: claude
 session: "Claude Duet 頻道「問校務模型訓練自動化助理」"
 task: "把問校務答對率拉到 75%（以 holdout 和乾淨新題驗收）"
-status: active
+status: review
 lock: exclusive
 paths:
   - docs/assistant-qa.js
   - docs/qa-intent-answer.js
+  - docs/qa-typo.js
+  - docs/app.js
   - docs/data/qa-intents/**
   - docs/data/qa-replies/**
   - tests/test_qa_crisis.js
@@ -20,9 +22,9 @@ paths:
   - set:accept*
   - set:adv3
 branch: claude/qa-adv3
-pr:
+pr: 205
 started: 2026-12-20T05:05+08:00
-updated: 2026-12-21T10:05+08:00
-waiting_on:
-next: "Bohau 選了繼續補：Claude 自出第三批對抗題（只當壓力測試），用現版量一次，再只用 dev 和第三批修正，開草稿 PR；合併等 Bohau 說「合併」"
+updated: 2026-12-21T11:30+08:00
+waiting_on: "Bohau 說「合併」（PR #205）"
+next: "合併後重新確認改過問法的 9 張意圖卡；holdout 74.2%，還沒到 75%"
 handoff: "handoff/claude-qa-75-percent.md"
