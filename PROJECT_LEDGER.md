@@ -3152,3 +3152,13 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
 - 分數（Claude 評）：第二批 10/100 → 72/100（這批已用於修正，之後不算乾淨驗收）；dev 457/529 不變；holdout 258 → 260/353（73.7%），還沒到 75%。holdout 驗收時看過兩處而做了通用修正（急症規則收窄、看不出處室的長句交回引擎），細節在專案檔 eval-2026-12-20/holdout-result.md。
 - 版本號：assistant-qa.js v114、qa-intent-answer.js v8、cache cy-news-v227。`students` 仍是 `false`。
 - 驗證：test_qa_crisis、test_qa_intent_answer、test_qa_reply_cards 加新測試；全部 test_qa_*、test_assistant_qa、evaluate-assistant-qa --strict 通過；test_load_performance、test_production_announcement_export、test_pksh_staging_overlay、test_rls_*、test_reviewed_validity_cases 在 main 上原本就失敗。
+
+## 2026-12-21 多個 AI 代理協作規則與認領表（分支 `claude/agent-collab`，草稿 PR）
+
+- 起因：使用者說之後會有其他 AI 代理（不只 Claude）加入這個專案，要一套協作規則，避免兩個代理重複做同一件事，並放在任何代理都能直接讀到的地方。
+- 新增 `AGENT_COLLAB.md`：開工前必讀順序、認領表、開工前查撞車、認領失效（施工中 24 小時沒更新）、接手流程、高衝突檔案一次一份獨占認領、驗收題組只量不調（量之前要認領、一個改版量一次）、分支 `<agent>/<area>-<slug>`、只有 Bohau 說「合併」才合併、撞到或不確定先停、交接筆記格式。規則補在 AGENTS.md、CLAUDE.md、帳本既有規定上面，不取代；CLAUDE.md 的鐵則適用所有代理。
+- 認領表放在獨立分支 `agents/board` 的 `claims/`，一件工作一個 YAML 檔：不進 main、不觸發 Actions 或部署，所有代理可直接推，同時認領也不會合併衝突。認領表公開，不寫題目原文、個資、密鑰、表單連結。
+- `AGENTS.md`、`CLAUDE.md` 開頭各加一行指向 `AGENT_COLLAB.md`；新增 `GEMINI.md`（Gemini CLI 的預設入口）指向同一套規則。既有規則一字不改。
+- 認領表已登記兩筆示範：`claude-qa-75-percent`（等使用者決定、預告鎖）與 `claude-agent-collab`（本 PR）。
+- 驗證：只改文件；test_qa_intent_review 仍讀得到 CLAUDE.md 的教職員姓名規則。
+- 下一步：等使用者說「合併」。合併前其他代理看不到 main 上的規則，但 `agents/board` 已經可以讀。

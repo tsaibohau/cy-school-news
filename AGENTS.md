@@ -1,3 +1,5 @@
+> **所有代理開工前先讀 [`AGENT_COLLAB.md`](AGENT_COLLAB.md)**：先在認領表登記、查有沒有人在改同一批檔案，撞到就不做。All agents: read AGENT_COLLAB.md and claim your work before changing anything.
+
 # 協作規範
 
 1. 開始任何修改前,先 git pull 同步 main。
