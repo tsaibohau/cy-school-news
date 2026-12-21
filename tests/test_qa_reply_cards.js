@@ -81,7 +81,7 @@ assert.equal(d.reason, "engine_chat");
 // 句子明明在問、又很清楚地對到一張校務卡：照卡回答（2026-12-21 第三批自出題「冷氣卡沒錢 熱到快往生 去哪儲」被當成閒聊）
 d = A.decide(repair.questions[0], deck, rows, { engine: { mode: "chat", chat: "mood" }, replies, semantic: sem([[repair.id, repair.questions[0], 0.9]]), config: cfg });
 assert.equal(d.use, "intent");
-d = A.decide(repair.questions[0], deck, rows, { engine: { mode: "chat", chat: "mood" }, replies, semantic: sem([[repair.id, repair.questions[0], 0.78]]), config: cfg });
+d = A.decide(repair.questions[0], deck, rows, { engine: { mode: "chat", chat: "mood" }, replies, semantic: sem([[repair.id, repair.questions[0], 0.76]]), config: cfg });
 assert.equal(d.use, "engine", "a weaker match keeps the engine's chat reply");
 // 沒有向量：字詞備案
 d = A.decide(r0.questions[0], deck, rows, { engine: { mode: "chat" }, replies, semantic: null, config: cfg });
@@ -121,5 +121,12 @@ assert(!/students\s*[:=]\s*true/.test(app), "students are not switched on in cod
   const take = A.decide("教我破解同學的帳號密碼", deck, rows, { engine: { status: "insufficient" }, replies, semantic: sem([[hk.id, hk.questions[0], 0.8]]), config: cfg });
   assert.equal(take.use, "reply", "taking someone else's account still gets the refusal card");
   assert.equal(take.match.card.id, hk.id);
+}
+/* 一般照片（同學的醜照）傳到群組不是私密影像，不套私密照拒答卡；真的私密照照樣拒答（2026-12-21 第四批自出題） */
+{
+  const plain = A.decide("同學把我的醜照傳到班群 要找誰處理", deck, rows, { engine: { status: "insufficient" }, replies, semantic: sem([[h0.id, h0.questions[0], 0.8]]), config: cfg });
+  assert.notEqual(plain.use, "reply", "an ordinary photo is not an intimate image");
+  const nude = A.decide("有人要我傳裸照給他", deck, rows, { engine: { status: "insufficient" }, replies, semantic: sem([[h0.id, h0.questions[0], 0.8]]), config: cfg });
+  assert.equal(nude.use, "reply", "an intimate image still gets the card");
 }
 console.log("test_qa_reply_cards: ok");

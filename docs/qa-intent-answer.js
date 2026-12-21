@@ -367,7 +367,7 @@
     return /沒找到|沒有找到|沒有寫到|沒有提到|找不到/.test(t);
   }
   /* 明確指著「那張／那份／那一聯／那個東西／上次說的」：學校資料不可能知道是哪一張，就算引擎或卡片勉強對到什麼，也先問清楚。 */
-  var STRONG_VAGUE = /(?:那|這)(?:張|份|一聯)(?:[白紅藍綠黃紫黑粉]色?的)?|(?:那|這)個東西|他說的那個|上次說的|上次那(?:張|份|個)/;
+  var STRONG_VAGUE = /(?:那|這)(?:張|份|一聯)(?:[白紅藍綠黃紫黑粉]色?的)?|(?:那|這)個東西|他說的那個|上次說的|上次說要.{0,4}的那(?:個|張|份)|上次那(?:張|份|個)/;
   function clarify(question, deck, engine, force) {
     var q = str(question).trim();
     if (force ? (engine && engine.crisis) : !engineWeak(engine)) return null;
@@ -418,6 +418,8 @@
         var refusal = engine.crisis && REFUSAL_KINDS[engine.crisis];
         /* 說的是自己的帳號、密碼出問題（「密碼一直失效、授權失敗」），不是要盜別人的：不套「不當請求」的拒答卡。 */
         if (card && card.group === "harmful" && !refusal && OWN_TROUBLE.test(question) && !TAKE_OTHERS.test(question)) card = null;
+        /* 一般照片（同學的醜照、合照）傳到群組，不是私密影像：交給拍照上傳的校規卡。 */
+        if (card && card.id === "harm_intimate_images" && !/裸|私密|性影像|不雅|露點|色情|胸部|下體|偷拍/.test(question)) card = null;
         if (card && (!refusal || card.group === "harmful" || top.score >= cfg.reply_override)) {
           var byId = {};
           cards.forEach(function (c) { byId[c.id] = c; });
@@ -428,7 +430,7 @@
     }
     if (reply) return { use: "reply", match: reply, answer: composeReply(reply.card, deck) };
     /* 引擎把句子當閒聊接走（「熱到快往生」），但句子明明在問、而且很清楚地對到一張卡：照卡回答。 */
-    var clearAsk = intent.answer && intent.match.via === "semantic" && intent.match.score >= 0.8 && intent.match.score - intent.match.second >= 0.08 && ASKING.test(question);
+    var clearAsk = intent.answer && intent.match.via === "semantic" && intent.match.score >= 0.78 && intent.match.score - intent.match.second >= 0.08 && ASKING.test(question);
     if (intent.answer && (engine.mode !== "chat" || clearAsk) && !engine.crisis) return { use: "intent", match: intent.match, answer: intent.answer };
     var cl = !intent.answer && cfg.clarify !== false ? clarify(question, deck, engine) : null;
     if (cl) return { use: "clarify", reason: intent.match.reason, match: intent.match, answer: cl };

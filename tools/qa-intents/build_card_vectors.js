@@ -37,14 +37,18 @@ function phrasingRows(deck, replies) {
   }
   return rows;
 }
+/* 換算法時改這個字，雜湊跟著變，Actions 就會重算。 */
+const ENCODE_MODE = "single";
 function sourceHash(rows, model) {
-  return crypto.createHash("sha256").update(model + "\n" + rows.map((r) => r.id + "\t" + r.text).join("\n")).digest("hex").slice(0, 32);
+  return crypto.createHash("sha256").update(model + "\n" + ENCODE_MODE + "\n" + rows.map((r) => r.id + "\t" + r.text).join("\n")).digest("hex").slice(0, 32);
 }
 
 /* 純核心（測試用假的 embedder）：rows → { meta, buffer }。 */
 async function encode(rows, embedMany, Sem) {
   const vectors = [];
-  for (let i = 0; i < rows.length; i += 64) vectors.push(...await embedMany(rows.slice(i, i + 64).map((r) => r.text)));
+  /* 一句一句算：整批算會補長度（padding），加一句說法就讓同批其他句的分數小幅跳動；
+     學生的問題也是單句算，單句算卡片才和它同條件。 */
+  for (let i = 0; i < rows.length; i++) vectors.push(...await embedMany([rows[i].text]));
   if (vectors.length !== rows.length || !vectors.length) throw new Error("EMBED_COUNT");
   const dim = vectors[0].length, N = rows.length;
   const buf = new ArrayBuffer(N * 4 + N * dim), scales = new Float32Array(buf, 0, N), q = new Int8Array(buf, N * 4, N * dim);

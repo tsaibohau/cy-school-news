@@ -161,8 +161,8 @@ const fakeEmbed = (text) => { const v = new Float32Array(DIM); for (const ch of 
 
   /* ---------- 頁面接線 ---------- */
   const index = read("docs/index.html"), sw = read("docs/sw.js"), app = read("docs/app.js");
-  assert(/data-lazy-src="qa-intent-answer\.js\?v=9"/.test(index), "loaded with the assistant scripts");
-  assert(sw.includes('"./qa-intent-answer.js?v=9"'), "cached by the service worker");
+  assert(/data-lazy-src="qa-intent-answer\.js\?v=10"/.test(index), "loaded with the assistant scripts");
+  assert(sw.includes('"./qa-intent-answer.js?v=10"'), "cached by the service worker");
   assert(/intentTrialLater\(question, result, turnIndex, target/.test(app), "trial card runs after the answer is shown");
   assert(/turn\.intentHtml\) intentTrialSlot/.test(app), "the trial card survives a re-render");
   assert(/rpc\/qa_intent_confirmed/.test(app), "confirmations come from the anon-readable gate");
@@ -249,5 +249,7 @@ const fakeEmbed = (text) => { const v = new Float32Array(DIM); for (const ch of 
   const pink = A.decide("那張粉紅色的單子要交給誰", deck, rows, { engine: { status: "answered", mode: "rule", reply: { text: "答案" } }, config: on });
   assert.equal(pink.use, "clarify", "a clearly vague reference is asked back even when the engine answered");
   assert.equal(A.clarify("你這個破AI什麼都不會", deck, weak), null, "an insult is not a vague reference");
+  /* 「上次說要交的那個」也是指代不清，先問清楚（2026-12-21 第四批自出題） */
+  assert.equal(A.decide("老師上次說要交的那個 是今天截止嗎", deck, rows, { engine: weak, config: on }).use, "clarify");
   console.log("test_qa_intent_answer: ok");
 })().catch((e) => { console.error(e); process.exit(1); });
