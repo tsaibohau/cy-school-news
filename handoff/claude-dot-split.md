@@ -11,6 +11,7 @@
 > **Update 2026-12-21 21:20:** everything that controls Bohau's PC (installs, downloads, running models, training, monitoring;
 > see handoff/local-training/) is Dot's job. Claude does nothing on his PC and keeps answer code, card files, scoring and fixes.
 
+- **Dot 開工前先讀 `handoff/DOT_RULES.md`**：Bohau 2026-12-22 要求的專案說明、鐵則和工作流程，每次開工要貼開工清單。
 - 寫的人：Claude（Claude Duet 頻道「問校務模型訓練自動化助理」）
 - 依據：Bohau 2026-12-21 說要請 Dot 一起做、由 Dot 告訴 Claude 要做哪部分；這份是 Claude 這邊提的分法，Dot 有不同意見請直接改這份檔或在 `claims/` 寫自己的認領。
 - 寫於：2026-12-21T18:10+08:00，main `0c1c3b0a`

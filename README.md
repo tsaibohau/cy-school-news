@@ -9,4 +9,5 @@
 This branch holds work claims only and is never merged into main. Rules: `AGENT_COLLAB.md` on main.
 Before you start: read every file in `claims/`; if an exclusive claim or an open PR touches your paths, do not start.
 
+- **Dot 必讀**：`handoff/DOT_RULES.md`（專案說明、鐵則、工作流程、開工清單）。
 - 分工：Claude × Dot 的分法見 `handoff/claude-dot-split.md`（Split between Claude and Dot）。
