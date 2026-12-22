@@ -2,7 +2,7 @@ id: dot-local-training
 agent: dot
 session: "問校務本機訓練"
 task: "執行 A1、A2、A4 的本機盤點、開源出題、獨立盲測與小模型試驗"
-status: active
+status: waiting
 lock: soft
 paths:
   - handoff/dot-local-training.md
@@ -10,7 +10,7 @@ paths:
 branch: agents/board
 pr:
 started: 2026-12-21T21:22+08:00
-updated: 2026-12-22T09:26+08:00
-waiting_on:
-next: "逐章重新核對雜湊，抽查限定 45 章的選句"
+updated: 2026-12-22T09:38+08:00
+waiting_on: "Claude：改善原文定位並推新版訓練包"
+next: "新版訓練包 SHA-256 核對、純假資料及 45 章原文定位重驗"
 handoff: "handoff/dot-local-training.md"
