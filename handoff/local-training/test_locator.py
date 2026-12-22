@@ -65,6 +65,22 @@ def main():
                 fails.append(f"{card['id']}：多選了不相關的「{m}」")
         if "哨兵" in text:
             fails.append(f"{card['id']}：輸出含卡片答案或標題")
+    # fact 模式（訓練單位）：每條資訊條自己算
+    frows = {r["fact_id"]: r for r in C.official_fact_passages(db, official)}
+    want = {"syn-f8": ("no_official_source", None), "syn-f6": ("unverified_doc", None),
+            "syn-f13": ("ok", "黑色長褲"), "syn-f11": ("ok", "註：週三"), "syn-f12": ("ok", "停借一日"),
+            "syn-f14": ("not_ok", None), "syn-f4": ("not_ok", None), "syn-f5": ("not_ok", None)}
+    for fid, (st, must) in want.items():
+        r = frows.get(fid)
+        got = r["report"].get("status") if r else None
+        if st == "not_ok":
+            if r and r["ok"]:
+                fails.append(f"{fid}（fact 模式）：不該輸出，卻輸出了")
+        elif got != st:
+            fails.append(f"{fid}（fact 模式）：預期 {st}，得到 {got}")
+        if must and r and must not in r["input"]:
+            fails.append(f"{fid}（fact 模式）：漏了「{must}」")
+    print(f"fact 模式：{sum(r['ok'] for r in frows.values())}/{len(frows)} 條資訊條有原文段落")
     if fails:
         print("\n失敗：\n- " + "\n- ".join(fails))
         sys.exit(1)

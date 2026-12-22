@@ -103,7 +103,7 @@ def main():
     ap.add_argument("--epochs", type=int, default=20)
     ap.add_argument("--batch-size", type=int, default=16)
     ap.add_argument("--lr", type=float, default=5e-4)
-    ap.add_argument("--max-src", type=int, default=384)
+    ap.add_argument("--max-src", type=int, default=768, help="輸入最多幾個字（詞）；超過的整筆不用，不截斷")
     ap.add_argument("--max-tgt", type=int, default=256)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--patience", type=int, default=4, help="val loss 幾個 epoch 沒進步就停")
@@ -146,6 +146,16 @@ def main():
         drop_layers(model, args.keep_layers)
     set_special_ids(tok, model)
     model = model.to(dev)
+    # 太長的整筆拿掉，不截斷：截掉一半的原文等於教模型漏段落
+    def fits(r):
+        return len(tok(make_source(r))["input_ids"]) <= args.max_src and \
+            len(tok(r["output"], add_special_tokens=False)["input_ids"]) < args.max_tgt
+    before = (len(train), len(val))
+    train, val = [r for r in train if fits(r)], [r for r in val if fits(r)]
+    if (len(train), len(val)) != before:
+        print(f"太長拿掉：train {before[0] - len(train)} 筆、val {before[1] - len(val)} 筆", file=sys.stderr)
+    if not train or not val:
+        sys.exit("拿掉太長的以後資料不夠")
     n_params = sum(p.numel() for p in model.parameters())
     print(f"學生參數量：{n_params / 1e6:.1f}M", file=sys.stderr)
 

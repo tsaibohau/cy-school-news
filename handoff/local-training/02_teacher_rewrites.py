@@ -51,7 +51,9 @@ def main():
     ap.add_argument("--allow-summaries", action="store_true",
                     help="--source facts 必須加這個：表示你知道資訊條是摘要，不是官方原文")
     ap.add_argument("--office-contacts", action="store_true", help="輸入附上處室電話分機（改寫就必須保留這些號碼）")
-    ap.add_argument("--samples", type=int, default=3, help="每張卡每種風格產生幾個改寫")
+    ap.add_argument("--unit", default="fact", choices=["fact", "card"],
+                    help="official 模式的訓練單位：fact＝一條資訊條一段原文（預設，2026-12-22.3 起）；card＝整張卡")
+    ap.add_argument("--samples", type=int, default=3, help="每段輸入每種風格產生幾個改寫")
     ap.add_argument("--temperature", type=float, default=0.7)
     ap.add_argument("--seed", type=int, default=20261221)
     ap.add_argument("--limit-cards", type=int, default=0)
@@ -75,6 +77,18 @@ def main():
     cards = C.rewritable_cards(db)
     if args.limit_cards:
         cards = cards[: args.limit_cards]
+    # 要改寫的「單位」：fact 模式是一段段定位好的原文；其他模式是一張張卡
+    work = []
+    if args.source == "official" and args.unit == "fact":
+        for r in C.official_fact_passages(db, official, args.allow_unverified, cards=cards):
+            if r["ok"]:
+                work.append({"id": f"fact:{r['fact_id']}", "input": r["input"], "split": r["split"],
+                             "offices": None, "extra": {"fact_id": r["fact_id"], "card_ids": r["card_ids"],
+                                                        "unit": "fact"}})
+    else:
+        for card in cards:
+            work.append({"id": card["id"], "input": make_input(card), "split": C.split_of(card["id"]),
+                         "offices": card.get("offices"), "extra": {"unit": "card"}})
     llm = C.LLM(args.backend, args.model, url=args.url, n_ctx=args.n_ctx, hash_model=not args.no_hash)
 
     done = set()
@@ -82,24 +96,24 @@ def main():
         for r in C.read_jsonl(args.out):
             done.add((r["card_id"], r["style"], r["sample"]))
     stats, t0 = Counter(), time.time()
-    for ci, card in enumerate(cards):
-        src = make_input(card)
+    for ci, w in enumerate(work):
+        src = w["input"]
         if not src or (args.source == "facts" and "資料：" not in src):
             stats["skipped_no_source"] += 1
             continue
-        split = C.split_of(card["id"])
+        split = w["split"]
         keep, rej = [], []
         for style in P["styles"]:
             for k in range(args.samples):
-                if (card["id"], style["id"], k) in done:
+                if (w["id"], style["id"], k) in done:
                     continue
                 seed = args.seed + ci * 1009 + P["styles"].index(style) * 31 + k
                 msgs = [{"role": "system", "content": P["rewrite_system"]},
                         {"role": "user", "content": P["rewrite_user"].format(
                             card_input=src, style=style["name"], style_note=style["note"])}]
                 out = llm.chat(msgs, temperature=args.temperature, max_tokens=500, seed=seed).strip()
-                res = check(src, out, db, card.get("offices"))
-                row = {"card_id": card["id"], "split": split, "style": style["id"], "sample": k,
+                res = check(src, out, db, w["offices"])
+                row = {"card_id": w["id"], **w["extra"], "split": split, "style": style["id"], "sample": k,
                        "source": args.source, "input": src, "output": out,
                        "teacher": dict(llm.meta), "prompt_version": P["version"], "seed": seed,
                        "generated_at": C.now_iso(), "pack_version": C.PACK_VERSION,
@@ -110,7 +124,7 @@ def main():
                     stats["issue:" + i["kind"]] += 1
         C.append_jsonl(args.out, keep)
         C.append_jsonl(args.rejected, rej)
-        print(f"[{ci + 1}/{len(cards)}] {card['id']} ({split})：過 {len(keep)}、退 {len(rej)}"
+        print(f"[{ci + 1}/{len(work)}] {w['id']} ({split})：過 {len(keep)}、退 {len(rej)}"
               f"（{(time.time() - t0) / 60:.1f} 分）", file=sys.stderr)
     print(json.dumps(dict(stats), ensure_ascii=False))
 

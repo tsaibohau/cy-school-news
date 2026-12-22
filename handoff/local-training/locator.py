@@ -93,8 +93,11 @@ def content_chars(t: str) -> list[str]:
 
 
 def bigrams(t: str) -> set:
-    t = re.sub(r"[^\u4e00-\u9fff0-9A-Za-z]", "", t)
-    return {t[i:i + 2] for i in range(len(t) - 1)}
+    """兩字組只在標點之間取（「公假、事假」不產生「假事」這種跨標點的假詞）。"""
+    out = set()
+    for seg in re.split(r"[^\u4e00-\u9fff0-9A-Za-z]+", t):
+        out |= {seg[i:i + 2] for i in range(len(seg) - 1)}
+    return out
 
 
 def numbers(t: str) -> set:
@@ -113,6 +116,8 @@ _ENUMS = [
 ]
 _ENUM_ANY = re.compile(r"(?:第[一二三四五六七八九十百0-9]+條|[一二三四五六七八九十]+、|[（(][一二三四五六七八九十0-9０-９]+[)）]|[0-9０-９]+[.、．](?!\d))")
 _ENUM_HEAD = re.compile(rf"^\s*{_ENUM_ANY.pattern}")
+NOTE = re.compile(r"^(註|附註|備註|說明[：:]|※|＊|\*)")
+TIME = re.compile(r"\d{1,2}\s*[:：]\s*\d{2}|[零〇一二三四五六七八九十]{1,3}時[零〇一二三四五六七八九十]{0,3}分?")
 PROVISO = re.compile(r"^(但|惟|除|如有|若有|另|前項|前款)")
 LEAD_IN = re.compile(r"(：|:|下列|如下|左列)$|下列.{0,12}[：:]?$")
 
@@ -126,20 +131,34 @@ def enum_level(s: str):
 
 def split_units(text: str, long_item: int = 220) -> list[dict]:
     """把一章原文切成「段落單位」：一個條列項目一段；太長的項目再按句號切，後面的句子標成同一項的續句。
-    PDF 斷行只去掉，字不改。回傳 [{"text","level","item"}]。"""
-    t = re.sub(rf"\n\s*(?={_ENUM_ANY.pattern})", "\u2029", text)
-    t = re.sub(r"(?<=[\u4e00-\u9fff，、（）「」0-9：])\s*\n\s*(?=[\u4e00-\u9fff，、（）「」0-9])", "", t)
+    「註：」「備註」「※」開頭的行、看起來像表格的行（有時間、或欄位之間有空白）各自一段。
+    PDF 斷行只去掉，字不改。回傳 [{"text","level","item","cont","note","table"}]。"""
+    keep = rf"(?:{_ENUM_ANY.pattern}|註|附註|備註|說明[：:]|※|＊)"
+    t = re.sub(rf"\n\s*(?={keep})", "\u2029", text)
+    lines = t.split("\n")
+    # 表格的行：有時間，或欄位之間有兩個以上空白 → 保留換行
+    rebuilt = []
+    for ln in lines:
+        tableish = bool(TIME.search(ln)) or len(re.findall(r"\S\s{2,}\S", ln)) >= 1
+        rebuilt.append(("\u2029" if tableish and rebuilt else "") + ln + ("\u2029" if tableish else ""))
+    t = "\n".join(rebuilt)
+    # 中文之間的 PDF 斷行去掉（只吃空白和 tab，不吃上面標的段落界線 \u2029）
+    t = re.sub(r"(?<=[\u4e00-\u9fff，、（）「」0-9：])[ \t]*\n[ \t]*(?=[\u4e00-\u9fff，、（）「」0-9])", "", t)
     units, item = [], -1
     for block in re.split(r"[\u2029\n]+", t):
+        raw = block
         block = re.sub(r"[ \t]+", " ", block).strip()
         if len(block) < 2:
             continue
         item += 1
         lv = enum_level(block)
-        sents = [block] if len(block) <= long_item else \
+        is_note = bool(NOTE.match(block))
+        is_table = (bool(TIME.search(block)) or bool(re.search(r"\S\s{2,}\S", raw))) and "。" not in block
+        sents = [block] if len(block) <= long_item or is_table else \
             [x.strip() for x in re.split(r"(?<=[。；！？])", block) if x.strip()]
         for k, s in enumerate(sents):
-            units.append({"text": s, "level": lv if k == 0 else None, "item": item, "cont": k > 0})
+            units.append({"text": s, "level": lv if k == 0 else None, "item": item, "cont": k > 0,
+                          "note": is_note and k == 0, "table": is_table})
     return units
 
 
@@ -185,12 +204,16 @@ class Doc:
 
 DEFAULTS = {
     "min_score": 0.40,       # 最高分低於這個就算沒定位到（用真法規條文試：0.33～0.39 的接受有一半是錯主題）
+    "low_score_floor": 0.33,  # 分數在 0.33～0.40 之間，只有遠遠贏過第二名（差 0.20 以上）才接受
+    "low_score_margin": 0.20,
     "min_margin": 0.06,      # 最高分和「不重疊的第二名」差距要到這個，否則分不出是哪段
     "min_unit": 0.20,        # 2～3 段的視窗裡，每一段自己也要有這麼像（不能靠鄰段湊數字）
     "window_gain": 0.06,     # 2～3 段視窗要比單段高這麼多才用
-    "max_children": 8,       # 引言後面最多補幾個子項
-    "max_chars": 900,        # 一張卡的原文輸入上限；補完超過就整張不輸出（不截斷）
-    "min_coverage": 1.0,     # 卡片的資訊條要有多少比例定位到才輸出
+    "max_children": 8,       # 選到的是引言時，底下子項不超過這麼多就全部帶上；超過就只帶「補齊檢查」找到的子項
+    "max_chars": 700,        # 一段原文輸入的上限（學生模型一次最多讀 768 個字）；超過就不輸出（不截斷）
+    "min_coverage": 1.0,     # card 模式：卡片的資訊條要有多少比例定位到才輸出
+    "min_complete": 0.80,    # 補齊檢查：定位器裡「原文也有的關鍵詞」要有這麼多比例出現在選到的段落
+    "max_extra": 3,          # 補齊檢查最多再往外找幾段
 }
 
 
@@ -205,6 +228,14 @@ def best_window(doc: Doc, loc: str, cfg: dict):
             sc = doc.score(ln, i, j)
             sc["i"], sc["j"] = i, j
             cands.append(sc)
+    # 結構視窗：「…如下：」引言連同底下全部子項當成一段（子項各自分數低、合起來才講完一件事）
+    for i, u in enumerate(doc.units):
+        if LEAD_IN.search(u["text"]):
+            kids = _children(doc, i)
+            if kids and len(kids) <= cfg["max_children"] and kids == list(range(i + 1, kids[-1] + 1)):
+                sc = doc.score(ln, i, kids[-1] + 1)
+                sc["i"], sc["j"], sc["group"] = i, kids[-1] + 1, True
+                cands.append(sc)
     if not cands:
         return None, None
     singles = [c for c in cands if c["j"] - c["i"] == 1]
@@ -213,8 +244,8 @@ def best_window(doc: Doc, loc: str, cfg: dict):
     best = best1
     for c in cands:
         if c["j"] - c["i"] > 1 and c["score"] >= best["score"] + cfg["window_gain"] \
-                and c["i"] <= best1["i"] < c["j"] \
-                and all(unit_score[k] >= cfg["min_unit"] for k in range(c["i"], c["j"])):
+                and (c.get("group") or (c["i"] <= best1["i"] < c["j"]
+                     and all(unit_score[k] >= cfg["min_unit"] for k in range(c["i"], c["j"])))):
             best = c
     # 第二名：和 best 不重疊的最高分
     others = [c for c in singles if c["j"] <= best["i"] or c["i"] >= best["j"]]
@@ -226,7 +257,9 @@ def accept(best, second, cfg) -> str | None:
     """回傳拒絕原因；None 代表接受。"""
     if best is None:
         return "empty_doc"
-    if best["score"] < cfg["min_score"]:
+    if best["score"] < cfg["min_score"] and not (
+            best["score"] >= cfg["low_score_floor"] and second is not None
+            and best["score"] - second["score"] >= cfg["low_score_margin"]):
         return "low_score"
     # 定位器的數字要出現在選到的段落裡：兩個以下要全對；三個以上（摘要常把範圍改寫，如「2～4 天」）至少 3/4
     if best["num"] is not None:
@@ -240,85 +273,206 @@ def accept(best, second, cfg) -> str | None:
     return None
 
 
-def expand(doc: Doc, picked: set, cfg: dict):
-    """補必要段落，一直補到不再變（引言補上以後，它的子項也要補）：
-    條列子項補上上一層的引言、引言補上底下的子項、長項目的續句、緊接的但書。
-    回傳（新集合, 問題或 None）。"""
+def _salient(doc: "Doc", loc_norm: str) -> dict:
+    """定位器裡「原文這章也出現過」的關鍵詞：數字＋稀有兩字組（出現在不到一半段落、不是虛字）。
+    原文根本沒有的詞（摘要自己的說法）不算，不然換句話說就永遠補不齊。回傳 {詞: 權重}。"""
+    out = {}
+    half = math.log((doc.n + 1) / (0.5 * doc.n + 0.5))
+    for b in bigrams(loc_norm):
+        if any(ch.isdigit() for ch in b) or b not in doc.idf_b or set(b) & FUNC_CHARS:
+            continue                          # 數字另外算；原文沒有的詞、含虛字的詞不算
+        if doc.idf_b[b] >= half:
+            out[b] = doc.idf_b[b]
+    for n in numbers(loc_norm):
+        out["#" + n] = doc.max_idf          # 數字最重要
+    return out
+
+
+def _covered(doc: "Doc", units: set, sal: dict) -> set:
+    text = "".join(doc.norm[k] for k in units)
+    nums = numbers(text)
+    return {w for w in sal if (w[1:] in nums if w.startswith("#") else w in text)}
+
+
+def completeness(doc: "Doc", units: set, loc_norm: str) -> float:
+    sal = _salient(doc, loc_norm)
+    if not sal:
+        return 1.0
+    cov = _covered(doc, units, sal)
+    return sum(sal[w] for w in cov) / sum(sal.values())
+
+
+def expand(doc: Doc, matched: set, cfg: dict):
+    """補必要段落（不連鎖擴張）：
+    - 長項目被按句號切開的續句；
+    - 子項 → 上一層的引言（只當前後文，不再把引言底下所有兄弟項目都帶進來）；
+    - 直接選到的引言 → 底下的子項（子項不超過 max_children 才全帶，否則交給補齊檢查挑）；
+    - 緊接的「但」書；
+    - 表格的行 → 表格後面緊接的「註」。
+    回傳新的段落編號集合。"""
     units = doc.units
-    out = set(picked)
-    done = set()
-    while True:
-        todo = sorted(out - done)
-        if not todo:
-            return out, None
-        for i in todo:
-            done.add(i)
-            it = units[i]["item"]
-            out |= {k for k, u in enumerate(units) if u["item"] == it}
-            lv = units[i]["level"]
-            if lv is not None and lv > 0:
-                for k in range(i - 1, max(-1, i - 25), -1):
-                    lk = units[k]["level"]
-                    if lk is not None and lk < lv:
-                        if LEAD_IN.search(units[k]["text"]) or len(units[k]["text"]) <= 40:
-                            out.add(k)
-                        break
-                    if lk is None and not units[k]["cont"] and LEAD_IN.search(units[k]["text"]):
-                        out.add(k)  # 條文本文當引言（「…規定如下：」底下接「一、」）
-                        break
-            if LEAD_IN.search(units[i]["text"]):
-                base = units[i]["level"]
-                kids, first = [], None
-                for k in range(i + 1, len(units)):
-                    lk = units[k]["level"]
-                    if lk == 0:
-                        break                      # 下一條
-                    if lk is not None and (base is None or lk > base):
-                        if first is None:
-                            first = lk
-                        elif lk < first:
-                            break
-                        kids.append(k)
-                    elif lk is not None:
-                        break
-                    elif units[k]["cont"] or (kids and PROVISO.match(units[k]["text"])):
-                        kids.append(k)
-                    else:
-                        break
-                if len([k for k in kids if units[k]["level"] == first]) > cfg["max_children"]:
-                    return out, "list_too_long"
+    out = set(matched)
+    for i in list(matched):
+        it = units[i]["item"]
+        out |= {k for k, u in enumerate(units) if u["item"] == it}
+    base = set(out)
+    for i in sorted(base):
+        lv = units[i]["level"]
+        if lv is not None and lv > 0:
+            for k in range(i - 1, max(-1, i - 25), -1):
+                lk = units[k]["level"]
+                if lk is not None and lk < lv:
+                    if LEAD_IN.search(units[k]["text"]) or len(units[k]["text"]) <= 40:
+                        out.add(k)
+                    break
+                if lk is None and not units[k]["cont"] and not units[k]["table"] \
+                        and LEAD_IN.search(units[k]["text"]):
+                    out.add(k)
+                    break
+        if i in matched and LEAD_IN.search(units[i]["text"]):
+            kids = _children(doc, i)
+            if len(kids) <= cfg["max_children"]:
                 out |= set(kids)
-            if i + 1 < len(units) and units[i + 1]["level"] is None and PROVISO.match(units[i + 1]["text"]):
-                out.add(i + 1)
+        j = i + 1
+        while j < len(units) and units[j]["level"] is None and PROVISO.match(units[j]["text"]):
+            out.add(j)
+            j += 1
+        if units[i]["table"]:
+            # 表格的行 → 帶上表頭（表格第一行）和表格前面的「依下表…：」引言
+            st = i
+            while st - 1 >= 0 and units[st - 1]["table"]:
+                st -= 1
+            out.add(st)
+            if st - 1 >= 0 and LEAD_IN.search(units[st - 1]["text"]):
+                out.add(st - 1)
+            j = i + 1
+            while j < len(units) and units[j]["table"] and not units[j]["note"]:
+                j += 1
+            while j < len(units) and units[j]["note"]:
+                out.add(j)
+                j += 1
+    return out
+
+
+def _children(doc: "Doc", i: int) -> list[int]:
+    units = doc.units
+    base = units[i]["level"]
+    kids, first = [], None
+    for k in range(i + 1, len(units)):
+        lk = units[k]["level"]
+        if lk == 0:
+            break
+        if lk is not None and (base is None or lk > base):
+            if first is None:
+                first = lk
+            elif lk < first:
+                break
+            kids.append(k)
+        elif lk is not None:
+            break
+        elif units[k]["cont"] or units[k]["table"] or units[k]["note"] or \
+                (kids and PROVISO.match(units[k]["text"])):
+            kids.append(k)
+        else:
+            break
+    return kids
+
+
+def complete(doc: "Doc", units: set, loc_norm: str, cfg: dict):
+    """補齊檢查：定位器說到、而且原文這章也有的關鍵詞，選到的段落裡要有 min_complete 以上。
+    不夠就往外找「最能補上缺的詞」的段落（可以不相鄰，例如借書和還書分在兩條），
+    每次找到的段落也照 expand 補前後文。回傳（段落集合, 完整度, 補找了幾段）。"""
+    sal = _salient(doc, loc_norm)
+    if not sal:
+        return units, 1.0, 0
+    total = sum(sal.values())
+    extra = 0
+    while True:
+        cov = _covered(doc, units, sal)
+        score = sum(sal[w] for w in cov) / total
+        missing = {w: sal[w] for w in sal if w not in cov}
+        if score >= cfg["min_complete"] or extra >= cfg["max_extra"] or not missing:
+            return units, score, extra
+        best, best_gain = None, 0.0
+        for k in range(len(doc.units)):
+            if k in units:
+                continue
+            got = _covered(doc, {k}, missing)
+            gain = sum(missing[w] for w in got)
+            # 至少補上兩個缺的「詞」（不算數字）才算真的有關；只靠數字對上的段落常常是別的主題，
+            # 只有緊鄰已選段落（前後 3 段內）的才可以只補數字
+            words = [w for w in got if not w.startswith("#")]
+            near = any(abs(k - u) <= 3 for u in units)
+            if (len(words) >= 2 or (near and got)) and gain > best_gain:
+                best, best_gain = k, gain
+        if best is None:
+            return units, score, extra
+        units = expand(doc, units | {best}, cfg)
+        extra += 1
 
 
 def locate_one(doc: "Doc", text: str, cfg: dict):
-    """一個定位器（或分句）→（選到的段落編號集合, 報表項目）。"""
+    """一個定位器（或分句）→（選到的段落編號集合, 報表項目）。只有「定位到而且補齊」才算 ok。"""
     best, second = best_window(doc, text, cfg)
     why = accept(best, second, cfg)
+    ln = normalize(text)
     units = set(range(best["i"], best["j"])) if best else set()
-    if why == "number_mismatch":
-        # 摘要常把引言和底下的子項併成一句：補上子項以後數字到齊就接受
-        more, prob = expand(doc, units, cfg)
-        ln = numbers(normalize(text))
-        have = numbers("".join(doc.norm[k] for k in more))
-        need = 1.0 if len(ln) <= 2 else 0.75
-        if not prob and ln and len(ln & have) / len(ln) >= need:
-            best = dict(best, num=len(ln & have) / len(ln))
-            why = accept(best, second, cfg)
-            units = more
+    comp, extra = None, 0
+    if why in (None, "number_mismatch"):
+        units = expand(doc, units, cfg)
+        if why == "number_mismatch":
+            # 數字只能靠前後文（引言、子項、但書）補齊，不能從別段湊
+            nums = numbers(ln)
+            have = numbers("".join(doc.norm[k] for k in units))
+            need = 1.0 if len(nums) <= 2 else 0.75
+            if nums and len(nums & have) / len(nums) >= need:
+                why = accept(dict(best, num=len(nums & have) / len(nums)), second, cfg)
+        if why is None:
+            units, comp, extra = complete(doc, units, ln, cfg)
+            if comp < cfg["min_complete"]:
+                why = "partial"
     entry = {"status": why or "ok",
              "score": round(best["score"], 3) if best else None,
              "second": round(second["score"], 3) if second else None,
+             "complete": round(comp, 3) if comp is not None else None,
+             "extra_units": extra,
              "units": sorted(units) if why is None else ([best["i"], best["j"]] if best else None)}
     return (units if why is None else set()), entry
 
 
+def locate_fact(doc: "Doc", text: str, cfg: dict | None = None):
+    """一條資訊條 → （原文段落列表 or None, 報表項目）。整句不行就拆分句，每個分句都要 ok。"""
+    cfg = {**DEFAULTS, **(cfg or {})}
+    units, entry = locate_one(doc, text, cfg)
+    if entry["status"] != "ok":
+        parts = [p for p in re.split(r"[；;。]|——", text) if len(re.sub(r"\W", "", p)) >= 8]
+        if len(parts) >= 2:
+            all_units, sub = set(), []
+            for ptxt in parts:
+                u2, e2 = locate_one(doc, ptxt, cfg)
+                sub.append(e2["status"])
+                all_units |= u2
+            if all(x == "ok" for x in sub):
+                comp = completeness(doc, all_units, normalize(text))
+                if comp >= cfg["min_complete"]:
+                    units, entry = all_units, dict(entry, status="ok", split=len(parts), complete=round(comp, 3),
+                                                   units=sorted(all_units))
+                else:
+                    entry = dict(entry, split_status=sub, complete=round(comp, 3))
+            else:
+                entry = dict(entry, split_status=sub)
+    if entry["status"] != "ok":
+        return None, entry
+    passages = [doc.units[k]["text"] for k in sorted(units)]
+    if sum(len(p) for p in passages) > cfg["max_chars"]:
+        return None, dict(entry, status="too_long")
+    return passages, entry
+
+
 def locate_card(locators: list[tuple[str, str, str]], docs: dict, cfg: dict | None = None,
                 total_refs: int | None = None):
-    """locators: [(fact_id, doc_id, 摘要文字)]；docs: {doc_id: Doc}。
-    total_refs：卡片全部資訊條數（含不是手冊出處的），用來算涵蓋率。
-    回傳（原文段落列表 or None, 報表）。報表只有 id、分數、原因。"""
+    """card 模式：一張卡的全部資訊條都要 locate_fact 成功（涵蓋率 min_coverage）才輸出。
+    locators: [(fact_id, doc_id, 摘要文字)]；docs: {doc_id: Doc}。報表只有 id、分數、原因。"""
     cfg = {**DEFAULTS, **(cfg or {})}
     report = {"locators": [], "reject": None}
     picked: dict[str, set] = {}
@@ -327,28 +481,18 @@ def locate_card(locators: list[tuple[str, str, str]], docs: dict, cfg: dict | No
         if doc is None:
             report["locators"].append({"fact": fid, "doc": did, "status": "no_doc"})
             continue
-        units, entry = locate_one(doc, text, cfg)
-        if entry["status"] != "ok":
-            # 摘要常把兩三條規定併成一句：拆成分句，每個分句都要各自定位成功才算
-            parts = [p for p in re.split(r"[；;。]|——", text) if len(re.sub(r"\W", "", p)) >= 8]
-            if len(parts) >= 2:
-                all_units, sub = set(), []
-                for ptxt in parts:
-                    u2, e2 = locate_one(doc, ptxt, cfg)
-                    sub.append(e2["status"])
-                    all_units |= u2
-                if all(x == "ok" for x in sub):
-                    units, entry = all_units, dict(entry, status="ok", split=len(parts))
-                else:
-                    entry["split_status"] = sub
+        passages, entry = locate_fact(doc, text, dict(cfg, max_chars=10 ** 9))
         entry.update({"fact": fid, "doc": did})
         report["locators"].append(entry)
-        if entry["status"] == "ok":
-            picked.setdefault(did, set()).update(units)
+        if passages is not None:
+            picked.setdefault(did, set()).update(entry["units"] if isinstance(entry["units"], list) else [])
     total = total_refs if total_refs is not None else len(locators)
     ok = sum(1 for e in report["locators"] if e["status"] == "ok")
     report["coverage"] = round(ok / total, 3) if total else 0.0
     report["located"], report["total"] = ok, total
+    if all(e["status"] == "no_doc" for e in report["locators"]):
+        report["reject"] = "no_official_source"
+        return None, report
     if not picked:
         report["reject"] = "nothing_located"
         return None, report
@@ -356,13 +500,8 @@ def locate_card(locators: list[tuple[str, str, str]], docs: dict, cfg: dict | No
         report["reject"] = "coverage"
         return None, report
     passages = []
-    for did in picked:  # 依卡片引用順序；同一章內依原文順序
-        doc = docs[did]
-        units, why = expand(doc, picked[did], cfg)
-        if why:
-            report["reject"] = why
-            return None, report
-        passages += [doc.units[k]["text"] for k in sorted(units)]
+    for did, units in picked.items():
+        passages += [docs[did].units[k]["text"] for k in sorted(units)]
     if sum(len(p) for p in passages) > cfg["max_chars"]:
         report["reject"] = "too_long"
         return None, report

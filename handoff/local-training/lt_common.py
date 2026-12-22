@@ -19,7 +19,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
-PACK_VERSION = "2026-12-22.2"
+PACK_VERSION = "2026-12-22.3"
 TAIPEI = _dt.timezone(_dt.timedelta(hours=8))
 
 
@@ -128,6 +128,45 @@ def card_input_official(card: dict, db: dict, official: dict, with_title: bool =
         offices = office_map(db)
         lines += [f"處室：{offices[o]['name']}" for o in card.get("offices") or [] if o in offices]
     return "\n".join(lines), rep
+
+
+def official_fact_passages(db: dict, official: dict, allow_unverified: bool = False,
+                           locator_cfg: dict | None = None, cards: list | None = None) -> list[dict]:
+    """fact 模式（2026-12-22.3 起的預設）：一條資訊條＝一個訓練單位。
+    每條資訊條自己在官方原文裡定位、自己做補齊檢查；成功的才輸出，同一段原文只留一份。
+    卡片其他資訊條找不到（例如引用學校網頁）不影響這一條。回傳每條資訊條一筆：
+    {"fact_id","doc","card_ids","ok","input","report","split"}。"""
+    import locator as L
+    facts = fact_map(db)
+    docs = official_docs(official, allow_unverified)
+    owners: dict[str, list] = {}
+    for c in cards if cards is not None else rewritable_cards(db):
+        for r in c.get("fact_refs") or []:
+            owners.setdefault(r, []).append(c["id"])
+    rows, seen = [], {}
+    for fid, card_ids in owners.items():
+        f = facts.get(fid)
+        if not f:
+            continue
+        did = f.get("source", "")
+        row = {"fact_id": fid, "doc": did, "card_ids": card_ids, "ok": False, "input": "", "split": None}
+        if did not in official:
+            row["report"] = {"status": "no_official_source"}
+        elif did not in docs:
+            row["report"] = {"status": "unverified_doc"}
+        else:
+            passages, rep = L.locate_fact(docs[did], f.get("text", ""), locator_cfg)
+            row["report"] = rep
+            if passages:
+                text = "\n".join(f"原文：{x}" for x in passages)
+                if text in seen:
+                    row["report"] = dict(rep, status="duplicate_of", of=seen[text])
+                else:
+                    seen[text] = fid
+                    row.update(ok=True, input=text,
+                               split=split_of(hashlib.sha256(text.encode("utf-8")).hexdigest()))
+        rows.append(row)
+    return rows
 
 
 def card_input_text(card: dict, db: dict, source: str = "card", office_contacts: bool = False) -> str:

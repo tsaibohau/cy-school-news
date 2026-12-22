@@ -58,7 +58,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--db", required=True)
     ap.add_argument("--pairs", help="02 的輸出；評 test 組")
-    ap.add_argument("--all-cards", action="store_true", help="每張可改寫的卡都評（不限 test 組）")
+    ap.add_argument("--all-cards", action="store_true",
+                    help="不限 test 組：fact 模式評全部定位成功的原文段落，card 模式評每張卡")
+    ap.add_argument("--unit", default="fact", choices=["fact", "card"],
+                    help="official 模式的評測單位（要和 02 用的一樣）")
     ap.add_argument("--model", help="PyTorch 學生資料夾")
     ap.add_argument("--onnx", help="04 的輸出資料夾")
     ap.add_argument("--source", default="official", choices=["card", "facts", "official"],
@@ -93,41 +96,54 @@ def main():
             return text
         return C.card_input_text(card, db, args.source, args.office_contacts)
     cards = {c["id"]: c for c in C.rewritable_cards(db)}
-    if args.all_cards:
-        ids = list(cards)
-    else:
-        if not args.pairs:
-            sys.exit("要給 --pairs 或 --all-cards")
-        ids = sorted({r["card_id"] for r in C.read_jsonl(args.pairs) if r["split"] == "test"})
     styles = args.styles.split(",")
+    units = []   # (id, input, offices)
+    if args.source == "official" and args.unit == "fact":
+        want = None
+        if not args.all_cards:
+            if not args.pairs:
+                sys.exit("要給 --pairs 或 --all-cards")
+            want = {r["input"] for r in C.read_jsonl(args.pairs) if r["split"] == "test"}
+        for r in C.official_fact_passages(db, official, args.allow_unverified):
+            if r["ok"] and (want is None or r["input"] in want):
+                units.append((f"fact:{r['fact_id']}", r["input"], None))
+    else:
+        if args.all_cards:
+            ids = list(cards)
+        else:
+            if not args.pairs:
+                sys.exit("要給 --pairs 或 --all-cards")
+            ids = sorted({r["card_id"] for r in C.read_jsonl(args.pairs) if r["split"] == "test"})
+        for cid in ids:
+            if cid in cards:
+                src = make_input(cards[cid])
+                if src:
+                    units.append((cid, src, cards[cid].get("offices")))
+    ids = [u[0] for u in units]
+    offices_of = {u[0]: u[2] for u in units}
     items = []
-    for cid in ids:
-        if cid not in cards:
-            continue
-        src = make_input(cards[cid])
-        if not src:
-            continue
+    for uid, src, _ in units:
         for s in styles:
-            items.append({"card_id": cid, "style": s, "input": src,
+            items.append({"card_id": uid, "style": s, "input": src,
                           "prompt": f"改寫（{STYLE_NAME.get(s, s)}）：{src}"})
     if not items:
-        sys.exit("沒有可評的卡")
+        sys.exit("沒有可評的單位")
     gen, label = load_generator(args)
     t0, rows, kinds = time.time(), [], Counter()
     for i in range(0, len(items), args.batch):
         chunk = items[i:i + args.batch]
         outs = gen([x["prompt"] for x in chunk])
         for x, o in zip(chunk, outs):
-            res = check(x["input"], o, db, cards[x["card_id"]].get("offices"))
+            res = check(x["input"], o, db, offices_of[x["card_id"]])
             for iss in res["issues"]:
                 kinds[iss["kind"]] += 1
             rows.append({"card_id": x["card_id"], "style": x["style"], "output": o, "check": res})
     secs = time.time() - t0
     C.write_jsonl(args.out, rows)
     passed = sum(r["check"]["ok"] for r in rows)
-    summary = {"model": label, "cards": len(ids), "outputs": len(rows), "passed": passed,
+    summary = {"model": label, "units": len(ids), "outputs": len(rows), "passed": passed,
                "pass_rate": round(passed / len(rows), 4), "failures_by_kind": dict(kinds),
-               "cards_all_styles_ok": sum(all(r["check"]["ok"] for r in rows if r["card_id"] == c) for c in {r["card_id"] for r in rows}),
+               "units_all_styles_ok": sum(all(r["check"]["ok"] for r in rows if r["card_id"] == c) for c in {r["card_id"] for r in rows}),
                "ms_per_output_cpu_or_gpu": round(1000 * secs / len(rows), 1), "details": args.out}
     print(json.dumps(summary, ensure_ascii=False, indent=1))
 
