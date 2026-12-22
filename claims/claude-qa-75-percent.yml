@@ -2,7 +2,7 @@ id: claude-qa-75-percent
 agent: claude
 session: "Claude Duet 頻道「問校務模型訓練自動化助理」"
 task: "把問校務答對率拉到 75%（以 holdout 和乾淨新題驗收）"
-status: active
+status: done
 lock: exclusive
 paths:
   - docs/assistant-qa.js
@@ -30,7 +30,7 @@ paths:
 branch: claude/qa-adv6
 pr: 212
 started: 2026-12-20T05:05+08:00
-updated: 2026-12-22T11:45+08:00
-waiting_on: "Bohau 說「合併」PR #212"
-next: "PR #212（645dfdac）：加了 Dot 657 題開發題裡找錯／沒找到的 201 題（私人題庫 id 1480–1680，只當開發題），接到預期卡 7→106/201；dev 不變差、holdout 約 74.8%–75.1%、危機 66。合併後 92 張卡重新確認"
+updated: 2026-12-22T12:05+08:00
+waiting_on: ""
+next: "PR #212 已在 12-22 合併（332188f3），92 張只補問法的卡已重新確認；holdout 約 74.8%–75.1%、危機 66；學生開關仍 false。這個認領結束，下一步等 Bohau／Dot 分工"
 handoff: "handoff/claude-qa-75-percent.md"
