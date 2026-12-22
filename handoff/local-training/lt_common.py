@@ -19,7 +19,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
-PACK_VERSION = "2026-12-22.7"
+PACK_VERSION = "2026-12-22.8"
 TAIPEI = _dt.timezone(_dt.timedelta(hours=8))
 
 
@@ -599,6 +599,13 @@ class LLM:
             return out["choices"][0]["message"]["content"]
         # mock：只用來試跑流程，產物不能拿去用
         user = messages[-1]["content"]
+        if "核對改寫" in messages[0]["content"]:
+            # 試跑用：照原文句數回「全部保留」（真的模型才會真的核對）
+            import rewrite_check as _R
+            src = user.split("\n\n改寫：", 1)[0].replace("原文：\n", "", 1)
+            n = max(1, _R.rule_count(src))
+            return json.dumps({"points": [{"rule": f"第{i + 1}條", "kept": True, "same": True} for i in range(n)],
+                               "unsure": False}, ensure_ascii=False)
         if "改寫" in messages[0]["content"]:
             body = [l.split("：", 1)[1] for l in user.splitlines()
                     if l.startswith(("答案：", "補充：", "資料：", "原文："))]

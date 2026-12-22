@@ -11,7 +11,10 @@
   extra_offices     改寫提到資料庫裡別的處室
   not_chinese       改寫幾乎沒有中文
   too_short / too_long  長度和原文差太多
-  simplified        出現常見簡體字（只是提醒，不算失敗）
+  simplified        出現常見簡體字（2026-12-22.8 起算沒過）
+  chatter           「好的，以下是…」「希望對你有幫助」這種客套話（2026-12-22.8）
+  missing_quantity / invented_range / unbound_quantity / missing_clause / missing_condition /
+  missing_actor / actor_swapped   忠實度檢查（2026-12-22.8，見 faithful_issues）
 
 CLI：
   python rewrite_check.py --db cysh.json --in out/teacher_pairs.jsonl [--input-field input --output-field output]
@@ -33,7 +36,11 @@ import lt_common as C  # noqa: E402
 CN_DIGIT = {"零": 0, "〇": 0, "一": 1, "二": 2, "兩": 2, "三": 3, "四": 4, "五": 5,
             "六": 6, "七": 7, "八": 8, "九": 9}
 NUM = re.compile(r"\d+(?:[-.:：/]\d+)*")
-SIMPLIFIED = set("们这说时会问请发经还从为处级学务长场则专业东动当总觉报电话课")
+SIMPLIFIED = set("们这说时会问请发经还从为处级学务长场则专业东动当总觉报电话课"
+                 "补违规项间罚记过习读书馆证应须个与对关门开医办达绩输计节转选举资优艺体卫组导师视费单类该还无么")
+# 2026-12-22.8：老師模型的客套話（「好的，以下是…」「希望對你有幫助」）不能進訓練目標
+CHATTER = re.compile(r"^(?:好的|當然|沒問題|以下是|以下為)|按照您|依照您的要求|改寫(?:如下|的版本)|希望(?:這|对|對).{0,8}(?:幫助|需求)|"
+                     r"如果(?:您|你)?有(?:其他|任何)(?:問題|需求)|隨時(?:告訴|詢問)", re.M)
 
 
 def norm(s: str) -> str:
@@ -95,7 +102,9 @@ def check(src: str, out: str, db: dict | None = None, card_offices: list | None 
     issues = []
     out_nums = number_set(out_n)
     missing = []
-    for tok in sorted(strict_numbers(src_n)):
+    # 2026-12-22.8：條名行（「第1條 班級幹部成員」）和項目編號（「(二)」「1.」）的數字不用照抄；規定句裡的數字（含「第 31 點」）要
+    need_txt = "\n".join(_rule_lines(src_n) + [l for l in src_n.splitlines() if l.startswith(("處室：", "處室:"))])
+    for tok in sorted(strict_numbers(need_txt)):
         if tok in out_nums or tok.replace("-", "") in out_nums:
             continue
         parts = [p.lstrip("0") or "0" for p in re.split(r"[-.:/]", tok) if p]
@@ -135,9 +144,277 @@ def check(src: str, out: str, db: dict | None = None, card_offices: list | None 
         issues.append(("too_short", len(out_n)))
     if len(out_n) > 2.5 * body_len + 80:
         issues.append(("too_long", len(out_n)))
-    warn = [ch for ch in set(out_n) if ch in SIMPLIFIED]
-    return {"ok": not issues, "issues": [{"kind": k, "detail": d} for k, d in issues],
+    issues.extend(faithful_issues(src, out))
+    simp = sorted(ch for ch in set(out_n) if ch in SIMPLIFIED and ch not in src_n)
+    if simp:
+        issues.append(("simplified", simp))  # 2026-12-22.8 起簡體字算沒過（學生模型會學走）
+    if CHATTER.search(out_n.strip()):
+        issues.append(("chatter", CHATTER.search(out_n.strip()).group(0)))
+    warn = []
+    return {"ok": not issues, "check_version": CHECK_VERSION, "issues": [{"kind": k, "detail": d} for k, d in issues],
             "warnings": ({"simplified": sorted(warn)} if warn else {})}
+
+
+# ---------------------------------------------------------------- 2026-12-22.8 忠實度檢查
+# Dot 抽查老師改寫（第七版整條模式）：7 個過了程式檢查的 train 改寫有 2 個重大錯漏——
+#   1. 補考規定的短版漏掉「命題範圍」和「事先持證明請假、經校長核准」這些必要條件；
+#   2. 成績輸入期限的短版把四個事項各自的期限混成一個不存在的範圍，還把責任放錯人。
+# 原本只看阿拉伯數字和處室名稱，抓不到中文數字、條件、例外、範圍和誰負責。下面幾項專門補這些，
+# 寧可多退、不放過：看不出來就算沒保留。
+
+CHECK_VERSION = "2026-12-22.8"
+
+_CN_NUM = "零〇一二兩三四五六七八九十百"
+# 數量的單位（長的放前面）。同義的單位算同一種。
+_UNITS = ["上班日", "工作天", "工作日", "上課日", "個月", "星期", "小時", "分鐘", "學分", "公分",
+          "日", "天", "週", "周", "月", "年", "節", "次", "人", "元", "倍", "名", "件", "張", "分", "歲", "頁"]
+_UNIT_SYN = {"天": "日", "工作天": "工作日", "星期": "週", "周": "週", "個月": "月"}
+_QTY = re.compile(rf"(\d+|[{_CN_NUM}]+)\s*(?:個)?\s*({'|'.join(_UNITS)})")
+_PCT = re.compile(rf"百分之\s*(\d+|[{_CN_NUM}]+)|(\d+)\s*[%％]")
+_RANGE = re.compile(rf"(\d+|[{_CN_NUM}]+)\s*(?:個)?\s*(?:{'|'.join(_UNITS)})?\s*(?:到|至|~|～|－|-|—)\s*"
+                    rf"(\d+|[{_CN_NUM}]+)\s*(?:個)?\s*({'|'.join(_UNITS)})")
+# 誰負責：原文提到的人或單位，改寫裡要在；同義寫法算同一個
+_ACTORS = {
+    "校長": r"校長", "教務處": r"教務處", "學務處": r"學務處|學生事務處", "總務處": r"總務處",
+    "輔導室": r"輔導室|輔導處", "圖書館": r"圖書館", "教官室": r"教官室|教官", "生活輔導組": r"生活輔導組|生輔組",
+    "註冊組": r"註冊組", "實研組": r"實研組", "訓育組": r"訓育組", "衛生組": r"衛生組", "體育組": r"體育組",
+    "導師": r"導師", "任課教師": r"任課教師|任課老師|授課教師|授課老師|科任老師|任課的老師|(?<!導)老師|(?<!導)教師",
+    "家長": r"家長|法定代理人|監護人", "舍監": r"舍監", "委員會": r"委員會", "監考人員": r"監考人員|監考老師|監考",
+}
+_ACTOR_SRC = {"任課教師": r"任課教師|任課老師|授課教師|科任老師", "家長": r"家長|法定代理人|監護人",
+              "學務處": r"學務處|學生事務處", "生活輔導組": r"生活輔導組|生輔組", "監考人員": r"監考人員|監考老師"}
+# 規定用語：原文有（左），改寫就要有右邊其中一個（提示裡也要求保留原詞）
+_TERMS = [
+    ("approval", r"核准|核可|簽准|同意", r"核准|核可|簽准|同意|批准|准許|允許"),
+    ("in_advance", r"事先|事前|預先", r"事先|事前|預先|提前|之前|以前|前先"),
+    ("proof", r"證明", r"證明"),
+    ("leave", r"請假", r"請假|假單"),
+    ("scope", r"範圍", r"範圍"),
+    ("prohibit", r"不得|不可|禁止|嚴禁|不准", r"不得|不可|不能|禁止|嚴禁|不准|不行|不會|無法|沒辦法"),
+    ("exception", r"除(?!了解|夕).{0,40}?外|除非", r"除|除非|只有|才|例外|否則|不然|以外"),
+    ("only_if", r"方得|始得|方可|始可|才能|才可", r"才|方得|始得|方可|始可|必須|須|只有"),
+    ("principle", r"為原則|原則上", r"原則"),
+    ("limit", r"為限", r"為限|限|只能|最多|只有|僅|只"),
+    ("forfeit", r"放棄", r"放棄"),
+    ("no_notice", r"不再.{0,4}通知|不另.{0,2}通知", r"不再|不會再|不另|不另外|不會另外"),
+    ("announce", r"公告|公布", r"公告|公布"),
+    ("proviso", r"但", r"但|不過|可是|除非|例外|如果|若"),
+]
+_STOPCH = set("之的為於及與或者其此該等由應須得在將並以而各如")
+_STOPBI = {"學生", "本校", "學校", "規定", "辦理", "相關", "可以", "需要", "應該"}
+_ENUM_LINE = re.compile(r"^\s*(?:第[\d一二三四五六七八九十百]+[條章節款]|[壹貳參肆伍陸柒捌玖拾]+、|"
+                        r"[一二三四五六七八九十]+、|[（(][一二三四五六七八九十\d]+[)）]|\d+[、.．]|[a-zA-Z][.．])\s*")
+
+
+def _cn_to_int(tok: str):
+    if tok.isdigit():
+        return int(tok)
+    if any(c not in _CN_NUM for c in tok):
+        return None
+    if tok in ("零", "〇"):
+        return 0
+    total, cur = 0, 0
+    for c in tok:
+        if c in CN_DIGIT:
+            cur = CN_DIGIT[c] if c not in ("零", "〇") else cur
+        elif c == "十":
+            total += (cur or 1) * 10
+            cur = 0
+        elif c == "百":
+            total += (cur or 1) * 100
+            cur = 0
+    total += cur
+    return total
+
+
+def _qty_list(text: str):
+    """[(值, 單位, 起點, 終點)]。「第一次」這種序數也收（值一樣就算保留）。"""
+    out = []
+    for m in _QTY.finditer(text):
+        v = _cn_to_int(m.group(1))
+        if v is None:
+            continue
+        u = _UNIT_SYN.get(m.group(2), m.group(2))
+        out.append((v, u, m.start(), m.end()))
+    for m in _PCT.finditer(text):
+        v = _cn_to_int(m.group(1) or m.group(2))
+        if v is not None:
+            out.append((v, "%", m.start(), m.end()))
+    return out
+
+
+def _ranges(text: str):
+    out = set()
+    for m in _RANGE.finditer(text):
+        a, b = _cn_to_int(m.group(1)), _cn_to_int(m.group(2))
+        if a is not None and b is not None:
+            out.add((a, b, _UNIT_SYN.get(m.group(3), m.group(3))))
+    return out
+
+
+def _rule_lines(src: str) -> list[str]:
+    """原文拆成一句句規定：去掉「原文：」，去掉主題／處室行；條名、只有標題的行（短、沒有標點）不算。"""
+    lines = []
+    for ln in norm(src).splitlines():
+        ln = ln.strip()
+        if ln.startswith(("主題：", "處室：", "主題:", "處室:")):
+            continue
+        ln = re.sub(r"^(?:原文|資料|答案|補充)[：:]", "", ln).strip()
+        if not ln:
+            continue
+        body = _ENUM_LINE.sub("", ln, count=1)
+        if len(body) <= 20 and not re.search(r"[，。；：:、]", body):
+            continue  # 條名／標題
+        if re.search(r"補充規定如下$|規定如下[：:]?$", body) and len(body) <= 20:
+            continue
+        lines.append(body)
+    return lines
+
+
+def _flat(text: str) -> str:
+    """「重(補)修」→「重補修」：三個字以內的括號拿掉括號本身。"""
+    return re.sub(r"[（(]([^）)]{1,3})[)）]", r"\1", text)
+
+
+def _bigrams(text: str) -> set:
+    """只在連續的中文字裡取兩字詞（不跨標點、空白、數字）；含數字字的不算。"""
+    out = set()
+    for seg in re.findall(r"[\u4e00-\u9fff]+", _flat(text)):
+        for i in range(len(seg) - 1):
+            g = seg[i:i + 2]
+            if re.search(rf"[{_CN_NUM}]", g):
+                continue
+            out.add(g)
+    return out
+
+
+def _anchors(clauses: list[str]) -> list[set]:
+    grams = [_bigrams(re.sub(_QTY, " ", c)) for c in clauses]
+    out = []
+    for i, g in enumerate(grams):
+        others = set().union(*(grams[j] for j in range(len(grams)) if j != i)) if len(grams) > 1 else set()
+        out.append({x for x in g - others if not (x[0] in _STOPCH or x[1] in _STOPCH) and x not in _STOPBI})
+    return out
+
+
+def _sentences(text: str) -> list[str]:
+    return [s for s in re.split(r"[。；;！!？?\n]+", text) if s.strip()]
+
+
+def _bound(sent: str, anchors: set, qty: tuple, others: set) -> bool:
+    """這一句裡有沒有某個錨點和這個數量挨在一起：中間沒有「別句規定的」數量
+    （others＝原文其他句的數量；同一句裡本來就有好幾個數量，例如「5 日以上至 7 日，週輔 1 次」）。"""
+    qs = [(v, u, a, b) for v, u, a, b in _qty_list(sent)]
+    hits = [(v, u, a, b) for v, u, a, b in qs if (v, u) == qty]
+    if not hits:
+        return False
+    for an in anchors:
+        for m in re.finditer(re.escape(an), sent):
+            p = m.start()
+            for _, _, a, b in hits:
+                lo, hi = (p, a) if p < a else (b, p)
+                between = [(v, u) for v, u, x, y in qs if x >= lo and y <= hi]
+                if not any((v, u) != qty and (v, u) in others for v, u in between):  # noqa: E501
+                    return True
+    return False
+
+
+def faithful_issues(src: str, out: str) -> list[tuple]:
+    issues = []
+    src_n, out_n = norm(src), norm(out)
+    clauses = _rule_lines(src_n)
+    body = "\n".join(clauses)
+    out_flat = _flat(out_n)
+    # 1. 中文數字寫的數量（「五個上班日」「兩次」「百分之三十」）也要留著
+    src_q = {(v, u) for v, u, _, _ in _qty_list(body)}
+    out_q = {(v, u) for v, u, _, _ in _qty_list(out_flat)}
+    miss_q = sorted(f"{v}{u}" for v, u in src_q - out_q)
+    if miss_q:
+        issues.append(("missing_quantity", miss_q))
+    # 2. 改寫自己湊出原文沒有的範圍（「二到五個上班日」）
+    extra_r = sorted(f"{a}-{b}{u}" for a, b, u in _ranges(out_flat) - _ranges(body))
+    if extra_r:
+        issues.append(("invented_range", extra_r))
+    # 3. 每個數量要跟原文那一句的事項接在一起（期中考五個上班日、期末考兩個上班日……）
+    anc = _anchors(clauses)
+    sents = _sentences(out_flat)
+    unbound = []
+    for c, an in zip(clauses, anc):
+        qs = {(v, u) for v, u, _, _ in _qty_list(c)}
+        if not qs or not an:
+            continue
+        others = src_q - qs
+        for q in qs:
+            if q not in out_q:
+                continue  # 已經算 missing_quantity
+            if not any(_bound(s, an, q, others) for s in sents):
+                unbound.append(f"{q[0]}{q[1]}←{c[:12]}")
+    if unbound:
+        issues.append(("unbound_quantity", unbound))
+    # 4. 每一句規定至少要留下它自己的一個關鍵詞（整句漏掉＝漏規定）
+    miss_c = [c[:16] for c, an in zip(clauses, anc) if an and not any(a in out_flat for a in an)]
+    if miss_c:
+        issues.append(("missing_clause", miss_c))
+    # 5. 規定用語：條件、例外、範圍、核准、事先、不得……原文有，改寫就要有
+    miss_t = [k for k, s_re, o_re in _TERMS if re.search(s_re, body) and not re.search(o_re, out_flat)]
+    if miss_t:
+        issues.append(("missing_condition", miss_t))
+    # 6. 誰負責：原文提到的人／單位要在；做某件事的人不能換成別人
+    src_actors = [a for a in _ACTORS if re.search(_ACTOR_SRC.get(a, _ACTORS[a]), body)]
+    miss_a = [a for a in src_actors if not re.search(_ACTORS[a], out_flat)]
+    if miss_a:
+        issues.append(("missing_actor", miss_a))
+    subs = [s for c in clauses for s in re.split(r"[，,；;：:。!?！？]", c) if s.strip()]
+    all_actor = "|".join(_ACTORS[a] for a in src_actors) or "(?!)"
+    sub_anc = _anchors([re.sub(all_actor, "，", s) for s in subs])
+    swapped = []
+    for s, an in zip(subs, sub_anc):
+        own = [a for a in src_actors if re.search(_ACTOR_SRC.get(a, _ACTORS[a]), s)]
+        if len(own) != 1:
+            continue
+        a = own[0]
+        an = {x for x in an if not re.search(_ACTORS[a], x)}
+        for sent in sents:
+            bare = re.sub(all_actor, "，", sent)
+            if not any(x in bare for x in an):
+                continue
+            if re.search(_ACTORS[a], sent):
+                continue
+            wrong = [b for b in src_actors if b != a and re.search(_ACTORS[b], sent)]
+            if wrong:
+                swapped.append(f"{a}→{wrong[0]}")
+    if swapped:
+        issues.append(("actor_swapped", sorted(set(swapped))))
+    return issues
+
+
+def rule_count(src: str) -> int:
+    return len(_rule_lines(norm(src)))
+
+
+def judge_rewrite(llm, P: dict, src: str, out: str, seed: int | None = None) -> dict:
+    """第二道關：本機開源模型逐條核對改寫（2026-12-22.8）。拆出來的規定比原文句數少、JSON 讀不懂、
+    任何一條沒保留或意思不一樣、模型自己說不確定 → 都算沒過（不確定就拒）。"""
+    msgs = [{"role": "system", "content": P["judge_system"]},
+            {"role": "user", "content": P["judge_user"].format(source=src, rewrite=out)}]
+    raw = llm.chat(msgs, temperature=0.0, max_tokens=900, seed=seed)
+    need = rule_count(src)
+    m = re.search(r"\{.*\}", raw or "", re.S)
+    try:
+        js = json.loads(m.group(0)) if m else None
+    except Exception:
+        js = None
+    if not isinstance(js, dict) or not isinstance(js.get("points"), list):
+        return {"verdict": "unsure", "why": "unreadable", "raw": (raw or "")[:300]}
+    pts = [p for p in js["points"] if isinstance(p, dict)]
+    if js.get("unsure") is not False:
+        return {"verdict": "unsure", "why": "model_unsure", "points": len(pts)}
+    if len(pts) < need:
+        return {"verdict": "unsure", "why": f"only_{len(pts)}_of_{need}_rules", "points": len(pts)}
+    bad = [str(p.get("rule", ""))[:40] for p in pts if p.get("kept") is not True or p.get("same") is not True]
+    if bad:
+        return {"verdict": "fail", "why": "not_kept_or_changed", "rules": bad}
+    return {"verdict": "pass", "points": len(pts)}
 
 
 def main():

@@ -95,6 +95,7 @@ def set_special_ids(tok, model):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--allow-unjudged", action="store_true", help="除錯用：也收舊版檢查或沒核對的改寫（產出不能用）")
     ap.add_argument("--pairs", required=True, help="02_teacher_rewrites.py 的輸出（只有通過檢查的）")
     ap.add_argument("--student", default="uer/t5-small-chinese-cluecorpussmall",
                     help="Hugging Face 模型名稱或本機資料夾")
@@ -127,6 +128,15 @@ def main():
 
     rows = C.read_jsonl(args.pairs)
     rows = [r for r in rows if r.get("check", {}).get("ok", True)]
+    # 2026-12-22.8：只收新版檢查＋開源模型逐條核對都過的改寫（舊的 136 筆這類不能拿來訓練）
+    from rewrite_check import CHECK_VERSION
+    good = [r for r in rows if (r.get("check") or {}).get("check_version") == CHECK_VERSION
+            and ((r.get("check") or {}).get("judge") or {}).get("verdict") == "pass"]
+    if len(good) < len(rows) and not args.allow_unjudged:
+        sys.exit(f"{len(rows) - len(good)} 筆改寫不是 {CHECK_VERSION} 版檢查、或沒通過開源模型逐條核對，不能訓練。"
+                 "請用新版 02 重新產生（只想除錯才加 --allow-unjudged，產出不能用）。")
+    if not args.allow_unjudged:
+        rows = good
     train = [r for r in rows if r["split"] == "train"]
     val = [r for r in rows if r["split"] == "val"]
     if not train or not val:

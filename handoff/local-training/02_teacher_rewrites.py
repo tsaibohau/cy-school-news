@@ -29,7 +29,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import lt_common as C  # noqa: E402
-from rewrite_check import check  # noqa: E402
+from rewrite_check import CHECK_VERSION, check, judge_rewrite  # noqa: E402
 
 
 def main():
@@ -63,6 +63,9 @@ def main():
     ap.add_argument("--limit-cards", type=int, default=0)
     ap.add_argument("--n-ctx", type=int, default=4096)
     ap.add_argument("--no-hash", action="store_true")
+    ap.add_argument("--no-judge", action="store_true",
+                    help="不做開源模型逐條核對（2026-12-22.8 起預設要做）。沒核對的改寫 03 不收，只能拿來除錯")
+    ap.add_argument("--judge-model", help="逐條核對用的模型（預設和老師同一個）")
     args = ap.parse_args()
     if args.source == "facts" and not args.allow_summaries:
         sys.exit("--source facts 讀的是資訊條摘要，不是官方原文。要只用原文請用 --source official；"
@@ -107,8 +110,19 @@ def main():
             work.append({"id": card["id"], "input": make_input(card), "split": C.split_of(card["id"]),
                          "offices": card.get("offices"), "extra": {"unit": "card"}})
     llm = C.LLM(args.backend, args.model, url=args.url, n_ctx=args.n_ctx, hash_model=not args.no_hash)
+    judge = None if args.no_judge else (
+        C.LLM(args.backend, args.judge_model, url=args.url, n_ctx=args.n_ctx, hash_model=not args.no_hash)
+        if args.judge_model else llm)
 
+    # 2026-12-22.8（Dot：舊版檢查放過 2 個重大錯漏）：舊的改寫不能接著用。輸出檔裡有別的提示版本或檢查版本 → 停下來，
+    # 請換一個新的 --out（舊檔留著給本機診斷，不混進新批）
     done = set()
+    for path in (args.out, args.rejected):
+        if Path(path).exists():
+            old = {(r.get("prompt_version"), (r.get("check") or {}).get("check_version")) for r in C.read_jsonl(path)}
+            if old - {(P["version"], CHECK_VERSION)}:
+                sys.exit(f"{path} 裡有舊版提示或舊版檢查產生的改寫（{sorted(map(str, old))}）。"
+                         f"舊改寫不能接著用，請用新的 --out／--rejected 檔名。")
     if Path(args.out).exists():
         for r in C.read_jsonl(args.out):
             done.add((r["card_id"], r["style"], r["sample"]))
@@ -130,9 +144,18 @@ def main():
                             card_input=src, style=style["name"], style_note=style["note"])}]
                 out = llm.chat(msgs, temperature=args.temperature, max_tokens=500, seed=seed).strip()
                 res = check(src, out, db, w["offices"])
+                if judge is not None and res["ok"]:
+                    jv = judge_rewrite(judge, P, src, out, seed=seed)
+                    res["judge"] = jv
+                    if jv["verdict"] != "pass":
+                        res["ok"] = False
+                        res["issues"].append({"kind": "judge_" + jv["verdict"], "detail": jv.get("why")})
+                elif judge is None:
+                    res["judge"] = {"verdict": "skipped"}
                 row = {"card_id": w["id"], **w["extra"], "split": split, "style": style["id"], "sample": k,
                        "source": args.source, "input": src, "output": out,
-                       "teacher": dict(llm.meta), "prompt_version": P["version"], "seed": seed,
+                       "teacher": dict(llm.meta), "judge_model": (dict(judge.meta) if judge else None),
+                       "prompt_version": P["version"], "seed": seed,
                        "generated_at": C.now_iso(), "pack_version": C.PACK_VERSION,
                        "check": res}
                 (keep if res["ok"] else rej).append(row)

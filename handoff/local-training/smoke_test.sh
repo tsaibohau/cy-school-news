@@ -19,6 +19,8 @@ TITLE_SENTINEL="$(echo "$SYN_INFO" | python -c 'import json,sys;print(json.load(
 python "$HERE/00_official_text.py" --repo "$REPO" --pages-json "$OUT/syn/pages.json" \
   --school-info "$OUT/syn/school-info.json" --out "$OUT/official"
 python "$HERE/test_locator.py" --syn "$OUT/syn" --official "$OUT/official"
+# 2026-12-22.8：改寫忠實度回歸測試（漏條件、期限混成範圍、換人一定要擋下；忠實改寫要能過）
+python "$HERE/test_rewrite_check.py"
 python "$HERE/06_locate_report.py" --db "$OUT/syn/cards.json" --official-dir "$OUT/official" --sample 5 --out "$OUT/locate"
 python "$HERE/01_gen_questions.py" --db "$OUT/syn/cards.json" --backend mock --model mock --out "$OUT/questions.jsonl"
 python "$HERE/07_check_coverage.py" --db "$OUT/syn/cards.json" --official-dir "$OUT/official" --backend mock --model mock \
