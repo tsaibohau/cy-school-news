@@ -3234,7 +3234,7 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
   - 沒有前文的「那個比賽／那個活動／那個講座／那個營隊」：先問是哪一個。
 - 安全偵測（`docs/assistant-qa.js`）：「有人闖進來」算可疑人士闖入；問處室在哪一棟、哪一樓（「不知道教學組在哪棟樓」）不算校外走失。
 - 錯字表（`docs/qa-typo.js`）：窒→室（教窒），常用詞加「教室」。
-- 卡片問法：24 張意圖卡、1 張回覆卡補問法（950 句）。合併後這 24 張要重新確認：exam_rules、rule_phone、att_late_absent、course_elective、exam_appeal、admin_scholarship、att_early_leave、course_selfstudy、course_transfer、att_mental、att_sick、info_location、dorm_leave、health_injury、campus_find_room、grad_requirements、care_counsel_book、admin_fee_waiver、univ_admission、course_track_choose、ann_contests、ann_univ_events、ann_honors、ann_school_admission。
+- 卡片問法：24 張意圖卡、1 張回覆卡補問法（向量共 948 句）。合併後這 24 張要重新確認：exam_rules、rule_phone、att_late_absent、course_elective、exam_appeal、admin_scholarship、att_early_leave、course_selfstudy、course_transfer、att_mental、att_sick、info_location、dorm_leave、health_injury、campus_find_room、grad_requirements、care_counsel_book、admin_fee_waiver、univ_admission、course_track_choose、ann_contests、ann_univ_events、ann_honors、ann_school_admission。
 - 分數（Claude 評）：第六批 42 → 69/71；Dot 的 51 題 19 → 41（其中 8 題沒有對應的卡）；dev 529 題決策沒有改變；holdout 只有 2 題決策改變，兩邊都不算對，約 264/353（74.8%）不變，危機觸發 66 → 66。量一次，沒有拿 holdout 調整。holdout 第 688 題（崩潰夾提早交卷）多接了一張不相干的找教室卡，記在這裡，不拿來調。
 - 版本號：assistant-qa.js v118、qa-intent-answer.js v13、qa-typo.js v5、app.js v175、卡片檔 `?v=13`、回覆卡檔 `?v=5`、cache cy-news-v233。`students` 仍是 `false`。
 - 驗證：test_qa_crisis、test_qa_intent_answer 加新測試；全部 test_qa_*、test_assistant_qa、evaluate-assistant-qa --strict、向量 --check 通過。
