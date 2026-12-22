@@ -320,3 +320,8 @@
 
 - 2026-12-22 14:19（台北）：第四版 19 個檔都核對成功。
   - SHA256SUMS blob `ccbe91a9`；新目錄、既有環境，下一步假資料試跑。
+
+- 2026-12-22 14:21（台北）：假資料試跑完成，沒有讀到假卡答案或標題；同一 45 章再次核對一致。
+  - 假資料 ONNX 30.01 MB，超出 30 MB 目標 0.01 MB；不代表正式模型大小，假資料分數沒有意義。定位與哨兵檢查通過、最後一行「試跑完成」。
+  - 第一輪 06：292 條引用、145 段初步接受、7 段待模型判斷、26 partial、74 no_official_source、22 duplicate_of、7 low_score、4 too_long、2 number_mismatch、1 unverified_doc、2 ambiguous、1 unverifiable、1 no_anchor；整條模式 929 段。下一步：已批准本機 Qwen3.5 27B 核對 152 段；僅核對不訓練。
+  - 本機模型摘要與前次相同 `64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59`；Windows localhost 模型僅本機存取。07 在 Windows 原生 Python 執行，Qwen3.5 使用非思考輸出（think=false，避免 700 token 上限被內部推理耗盡；不改腳本檔或判定門檻）。
