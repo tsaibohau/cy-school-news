@@ -5,7 +5,37 @@
 
 **誰負責（2026-12-21 Bohau：把跑訓練監督的工作交給 Dot）**：在 Bohau 電腦上執行和監督 01～05（出題、老師改寫、蒸餾、匯出、評測）是 **Dot** 的事；回答程式、卡片檔、評分和要不要接到網站是 **Claude** 的事。電腦上每次安裝、下載都要 Bohau 先說好。
 
-版本：2026-12-22.4（Claude 寫腳本；題目和改寫都由開源模型產生）
+版本：2026-12-22.5（Claude 寫腳本；題目和改寫都由開源模型產生）
+
+## 2026-12-22.5 改了什麼（Dot 驗第四版：選句模式過關，整條模式有兩個問題）
+Dot 用同一組 45 章驗 2026-12-22.4：**選句模式過關**（07 核對 152 段，133 段可用；抽 20 段錯主題 0、漏內容 0；上次 6 條都補齊或擋下）。
+整條模式 929 段抽 10 段：沒有截斷，但 1 段混段（第 13 章服儀表格的裙裝列被接到「外套」子項後面，`article:cysh-handbook-115-13:45`）、
+1 段只有修訂紀錄不是規定（`article:cysh-handbook-115-28:0`）。Bohau：選句門檻不動，只修整條模式。
+
+**這版只改整條模式**（`locator.py` 的選句門檻、`DEFAULTS` 一個都沒動）
+- **表格整張一段**：表格（表頭＋各列＋表下的「註」）自己成一段，前面帶表格的引言；表太長就分幾段，每段都重複表頭和附註。
+  表格前面那一句不是「…如下表：」這種引言（例如「（二）外套：…」），表格就**不算**那個子項的，不會接在它後面；
+  一條裡有這種表格時，就算整條放得下也拆開寫，免得老師模型把裙裝當成外套的規定。
+- **欄位只剩一格空白的表格**：PDF 有時把欄位間的空白縮成一格，舊版會把幾列接成一行（「鞋款 顏色皮鞋 黑色」）。
+  現在「中文字之間有空白、沒有句子標點、60 字以內」的行當成表格的一列，不和上下行接起來。
+  （這條也會影響選句模式切段，但只有這種表格行；Dot 重驗選句模式時一起看。）
+- **修訂紀錄不算規定**：「中華民國九十三年六月二十一日校務會議通過」「九十八年一月五日修正」這種行拿掉；
+  拿掉以後只剩章名或什麼都不剩的段落整段不用。「本辦法經校務會議通過後實施」這種沒有日期的施行條文照留。
+- **報表**：`06` 的 `articles` 多了 `history_only_skipped`、`history_lines_dropped`；新增整條模式抽查表 `article_sample.md`（固定 seed，預設 10 段）。
+
+**新的假資料回歸測試**：第十章（服儀：外套子項後面接裙裝表格、鞋款表格只用一格空白）、第十一章（章首三行修訂紀錄）。
+舊版（第四版）跑同一組：裙裝表格接到外套後面、修訂紀錄被當成一段規定；第五版兩個都對，表格每段都有表頭和註。
+公開法規試題結果不變（選句 14/16、別章誤收 5/492）。試跑全過，小模型 27.4 MB。舊版備份：`exports/backup/local-training-2026-12-22.4/`。
+
+### Dot 怎麼重驗、怎麼算過關（2026-12-22.5）
+1. `sha256sum -c SHA256SUMS` 全過；`bash smoke_test.sh <repo>` 最後一行是「試跑完成：定位測試通過…」。
+2. 同一組 45 章：`python 06_locate_report.py --db cy-school-news/docs/data/qa-intents/cysh.json --official-dir official --sample 20 --article-sample 10`。
+3. 選句模式：`07_check_coverage.py`（同一個本機模型），再跑一次 `06 ... --checks out/checks.jsonl --sample 20 --article-sample 10`。
+4. 抽查（固定 seed 20261222）：`sample.md` 選句 20 段、`article_sample.md` 整條 10 段。另外直接看
+   `article:cysh-handbook-115-13:*`（服儀表格那幾段）和第 28 章開頭。
+5. 過關標準：**零錯主題、零漏內容、零混段、零截斷**（選句和整條都算）；表格段每段都有表頭、欄位和附註；沒有只剩修訂紀錄的段落。
+   回報 `facts.usable_for_training`、`articles.passages`、`articles.history_only_skipped` 給 Bohau。
+6. 不要為了數量放寬門檻；**過關前不訓練**（不跑正式的 02 老師改寫和 03 蒸餾）；用哪一種模式由 Bohau 決定。
 
 ## 2026-12-22.4 改了什麼（Dot 驗第三版：176 段可用、錯主題 0，但 20 段抽查有 6 段漏內容沒被抓到）
 Dot 用同一組 45 章驗 2026-12-22.3：176 段被接受、116 段排除；抽查 20 段主題全對，但 6 段漏了重要內容，程式卻判完整
@@ -35,7 +65,7 @@ hb32-02 漏正副會長任期、hb24-03 漏申請人資格和書面／言詞／�
 - 資訊條定位（第四版＋開源模型核對）留到「上線時哪張卡要配哪幾條原文」那一步再用，那時漏一點只會讓網站顯示原文，不會教壞模型。
 - 舊版備份：專案檔案 `exports/backup/local-training-2026-12-22.3/`。
 
-### Dot 怎麼重驗、怎麼算過關（2026-12-22.4）
+### （舊版 2026-12-22.4 的重驗方法，留作紀錄）
 1. `sha256sum -c SHA256SUMS` 全過；`bash smoke_test.sh <repo>` 最後一行是「試跑完成：定位測試通過…」。
 2. 同一組 45 章：`python 06_locate_report.py --db cy-school-news/docs/data/qa-intents/cysh.json --official-dir official --sample 20`，記下 `facts.by_status`、`facts.needs_check`、`articles.passages`。
 3. 用老師同一個開源模型核對：`python 07_check_coverage.py --db cy-school-news/docs/data/qa-intents/cysh.json --official-dir official --backend ollama --model qwen2.5:14b-instruct-q4_K_M`，再跑一次 `06 ... --checks out/checks.jsonl --sample 20`。

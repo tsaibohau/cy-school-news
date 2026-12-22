@@ -19,7 +19,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
-PACK_VERSION = "2026-12-22.4"
+PACK_VERSION = "2026-12-22.5"
 TAIPEI = _dt.timezone(_dt.timedelta(hours=8))
 
 
@@ -172,82 +172,170 @@ def official_fact_passages(db: dict, official: dict, allow_unverified: bool = Fa
     return rows
 
 
-def official_article_passages(official: dict, allow_unverified: bool = False, max_chars: int = 700) -> list[dict]:
-    """article 模式（2026-12-22.4 新增，給 Bohau 選）：不用資訊條，直接把每一章切成「一整條」一個訓練單位。
+def official_article_passages(official: dict, allow_unverified: bool = False, max_chars: int = 700,
+                              stats: dict | None = None) -> list[dict]:
+    """article 模式：不用資訊條，直接把每一章切成「一整條」一個訓練單位。
     - 有條列的章：每個最上層項目（例如「三、」到「四、」之間，含子項、但書、表格、附註）一段；
       太長（超過 max_chars）就拆成下一層的項目，每段前面帶上那一條的引言（引言 80 字以內）。
-    - 沒有條列的段落（表格、散文）：相鄰的併成一段，不超過 max_chars。
-    - 還是太長的（單一項目就超過）不用，記在 too_long。
-    沒有讀資訊條、沒有讀卡片，所以不會有「漏了資訊條的某一點」的問題；改寫是不是忠於這段原文，
-    照樣由 rewrite_check.py 檢查。回傳 [{"id","doc","input","split","chars"}]，另附 too_long 的數量。"""
+    - 沒有條列的段落（散文）：相鄰的併成一段，不超過 max_chars。
+    - 2026-12-22.5（Dot 驗第四版）：
+      * 表格一律「整張表」一段：表頭（第一列）＋各列＋表下的「註」，前面帶表格的引言；表太長就分幾段，
+        每段都重複表頭和附註。表格前面那一句不是「如下表：」這種引言的（例如「（二）外套：…」），
+        表格不算那一項的，不會被接到它後面（第 13 章服儀表格：裙裝那幾列被接到外套說明下）。
+      * 只有修訂紀錄（「中華民國○年○月○日校務會議通過」「○年○月○日修正」）的行不算規定，拿掉；
+        拿掉以後沒剩規定的段落整段不用（第 28 章開頭）。
+    還是太長的（單一項目就超過）不用。stats 會記 too_long／history_only 數量。"""
     import locator as L
     docs = official_docs(official, allow_unverified)
-    rows, too_long = [], 0
-
-    def size(ks, d):
-        return sum(len(d.units[k]["text"]) for k in ks)
+    rows = []
+    st = stats if stats is not None else {}
+    st.setdefault("too_long", 0)
+    st.setdefault("history_only", 0)
+    st.setdefault("history_lines_dropped", 0)
 
     def emit(did, d, ks, lead=None):
-        nonlocal too_long
-        lines = ([lead] if lead is not None else []) + [d.units[k]["text"] for k in ks]
-        if sum(len(x) for x in lines) < 12:      # 只有章名這種，沒東西可以改寫
+        hist = [k for k in ks if L.is_history(d.units[k]["text"])]
+        st["history_lines_dropped"] += len(hist)
+        ks = [k for k in ks if k not in hist]
+        body = [d.units[k]["text"] for k in ks]
+        # 只剩章名（短、沒有標點）或什麼都不剩 → 沒有規定
+        if sum(len(x) for x in body) < 12 or (len(body) == 1 and len(body[0]) < 20
+                                              and not re.search(r"[，。；：]", body[0])):
+            if hist:
+                st["history_only"] += 1
             return
+        lines = ([lead] if lead is not None else []) + body
         if sum(len(x) for x in lines) > max_chars:
-            too_long += 1
+            st["too_long"] += 1
             return
         text = "\n".join(f"原文：{x}" for x in lines)
         sha = hashlib.sha256(text.encode("utf-8")).hexdigest()
         rows.append({"id": f"article:{did}:{ks[0]}", "doc": did, "input": text, "passage_sha": sha,
                      "split": split_of(sha), "chars": sum(len(x) for x in lines)})
 
+    def emit_table(did, d, ks, lead=None):
+        """一張表（表頭＋各列＋註）：放得下就一段；放不下就分段，每段都帶表頭和註。"""
+        rows_ = [k for k in ks if not d.units[k]["note"]]
+        notes = [k for k in ks if d.units[k]["note"]]
+        if not rows_:
+            emit(did, d, ks, lead)
+            return
+        head, body = rows_[0], rows_[1:]
+        fixed = len(lead or "") + len(d.units[head]["text"]) + sum(len(d.units[k]["text"]) for k in notes)
+        if fixed + sum(len(d.units[k]["text"]) for k in body) <= max_chars or not body:
+            emit(did, d, [head] + body + notes, lead)
+            return
+        chunk, size = [], fixed
+        for k in body:
+            n = len(d.units[k]["text"])
+            if chunk and size + n > max_chars:
+                emit(did, d, [head] + chunk + notes, lead)
+                chunk, size = [], fixed
+            chunk.append(k)
+            size += n
+        if chunk:
+            emit(did, d, [head] + chunk + notes, lead)
+
+    def runs(d, ks):
+        """把一串沒有條列編號的段落分成「表格」和「一般段落」兩種連續的組。表格組含表下的註。"""
+        out, cur, kind = [], [], None
+        for k in ks:
+            u = d.units[k]
+            t = "table" if (L.rowlike(d, k) or (u["note"] and kind == "table")) else "plain"
+            if t != kind and cur:
+                out.append((kind, cur))
+                cur = []
+            kind = t
+            cur.append(k)
+        if cur:
+            out.append((kind, cur))
+        return out
+
+    def table_lead(d, first, default):
+        """表格的引言：表格前一段是「…如下表：」就用它，否則用上一層的引言。"""
+        if first - 1 >= 0 and L.LEAD_IN.search(d.units[first - 1]["text"]) \
+                and len(d.units[first - 1]["text"]) <= 120:
+            return d.units[first - 1]["text"]
+        return default
+
     def walk(did, d, root, lead=None):
-        blk = L._block(d, root)
+        blk = L.item_block(d, root)
         extra = len(lead) if lead else 0
-        if size(blk, d) + extra <= max_chars or len(blk) == 1:
+        # 這一條裡有「跟在某個子項後面、但不屬於那個子項」的表格 → 就算放得下也拆開，免得改寫時把
+        # 表格（裙裝）當成那個子項（外套）的內容
+        orphan = any(L.rowlike(d, k) and k - 1 != root and not L.rowlike(d, k - 1)
+                     and d.units[k - 1]["level"] is not None and not L.LEAD_IN.search(d.units[k - 1]["text"])
+                     for k in blk if k - 1 >= 0)
+        if sum(len(d.units[k]["text"]) for k in blk) + extra <= max_chars and not orphan:
             emit(did, d, blk, lead)
             return
-        # 太長：引言（root 本身）＋下一層每一項各成一段
+        if len(blk) == 1:
+            st["too_long"] += 1
+            return
         head = d.units[root]["text"]
         new_lead = head if len(head) <= 80 else None
-        k = root + 1
-        pending = []
-        while k <= blk[-1]:
-            if d.units[k]["level"] is None and not pending and k == root + 1:
-                pending.append(k)          # 引言後面接著的說明句（沒有編號）
+        k, loose = root + 1, []
+        end = blk[-1]
+        while k <= end:
+            if d.units[k]["level"] is None:
+                loose.append(k)
                 k += 1
                 continue
-            sub = L._block(d, k)
+            flush(did, d, loose, new_lead)
+            loose = []
+            sub = L.item_block(d, k)
             walk(did, d, k, new_lead)
             k = sub[-1] + 1
-        if pending:
-            emit(did, d, pending, new_lead)
+        flush(did, d, loose, new_lead)
+
+    def flush(did, d, ks, lead):
+        for kind, grp in runs(d, ks):
+            if kind == "table":
+                emit_table(did, d, grp, table_lead(d, grp[0], lead))
+            else:
+                emit(did, d, grp, lead)
+
+    def top_loose(did, d, ks):
+        """章首或沒有條列的段落：表格整張一段；一般段落相鄰的併起來，不超過 max_chars。"""
+        for kind, grp in runs(d, ks):
+            if kind == "table":
+                emit_table(did, d, grp, table_lead(d, grp[0], None))
+                continue
+            chunk, size = [], 0
+            for k in grp:
+                n_ = len(d.units[k]["text"])
+                if chunk and size + n_ > max_chars:
+                    emit(did, d, chunk)
+                    chunk, size = [], 0
+                chunk.append(k)
+                size += n_
+            if chunk:
+                emit(did, d, chunk)
 
     for did, d in docs.items():
         i, n = 0, len(d.units)
         loose = []
         while i < n:
             if d.units[i]["level"] is None and not L._ancestors(d, i):
-                if loose and size(loose + [i], d) > max_chars:
-                    emit(did, d, loose)
-                    loose = []
                 loose.append(i)
                 i += 1
                 continue
             if loose:
-                emit(did, d, loose)
+                top_loose(did, d, loose)
                 loose = []
-            blk = L._block(d, i)
+            blk = L.item_block(d, i)
             walk(did, d, i)
             i = blk[-1] + 1
         if loose:
-            emit(did, d, loose)
+            top_loose(did, d, loose)
+
     seen, out = set(), []
     for r in rows:
         if r["input"] not in seen:
             seen.add(r["input"])
             out.append(r)
     for r in out:
-        r["too_long_in_pack"] = too_long
+        r["too_long_in_pack"] = st["too_long"]
     return out
 
 

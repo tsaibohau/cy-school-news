@@ -134,6 +134,14 @@ def enum_level(s: str):
     return None
 
 
+def _ROWISH(ln: str) -> bool:
+    """欄位之間只剩一格空白的表格行（2026-12-22.5）：中文字之間有空白、沒有句子標點、60 字以內、不是條列。
+    這種行不和上下行接起來（不然「鞋款 顏色」「皮鞋 黑色」會被接成一行）。"""
+    s = ln.strip()
+    return (0 < len(s) <= 60 and bool(re.search(r"[\u4e00-\u9fff] +[\u4e00-\u9fff]", s))
+            and not re.search(r"[，。；：:！？]", s) and not _ENUM_HEAD.match(s))
+
+
 def split_units(text: str, long_item: int = 10 ** 9) -> list[dict]:
     """把一章原文切成「段落單位」：一個條列項目一段（2026-12-22.4 起長項目不再按句號切，免得條文被切一半）。
     「註：」「備註」「※」開頭的行、看起來像表格的行（有時間、或欄位之間有空白）各自一段。
@@ -144,7 +152,7 @@ def split_units(text: str, long_item: int = 10 ** 9) -> list[dict]:
     # 表格的行：有時間，或欄位之間有兩個以上空白 → 保留換行
     rebuilt = []
     for ln in lines:
-        tableish = bool(TIME.search(ln)) or len(re.findall(r"\S\s{2,}\S", ln)) >= 1
+        tableish = bool(TIME.search(ln)) or len(re.findall(r"\S\s{2,}\S", ln)) >= 1 or _ROWISH(ln)
         rebuilt.append(("\u2029" if tableish and rebuilt else "") + ln + ("\u2029" if tableish else ""))
     t = "\n".join(rebuilt)
     # 中文之間的 PDF 斷行去掉（只吃空白和 tab，不吃上面標的段落界線 \u2029）
@@ -158,7 +166,8 @@ def split_units(text: str, long_item: int = 10 ** 9) -> list[dict]:
         item += 1
         lv = enum_level(block)
         is_note = bool(NOTE.match(block))
-        is_table = (bool(TIME.search(block)) or bool(re.search(r"\S\s{2,}\S", raw))) and "。" not in block
+        is_table = (bool(TIME.search(block)) or bool(re.search(r"\S\s{2,}\S", raw)) or _ROWISH(block)) \
+            and "。" not in block
         sents = [block] if len(block) <= long_item or is_table else \
             [x.strip() for x in re.split(r"(?<=[。；！？])", block) if x.strip()]
         for k, s in enumerate(sents):
@@ -552,6 +561,54 @@ def _block(doc: "Doc", a: int) -> list[int]:
             break
         out.append(k)
     return out
+
+
+def item_block(doc: "Doc", a: int) -> list[int]:
+    """整條模式用的「一條」：和 _block 一樣，但遇到不屬於這一項的表格就停。
+    表格前一段（在這一項裡面）不是「…如下表：」這種引言，表格就屬於上一層，不接在這一項後面
+    （Dot 2026-12-22：第 13 章服儀表格的裙裝列被接到「外套」子項下面）。
+    最上層的項目（沒有祖先）照舊整條都拿，表格本來就在這一條裡。"""
+    blk = _block(doc, a)
+    if not _ancestors(doc, a) or doc.units[a]["level"] is None:
+        return blk
+    out = []
+    for k in blk:
+        if rowlike(doc, k) and k - 1 >= 0 and not rowlike(doc, k - 1) \
+                and not LEAD_IN.search(doc.units[k - 1]["text"]):
+            break
+        out.append(k)
+    return out
+
+
+def rowlike(doc: "Doc", k: int) -> bool:
+    """像表格的一列：切段時認出的表格行，或沒有編號、沒有句子標點的短行（PDF 有時把欄位間的空白縮成一格）。"""
+    u = doc.units[k]
+    if u["table"]:
+        return True
+    return (u["level"] is None and not u["note"] and len(u["text"]) <= 60
+            and not re.search(r"[，。；：:！？]", u["text"]) and " " in u["text"])
+
+
+_HISTORY = re.compile(
+    r"(?:中華民國|民國)?\s*[0-9〇○零一二三四五六七八九十百]{2,5}\s*年\s*[0-9〇○零一二三四五六七八九十]{1,3}\s*月"
+    r"(?:\s*[0-9〇○零一二三四五六七八九十]{1,3}\s*日)?[^。；，\n]{0,40}?"
+    r"(?:通過|修正|修訂|訂定|核定|核備|公布|公告|發布|頒布|施行|實施|會議)[^。；，\n]{0,12}")
+
+
+def is_history(text: str) -> bool:
+    """這一段是不是只有修訂紀錄（「中華民國九十三年六月二十一日校務會議通過」「九十八年一月五日修正」）。
+    拿掉所有修訂紀錄以後，剩下的字（不算標點、空白、「第○次」）少於 8 個才算。
+    「本辦法經校務會議通過後實施」這種沒有日期的施行條文不算修訂紀錄。
+    剩下的只是章名（沒有標點、20 字以內）也算：PDF 常把章名和修訂紀錄接成一行。"""
+    t = text or ""
+    if not _HISTORY.search(t):
+        return False
+    rest = _HISTORY.sub("", t)
+    if re.search(r"[，。；：:]", re.sub(r"[（(][^）)]*[）)]", "", rest)):
+        return False                      # 還有句子（規定），不是只有修訂紀錄
+    rest = re.sub(r"第[0-9一二三四五六七八九十]+次|[\s、（）()\-－—]", "", rest)
+    # 剩下的只有幾個字，或只是章名（PDF 會把章名和修訂紀錄接成一行）
+    return len(rest) < 8 or (len(rest) <= 20 and len(rest) * 2 <= len(t))
 
 
 def _ancestors(doc: "Doc", i: int) -> list[int]:

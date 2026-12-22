@@ -21,7 +21,8 @@
   summary.json  數字
   facts.jsonl   每條資訊條的報表和原文
   cards.jsonl   每張卡的報表（card 算法）
-  sample.md     抽查表
+  sample.md     抽查表（選句模式）
+  article_sample.md  整條模式抽查表（2026-12-22.5）
 
 範例：
   python 06_locate_report.py --db cy-school-news/docs/data/qa-intents/cysh.json --official-dir official --sample 20
@@ -43,9 +44,12 @@ import locator as L  # noqa: E402
 
 def _articles(official, allow_unverified):
     """article 模式（不用資訊條，每一整條原文一段）能有幾段，給 Bohau 比較。"""
-    rows = C.official_article_passages(official, allow_unverified)
+    st = {}
+    rows = C.official_article_passages(official, allow_unverified, stats=st)
     return {"passages": len(rows), "by_split": dict(Counter(r["split"] for r in rows)),
-            "too_long_skipped": rows[0]["too_long_in_pack"] if rows else 0,
+            "too_long_skipped": st.get("too_long", 0),
+            "history_only_skipped": st.get("history_only", 0),
+            "history_lines_dropped": st.get("history_lines_dropped", 0),
             "chars_median": sorted(r["chars"] for r in rows)[len(rows) // 2] if rows else 0}
 
 
@@ -57,6 +61,7 @@ def main():
     ap.add_argument("--min-coverage", type=float, default=L.DEFAULTS["min_coverage"])
     ap.add_argument("--sample", type=int, default=20)
     ap.add_argument("--checks", help="07_check_coverage.py 的結果（有的話一起算）")
+    ap.add_argument("--article-sample", type=int, default=10, help="整條模式抽查幾段（article_sample.md）")
     ap.add_argument("--seed", type=int, default=20261222)
     ap.add_argument("--out", default=str(HERE / "out" / "locate"))
     args = ap.parse_args()
@@ -138,6 +143,21 @@ def main():
         md += ["> " + line for line in r["input"].splitlines()]
         md.append("")
     (out / "sample.md").write_text("\n".join(md), encoding="utf-8")
+
+    # 整條模式抽查表（2026-12-22.5）：固定 seed，每段判四件事
+    arts = C.official_article_passages(official, args.allow_unverified)
+    rng2 = random.Random(args.seed)
+    apick = rng2.sample(arts, min(args.article_sample, len(arts)))
+    am = ["# 整條模式抽查表", "",
+          "每段判四件事：**是不是規定**（不是只有章名或修訂紀錄）、**沒有混段**（沒有把別條或別的子項接進來，"
+          "表格沒有接到不相干的說明後面）、**沒有截斷**（沒有切在句子或條文中間）、**表格完整**（有表頭、欄位、表下附註）。"
+          "第一行是引言（上一層的「…如下：」）時，它是幫忙看懂的，不算混段。", ""]
+    for a in apick:
+        am.append(f"## {a['id']}（{a['chars']} 字）　是規定：□　沒混段：□　沒截斷：□　表格完整（沒有表格就勾）：□")
+        am.append("")
+        am += ["> " + line for line in a["input"].splitlines()]
+        am.append("")
+    (out / "article_sample.md").write_text("\n".join(am), encoding="utf-8")
     print(json.dumps({k: summary[k] for k in ("facts", "articles", "cards")}, ensure_ascii=False, indent=1))
 
 
