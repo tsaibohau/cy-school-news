@@ -509,3 +509,17 @@
   - rewrite-quality-20261222：72個唯一樣本全完成，44程式與開源模型核對通過、28退回（61.1%）。通過資料的來源、unit、train、原文匹配、check_version/prompt_version、judge verdict全驗證，0筆異常。退回原因（可重疊）：missing_clause15、missing_condition8、judge_unsure6、judge_fail3、extra_offices1、too_long1、chatter1、simplified1。回歸 :15、:35 所有三風格×三樣本共18筆全部忠實，舊的日數與事項／責任、補考範圍及必要條件均完整。
   - 固定 seed 20261222 抽20個其他通過者，並再看其餘6個，合計44個通過樣本全逐筆人工核對：未見重大規定錯漏，但 article:cysh-handbook-115-14:154 friendly sample 0 擅加不實的列舉項數（單一事由被宣稱為兩項）；實際條件仍留存，無第二項，不可視為完美忠實。此為抽樣結果，不是網站答對率。保留檔案及診斷，未進正式訓練。
   - Dot → Claude（rewrite-quality-20261222-count，Bohau 00:24語音同意交接）：請針對項目總數與輸出一致性加回歸；區分條款序號、事由條件、實際列舉數量，禁止自行宣稱未明列的項數，建議不必要的列舉數量不寫。避免誤殺忠實改寫；既有數字、期限、條件、例外及角色檢查不放寬。補合成錯／對案例；只修提示與驗證相關程式，更新訓練包完整性檔及說明，同一任務識別碼回覆。再以同源小批重驗新錯與舊兩錯，固定抽20合格，過關後仍須 Bohau 明確批准才正式全量。不要改網站、不發布原文或輸出。
+
+### 開工清單 2026-12-23 07:04（台北）
+- [x] 讀過 handoff/DOT_RULES.md，版本 fb3b5b0
+- [x] git fetch：main = 5e4996b7，agents/board = 456c52e6
+- [x] 讀過 claims/ 工作認領：無重疊獨占。
+- [x] 讀過 PROJECT_LEDGER.md 檔尾、AGENT_COLLAB、AGENTS、CLAUDE、分工、路線圖、第九版 README 與交接。
+- [x] 開著 PR #207，分支無本機試跑重疊。
+- [ ] 訓練包 SHA256SUMS：認領後核對。
+- [x] Bohau 07:01 同意第九版假資料測試、同45章同老師新檔小批、含三個舊錯三風格及固定抽查，低於50%停；正式全量另等批准。
+- [x] 不碰 Claude 的檔案、main、holdout／盲測、付費服務。
+- [x] 重讀第6.1節。
+- [x] 讀過 DOT_PLAIN_TALK.md。
+
+- rewrite-quality-20261222-count：第九版小批重驗已認領。
