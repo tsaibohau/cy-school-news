@@ -19,7 +19,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
-PACK_VERSION = "2026-12-22.3"
+PACK_VERSION = "2026-12-22.4"
 TAIPEI = _dt.timezone(_dt.timedelta(hours=8))
 
 
@@ -149,7 +149,8 @@ def official_fact_passages(db: dict, official: dict, allow_unverified: bool = Fa
         if not f:
             continue
         did = f.get("source", "")
-        row = {"fact_id": fid, "doc": did, "card_ids": card_ids, "ok": False, "input": "", "split": None}
+        row = {"fact_id": fid, "doc": did, "card_ids": card_ids, "ok": False, "candidate": False, "input": "",
+               "passage_sha": None, "split": None}
         if did not in official:
             row["report"] = {"status": "no_official_source"}
         elif did not in docs:
@@ -163,10 +164,91 @@ def official_fact_passages(db: dict, official: dict, allow_unverified: bool = Fa
                     row["report"] = dict(rep, status="duplicate_of", of=seen[text])
                 else:
                     seen[text] = fid
-                    row.update(ok=True, input=text,
+                    # ok：每個分句都在原文找到字面證據；needs_check：有分句換了說法，要 07 開源模型核對才能用
+                    row.update(ok=rep.get("status") == "ok", candidate=True, input=text,
+                               passage_sha=hashlib.sha256(text.encode("utf-8")).hexdigest(),
                                split=split_of(hashlib.sha256(text.encode("utf-8")).hexdigest()))
         rows.append(row)
     return rows
+
+
+def official_article_passages(official: dict, allow_unverified: bool = False, max_chars: int = 700) -> list[dict]:
+    """article 模式（2026-12-22.4 新增，給 Bohau 選）：不用資訊條，直接把每一章切成「一整條」一個訓練單位。
+    - 有條列的章：每個最上層項目（例如「三、」到「四、」之間，含子項、但書、表格、附註）一段；
+      太長（超過 max_chars）就拆成下一層的項目，每段前面帶上那一條的引言（引言 80 字以內）。
+    - 沒有條列的段落（表格、散文）：相鄰的併成一段，不超過 max_chars。
+    - 還是太長的（單一項目就超過）不用，記在 too_long。
+    沒有讀資訊條、沒有讀卡片，所以不會有「漏了資訊條的某一點」的問題；改寫是不是忠於這段原文，
+    照樣由 rewrite_check.py 檢查。回傳 [{"id","doc","input","split","chars"}]，另附 too_long 的數量。"""
+    import locator as L
+    docs = official_docs(official, allow_unverified)
+    rows, too_long = [], 0
+
+    def size(ks, d):
+        return sum(len(d.units[k]["text"]) for k in ks)
+
+    def emit(did, d, ks, lead=None):
+        nonlocal too_long
+        lines = ([lead] if lead is not None else []) + [d.units[k]["text"] for k in ks]
+        if sum(len(x) for x in lines) < 12:      # 只有章名這種，沒東西可以改寫
+            return
+        if sum(len(x) for x in lines) > max_chars:
+            too_long += 1
+            return
+        text = "\n".join(f"原文：{x}" for x in lines)
+        sha = hashlib.sha256(text.encode("utf-8")).hexdigest()
+        rows.append({"id": f"article:{did}:{ks[0]}", "doc": did, "input": text, "passage_sha": sha,
+                     "split": split_of(sha), "chars": sum(len(x) for x in lines)})
+
+    def walk(did, d, root, lead=None):
+        blk = L._block(d, root)
+        extra = len(lead) if lead else 0
+        if size(blk, d) + extra <= max_chars or len(blk) == 1:
+            emit(did, d, blk, lead)
+            return
+        # 太長：引言（root 本身）＋下一層每一項各成一段
+        head = d.units[root]["text"]
+        new_lead = head if len(head) <= 80 else None
+        k = root + 1
+        pending = []
+        while k <= blk[-1]:
+            if d.units[k]["level"] is None and not pending and k == root + 1:
+                pending.append(k)          # 引言後面接著的說明句（沒有編號）
+                k += 1
+                continue
+            sub = L._block(d, k)
+            walk(did, d, k, new_lead)
+            k = sub[-1] + 1
+        if pending:
+            emit(did, d, pending, new_lead)
+
+    for did, d in docs.items():
+        i, n = 0, len(d.units)
+        loose = []
+        while i < n:
+            if d.units[i]["level"] is None and not L._ancestors(d, i):
+                if loose and size(loose + [i], d) > max_chars:
+                    emit(did, d, loose)
+                    loose = []
+                loose.append(i)
+                i += 1
+                continue
+            if loose:
+                emit(did, d, loose)
+                loose = []
+            blk = L._block(d, i)
+            walk(did, d, i)
+            i = blk[-1] + 1
+        if loose:
+            emit(did, d, loose)
+    seen, out = set(), []
+    for r in rows:
+        if r["input"] not in seen:
+            seen.add(r["input"])
+            out.append(r)
+    for r in out:
+        r["too_long_in_pack"] = too_long
+    return out
 
 
 def card_input_text(card: dict, db: dict, source: str = "card", office_contacts: bool = False) -> str:

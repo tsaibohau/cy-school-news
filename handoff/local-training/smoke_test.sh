@@ -6,6 +6,7 @@
 # 產物是假的，分數沒有意義，不能拿去用。
 # 用法：bash smoke_test.sh <cy-school-news 的 clone 路徑>
 # 2026-12-22.1：改成全虛構（舊版吃真的 cysh.json，會讀卡片答案）。
+# 2026-12-22.4：加 07_check_coverage.py（mock）和 --checks；needs_check 的段落沒過核對不能進訓練資料。
 # 2026-12-22.2：加原文定位測試（test_locator.py）和定位報表（06）；拿掉 --allow-unverified（雜湊對不上的假章節本來就該被排除）。
 set -euo pipefail
 REPO="${1:?給 cy-school-news clone 的路徑（只用它的 scraper/school_handbook.py）}"
@@ -20,8 +21,19 @@ python "$HERE/00_official_text.py" --repo "$REPO" --pages-json "$OUT/syn/pages.j
 python "$HERE/test_locator.py" --syn "$OUT/syn" --official "$OUT/official"
 python "$HERE/06_locate_report.py" --db "$OUT/syn/cards.json" --official-dir "$OUT/official" --sample 5 --out "$OUT/locate"
 python "$HERE/01_gen_questions.py" --db "$OUT/syn/cards.json" --backend mock --model mock --out "$OUT/questions.jsonl"
+python "$HERE/07_check_coverage.py" --db "$OUT/syn/cards.json" --official-dir "$OUT/official" --backend mock --model mock \
+  --out "$OUT/checks.jsonl"
+python "$HERE/06_locate_report.py" --db "$OUT/syn/cards.json" --official-dir "$OUT/official" --sample 5 \
+  --checks "$OUT/checks.jsonl" --out "$OUT/locate"
 python "$HERE/02_teacher_rewrites.py" --db "$OUT/syn/cards.json" --backend mock --model mock --samples 2 \
-  --source official --official-dir "$OUT/official" --out "$OUT/pairs.jsonl" --rejected "$OUT/rejected.jsonl"
+  --source official --official-dir "$OUT/official" --checks "$OUT/checks.jsonl" \
+  --out "$OUT/pairs.jsonl" --rejected "$OUT/rejected.jsonl"
+# article 模式（不用資訊條，每一整條原文一段）也試跑一次
+python "$HERE/02_teacher_rewrites.py" --db "$OUT/syn/cards.json" --backend mock --model mock --samples 1 \
+  --source official --official-dir "$OUT/official" --unit article \
+  --out "$OUT/pairs_article.jsonl" --rejected "$OUT/rejected_article.jsonl"
+# needs_check 的段落（syn-f22）沒過核對，不能出現在訓練資料
+if grep -q "syn-f22" "$OUT/pairs.jsonl"; then echo "失敗：沒過核對的段落進了訓練資料" >&2; exit 1; fi
 python "$HERE/rewrite_check.py" --db "$OUT/syn/cards.json" --in "$OUT/pairs.jsonl" --show 0
 # 假資料只有幾張卡有原文，依 id 分組不一定分得出 val：試跑時把第一張卡當 val、最後一張當 test
 python - "$OUT/pairs.jsonl" <<'PY'

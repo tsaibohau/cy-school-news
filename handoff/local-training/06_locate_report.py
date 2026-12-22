@@ -2,6 +2,9 @@
 """原文定位的品質報表（給 Dot 重驗用；不需要模型、不需要 GPU）。
 
 2026-12-22.3 起訓練單位是「一條資訊條」：每條資訊條自己在官方原文裡定位、自己做補齊檢查。
+2026-12-22.4 起：選到的段落換成「整條」原文；補齊檢查改成逐分句（每一句都要在原文找到自己的證據）；
+換了說法、字面證明不了的記 needs_check，要 07_check_coverage.py（本機開源模型）核對過才能用。
+加 --checks 就會把 07 的核對結果一起算進報表和抽查表。
 這份報表兩種都算：
   facts（訓練真正用的）
     - 資訊條一共幾條、各是什麼狀態（ok、partial 找不全、low_score、ambiguous、number_mismatch、
@@ -38,6 +41,14 @@ import lt_common as C  # noqa: E402
 import locator as L  # noqa: E402
 
 
+def _articles(official, allow_unverified):
+    """article 模式（不用資訊條，每一整條原文一段）能有幾段，給 Bohau 比較。"""
+    rows = C.official_article_passages(official, allow_unverified)
+    return {"passages": len(rows), "by_split": dict(Counter(r["split"] for r in rows)),
+            "too_long_skipped": rows[0]["too_long_in_pack"] if rows else 0,
+            "chars_median": sorted(r["chars"] for r in rows)[len(rows) // 2] if rows else 0}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--db", required=True)
@@ -45,6 +56,7 @@ def main():
     ap.add_argument("--allow-unverified", action="store_true")
     ap.add_argument("--min-coverage", type=float, default=L.DEFAULTS["min_coverage"])
     ap.add_argument("--sample", type=int, default=20)
+    ap.add_argument("--checks", help="07_check_coverage.py 的結果（有的話一起算）")
     ap.add_argument("--seed", type=int, default=20261222)
     ap.add_argument("--out", default=str(HERE / "out" / "locate"))
     args = ap.parse_args()
@@ -59,7 +71,16 @@ def main():
     frows = C.official_fact_passages(db, official, args.allow_unverified)
     C.write_jsonl(out / "facts.jsonl", frows)
     fstatus = Counter(r["report"].get("status") for r in frows)
+    checks = {}
+    if args.checks and Path(args.checks).exists():
+        for c in C.read_jsonl(args.checks):
+            checks[(c["fact_id"], c["passage_sha"])] = c["verdict"]
+    for r in frows:
+        if r.get("candidate"):
+            r["llm_check"] = checks.get((r["fact_id"], r.get("passage_sha")))
     oks = [r for r in frows if r["ok"]]
+    cands = [r for r in frows if r.get("candidate")]
+    usable = [r for r in cands if r.get("llm_check") == "pass"] if checks else oks
     handbook = [r for r in frows if r["report"].get("status") not in ("no_official_source",)]
     # ---- cards（舊算法）
     crows, reasons = [], Counter()
@@ -77,10 +98,16 @@ def main():
             "ok_unique_passages": len(oks),
             "by_status": dict(fstatus),
             "ok_by_split": dict(Counter(r["split"] for r in oks)),
-            "ok_with_complete_below_threshold": sum(
-                1 for r in oks if (r["report"].get("complete") or 0) < L.DEFAULTS["min_complete"]),
+            "needs_check": sum(1 for r in cands if r["report"].get("status") == "needs_check"),
+            "ok_with_any_clause_missing": sum(1 for r in oks if r["report"].get("clauses_missing")),
+            "ok_whole_level": dict(Counter(r["report"].get("whole") for r in oks)),
+            "llm_check": dict(Counter(f"{r['report'].get('status')}:{r.get('llm_check')}" for r in cands))
+            if checks else "沒給 --checks",
+            "usable_for_training": len(usable),
+            "usable_by_split": dict(Counter(r["split"] for r in usable)),
             "cards_with_at_least_one_ok_fact": len({c for r in oks for c in r["card_ids"]}),
         },
+        "articles": _articles(official, args.allow_unverified),
         "cards": {
             "total": len(crows),
             "output": reasons.get("output", 0),
@@ -93,8 +120,10 @@ def main():
     (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
 
     rng = random.Random(args.seed)
-    pick = rng.sample(oks, min(args.sample, len(oks)))
+    pool = usable if checks else oks
+    pick = rng.sample(pool, min(args.sample, len(pool)))
     md = ["# 原文定位抽查表（每條資訊條一段）", "",
+          "第四版：右邊是整條原文（可能比資訊條多，多了沒關係），重點看**左邊每一點右邊都有**。"
           "每段判兩件事：**主題對不對**（右邊原文講的是不是左邊那件事）、**有沒有漏必要段落**"
           "（左邊說到的每一點右邊都找得到原文；引言、子項、但書、表頭、表下附註、隔開的同一件事沒被切掉）。"
           "左邊的資訊條是摘要，只拿來對照，不進訓練。", ""]
@@ -102,13 +131,14 @@ def main():
         rep = r["report"]
         md.append(f"## {r['fact_id']}（{r['doc']}）　主題對：□ 是 □ 否　沒漏段落：□ 是 □ 否")
         md.append("")
-        md.append(f"- 資訊條（分數 {rep.get('score')}，完整度 {rep.get('complete')}，"
-                  f"補找 {rep.get('extra_units', 0)} 段）：{facts.get(r['fact_id'], {}).get('text', '')}")
+        md.append(f"- 資訊條（分數 {rep.get('score')}，分句對上 {rep.get('clauses_covered')}/{rep.get('clauses')}，"
+                  f"整條層級 {rep.get('whole')}，補找 {rep.get('extra_units', 0)} 條，狀態 {rep.get('status')}，"
+                  f"開源模型核對 {r.get('llm_check')}）：{facts.get(r['fact_id'], {}).get('text', '')}")
         md.append("")
         md += ["> " + line for line in r["input"].splitlines()]
         md.append("")
     (out / "sample.md").write_text("\n".join(md), encoding="utf-8")
-    print(json.dumps({k: summary[k] for k in ("facts", "cards")}, ensure_ascii=False, indent=1))
+    print(json.dumps({k: summary[k] for k in ("facts", "articles", "cards")}, ensure_ascii=False, indent=1))
 
 
 if __name__ == "__main__":

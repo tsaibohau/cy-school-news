@@ -9,7 +9,7 @@
 不放任何 Claude 寫的題目、問法或句子當目標。
 
 --source card    ：輸入是卡片答案句＋補充＋處室（Claude 整理的卡片文字）
---source official：（預設）輸入只放官方學生手冊原文句子（先跑 00_official_text.py）。Bohau 2026-12-22 選只讀原文。
+--source official：（預設）輸入只放官方學生手冊原文句子（第四版起要加 --checks，見 07_check_coverage.py）（先跑 00_official_text.py）。Bohau 2026-12-22 選只讀原文。
                    資訊條只拿來在原文裡「定位」該抄哪幾句，摘要的字不進輸入。沒有手冊出處的卡會跳過。
 --source facts   ：資訊條文字。資訊條是摘要不是原文，要加 --allow-summaries 才會跑
 
@@ -51,8 +51,12 @@ def main():
     ap.add_argument("--allow-summaries", action="store_true",
                     help="--source facts 必須加這個：表示你知道資訊條是摘要，不是官方原文")
     ap.add_argument("--office-contacts", action="store_true", help="輸入附上處室電話分機（改寫就必須保留這些號碼）")
-    ap.add_argument("--unit", default="fact", choices=["fact", "card"],
-                    help="official 模式的訓練單位：fact＝一條資訊條一段原文（預設，2026-12-22.3 起）；card＝整張卡")
+    ap.add_argument("--unit", default="fact", choices=["fact", "card", "article"],
+                    help="official 模式的訓練單位：fact＝一條資訊條一段原文（預設，2026-12-22.3 起）；card＝整張卡；"
+                         "article＝不用資訊條，每章每一整條原文一段（2026-12-22.4 新增，見 README 的建議）")
+    ap.add_argument("--checks", help="07_check_coverage.py 的結果（official + fact 模式必填）：只收開源模型核對「全寫到」的段落")
+    ap.add_argument("--skip-llm-check", action="store_true",
+                    help="不用 07 的核對，只收 locator 判 ok 的段落（needs_check 的一律不收）。正式產資料前要先問 Bohau")
     ap.add_argument("--samples", type=int, default=3, help="每段輸入每種風格產生幾個改寫")
     ap.add_argument("--temperature", type=float, default=0.7)
     ap.add_argument("--seed", type=int, default=20261221)
@@ -79,9 +83,22 @@ def main():
         cards = cards[: args.limit_cards]
     # 要改寫的「單位」：fact 模式是一段段定位好的原文；其他模式是一張張卡
     work = []
-    if args.source == "official" and args.unit == "fact":
+    if args.source == "official" and args.unit == "article":
+        for r in C.official_article_passages(official, args.allow_unverified):
+            work.append({"id": r["id"], "input": r["input"], "split": r["split"], "offices": None,
+                         "extra": {"unit": "article", "doc": r["doc"]}})
+    elif args.source == "official" and args.unit == "fact":
+        if not args.checks and not args.skip_llm_check:
+            sys.exit("第四版起要先跑 07_check_coverage.py（本機開源模型核對原文有沒有漏），再用 --checks 指定結果。"
+                     "只想用 locator 判 ok 的段落，請加 --skip-llm-check（正式產資料前先問 Bohau）。")
+        passed = set()
+        if args.checks:
+            for c in C.read_jsonl(args.checks):
+                if c.get("verdict") == "pass":
+                    passed.add((c["fact_id"], c["passage_sha"]))
         for r in C.official_fact_passages(db, official, args.allow_unverified, cards=cards):
-            if r["ok"]:
+            use = ((r["fact_id"], r.get("passage_sha")) in passed) if args.checks else r["ok"]
+            if r.get("candidate") and use:
                 work.append({"id": f"fact:{r['fact_id']}", "input": r["input"], "split": r["split"],
                              "offices": None, "extra": {"fact_id": r["fact_id"], "card_ids": r["card_ids"],
                                                         "unit": "fact"}})

@@ -32,6 +32,17 @@ def unit_tests():
     units = L.split_units("三、核准權責如下：\n（一）一日者，\n由導師核准。\n（二）二日者，由組長核准。\n但住院者另計。")
     assert [u["level"] for u in units] == [1, 2, 2, None], units
     assert units[1]["text"] == "（一）一日者，由導師核准。", units[1]["text"]
+    # 2026-12-22.4：「；」後面斷行要接回去；長條文不再被切開
+    u2 = L.split_units("九、學期結束前應歸還；\n畢業前應還清。" + "很長的句子。" * 60)
+    assert len(u2) == 1 and u2[0]["text"].startswith("九、學期結束前應歸還；畢業前"), u2
+    assert L.normalize("四捨五入") == "四捨五入"
+    assert L.normalize("第七八節") == "第7、8節" and L.normalize("一百二十") == "120"
+    cl = L.fact_clauses("病假超過 60 分打五折（例如考 80 分記 70 分）；四捨五入到整數。")
+    assert len(cl) == 2 and "80" not in "".join(cl), cl
+    # 整條：選到子項，要拿到它所在的整條（含斷行後的句子）
+    d = L.Doc("一、甲規定如下：\n（一）子項一。\n（二）子項二。\n補充說明句子在這。\n二、乙規定。")
+    got, how = L.whole_items(d, {2}, 700)
+    assert sorted(got) == [0, 1, 2, 3] and how == "article", (sorted(got), how, d.units)
 
 
 def main():
@@ -69,7 +80,12 @@ def main():
     frows = {r["fact_id"]: r for r in C.official_fact_passages(db, official)}
     want = {"syn-f8": ("no_official_source", None), "syn-f6": ("unverified_doc", None),
             "syn-f13": ("ok", "黑色長褲"), "syn-f11": ("ok", "註：週三"), "syn-f12": ("ok", "停借一日"),
-            "syn-f14": ("not_ok", None), "syn-f4": ("not_ok", None), "syn-f5": ("not_ok", None)}
+            "syn-f14": ("not_ok", None), "syn-f4": ("not_ok", None), "syn-f5": ("not_ok", None),
+            # 2026-12-22.4：Dot 驗第三版的 6 種漏法＋獨立一句
+            "syn-f15": ("ok", "法定代理人得代為提起"), "syn-f16": ("ok", "非住宿生得申請"),
+            "syn-f17": ("ok", "小數點以下四捨五入"), "syn-f18": ("ok", "館藏清查期間"),
+            "syn-f19": ("ok", "任期一年"), "syn-f20": ("ok", "書面、言詞或電子郵件"),
+            "syn-f21": ("ok", "開館時間內均可辦理還書"), "syn-f22": ("needs_check", None)}
     for fid, (st, must) in want.items():
         r = frows.get(fid)
         got = r["report"].get("status") if r else None
@@ -78,6 +94,8 @@ def main():
                 fails.append(f"{fid}（fact 模式）：不該輸出，卻輸出了")
         elif got != st:
             fails.append(f"{fid}（fact 模式）：預期 {st}，得到 {got}")
+        if st == "needs_check" and r and r["ok"]:
+            fails.append(f"{fid}（fact 模式）：換了說法的句子沒證據，不能直接算 ok")
         if must and r and must not in r["input"]:
             fails.append(f"{fid}（fact 模式）：漏了「{must}」")
     print(f"fact 模式：{sum(r['ok'] for r in frows.values())}/{len(frows)} 條資訊條有原文段落")

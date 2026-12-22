@@ -60,7 +60,7 @@ def main():
     ap.add_argument("--pairs", help="02 的輸出；評 test 組")
     ap.add_argument("--all-cards", action="store_true",
                     help="不限 test 組：fact 模式評全部定位成功的原文段落，card 模式評每張卡")
-    ap.add_argument("--unit", default="fact", choices=["fact", "card"],
+    ap.add_argument("--unit", default="fact", choices=["fact", "card", "article"],
                     help="official 模式的評測單位（要和 02 用的一樣）")
     ap.add_argument("--model", help="PyTorch 學生資料夾")
     ap.add_argument("--onnx", help="04 的輸出資料夾")
@@ -98,7 +98,16 @@ def main():
     cards = {c["id"]: c for c in C.rewritable_cards(db)}
     styles = args.styles.split(",")
     units = []   # (id, input, offices)
-    if args.source == "official" and args.unit == "fact":
+    if args.source == "official" and args.unit == "article":
+        want = None
+        if not args.all_cards:
+            if not args.pairs:
+                sys.exit("要給 --pairs 或 --all-cards")
+            want = {r["input"] for r in C.read_jsonl(args.pairs) if r["split"] == "test"}
+        for r in C.official_article_passages(official, args.allow_unverified):
+            if want is None or r["input"] in want:
+                units.append((r["id"], r["input"], None))
+    elif args.source == "official" and args.unit == "fact":
         want = None
         if not args.all_cards:
             if not args.pairs:

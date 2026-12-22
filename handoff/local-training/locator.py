@@ -33,7 +33,7 @@ CN_UNITS = {"十": 10, "百": 100, "千": 1000}
 _CN_RUN = re.compile(r"[零〇一二兩三四五六七八九十百千]+")
 # 這些詞裡的中文數字不是數量，不轉
 _CN_KEEP = ("一般", "一律", "一起", "一同", "一樣", "一切", "一致", "一併", "統一", "唯一", "一些", "一下",
-            "一旦", "一定", "萬一", "一經", "一再", "不一", "一面", "第一線")
+            "一旦", "一定", "萬一", "一經", "一再", "不一", "一面", "第一線", "四捨五入", "一覽")
 
 
 def cn_to_int(s: str):
@@ -61,7 +61,12 @@ def _cn_numbers(t: str) -> str:
             t = t.replace(w, tok)
 
     def rep(m):
-        v = cn_to_int(m.group(0))
+        g = m.group(0)
+        # 「第七八節」「五六年級」是兩個相鄰的數，不是七十八
+        if len(g) == 2 and all(ch in CN_DIGITS and CN_DIGITS[ch] > 0 for ch in g) \
+                and CN_DIGITS[g[1]] == CN_DIGITS[g[0]] + 1:
+            return f"{CN_DIGITS[g[0]]}、{CN_DIGITS[g[1]]}"
+        v = cn_to_int(g)
         return str(v) if v is not None else m.group(0)
     t = _CN_RUN.sub(rep, t)
     for tok, w in keep.items():
@@ -129,8 +134,8 @@ def enum_level(s: str):
     return None
 
 
-def split_units(text: str, long_item: int = 220) -> list[dict]:
-    """把一章原文切成「段落單位」：一個條列項目一段；太長的項目再按句號切，後面的句子標成同一項的續句。
+def split_units(text: str, long_item: int = 10 ** 9) -> list[dict]:
+    """把一章原文切成「段落單位」：一個條列項目一段（2026-12-22.4 起長項目不再按句號切，免得條文被切一半）。
     「註：」「備註」「※」開頭的行、看起來像表格的行（有時間、或欄位之間有空白）各自一段。
     PDF 斷行只去掉，字不改。回傳 [{"text","level","item","cont","note","table"}]。"""
     keep = rf"(?:{_ENUM_ANY.pattern}|註|附註|備註|說明[：:]|※|＊)"
@@ -143,7 +148,7 @@ def split_units(text: str, long_item: int = 220) -> list[dict]:
         rebuilt.append(("\u2029" if tableish and rebuilt else "") + ln + ("\u2029" if tableish else ""))
     t = "\n".join(rebuilt)
     # 中文之間的 PDF 斷行去掉（只吃空白和 tab，不吃上面標的段落界線 \u2029）
-    t = re.sub(r"(?<=[\u4e00-\u9fff，、（）「」0-9：])[ \t]*\n[ \t]*(?=[\u4e00-\u9fff，、（）「」0-9])", "", t)
+    t = re.sub(r"(?<=[\u4e00-\u9fff，、（）「」0-9：；％%)])[ \t]*\n[ \t]*(?=[\u4e00-\u9fff，、（）「」0-9])", "", t)
     units, item = [], -1
     for block in re.split(r"[\u2029\n]+", t):
         raw = block
@@ -212,8 +217,12 @@ DEFAULTS = {
     "max_children": 8,       # 選到的是引言時，底下子項不超過這麼多就全部帶上；超過就只帶「補齊檢查」找到的子項
     "max_chars": 700,        # 一段原文輸入的上限（學生模型一次最多讀 768 個字）；超過就不輸出（不截斷）
     "min_coverage": 1.0,     # card 模式：卡片的資訊條要有多少比例定位到才輸出
-    "min_complete": 0.80,    # 補齊檢查：定位器裡「原文也有的關鍵詞」要有這麼多比例出現在選到的段落
-    "max_extra": 3,          # 補齊檢查最多再往外找幾段
+    "min_complete": 0.80,    # （舊，2026-12-22.3 的整條合計完整度；第四版只留著對照，不再用來放行）
+    "clause_min": 0.60,      # 第四版：每一個分句，它的字和詞（照稀有度加權，各半）要有這麼多出現在選到的原文
+    "min_vocab": 0.40,       # 第四版：摘要（或一個分句）的兩字詞至少這麼多在這章出現過，才算「字面上找得到」
+    "min_vocab_clause": 0.25,  # 同上，一個分句（短句的跨詞假兩字組多，門檻低一點）
+    "own_min": 0.80,         # 第四版：分句「自己的詞」（別的分句沒有的）要有這麼多出現在選到的原文
+    "max_extra": 3,          # 逐分句檢查最多再往外補幾條
 }
 
 
@@ -412,12 +421,12 @@ def complete(doc: "Doc", units: set, loc_norm: str, cfg: dict):
 
 
 def locate_one(doc: "Doc", text: str, cfg: dict):
-    """一個定位器（或分句）→（選到的段落編號集合, 報表項目）。只有「定位到而且補齊」才算 ok。"""
+    """一個定位器（或分句）→（選到的段落編號集合, 報表項目）。這一步只管「找對地方」，
+    完整不完整交給 locate_fact 的逐分句檢查。"""
     best, second = best_window(doc, text, cfg)
     why = accept(best, second, cfg)
     ln = normalize(text)
     units = set(range(best["i"], best["j"])) if best else set()
-    comp, extra = None, 0
     if why in (None, "number_mismatch"):
         units = expand(doc, units, cfg)
         if why == "number_mismatch":
@@ -427,45 +436,352 @@ def locate_one(doc: "Doc", text: str, cfg: dict):
             need = 1.0 if len(nums) <= 2 else 0.75
             if nums and len(nums & have) / len(nums) >= need:
                 why = accept(dict(best, num=len(nums & have) / len(nums)), second, cfg)
-        if why is None:
-            units, comp, extra = complete(doc, units, ln, cfg)
-            if comp < cfg["min_complete"]:
-                why = "partial"
     entry = {"status": why or "ok",
              "score": round(best["score"], 3) if best else None,
              "second": round(second["score"], 3) if second else None,
-             "complete": round(comp, 3) if comp is not None else None,
-             "extra_units": extra,
              "units": sorted(units) if why is None else ([best["i"], best["j"]] if best else None)}
     return (units if why is None else set()), entry
 
 
+# ------------------------------------------------------------------ 2026-12-22.4：整條原文＋逐分句檢查
+#
+# Dot 用真手冊驗第三版：抽 20 段、主題全對，但 6 段漏了重要內容、程式卻判「完整」。共同原因有三個：
+#   1. 完整度是「整條摘要的關鍵詞合起來 80%」：摘要一條常講 3～4 件事，漏掉其中一件（任期、還書、
+#      四捨五入、申請管道）合計還是 80% 以上。→ 改成逐分句檢查，每一個分句都要在選到的原文裡找得到。
+#   2. 只算「原文也有的稀有詞」：摘要換了說法（家長／法定代理人、口頭／言詞、非住宿生），那一句的詞
+#      在原文裡找不到，就整句從分母消失，漏了也不扣分。常見詞（申訴、四捨五入）也不算。
+#      → 每個分句都要有「自己的證據」（別的分句沒有的詞或數字）出現在選到的原文；整句都找不到證據的，
+#      不能當作沒事，標成 needs_check（交給本機開源模型核對，07_check_coverage.py）。少數常見換句話說
+#      （家長↔法定代理人）放在 SYNONYMS 裡。
+#   3. 選的是「句子」：長條文被切開、PDF 在「；」「。」後斷行就變成兩段，只拿到前半。
+#      → 選到某一段，就拿它所在的「整條」（例如「十、」到下一個「十一、」之間全部，含子項、但書、
+#      斷行接下來的句子、表格、附註）。整條太長（超過 max_chars）才退到小一層的項目。
+#
+# 數字也要有「上下文」：分句裡的數字，要在同一條原文裡、而且那一條也有這個分句的詞，才算對上，
+# 免得「任期一學年」的「1」靠別條的「高一」湊數。
+
+SYNONYMS = [
+    ("家長", "法定代理人", "監護人"),
+    ("口頭", "言詞", "言語"),
+    ("老師", "教師"),
+    ("學校", "本校"),
+    ("電子郵件", "電子信箱", "email", "e-mail"),
+    ("處罰", "懲處", "懲罰"),
+    ("住宿生", "住校生"),
+    ("非住宿生", "通學生", "走讀生"),
+    ("退件", "駁回"),
+]
+_LINK_CHARS = set("但而且若因")             # 連接詞：「但不」「而未」這種跨詞兩字組不當證據
+_EXAMPLE = re.compile(r"[（(](?:例如|比如|像是|舉例)[^）)]*[）)]|(?:例如|比如|像是|舉例來說)[^，,。；;]*")
+
+
+def fact_clauses(text: str) -> list[str]:
+    """把一條摘要切成分句（；。，？！），括號裡的逗號不切；「例如…」是摘要自己舉的例子，不算。
+    太短（少於 4 個字）的併到前一句。"""
+    t = _EXAMPLE.sub("", text or "")
+    depth, buf, parts = 0, "", []
+    for ch in t:
+        if ch in "（(":
+            depth += 1
+        elif ch in "）)":
+            depth = max(0, depth - 1)
+        if depth == 0 and ch in "；;。，,？?！!":
+            parts.append(buf)
+            buf = ""
+        else:
+            buf += ch
+    parts.append(buf)
+    out = []
+    for p in parts:
+        p = p.strip()
+        if not p:
+            continue
+        if len(content_chars(normalize(p))) < 4 and out:
+            out[-1] += "，" + p
+        else:
+            out.append(p)
+    if out and len(content_chars(normalize(out[0]))) < 4 and len(out) > 1:
+        out[1] = out[0] + "，" + out[1]
+        out = out[1:]
+    return out
+
+
+def _groups(doc: "Doc", clause: str) -> dict:
+    """分句的證據：{組名: (替代寫法們, 權重)}。組＝一個兩字詞，或一組同義詞；權重＝原文裡的稀有度。
+    原文這章完全沒有的組不列入（但會記在 absent）。數字另外列在 nums。"""
+    cn = normalize(clause)
+    groups, absent = {}, set()
+    used = set()
+    for syn in SYNONYMS:
+        alts = [normalize(x) for x in syn]
+        if any(a in cn for a in alts):
+            w = max((doc.idf_b.get(a[:2], 0) if len(a) >= 2 else 0) for a in alts if any(a in u for u in doc.norm)) \
+                if any(any(a in u for u in doc.norm) for a in alts) else 0
+            key = "syn:" + alts[0]
+            if w > 0:
+                groups[key] = (alts, w)
+            else:
+                absent.add(key)
+            for a in alts:
+                if a in cn:
+                    used |= bigrams(a)
+    for b in bigrams(cn):
+        if b in used or any(ch.isdigit() for ch in b) or set(b) & (FUNC_CHARS | _LINK_CHARS):
+            continue
+        if b in doc.idf_b:
+            groups[b] = ([b], doc.idf_b[b])
+        else:
+            absent.add(b)
+    rng = {}
+    for a, b in re.findall(r"(\d+)(?:～|~|－|-|到|至)(\d+)", cn):
+        rng.setdefault(b, set()).add(str(int(b) + 1))
+    return {"groups": groups, "absent": absent, "nums": numbers(cn), "text": clause, "range_alt": rng}
+
+
+def _block(doc: "Doc", a: int) -> list[int]:
+    """第 a 段所在的那「一條」從 a 開始的範圍：a 加上後面所有更深層的項目、續句、表格、附註，
+    到下一個同層或更上層的條列為止。a 本身沒有條列編號的，就只有自己。"""
+    units = doc.units
+    lv = units[a]["level"]
+    if lv is None:
+        return [a]
+    out = [a]
+    for k in range(a + 1, len(units)):
+        lk = units[k]["level"]
+        if lk is not None and lk <= lv:
+            break
+        out.append(k)
+    return out
+
+
+def _ancestors(doc: "Doc", i: int) -> list[int]:
+    """第 i 段往上的條列祖先（近的在前）。沒有編號的段落，祖先是它前面最近的條列項目。"""
+    units = doc.units
+    chain, cur = [], units[i]["level"]
+    for k in range(i - 1, -1, -1):
+        lk = units[k]["level"]
+        if lk is None:
+            continue
+        if cur is None or lk < cur:
+            chain.append(k)
+            cur = lk
+            if lk == 0:
+                break
+    return chain
+
+
+def whole_items(doc: "Doc", units: set, max_chars: int) -> tuple[set, str]:
+    """把選到的段落換成它們所在的整條。先試最上層的整條；總長超過 max_chars 就逐層往下退。
+    回傳（段落集合, 拿到哪一層：article／sub／item／as_selected）。"""
+    if not units:
+        return units, "as_selected"
+    chains = {i: [i] + _ancestors(doc, i) for i in units}
+    depth = max(len(c) for c in chains.values())
+    for d in range(depth - 1, -1, -1):          # d 越大越上層
+        out = set()
+        for i, chain in chains.items():
+            root = chain[min(d, len(chain) - 1)]
+            out |= set(_block(doc, root))
+            if root != i:
+                out.add(i)
+        out |= units
+        size = sum(len(doc.units[k]["text"]) for k in out)
+        if size <= max_chars:
+            name = "article" if d == depth - 1 else ("item" if d == 0 else "sub")
+            return out, name
+    return units, "as_selected"
+
+
+def _root(doc: "Doc", i: int) -> int:
+    anc = _ancestors(doc, i)
+    return anc[-1] if anc else i
+
+
+def _blocks_text(doc: "Doc", units: set) -> list[str]:
+    """選到的段落，按「整條」分組後的文字（數字要和分句的詞在同一條裡才算）。"""
+    groups, seen = [], set()
+    for i in sorted(units):
+        if i in seen:
+            continue
+        anc = _ancestors(doc, i)
+        root = anc[-1] if anc else i
+        blk = [k for k in _block(doc, root) if k in units] or [i]
+        if i not in blk:
+            blk = [i]
+        seen |= set(blk)
+        groups.append("".join(doc.norm[k] for k in blk))
+    return groups
+
+
+def clause_status(doc: "Doc", units: set, ev: dict, own: set, cfg: dict) -> str:
+    """一個分句在選到的原文裡：covered／missing／unverifiable（整句在原文這章都找不到證據）。"""
+    groups, nums = ev["groups"], ev["nums"]
+    # 自己的證據要「這章裡不算到處都有」的詞（出現在不到一半段落），到處都有的詞（申訴、學生）證明不了什麼
+    half = math.log((doc.n + 1) / (0.5 * doc.n + 0.5))
+    own_groups = {g for g in groups if g in own and groups[g][1] >= half}
+    own_nums = {n for n in nums if "#" + n in own}
+    if not own_groups and not own_nums:
+        return "unverifiable"
+    # 分句的詞大多在這章根本沒出現（摘要換了說法，或講的是別章的事）→ 字面上證明不了
+    n_abs = len(ev.get("absent", ()))
+    if groups and len(groups) / (len(groups) + n_abs) < cfg["min_vocab_clause"] and not own_nums:
+        return "unverifiable"
+    blocks = _blocks_text(doc, units)
+    text = "".join(blocks)
+
+    def has(g):
+        return any(a in text for a in groups[g][0])
+    total = sum(w for _a, w in groups.values()) or 1.0
+    got = sum(w for g, (_a, w) in groups.items() if has(g))
+    # 數字：要在同一條原文裡、那一條也有這個分句的詞才算。兩個以下要全部對上；三個以上至少 3/4。
+    # 摘要把「二日以上未滿五日」寫成「2～4 天」：範圍的上限 b 在原文寫成「未滿 b+1」也算對上
+    def num_ok(n):
+        alts = {n} | ev.get("range_alt", {}).get(n, set())
+        return any(alts & numbers(b) and (not groups or any(any(a in b for a in groups[g][0]) for g in groups))
+                   for b in blocks)
+    hit = sum(1 for n in nums if num_ok(n))
+    if nums and hit < (len(nums) if len(nums) <= 2 else math.ceil(0.75 * len(nums))):
+        return "missing"
+    # 自己的證據：別的分句沒有的詞，照稀有度加權要有 own_min 以上出現（不能只對上一個就算）
+    # （兩字詞和單字各半：摘要的兩字組常常跨詞，像「每學期」的「每學」、「該科學期」的「科學」）
+    if own_groups:
+        ow = sum(groups[g][1] for g in own_groups)
+        bi_own = sum(groups[g][1] for g in own_groups if has(g)) / ow
+        def alt_of(g):                      # 同義詞組：用原文裡出現的那個寫法算字
+            return next((a for a in groups[g][0] if a in text), groups[g][0][0])
+        oc = {c for g in own_groups for c in alt_of(g) if c in doc.idf_c and c not in FUNC_CHARS}
+        oct_ = sum(doc.idf_c[c] for c in oc)
+        ch_own = sum(doc.idf_c[c] for c in oc if c in text) / oct_ if oct_ else bi_own
+        if 0.5 * bi_own + 0.5 * ch_own < cfg["own_min"]:
+            return "missing"
+    elif not (own_nums and all(num_ok(n) for n in own_nums)):
+        return "missing"
+    # 用詞覆蓋率：兩字詞（照稀有度加權）和單字（照稀有度加權）各半。只看兩字詞會被摘要的說法
+    # 帶偏（「學期成績」對上「學期學業成績」少了「期成」，「該科學期」多出假詞「科學」）
+    cc = [c for c in content_chars(normalize(ev.get("text", ""))) if c in doc.idf_c]
+    ctot = sum(doc.idf_c[c] for c in cc)
+    cgot = sum(doc.idf_c[c] for c in cc if c in text)
+    cov = 0.5 * (got / total if groups else 1.0) + 0.5 * (cgot / ctot if ctot else 1.0)
+    if (groups or cc) and cov < cfg["clause_min"]:
+        return "missing"
+    return "covered"
+
+
+def _candidate_blocks(doc: "Doc", max_chars: int) -> list[list[int]]:
+    """補找用的候選：每一個條列項目的整條（太長就只取項目本身），和沒有編號的單段。"""
+    out = []
+    for i, u in enumerate(doc.units):
+        blk = _block(doc, i)
+        if sum(len(doc.units[k]["text"]) for k in blk) > max_chars:
+            blk = [i]
+        out.append(blk)
+    return out
+
+
 def locate_fact(doc: "Doc", text: str, cfg: dict | None = None):
-    """一條資訊條 → （原文段落列表 or None, 報表項目）。整句不行就拆分句，每個分句都要 ok。"""
+    """一條資訊條 → （原文段落列表 or None, 報表項目）。
+    1. 找地方：整句找；整句不行就拆「；」「。」分句，每個分句都要找得到。
+    2. 拿整條：選到的段落換成所在的整條（含子項、但書、斷行後的句子、表格、附註）。
+    3. 逐分句檢查：摘要切成分句，每個分句都要有自己的證據出現在選到的原文；缺的就到同一章找
+       「最能補上這一句」的整條加進來（最多 max_extra 次，優先找靠近已選段落的）。
+    結果：ok（每句都對上）、needs_check（有的分句換了說法、原文找不到字面證據，要本機開源模型核對）、
+    partial（有分句確定沒找到）、too_long、或找地方時的拒絕原因。"""
     cfg = {**DEFAULTS, **(cfg or {})}
+    text = _EXAMPLE.sub("", text or "")        # 摘要自己舉的例子（例如考 80 分記 70 分）不拿來找
     units, entry = locate_one(doc, text, cfg)
     if entry["status"] != "ok":
+        # 整句找不到就拆開找：先按「；」「。」拆，拆不開再按分句拆。只要有一部分確定找到，
+        # 就先拿那一部分；其他部分交給下面的逐分句檢查去補或判「找不全」。
         parts = [p for p in re.split(r"[；;。]|——", text) if len(re.sub(r"\W", "", p)) >= 8]
+        if len(parts) < 2:
+            parts = [p for p in fact_clauses(text) if len(re.sub(r"\W", "", p)) >= 6]
         if len(parts) >= 2:
             all_units, sub = set(), []
             for ptxt in parts:
                 u2, e2 = locate_one(doc, ptxt, cfg)
                 sub.append(e2["status"])
                 all_units |= u2
-            if all(x == "ok" for x in sub):
-                comp = completeness(doc, all_units, normalize(text))
-                if comp >= cfg["min_complete"]:
-                    units, entry = all_units, dict(entry, status="ok", split=len(parts), complete=round(comp, 3),
-                                                   units=sorted(all_units))
-                else:
-                    entry = dict(entry, split_status=sub, complete=round(comp, 3))
+            if 2 * sum(x == "ok" for x in sub) >= len(sub):      # 至少一半的部分確定找到
+                units, entry = all_units, dict(entry, status="ok", split=len(parts), split_status=sub)
             else:
                 entry = dict(entry, split_status=sub)
     if entry["status"] != "ok":
         return None, entry
+    units, whole = whole_items(doc, units, cfg["max_chars"])
+    clauses = fact_clauses(text)
+    evs = [_groups(doc, c) for c in clauses]
+    owns = []
+    for i, ev in enumerate(evs):
+        others = set()
+        for j, e2 in enumerate(evs):
+            if j != i:
+                others |= set(e2["groups"]) | {"#" + n for n in e2["nums"]}
+        mine = set(ev["groups"]) | {"#" + n for n in ev["nums"]}
+        owns.append(mine - others)          # 沒有自己的證據（全是和別句共用的詞）→ 這句沒辦法單獨確認
+    extra, cands = 0, None
+    while True:
+        st = [clause_status(doc, units, ev, own, cfg) for ev, own in zip(evs, owns)]
+        missing = [k for k, s in enumerate(st) if s == "missing"]
+        if not missing or extra >= cfg["max_extra"]:
+            break
+        if cands is None:
+            cands = _candidate_blocks(doc, cfg["max_chars"])
+        best, best_key = None, None
+        for blk in cands:
+            if set(blk) <= units:
+                continue
+            trial = units | set(blk)
+            # 補進來的這一條自己要有缺的那一句的「自己的詞」至少兩個（不能只靠零散的單字湊）
+            btxt = "".join(doc.norm[k] for k in blk)
+            fixed = sum(1 for k in missing
+                        if sum(1 for g in owns[k] if not g.startswith("#") and g in evs[k]["groups"]
+                               and any(a in btxt for a in evs[k]["groups"][g][0]))
+                        >= min(2, sum(1 for g in owns[k] if g in evs[k]["groups"]))
+                        and clause_status(doc, trial, evs[k], owns[k], cfg) == "covered")
+            if not fixed:
+                continue
+            dist = min(abs(blk[0] - u) for u in units)
+            key = (fixed, -dist, -len(blk))
+            if best_key is None or key > best_key:
+                best, best_key = blk, key
+        if best is None:
+            break
+        units = units | set(best)
+        units, whole2 = whole_items(doc, units, cfg["max_chars"])
+        whole = whole2 if whole2 != "article" else whole
+        extra += 1
+    # 修剪：拆開找的時候，某一部分可能找到別的條；整條拿掉以後每個分句的結果都不變，就拿掉它
+    pruned = 0
+    for root in sorted({_root(doc, k) for k in units}, reverse=True):
+        blk = {k for k in units if _root(doc, k) == root}
+        rest = units - blk
+        if rest and [clause_status(doc, rest, ev, own, cfg) for ev, own in zip(evs, owns)] == st:
+            units = rest
+            pruned += 1
+    n_cov = sum(1 for s in st if s == "covered")
+    entry = dict(entry, clauses=len(clauses), clauses_covered=n_cov,
+                 clauses_missing=[k for k, s in enumerate(st) if s == "missing"],
+                 clauses_unverifiable=[k for k, s in enumerate(st) if s == "unverifiable"],
+                 complete=round(n_cov / len(clauses), 3) if clauses else 1.0,
+                 extra_units=extra, pruned=pruned, whole=whole, units=sorted(units))
+    if entry["clauses_missing"]:
+        return None, dict(entry, status="partial")
+    # 整條摘要的詞，這章要有一定比例（別章的事常常整條都對不上，只靠一兩個字湊到）
+    allg = _groups(doc, text)
+    docnums = set().union(*(numbers(u) for u in doc.norm)) if doc.norm else set()
+    hit_n = len(allg["nums"] & docnums)
+    voc = (len(allg["groups"]) + hit_n) / max(1, len(allg["groups"]) + len(allg["absent"]) + len(allg["nums"]))
+    entry["vocab"] = round(voc, 2)
+    if voc < cfg["min_vocab"]:
+        return None, dict(entry, status="unverifiable")
+    nu = len(entry["clauses_unverifiable"])
+    if nu and (nu > max(1, len(clauses) // 3) or n_cov == 0):
+        return None, dict(entry, status="unverifiable")
     passages = [doc.units[k]["text"] for k in sorted(units)]
     if sum(len(p) for p in passages) > cfg["max_chars"]:
         return None, dict(entry, status="too_long")
+    if entry["clauses_unverifiable"]:
+        return passages, dict(entry, status="needs_check")
     return passages, entry
 
 
@@ -484,7 +800,7 @@ def locate_card(locators: list[tuple[str, str, str]], docs: dict, cfg: dict | No
         passages, entry = locate_fact(doc, text, dict(cfg, max_chars=10 ** 9))
         entry.update({"fact": fid, "doc": did})
         report["locators"].append(entry)
-        if passages is not None:
+        if passages is not None and entry["status"] == "ok":
             picked.setdefault(did, set()).update(entry["units"] if isinstance(entry["units"], list) else [])
     total = total_refs if total_refs is not None else len(locators)
     ok = sum(1 for e in report["locators"] if e["status"] == "ok")

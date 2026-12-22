@@ -5,7 +5,43 @@
 
 **誰負責（2026-12-21 Bohau：把跑訓練監督的工作交給 Dot）**：在 Bohau 電腦上執行和監督 01～05（出題、老師改寫、蒸餾、匯出、評測）是 **Dot** 的事；回答程式、卡片檔、評分和要不要接到網站是 **Claude** 的事。電腦上每次安裝、下載都要 Bohau 先說好。
 
-版本：2026-12-22.3（Claude 寫腳本；題目和改寫都由開源模型產生）
+版本：2026-12-22.4（Claude 寫腳本；題目和改寫都由開源模型產生）
+
+## 2026-12-22.4 改了什麼（Dot 驗第三版：176 段可用、錯主題 0，但 20 段抽查有 6 段漏內容沒被抓到）
+Dot 用同一組 45 章驗 2026-12-22.3：176 段被接受、116 段排除；抽查 20 段主題全對，但 6 段漏了重要內容，程式卻判完整
+（hb39-01 漏家長／法定代理人代為申訴、hb29-01 漏夜間自習開放規定、hb10-06 漏補考成績取整數、hb40-09 圖書索回條文被切一半、
+hb32-02 漏正副會長任期、hb24-03 漏申請人資格和書面／言詞／電子郵件管道），hb40-02 也還漏「開館時間可以還書」。
+
+**共同原因（三個）**
+1. 完整度是「整條摘要的關鍵詞合起來 80%」：一條摘要常講 3～4 件事，漏掉其中一件，合計還是 80% 以上（hb40-02 是 0.883）。
+2. 只算「原文也有的稀有詞」：摘要換了說法（家長／法定代理人、口頭／言詞、非住宿生），那一句的詞原文沒有，就整句從分母消失，漏了也不扣分；到處都有的詞（申訴、四捨五入）也不算。
+3. 選的是「句子」不是「整條」：長條文按句號切開、PDF 在「；」「。」後面斷行，就只拿到前半條。
+
+**這版的改法**
+- **整條拿**：選到哪一段，就拿它所在的整條（例如「九、」到「十、」之間全部：子項、但書、斷行後的句子、表格、附註）。整條超過 700 字才退到小一層。長條文不再按句號切；「；」後面的斷行接回去。
+- **逐分句檢查**：摘要切成一句一句（「例如…」這種摘要自己舉的例子不算），**每一句**都要在選到的原文找到「自己的證據」（別句沒有的詞，照稀有度加權要 80%）、數字要在同一條裡對上。缺哪一句，就到同一章找「能補上這一句」的整條加進來（最多 3 條，優先靠近的），補不到就記 `partial`，不用。
+- **換了說法的句子不再假裝沒事**：一句的詞在這章幾乎都找不到，記 `needs_check`（字面證明不了）；整條摘要大多對不上這章（多半是別章的事）記 `unverifiable`，不用。少數常見的換說法放在 `locator.py` 的 `SYNONYMS`（家長↔法定代理人、口頭↔言詞、非住宿生↔通學生……）。
+- **多一道開源模型核對**（新檔 `07_check_coverage.py`）：本機 Qwen 讀「原文段落」和「資訊條」，逐點回答原文有沒有寫到；全部寫到才算過。`ok` 的也核一次，`needs_check` 的只有核過才能用。模型的回答只拿來決定過不過，不進訓練資料。`02` 的 fact 模式現在必須給 `--checks`（不想核對要明白加 `--skip-llm-check`，正式產資料前先問 Bohau）。
+- **拆開找的時候修剪**：某一部分找到別條、拿掉以後每一句結果都不變，就拿掉。
+- **新的「整條模式」**（`--unit article`，給 Bohau 選，見下面的建議）：不用資訊條，直接把每一章切成一整條一段當訓練單位。
+
+**新的假資料回歸測試**：第八、九章各放一個 Dot 的漏法（家長／法定代理人在隔壁條、非住宿生申請在隔壁條、四捨五入在下一條而且別條也有、條文在「。」後斷行、任期在隔壁條而且「1」能從「高一」湊到、申請人和管道分兩條還換說法、開館時間還書是獨立一句），每種都要整條帶上；再加一條「很安靜」這種原文完全沒有的句子，要記 `needs_check`、沒過核對不能進訓練資料。舊版（第三版）跑同一組題目：2 條「漏了卻判完整」、3 條根本沒輸出；第四版 7 條都完整輸出。
+
+**在公開法規上試**（repo 的「高級中等學校學生學習評量辦法」代替手冊第 1 章）：16 條資訊條 14 條 ok（第三版 13 條），另外 2 條記 `partial`，我回原文看，兩條**真的**只選到一半（學年總平均那句、導師記錄那條在隔壁條），新檢查抓到了；拿別章 492 條去配，只接受 5 條（和第三版一樣，都是兩章寫同一件事）。真手冊的樣子我看不到，要靠 Dot 實測。
+
+**我的老實評估和建議**
+- 字面比對永遠沒辦法保證「一點都沒漏」：資訊條是我整理過的摘要，常常換了說法。第四版把能補的都補了（整條拿、逐句查、換說法標出來、開源模型再核一次），應該會少漏很多，但不會是零。
+- 建議**訓練資料改用整條模式**（`--unit article`）：學生模型要學的是「把官方原文改寫成好懂的話」，不需要知道資訊條。直接把手冊每一條當練習題，就**不會有「漏了資訊條某一點」的問題**，也完全不用 Claude 寫的摘要（更符合「只蒸餾開源模型」）；段數也會比 176 多（假資料：fact 模式 15 段、整條模式 41 段）。老師改寫是不是忠於原文，照樣有 `rewrite_check.py` 擋。
+- 資訊條定位（第四版＋開源模型核對）留到「上線時哪張卡要配哪幾條原文」那一步再用，那時漏一點只會讓網站顯示原文，不會教壞模型。
+- 舊版備份：專案檔案 `exports/backup/local-training-2026-12-22.3/`。
+
+### Dot 怎麼重驗、怎麼算過關（2026-12-22.4）
+1. `sha256sum -c SHA256SUMS` 全過；`bash smoke_test.sh <repo>` 最後一行是「試跑完成：定位測試通過…」。
+2. 同一組 45 章：`python 06_locate_report.py --db cy-school-news/docs/data/qa-intents/cysh.json --official-dir official --sample 20`，記下 `facts.by_status`、`facts.needs_check`、`articles.passages`。
+3. 用老師同一個開源模型核對：`python 07_check_coverage.py --db cy-school-news/docs/data/qa-intents/cysh.json --official-dir official --backend ollama --model qwen2.5:14b-instruct-q4_K_M`，再跑一次 `06 ... --checks out/checks.jsonl --sample 20`。
+4. 抽查新的 `sample.md` 20 段：**錯主題 0**、**漏內容 0**；另外在 `facts.jsonl` 找 Dot 上次的 6 條（hb39-01、hb29-01、hb10-06、hb40-09、hb32-02、hb24-03）和 hb40-02、hb17-03、hb13-12：要嘛完整、要嘛被擋下（`partial`／`unverifiable`／核對沒過），**不能再有「漏了卻判完整」**。
+5. 整條模式：抽 10 段 `02 ... --unit article` 的輸入（或直接看 `official_article_passages` 的結果），確認每段是一整條、沒有切在句子中間、沒有混到別條。
+6. 不要為了數量放寬門檻；過關前不跑 02 的正式老師改寫和蒸餾；**用哪一種模式（fact 或 article）由 Bohau 決定**。
 
 ## 2026-12-22.3 改了什麼（Dot 09:56 第二次重驗：11 張有輸出、錯主題 0、3 張漏段落）
 Dot 用同一組 45 章重驗 2026-12-22.2：118 張只有 11 張有輸出，錯主題 0 張，但有 3 張漏必要段落（作息表下面的獨立附註、和借書不相鄰的還書條款、服儀表格的長褲欄位和裙裝子項）。這版：
@@ -34,7 +70,7 @@ Dot 用同一組 45 章重驗 2026-12-22.2：118 張只有 11 張有輸出，錯
 
 **只在假資料和公開法規上驗過**：用 repo 的「高級中等學校學生學習評量辦法」代替手冊第 1 章：16 條資訊條 13 條 ok（抽看都對題、子項和但書有帶上），1 條 `partial`、2 條擋下；拿別章 492 條去配只接受 5 條，都是兩章寫同一件事。真手冊的表格長怎樣我看不到，表格和附註規則要靠 Dot 實測。
 
-### Dot 怎麼重驗、怎麼算過關（2026-12-22.3）
+### （舊版 2026-12-22.3 的重驗方法，留作紀錄）
 1. `sha256sum -c SHA256SUMS` 全過；`bash smoke_test.sh <repo>` 最後一行是「試跑完成：定位測試通過…」。
 2. 同一組 45 章：`python 00b_merge_official.py <6.21.4 的資料夾> <7.4.2 的資料夾> --out official`。
 3. `python 06_locate_report.py --db cy-school-news/docs/data/qa-intents/cysh.json --official-dir official --sample 20`
@@ -183,9 +219,16 @@ python 01_gen_questions.py --db cy-school-news/docs/data/qa-intents/cysh.json --
 - 想要一份乾淨的驗收集：用不同的 `--seed` 和 `--batch-name` 另外跑一份，**跑完不要看、不要拿去調**，直接交給 Dot 收進私人題庫當盲測。
 
 ### 2. 老師改寫（約 1～2 小時）
+整條模式（建議，等 Bohau 選）：
 ```
-python 02_teacher_rewrites.py --db cy-school-news/docs/data/qa-intents/cysh.json --source official --official-dir official --backend ollama --model qwen2.5:14b-instruct-q4_K_M --samples 3
+python 02_teacher_rewrites.py --db cy-school-news/docs/data/qa-intents/cysh.json --source official --official-dir official --unit article --backend ollama --model qwen2.5:14b-instruct-q4_K_M --samples 3
 ```
+資訊條模式（要先跑 07 核對）：
+```
+python 07_check_coverage.py --db cy-school-news/docs/data/qa-intents/cysh.json --official-dir official --backend ollama --model qwen2.5:14b-instruct-q4_K_M
+python 02_teacher_rewrites.py --db cy-school-news/docs/data/qa-intents/cysh.json --source official --official-dir official --checks out/checks.jsonl --backend ollama --model qwen2.5:14b-instruct-q4_K_M --samples 3
+```
+05 評測時 `--unit` 要和 02 一樣（`--unit article` 或預設的 fact）。
 能用的原文段落（看 06 的 `facts.ok_unique_passages`）× 3 種風格 × 3 個樣本。預設 `--unit fact`（一條資訊條一段原文）。通過檢查的寫進 `out/teacher_pairs.jsonl`，沒過的在 `out/teacher_rejected.jsonl`。
 - `--db` 只拿來知道每張卡引用了手冊哪幾條、要定位哪幾句；卡片答案句不會被讀。
 - 要放處室名稱加 `--with-offices`（預設不放）。`--with-title` 已移除。
@@ -232,8 +275,9 @@ python 05_eval_student.py --db cy-school-news/docs/data/qa-intents/cysh.json --o
 | --- | --- |
 | `00_official_text.py` | 從學校官方 PDF 重建手冊各章原文（`official/`），和網站雜湊比對 |
 | `00b_merge_official.py` | 合併不同 pypdf 版本的重建結果，每章挑雜湊對上的 |
-| `locator.py` | 原文定位：正規化、計分、補引言子項但書、拒絕條件 |
-| `06_locate_report.py` | 定位報表和抽查表（重驗用；以資訊條為單位，也算整張卡） |
+| `locator.py` | 原文定位：正規化、計分、拿整條、逐分句檢查、拒絕條件 |
+| `06_locate_report.py` | 定位報表和抽查表（重驗用；以資訊條為單位，也算整張卡和整條模式的段數） |
+| `07_check_coverage.py` | 第四版：本機開源模型核對「原文段落有沒有寫到資訊條的每一點」，結果給 02 的 `--checks` |
 | `test_locator.py` | 假資料定位測試 |
 | `make_synthetic.py` | 試跑用的假卡、假手冊（含哨兵字串） |
 | `prompts.json` | 出題和改寫的指示、五種口氣、三種風格（可以改，改了請改 version） |
