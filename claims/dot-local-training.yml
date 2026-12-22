@@ -2,7 +2,7 @@ id: dot-local-training
 agent: dot
 session: "問校務本機訓練"
 task: "執行 A1、A2、A4 的本機盤點、開源出題、獨立盲測與小模型試驗"
-status: active
+status: waiting
 lock: soft
 paths:
   - handoff/dot-local-training.md
@@ -10,7 +10,7 @@ paths:
 branch: agents/board
 pr:
 started: 2026-12-21T21:22+08:00
-updated: 2026-12-22T22:56+08:00
-waiting_on: ""
-next: "正式老師改寫運行中（704×9），監看通過率與抽查，過關後執行03、04、05。"
+updated: 2026-12-22T23:10+08:00
+waiting_on: "Bohau：是否請 Claude 修老師改寫與完整性檢查"
+next: "正式改寫已停，171樣本中136程式通過，抽7有2錯漏；等待修正與小批重驗。"
 handoff: "handoff/dot-local-training.md"
