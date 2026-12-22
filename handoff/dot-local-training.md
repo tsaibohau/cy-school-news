@@ -419,3 +419,15 @@
   - 結果：45章逐字、空白、換行與第六版及第五版原文相同；每章重算 revision 與網站 detail_revision 相符；06、26 未納入。JSONL 45筆、304714 bytes、SHA-256 4265f92f1d511ad36a15e5620d723dc99daa4b75b57bd6bb00abfc5b82ee578f；章號核對檔7373 bytes、SHA-256 6ba61724ba737c3332fea5a67fb308efcaa02087a578a968c976d8ffd905bb21。
   - Bohau 19:29 指示本人私下轉傳；未放題目、盲測、模型輸出或公開 repo；兩檔訊息已接受交付。
   - 下一步：等新版訓練包重驗；依舊未過原文切段品質關卡，正式訓練須 Bohau 批准。
+
+### 開工清單 2026-12-22 21:41（台北）
+- [x] 讀過 handoff/DOT_RULES.md 版本 ed2e184e
+- [x] git fetch：main = 7358e731，agents/board = 107e31b7
+- [x] 讀過 claims/ 每個檔：與前次相比僅本認領變動，無衝突
+- [x] 讀過 PROJECT_LEDGER.md 檔尾、handoff/ 最新檔：帳本未變，第七版 README 與交接已讀
+- [x] 看過開著的 PR、分支：#207 無重疊
+- [ ] 訓練包 sha256sum -c SHA256SUMS：認領後立即核對
+- [x] Bohau 21:40 通知第七版已推上，依前次要求重驗；正式訓練另批准
+- [x] 不碰 Claude 的檔案、main、holdout／盲測題目、付費服務
+- [x] 重讀第6.1節
+- [x] 讀過 handoff/DOT_PLAIN_TALK.md
