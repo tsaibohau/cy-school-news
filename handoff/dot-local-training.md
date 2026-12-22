@@ -379,3 +379,7 @@
 - [x] 不碰 Claude 的檔案、main、holdout／盲測題目、付費服務
 - [x] 重讀第 6.1 節
 - [x] 讀過 handoff/DOT_PLAIN_TALK.md
+
+- 第六版完整性核對全部通過。
+  - 結果：19/19，SHA256SUMS blob cbf66e49；未改任何門檻。
+  - Bohau 17:59 同意第六版重驗；下一步假資料試跑，不需另等。
