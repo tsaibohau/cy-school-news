@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-22T12:14:44+08:00",
+ "generated_at": "2026-12-22T19:48:22+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -8935,7 +8935,7 @@
   "829": {
    "page_id": 829,
    "status": "ok",
-   "checked_at": "2026-10-31T20:16:22+08:00",
+   "checked_at": "2026-12-22T19:48:16+08:00",
    "path": [
     "行政單位",
     "學務處",
@@ -8950,14 +8950,53 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-829.json",
-   "detail_revision": "53f9f05367240292c041f0761aa0a7bbc12a0ee4221b81de49d8bdbfedcfe4ce",
+   "detail_revision": "02413df349dd250ac363a08ec9c4fb3510002e853910856fe5c3cc645421ec81",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "健康中心",
+     "學務處",
+     "#health"
+    ],
+    "segments": [
+     {
+      "s": 1,
+      "t": [],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 2,
+      "t": [
+       "健康中心",
+       "#health"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 4,
+      "t": [],
+      "k": [
+       "deadline",
+       "time"
+      ],
+      "d": [
+       "2025-08-01",
+       "2026-07-31"
+      ]
+     }
+    ]
+   }
   },
   "835": {
    "page_id": 835,
    "status": "ok",
-   "checked_at": "2026-10-31T20:16:24+08:00",
+   "checked_at": "2026-12-22T19:48:18+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -8970,9 +9009,31 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-835.json",
-   "detail_revision": "820cc30523aa270e7c228d7bf37ecbb12c9eae01614df5137caa651e3cc25a3c",
+   "detail_revision": "7503347ec24cca1aac11c5e686732674912f72f6b8a76f17029215dc8e85c2db",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "教務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "教務處"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "842": {
    "page_id": 842,
@@ -9057,7 +9118,7 @@
   "850": {
    "page_id": 850,
    "status": "excluded_section",
-   "checked_at": "2026-10-31T20:16:26+08:00",
+   "checked_at": "2026-12-22T19:48:20+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -55191,8 +55252,47 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-829.json",
-   "detail_revision": "53f9f05367240292c041f0761aa0a7bbc12a0ee4221b81de49d8bdbfedcfe4ce",
-   "detail_status": "parsed"
+   "detail_revision": "02413df349dd250ac363a08ec9c4fb3510002e853910856fe5c3cc645421ec81",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "健康中心",
+     "學務處",
+     "#health"
+    ],
+    "segments": [
+     {
+      "s": 1,
+      "t": [],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 2,
+      "t": [
+       "健康中心",
+       "#health"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 4,
+      "t": [],
+      "k": [
+       "deadline",
+       "time"
+      ],
+      "d": [
+       "2025-08-01",
+       "2026-07-31"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-835",
@@ -55208,8 +55308,30 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-835.json",
-   "detail_revision": "820cc30523aa270e7c228d7bf37ecbb12c9eae01614df5137caa651e3cc25a3c",
-   "detail_status": "parsed"
+   "detail_revision": "7503347ec24cca1aac11c5e686732674912f72f6b8a76f17029215dc8e85c2db",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "教務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "教務處"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-846",
@@ -91880,5 +92002,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-22T12:14:44+08:00"
+ "last_run_at": "2026-12-22T19:48:22+08:00"
 }
