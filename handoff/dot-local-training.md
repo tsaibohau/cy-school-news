@@ -437,3 +437,7 @@
 
 - 第七版假資料試跑通過，最後一行試跑完成。
   - 假資料分數無意義；正式訓練未開始。下一步同一45章獨立核對，首次06。
+
+- 同一批45章原文再次通過核對；首次06與 Claude 所報數量相符。
+  - 45/47，06、26 排除，原文與第六版一致；82 ok、2 needs_check（84候選）；table_excluded19、context_excluded57、整條704。報表排除 history_mixed16、no_context6、table_uncertain57、loose_fragment9、note_without_table3、figure_zone25、truncated13、orphan_after_break406。
+  - 07程式、prompts、卡片、LLM class、模型digest相同；50筆 fact_id、passage_sha、input完全同一，34筆新核對，建立新版本結果檔。
