@@ -414,3 +414,8 @@
 - [x] 不碰 Claude 的檔案、main、holdout／盲測題目、付費服務；手冊原文不進 repo
 - [x] 重讀過第6.1節
 - [x] 讀過 handoff/DOT_PLAIN_TALK.md
+
+- 2026-12-22 19:30（台北）：Bohau 要的 45 章原文與核對資料已私下交付本人。
+  - 結果：45章逐字、空白、換行與第六版及第五版原文相同；每章重算 revision 與網站 detail_revision 相符；06、26 未納入。JSONL 45筆、304714 bytes、SHA-256 4265f92f1d511ad36a15e5620d723dc99daa4b75b57bd6bb00abfc5b82ee578f；章號核對檔7373 bytes、SHA-256 6ba61724ba737c3332fea5a67fb308efcaa02087a578a968c976d8ffd905bb21。
+  - Bohau 19:29 指示本人私下轉傳；未放題目、盲測、模型輸出或公開 repo；兩檔訊息已接受交付。
+  - 下一步：等新版訓練包重驗；依舊未過原文切段品質關卡，正式訓練須 Bohau 批准。
