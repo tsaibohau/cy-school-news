@@ -387,3 +387,8 @@
 - 假資料試跑通過。
   - 最後一行試跑完成，未讀卡片答案／標題；假模型 30.22 MB，略超 30 MB、假分數無意義。
   - 下一步：45 章原文合併並獨立比對，執行首次 06。
+
+- 同一批 45 章驗證完，選句初步找到 106 段、整條 691 段。
+  - 45/47 雜湊一致；06、26 仍排除。首次06：104 ok、2 needs_check、53 table_excluded；整條排除 table_uncertain 150、history_mixed 16、no_context 15、loose_fragment 28、heading_inside 3。
+  - 07 checker、prompts、卡片和本機模型 digest 與第五版相同；106 候選中 90 完全相同（fact_id、passage_sha、input）沿用已驗結果；16 筆新核對。
+  - 下一步：07，再跑第二次06；正式訓練未執行。
