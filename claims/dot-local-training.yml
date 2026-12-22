@@ -10,7 +10,7 @@ paths:
 branch: agents/board
 pr:
 started: 2026-12-21T21:22+08:00
-updated: 2026-12-22T23:10+08:00
-waiting_on: "Bohau：是否請 Claude 修老師改寫與完整性檢查"
-next: "正式改寫已停，171樣本中136程式通過，抽7有2錯漏；等待修正與小批重驗。"
+updated: 2026-12-22T23:17+08:00
+waiting_on: "Claude：修02改寫與完整性檢查、更新訓練包"
+next: "Bohau 23:17同意修好再重驗；等待新版，核對、假資料試跑、同源小批回歸，正式重啟另經同意。"
 handoff: "handoff/dot-local-training.md"
