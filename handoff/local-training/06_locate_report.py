@@ -52,7 +52,8 @@ def _articles(official, allow_unverified):
             "history_lines_dropped": st.get("history_lines_dropped", 0),
             "excluded_2026_12_22_6": {k: st.get(k, 0) for k in
                                       ("history_mixed", "no_context", "table_uncertain", "loose_fragment",
-                                       "heading_inside")},
+                                       "heading_inside", "note_without_table", "figure_zone", "truncated",
+                                       "context_uncertain", "orphan_after_break")},
             "chars_median": sorted(r["chars"] for r in rows)[len(rows) // 2] if rows else 0}
 
 
@@ -108,6 +109,9 @@ def main():
             "ok_by_split": dict(Counter(r["split"] for r in oks)),
             "needs_check": sum(1 for r in cands if r["report"].get("status") == "needs_check"),
             "table_excluded": sum(1 for r in frows if r["report"].get("status") == "table_excluded"),
+            "context_excluded": sum(1 for r in frows
+                                    if r["report"].get("status") in ("context_uncertain", "no_context", "multi_article",
+                                                                      "figure_zone")),
             "ok_with_any_clause_missing": sum(1 for r in oks if r["report"].get("clauses_missing")),
             "ok_whole_level": dict(Counter(r["report"].get("whole") for r in oks)),
             "llm_check": dict(Counter(f"{r['report'].get('status')}:{r.get('llm_check')}" for r in cands))

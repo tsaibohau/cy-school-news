@@ -19,7 +19,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
-PACK_VERSION = "2026-12-22.6"
+PACK_VERSION = "2026-12-22.7"
 TAIPEI = _dt.timezone(_dt.timedelta(hours=8))
 
 
@@ -227,7 +227,8 @@ def official_article_passages(official: dict, allow_unverified: bool = False, ma
     st.setdefault("too_long", 0)
     st.setdefault("history_only", 0)
     st.setdefault("history_lines_dropped", 0)
-    for k_ in ("history_mixed", "no_context", "table_uncertain", "loose_fragment", "heading_inside"):
+    for k_ in ("history_mixed", "no_context", "table_uncertain", "loose_fragment", "heading_inside",
+               "note_without_table", "figure_zone", "truncated", "context_uncertain", "orphan_after_break"):
         st.setdefault(k_, 0)
 
     def emit(did, d, ks, lead=None, piece=False):
@@ -255,6 +256,31 @@ def official_article_passages(official: dict, allow_unverified: bool = False, ma
         # 3. 表格：讀得不確定（沒表頭、欄數不一、有「同上」、中間夾句子、只提到附表）→ 整段不用；
         if not table_ok(L, d, ks):
             st["table_uncertain"] += 1
+            return
+        # 2026-12-22.7（Dot 驗第六版：第 35 章表格附註和殘列、:270 截在括號中、第 13 章圖後條款接錯）
+        has_table = any(L.rowlike(d, k) for k in ks)
+        # 3a. 有「註」但沒有確定的表格一起 → 多半是被擋掉的表格留下的附註，不用
+        if any(d.units[k]["note"] for k in ks) and not has_table:
+            st["note_without_table"] += 1
+            return
+        # 3a'. 在圖表區裡（圖樣、示範圖、多欄說明表抽出來的零碎文字）→ 不用
+        if set(ks) & L.figure_zone(d):
+            st["figure_zone"] += 1
+            return
+        # 3b. 提到圖或附表（下圖、附表、圖示…），段落裡卻沒有確定的表格 → 不用
+        if any(L.FIGURE_WORDS.search(x) for x in body) and not has_table:
+            st["figure_zone"] += 1
+            return
+        # 3c. 截斷：括號沒成對、第一句以標點開頭、最後一句沒有句尾標點（表格列除外）
+        opens = joined.count("（") + joined.count("(")
+        closes = joined.count("）") + joined.count(")")
+        if opens != closes or re.match(r"^[，、。；：）)」』]", body[0]) or \
+                (not L.rowlike(d, ks[-1]) and not re.search(r"[。；！？」』）)]$", body[-1])):
+            st["truncated"] += 1
+            return
+        # 3d. 和上層標題之間被小標題、圖表、註隔開 → 不知道真正屬於哪一條，不用
+        if not all(L.chain_ok(d, k) for k in ks):
+            st["context_uncertain"] += 1
             return
         # 4. 拆出來的段落裡沒有任何有編號的項目（也不是確定的表格）→ 零散的句子，可能掛錯引言
         if piece and not any(d.units[k]["level"] is not None for k in ks) \
@@ -386,6 +412,12 @@ def official_article_passages(official: dict, allow_unverified: bool = False, ma
             if loose:
                 top_loose(did, d, loose)
                 loose = []
+            anc = [a for a in L._ancestors(d, i) if (d.units[a]["level"] or 0) >= 0]
+            if anc:
+                # 2026-12-22.7：上一條在小標題、圖表處停下來了，後面這些項目不知道屬於哪一條 → 不用
+                st["orphan_after_break"] += 1
+                i += 1
+                continue
             blk = L.item_block(d, i)
             walk(did, d, i)
             i = blk[-1] + 1

@@ -114,14 +114,19 @@ def numbers(t: str) -> set:
 # 條列層級：1「一、」 2「（一）」 3「1.」「1、」 4「(1)」；「第 N 條」當 0
 _ENUMS = [
     # 2026-12-22.6：「壹、貳、」「第一章／第一節」是比「一、」更上層的大項（之前認不得，下一個大項會被併進前一段）
-    (-1, re.compile(r"^(?:[壹貳參叁肆伍陸柒捌玖拾]+、|第[一二三四五六七八九十百0-9]+[章節編])")),
-    (0, re.compile(r"^第[一二三四五六七八九十百0-9]+條")),
-    (1, re.compile(r"^[一二三四五六七八九十]+、")),
-    (2, re.compile(r"^[（(][一二三四五六七八九十]+[)）]")),
-    (3, re.compile(r"^[0-9０-９]+[.、．]")),
-    (4, re.compile(r"^[（(][0-9０-９]+[)）]")),
+    # 2026-12-22.7：真手冊 PDF 抽出來的編號常常夾空白（「第 二 章」「第 5 條」「( 四)」），也有「a.」這種小項
+    (-1, re.compile(r"^(?:[壹貳參叁肆伍陸柒捌玖拾]+、|第\s*[一二三四五六七八九十百0-9]+\s*[章節編])")),
+    (0, re.compile(r"^第\s*[一二三四五六七八九十百0-9０-９]+\s*(?:-\s*[0-9]+\s*)?條(?:\s*之\s*[一二三四五六七八九十0-9]+)?")),
+    (1, re.compile(r"^[一二三四五六七八九十]+\s*、")),
+    (2, re.compile(r"^[（(]\s*[一二三四五六七八九十]+\s*[)）]")),
+    (3, re.compile(r"^[0-9０-９]+\s*[.、．](?!\d)")),
+    (4, re.compile(r"^[（(]\s*[0-9０-９]+\s*[)）]")),
+    (5, re.compile(r"^[a-zA-Zａ-ｚ]\s*[.．、)）](?![a-zA-Z0-9])")),
 ]
-_ENUM_ANY = re.compile(r"(?:[壹貳參叁肆伍陸柒捌玖拾]+、|第[一二三四五六七八九十百0-9]+[章節編條]|[一二三四五六七八九十]+、|[（(][一二三四五六七八九十0-9０-９]+[)）]|[0-9０-９]+[.、．](?!\d))")
+_ENUM_ANY = re.compile(r"(?:[壹貳參叁肆伍陸柒捌玖拾]+、|第\s*[一二三四五六七八九十百0-9]+\s*[章節編]"
+                       r"|第\s*[一二三四五六七八九十百0-9０-９]+\s*(?:-\s*[0-9]+\s*)?條"
+                       r"|[一二三四五六七八九十]+\s*、|[（(]\s*[一二三四五六七八九十0-9０-９]+\s*[)）]"
+                       r"|[0-9０-９]+\s*[.、．](?!\d)|[a-zA-Z]\s*[.．](?![a-zA-Z0-9]))")
 _ENUM_HEAD = re.compile(rf"^\s*{_ENUM_ANY.pattern}")
 NOTE = re.compile(r"^(註|附註|備註|說明[：:]|※|＊|\*)")
 TIME = re.compile(r"\d{1,2}\s*[:：]\s*\d{2}|[零〇一二三四五六七八九十]{1,3}時[零〇一二三四五六七八九十]{0,3}分?")
@@ -143,8 +148,13 @@ def _ROWISH(ln: str) -> bool:
     if not (0 < len(s) <= 80) or _ENUM_HEAD.match(s):
         return False
     gaps = len(re.findall(r"[\u4e00-\u9fff0-9）)](?= +[\u4e00-\u9fff0-9（(])", s))
-    # 一個欄位間隔、沒有標點；或兩個以上欄位間隔（三欄以上的表格列，格子裡可能有逗號），但沒有句號
-    return (gaps >= 1 and not re.search(r"[，。；：:！？]", s)) or (gaps >= 2 and not re.search(r"[。；！？]", s))
+    # 欄位間隔、沒有句子標點。2026-12-22.7：真手冊 PDF 的一般句子裡也常夾空白（「達 3 次（含以上）者，…」），
+    # 所以有逗號、句號的行一律不當表格列
+    return gaps >= 1 and not re.search(r"[，。；：:！？]", s)
+
+
+_ARTICLE_TITLE = re.compile(r"^\s*第[ \t]*[0-9０-９一二三四五六七八九十百]+[ \t]*條(?:之[一二三四五六七八九十])?"
+                            r"[ \t]*[\u4e00-\u9fff]{2,12}[ \t]*$")
 
 
 def split_units(text: str, long_item: int = 10 ** 9) -> list[dict]:
@@ -152,6 +162,8 @@ def split_units(text: str, long_item: int = 10 ** 9) -> list[dict]:
     「註：」「備註」「※」開頭的行、看起來像表格的行（有時間、或欄位之間有空白）各自一段。
     PDF 斷行只去掉，字不改。回傳 [{"text","level","item","cont","note","table"}]。"""
     keep = rf"(?:{_ENUM_ANY.pattern}|註|附註|備註|說明[：:]|※|＊)"
+    # 2026-12-22.7：拿掉 PDF 的頁碼行（「- 12 -」「12」「第 3 頁」），不然句子會在換頁的地方被切斷（Dot：:270 截在括號中）
+    text = re.sub(r"\n[ \t]*(?:[-－—–][ \t]*)?(?:第[ \t]*)?[0-9０-９]{1,3}(?:[ \t]*頁)?(?:[ \t]*[-－—–])?[ \t]*(?=\n|$)", "", text or "")
     t = re.sub(rf"\n\s*(?={keep})", "\u2029", text)
     # 表格的行：有時間，或欄位之間有兩個以上空白，或像表格列（_ROWISH）→ 保留換行。
     # 2026-12-22.6：要在「已經切開的段」裡一行一行看。第五版整行看，條列標題（「一、…如下：」）後面
@@ -161,7 +173,10 @@ def split_units(text: str, long_item: int = 10 ** 9) -> list[dict]:
         rebuilt = []
         for ln in seg.split("\n"):
             tableish = bool(TIME.search(ln)) or len(re.findall(r"\S\s{2,}\S", ln)) >= 1 or _ROWISH(ln)
-            rebuilt.append(("\u2029" if tableish and rebuilt else "") + ln + ("\u2029" if tableish else ""))
+            # 「第5條 獎懲標準」這種條名自成一行時保留換行，不和下一行的條文黏成「獎懲標準不負責任者…」
+            titled = bool(_ARTICLE_TITLE.match(ln))
+            rebuilt.append(("\u2029" if tableish and rebuilt else "") + ln
+                           + ("\u2029" if tableish or titled else ""))
         segs.append("\n".join(rebuilt))
     t = "\u2029".join(segs)
     # 中文之間的 PDF 斷行去掉（只吃空白和 tab，不吃上面標的段落界線 \u2029）
@@ -182,6 +197,28 @@ def split_units(text: str, long_item: int = 10 ** 9) -> list[dict]:
         for k, s in enumerate(sents):
             units.append({"text": s, "level": lv if k == 0 else None, "item": item, "cont": k > 0,
                           "note": is_note and k == 0, "table": is_table})
+    return _relevel(units)
+
+
+def _relevel(units: list[dict]) -> list[dict]:
+    """2026-12-22.7：編號的上下層照「這一份文件裡出現的順序」決定，不用固定的層級。
+    真手冊有的章是「6、7、8、」在上層、「(一)(二)(三)」在下層（固定層級會把「(三)」當成「7、」的上層，
+    hb27-02 就把第 6 項的「(三)」和第 7、8 項混在一起）。做法：遇到沒見過的編號樣式就算更下一層；
+    見過的就回到那一層。「壹、」「第一章」這種大項（-1）照舊，遇到它就重新算。"""
+    stack = []
+    for u in units:
+        lv = u["level"]
+        if lv is None:
+            continue
+        if lv < 0:
+            stack = []
+            continue
+        if lv in stack:
+            del stack[stack.index(lv) + 1:]
+        else:
+            stack.append(lv)
+        u["style"] = lv
+        u["level"] = stack.index(lv)
     return units
 
 
@@ -201,6 +238,7 @@ class Doc:
         self.idf_b = {b: math.log((n + 1) / (d + 0.5)) for b, d in df_b.items()}
         self.max_idf = math.log((n + 1) / 0.5)
         self.n = n
+        self._zone = None
 
     def window_text(self, i: int, j: int) -> str:
         return "".join(self.norm[i:j])
@@ -578,13 +616,19 @@ def item_block(doc: "Doc", a: int) -> list[int]:
     （Dot 2026-12-22：第 13 章服儀表格的裙裝列被接到「外套」子項下面）。
     最上層的項目（沒有祖先）照舊整條都拿，表格本來就在這一條裡。"""
     blk = _block(doc, a)
-    if not _ancestors(doc, a) or doc.units[a]["level"] is None:
+    if doc.units[a]["level"] is None:
         return blk
     out = []
     for k in blk:
+        if k == a:
+            out.append(k)
+            continue
         if rowlike(doc, k) and k - 1 >= 0 and not rowlike(doc, k - 1) \
                 and not (LEAD_IN.search(doc.units[k - 1]["text"]) and "表" in doc.units[k - 1]["text"]):
             break                         # 前一段要是「…如下表：」才算表格的主人；「（二）外套：」不算
+        if k != a and (title_line(doc, k) or (doc.units[k]["level"] is None
+                                               and FIGURE_WORDS.search(doc.units[k]["text"]))):
+            break                         # 2026-12-22.7：小標題、圖或附表說明 → 後面不再算這一條的
         out.append(k)
     return out
 
@@ -644,8 +688,8 @@ def table_signals(text: str) -> bool:
     """看起來有表格（或提到表格）：表格字眼、一行裡有兩個以上「中文 空白 中文」的欄位間隔。"""
     if TABLE_WORDS.search(text or ""):
         return True
-    return any(len(re.findall(r"[\u4e00-\u9fff0-9）)](?= +[\u4e00-\u9fff0-9（(])", ln)) >= 2
-               for ln in (text or "").splitlines())
+    return any(len(re.findall(r"[\u4e00-\u9fff0-9）)](?= +[\u4e00-\u9fff0-9（(])", _ENUM_HEAD.sub("", ln, count=1))) >= 2
+               and "。" not in ln for ln in (text or "").splitlines())
 
 
 def table_certain(doc: "Doc", ks: list[int]) -> bool:
@@ -664,6 +708,152 @@ def table_certain(doc: "Doc", ks: list[int]) -> bool:
     if any(re.search(r"同上|仝上|〃", doc.units[k]["text"]) for k in rows):
         return False
     return True
+
+
+FIGURE_WORDS = re.compile(r"附表|下表|如表|上表|下圖|如圖|圖示|附圖|示意圖|流程圖|樣式圖|格式如|示範圖|圖樣|圖式")
+# 有編號的「表格標題」（Dot：第 35 章「一、向學類指數表」底下是表格的附註和殘列，不是條文）
+TABLE_TITLE = re.compile(r"指數表|一覽表|對照表|統計表|計分表|換算表|配分表|評分表|核算表|積分表")
+
+
+def title_line(doc: "Doc", k: int) -> bool:
+    """像小標題的行：沒有編號、不是註、不是表格列、20 字以內、沒有句子標點（例如「學生制服樣式」）。"""
+    u = doc.units[k]
+    return (u["level"] is None and not u["note"] and not rowlike(doc, k) and len(u["text"]) <= 20
+            and not re.search(r"[，。；：:、！？]", u["text"]))
+
+
+def breaker(doc: "Doc", k: int) -> bool:
+    """會把上下文切斷的東西：小標題、圖或附表的說明、表格列、註。跨過它，後面的項目就不一定屬於前面那一條。"""
+    u = doc.units[k]
+    return u["level"] is None and (title_line(doc, k) or rowlike(doc, k) or u["note"]
+                                   or bool(FIGURE_WORDS.search(u["text"])))
+
+
+def chain_ok(doc: "Doc", i: int) -> bool:
+    """第 i 段和它每一個祖先之間，沒有被小標題、圖表、註隔開（2026-12-22.7，Dot：第 13 章胸襟刺繡條款
+    隔著一張圖被接到「服儀變更證明」那一條下面）。"""
+    # 表格列或表下的註：從整串表格的第一列往上看（同一張表的其他列不算隔開）
+    start = i
+    if rowlike(doc, i) or doc.units[i]["note"]:
+        while start - 1 >= 0 and (rowlike(doc, start - 1) or doc.units[start - 1]["note"]):
+            start -= 1
+    for a in _ancestors(doc, i):
+        if (doc.units[a]["level"] or 0) < 0:
+            continue
+        if any(breaker(doc, k) for k in range(a + 1, start)):
+            return False
+    return True
+
+
+def article_roots(doc: "Doc", units) -> set:
+    """選到的段落各屬於哪一「條」（最上層、層級 0 以上的祖先）。沒有編號也沒有祖先的段落不算。"""
+    roots = set()
+    for k in units:
+        chain = [k] + _ancestors(doc, k)
+        top = [a for a in chain if doc.units[a]["level"] is not None and doc.units[a]["level"] >= 0]
+        # 「壹、貳、」大項也要一樣（Dot 標準：不同上層標題要分開；例：參 的「八、」和 肆 的整句不能混在一起）。
+        # 大項是把整章切成一段一段，所以往前找最近的大項就是它所屬的大項
+        sec = next((a for a in range(k, -1, -1)
+                    if doc.units[a]["level"] is not None and doc.units[a]["level"] < 0), None)
+        if top or sec is not None:
+            roots.add((top[-1] if top else None, sec))
+    return roots
+
+
+def figure_zone(doc: "Doc") -> set:
+    """圖表區（2026-12-22.7，看真手冊第 13 章找到的）：PDF 裡的圖樣、示範圖、多欄說明表抽出來是一堆零碎的
+    說明文字和數字（「冬季外套－」「5 1 0999」「(入學年)」），夾在條文中間。從第一個「表格列／小標題／圖或附表說明」
+    開始（不算有「…如下表：」引言、讀得確定的表格），到下一個和它上層同級或更上層的編號項目為止，整區都不用。
+    章首（第一個編號項目之前：章名、修訂紀錄）另外處理，不算圖表區。"""
+    if getattr(doc, "_zone", None) is not None:
+        return doc._zone
+    units = doc.units
+    first = next((k for k, u in enumerate(units) if u["level"] is not None), len(units))
+    z, end_level, k = set(), None, first + 1
+    while k < len(units):
+        u = units[k]
+        if end_level is not None:
+            if u["level"] is not None and u["level"] <= end_level:
+                end_level = None
+                continue
+            z.add(k)
+            k += 1
+            continue
+        if u["level"] is not None and TABLE_TITLE.search(u["text"]):
+            blk = _block(doc, k)               # 表格標題那一項整塊（含底下的編號附註）都不用
+            z |= set(blk)
+            k = blk[-1] + 1
+            continue
+        if u["level"] is None and (rowlike(doc, k) or title_line(doc, k) or FIGURE_WORDS.search(u["text"])):
+            if rowlike(doc, k):
+                a, b = k, k
+                while b + 1 < len(units) and rowlike(doc, b + 1):
+                    b += 1
+                if table_run_ok(doc, list(range(a, b + 1))):
+                    k = b + 1
+                    continue
+            anc = _ancestors(doc, k)
+            end_level = min((units[x]["level"] for x in anc), default=0)
+            end_level = min(end_level, 0)
+            z.add(k)
+        k += 1
+    doc._zone = z
+    return z
+
+
+def add_ancestor_heads(doc: "Doc", units: set) -> tuple[set, str | None]:
+    """選到的每一段都帶上它所有的上層標題（「第六條…：」「（一）…類：」）；「壹、」這種大項不算。
+    上層標題太長（超過 150 字）回傳 no_context；和上層之間被小標題、圖表、註隔開回傳 context_uncertain。"""
+    out = set(units)
+    for k in sorted(units):
+        if not chain_ok(doc, k):
+            return out, "context_uncertain"
+        for a_ in _ancestors(doc, k):
+            if (doc.units[a_]["level"] or 0) < 0 or a_ in out:
+                continue
+            if len(doc.units[a_]["text"]) > 150:
+                return out, "no_context"
+            out.add(a_)
+        lead = list_lead(doc, k)
+        if lead is not None and lead not in out:
+            if len(doc.units[lead]["text"]) > 150:
+                return out, "no_context"
+            out.add(lead)
+    return out, None
+
+
+_INTRO = re.compile(r"下列|如下|左列|以下")
+
+
+def list_lead(doc: "Doc", k: int) -> int | None:
+    """第 k 段所在的最上層清單（「一、二、三、…」）前面那句「除下列…外」「…如下：」引言。
+    2026-12-22.7（真手冊第 19 章）：「三、持有…證明，須利用午休外出之同學。」單獨拿出來看不懂，
+    要帶上「參、實施規定：」底下那句說明「下列同學可以離開教室」的引言。只認明白在介紹清單的句子。"""
+    units = doc.units
+    chain = [k] + _ancestors(doc, k)
+    tops = [a for a in chain if units[a]["level"] is not None and units[a]["level"] >= 0]
+    if not tops:
+        return None
+    top = tops[-1]
+    j = top - 1
+    while j >= 0:
+        u = units[j]
+        if u["level"] is not None and u["level"] >= 0:
+            j -= 1
+            continue
+        if u["level"] is None and any((units[a]["level"] or 0) >= 0 for a in _ancestors(doc, j)
+                                      if units[a]["level"] is not None):
+            j -= 1
+            continue
+        break
+    if j < 0 or j != top - 1 and not chain_ok(doc, top):
+        return None
+    t = units[j]["text"]
+    if units[j]["note"] or rowlike(doc, j):
+        return None
+    if LEAD_IN.search(t) or _INTRO.search(t):
+        return j
+    return None
 
 
 def table_run_ok(doc: "Doc", run: list[int]) -> bool:
@@ -908,6 +1098,16 @@ def locate_fact(doc: "Doc", text: str, cfg: dict | None = None):
             while b + 1 < len(doc.units) and doc.units[b + 1]["note"]:
                 b += 1
             units = units | set(range(a, b + 1))
+    # 2026-12-22.7（Dot：hb20-05 只留了子項，漏了「第六條…」和「（一）…類：」引言）：
+    # 每一段的上層標題（引言）都要一起帶上；上層標題太長、或中間被小標題／圖表隔開，就不用。
+    # 2026-12-22.7（Dot：hb39-02 第 4／5 條混在一起；選句要拒絕跨條混段）：選到的段落要在同一條裡
+    # （在補上層標題和清單引言之前算；引言本身不算另一條）
+    many = len(article_roots(doc, units)) > 1
+    units, ctx_why = add_ancestor_heads(doc, units)
+    if not ctx_why and many:
+        ctx_why = "multi_article"
+    if not ctx_why and units & figure_zone(doc):
+        ctx_why = "figure_zone"
     n_cov = sum(1 for s in st if s == "covered")
     entry = dict(entry, clauses=len(clauses), clauses_covered=n_cov,
                  clauses_missing=[k for k, s in enumerate(st) if s == "missing"],
@@ -916,6 +1116,8 @@ def locate_fact(doc: "Doc", text: str, cfg: dict | None = None):
                  extra_units=extra, pruned=pruned, whole=whole, units=sorted(units))
     if entry["clauses_missing"]:
         return None, dict(entry, status="partial")
+    if ctx_why:
+        return None, dict(entry, status=ctx_why)
     # 整條摘要的詞，這章要有一定比例（別章的事常常整條都對不上，只靠一兩個字湊到）
     allg = _groups(doc, text)
     docnums = set().union(*(numbers(u) for u in doc.norm)) if doc.norm else set()

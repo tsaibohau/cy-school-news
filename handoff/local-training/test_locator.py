@@ -30,7 +30,7 @@ def unit_tests():
     assert n("一般規定") == "一般規定"
     assert L.cn_to_int("一百二十") == 120 and L.cn_to_int("十") == 10 and L.cn_to_int("二〇二六") == 2026
     units = L.split_units("三、核准權責如下：\n（一）一日者，\n由導師核准。\n（二）二日者，由組長核准。\n但住院者另計。")
-    assert [u["level"] for u in units] == [1, 2, 2, None], units
+    assert [u["level"] for u in units] == [0, 1, 1, None], units   # 2026-12-22.7 起層級照文件裡出現的順序
     assert units[1]["text"] == "（一）一日者，由導師核准。", units[1]["text"]
     # 2026-12-22.4：「；」後面斷行要接回去；長條文不再被切開
     u2 = L.split_units("九、學期結束前應歸還；\n畢業前應還清。" + "很長的句子。" * 60)
@@ -47,7 +47,14 @@ def unit_tests():
     assert [u["text"] for u in u3] == ["一、服裝規定如下：", "項目 男生 女生", "裙子 無 百褶裙，長度及膝",
                                        "長褲 黑色長褲 黑色長褲"], u3
     u4 = L.split_units("壹、總則\n一、甲。\n貳、選舉\n一、乙。")
-    assert [u["level"] for u in u4] == [-1, 1, -1, 1], u4
+    assert [u["level"] for u in u4] == [-1, 0, -1, 0], u4
+    # 「6、」在上層、「(一)」在下層的章（hb27-02）：(三) 要是 6、的子項，7、和 6、同一層
+    u7 = L.split_units("6、 學生代表產生方式：\n(一)甲。\n(三)丙。\n7、 權責區分：乙。\n8、 本辦法施行。")
+    assert [u["level"] for u in u7] == [0, 1, 1, 0, 0], u7
+    u5 = L.split_units("第 4 條 甲。\n第 5 條 乙。\n第十七條之一 丙。\n第17-1條 丁。")
+    assert [u["level"] for u in u5] == [0, 0, 0, 0], u5
+    u6 = L.split_units("三、應檢附文件（含戶籍謄本\n- 12 -\n，影本亦可）。")
+    assert len(u6) == 1 and u6[0]["text"] == "三、應檢附文件（含戶籍謄本，影本亦可）。", u6
     assert L.normalize("第七八節") == "第7、8節" and L.normalize("一百二十") == "120"
     cl = L.fact_clauses("病假超過 60 分打五折（例如考 80 分記 70 分）；四捨五入到整數。")
     assert len(cl) == 2 and "80" not in "".join(cl), cl
@@ -72,6 +79,8 @@ def main():
         text, rep = C.card_input_official(card, db, official)
         got = "ok" if text else "reject"
         want = "reject" if exp["expect"].startswith("reject") else "ok"
+        if exp["expect"] == "either":
+            want = got
         line = f"{card['id']:<14} 預期 {exp['expect']:<18} 得到 {got:<6} {rep.get('reject') or ''} " \
                f"{[(e['fact'], e['status'], e.get('score')) for e in rep['locators']]}"
         print(line)
@@ -80,7 +89,7 @@ def main():
             continue
         if exp["expect"] == "reject_unverified" and not rep.get("unverified_docs"):
             fails.append(f"{card['id']}：應該因為章節未驗證而不輸出")
-        for m in exp["must"]:
+        for m in (exp["must"] if text else []):
             if m not in text:
                 fails.append(f"{card['id']}：漏了必要段落「{m}」")
         for m in exp["must_not"]:
@@ -91,17 +100,24 @@ def main():
     # fact 模式（訓練單位）：每條資訊條自己算
     frows = {r["fact_id"]: r for r in C.official_fact_passages(db, official)}
     want = {"syn-f8": ("no_official_source", None), "syn-f6": ("unverified_doc", None),
-            "syn-f13": ("ok", "黑色長褲"), "syn-f11": ("ok", "註：週三"), "syn-f12": ("ok", "停借一日"),
+            "syn-f13": ("either", "黑色長褲"), "syn-f11": ("ok", "註：週三"),
             "syn-f14": ("not_ok", None), "syn-f4": ("not_ok", None), "syn-f5": ("not_ok", None),
             # 2026-12-22.4：Dot 驗第三版的 6 種漏法＋獨立一句
-            "syn-f15": ("ok", "法定代理人得代為提起"), "syn-f16": ("ok", "非住宿生得申請"),
-            "syn-f17": ("ok", "小數點以下四捨五入"), "syn-f18": ("ok", "館藏清查期間"),
-            "syn-f19": ("ok", "任期一年"), "syn-f20": ("ok", "書面、言詞或電子郵件"),
-            "syn-f21": ("ok", "開館時間內均可辦理還書"), "syn-f22": ("needs_check", None),
-            "syn-f23": ("not_ok", None)}
+            # 跨了兩條原文的（2026-12-22.7 起拒絕跨條混段）：可以擋下；如果輸出，一定要完整
+            "syn-f15": ("either", "法定代理人得代為提起"), "syn-f16": ("either", "非住宿生得申請"),
+            "syn-f17": ("either", "小數點以下四捨五入"), "syn-f18": ("ok", "館藏清查期間"),
+            "syn-f19": ("either", "任期一年"), "syn-f20": ("either", "書面、言詞或電子郵件"),
+            "syn-f21": ("either", "開館時間內均可辦理還書"), "syn-f22": ("needs_check", None),
+            "syn-f12": ("either", "停借一日"),
+            "syn-f23": ("not_ok", None),
+            "syn-f25": ("ok", "第 5 條"), "syn-f26": ("not_ok", None)}
     for fid, (st, must) in want.items():
         r = frows.get(fid)
         got = r["report"].get("status") if r else None
+        if st == "either":
+            if r and r["ok"] and must and must not in r["input"]:
+                fails.append(f"{fid}（fact 模式）：輸出了卻漏了「{must}」")
+            continue
         if st == "not_ok":
             if r and r["ok"]:
                 fails.append(f"{fid}（fact 模式）：不該輸出，卻輸出了")
@@ -112,6 +128,11 @@ def main():
         if must and r and must not in r["input"]:
             fails.append(f"{fid}（fact 模式）：漏了「{must}」")
     print(f"fact 模式：{sum(r['ok'] for r in frows.values())}/{len(frows)} 條資訊條有原文段落")
+    # 2026-12-22.7：像 hb20-05，整條放不下（上限 110 字）退到子項時，要帶上「第六條…」和「（一）…類：」引言
+    d17 = C.official_docs(official)["cysh-handbook-100-17"]
+    got17, why17 = L.add_ancestor_heads(d17, {3, 4, 5})
+    if why17 or sorted(got17) != [1, 2, 3, 4, 5]:
+        fails.append(f"像 hb20-05：只選到子項時沒帶上「第六條」「（一）違反秩序類」引言（{sorted(got17)}，{why17}）")
     # 整條模式（2026-12-22.5）：Dot 驗第四版抓到的兩種問題
     for mc in (160, 700):
         st = {}
@@ -149,12 +170,33 @@ def main():
                 fails.append(f"整條模式（上限 {mc}）：點號日期的修訂紀錄沒有排除（像第 28 章 :0）")
             if "附表二" in t:
                 fails.append(f"整條模式（上限 {mc}）：附表標題（沒有表格內容）被當成規定（像第 35 章 :36）")
-            if t.split("\n")[-1].startswith("原文：但申請證明影本") or "\n原文：但申請證明影本" in t and "在學證明" not in t:
+            if "但申請證明影本" in t and "在學證明" not in t:
                 fails.append(f"整條模式（上限 {mc}）：只剩但書、沒有上下文")
             if "全體學生組成" in t and "候選人應於" in t:
                 fails.append(f"整條模式（上限 {mc}）：下一個大項（貳、）被併進來（像第 13 章 :16）")
             if "同上" in t:
                 fails.append(f"整條模式（上限 {mc}）：有「同上」的表格沒有排除")
+        # 2026-12-22.7
+        for t in texts:
+            if "註：第一類限低收入戶" in t or "第三類學生依實際情形核發" in t:
+                fails.append(f"整條模式（上限 {mc}）：被擋表格留下的附註或表內句子沒有排除（像第 35 章 :117）")
+            if "服儀變更證明" in t and "胸前左側" in t:
+                fails.append(f"整條模式（上限 {mc}）：隔著小標題和圖的刺繡條款被接到服儀變更證明下（像第 13 章 :63）")
+            if "胸前左側" in t:
+                fails.append(f"整條模式（上限 {mc}）：隔著小標題和圖、不知道屬於哪一條的條款沒有排除")
+            if ("（含戶籍謄本" in t) != ("影本亦可）" in t):
+                fails.append(f"整條模式（上限 {mc}）：括號句被換頁切斷（像第 35 章 :270）")
+            if "第 5 條" in t and "共同推派" in t:
+                fails.append(f"整條模式（上限 {mc}）：第 5 條被接到第 4 條後面（像 hb39-02）")
+        for t in texts:
+            if "同一年同一事件" in t or "其他服務事蹟" in t or "全國賽 第一名" in t:
+                fails.append(f"整條模式（上限 {mc}）：「指數表」底下的表格附註或殘列沒有排除（像第 35 章 :117）")
+        if not any("第 6 條 表現特別傑出" in t for t in texts) or not any("品性端正" in t for t in texts):
+            fails.append(f"整條模式（上限 {mc}）：指數表前後的正常條文不見了")
+        if not any("得獎學生應出席頒獎典禮" in t for t in texts):
+            fails.append(f"整條模式（上限 {mc}）：被擋表格後面的正常條文不見了")
+        if not any("（含戶籍謄本，影本亦可）" in t for t in texts):
+            fails.append(f"整條模式（上限 {mc}）：換頁頁碼拿掉後，括號句應該接回完整一句")
         if not any("第一條 本辦法依學生獎懲" in t for t in texts):
             fails.append(f"整條模式（上限 {mc}）：修訂紀錄後面的條文不見了")
         if not any("會長由全體學生直接選舉" in t for t in texts):
