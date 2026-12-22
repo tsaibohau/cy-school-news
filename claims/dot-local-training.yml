@@ -2,7 +2,7 @@ id: dot-local-training
 agent: dot
 session: "問校務本機訓練"
 task: "執行 A1、A2、A4 的本機盤點、開源出題、獨立盲測與小模型試驗"
-status: active
+status: waiting
 lock: soft
 paths:
   - handoff/dot-local-training.md
@@ -10,7 +10,7 @@ paths:
 branch: agents/board
 pr:
 started: 2026-12-21T21:22+08:00
-updated: 2026-12-22T17:29+08:00
-waiting_on:
-next: "Bohau 通話指示第五版重驗：19檔核對、假資料、同一45章、06→07→06、抽20選句及10整條並特查兩例；不訓練。"
+updated: 2026-12-22T17:34+08:00
+waiting_on: "Bohau：第五版未過關，決定後續處理；正式蒸餾仍須批准"
+next: "選句135候選，抽20有1表格漏；整條899抽10有3問題（13/28/35章）。建議先拒絕無法正確切分的表格及歷史，等Bohau決定。"
 handoff: "handoff/dot-local-training.md"
