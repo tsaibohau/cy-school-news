@@ -113,13 +113,15 @@ def numbers(t: str) -> set:
 
 # 條列層級：1「一、」 2「（一）」 3「1.」「1、」 4「(1)」；「第 N 條」當 0
 _ENUMS = [
+    # 2026-12-22.6：「壹、貳、」「第一章／第一節」是比「一、」更上層的大項（之前認不得，下一個大項會被併進前一段）
+    (-1, re.compile(r"^(?:[壹貳參叁肆伍陸柒捌玖拾]+、|第[一二三四五六七八九十百0-9]+[章節編])")),
     (0, re.compile(r"^第[一二三四五六七八九十百0-9]+條")),
     (1, re.compile(r"^[一二三四五六七八九十]+、")),
     (2, re.compile(r"^[（(][一二三四五六七八九十]+[)）]")),
     (3, re.compile(r"^[0-9０-９]+[.、．]")),
     (4, re.compile(r"^[（(][0-9０-９]+[)）]")),
 ]
-_ENUM_ANY = re.compile(r"(?:第[一二三四五六七八九十百0-9]+條|[一二三四五六七八九十]+、|[（(][一二三四五六七八九十0-9０-９]+[)）]|[0-9０-９]+[.、．](?!\d))")
+_ENUM_ANY = re.compile(r"(?:[壹貳參叁肆伍陸柒捌玖拾]+、|第[一二三四五六七八九十百0-9]+[章節編條]|[一二三四五六七八九十]+、|[（(][一二三四五六七八九十0-9０-９]+[)）]|[0-9０-９]+[.、．](?!\d))")
 _ENUM_HEAD = re.compile(rf"^\s*{_ENUM_ANY.pattern}")
 NOTE = re.compile(r"^(註|附註|備註|說明[：:]|※|＊|\*)")
 TIME = re.compile(r"\d{1,2}\s*[:：]\s*\d{2}|[零〇一二三四五六七八九十]{1,3}時[零〇一二三四五六七八九十]{0,3}分?")
@@ -138,8 +140,11 @@ def _ROWISH(ln: str) -> bool:
     """欄位之間只剩一格空白的表格行（2026-12-22.5）：中文字之間有空白、沒有句子標點、60 字以內、不是條列。
     這種行不和上下行接起來（不然「鞋款 顏色」「皮鞋 黑色」會被接成一行）。"""
     s = ln.strip()
-    return (0 < len(s) <= 60 and bool(re.search(r"[\u4e00-\u9fff] +[\u4e00-\u9fff]", s))
-            and not re.search(r"[，。；：:！？]", s) and not _ENUM_HEAD.match(s))
+    if not (0 < len(s) <= 80) or _ENUM_HEAD.match(s):
+        return False
+    gaps = len(re.findall(r"[\u4e00-\u9fff0-9）)](?= +[\u4e00-\u9fff0-9（(])", s))
+    # 一個欄位間隔、沒有標點；或兩個以上欄位間隔（三欄以上的表格列，格子裡可能有逗號），但沒有句號
+    return (gaps >= 1 and not re.search(r"[，。；：:！？]", s)) or (gaps >= 2 and not re.search(r"[。；！？]", s))
 
 
 def split_units(text: str, long_item: int = 10 ** 9) -> list[dict]:
@@ -148,13 +153,17 @@ def split_units(text: str, long_item: int = 10 ** 9) -> list[dict]:
     PDF 斷行只去掉，字不改。回傳 [{"text","level","item","cont","note","table"}]。"""
     keep = rf"(?:{_ENUM_ANY.pattern}|註|附註|備註|說明[：:]|※|＊)"
     t = re.sub(rf"\n\s*(?={keep})", "\u2029", text)
-    lines = t.split("\n")
-    # 表格的行：有時間，或欄位之間有兩個以上空白 → 保留換行
-    rebuilt = []
-    for ln in lines:
-        tableish = bool(TIME.search(ln)) or len(re.findall(r"\S\s{2,}\S", ln)) >= 1 or _ROWISH(ln)
-        rebuilt.append(("\u2029" if tableish and rebuilt else "") + ln + ("\u2029" if tableish else ""))
-    t = "\n".join(rebuilt)
+    # 表格的行：有時間，或欄位之間有兩個以上空白，或像表格列（_ROWISH）→ 保留換行。
+    # 2026-12-22.6：要在「已經切開的段」裡一行一行看。第五版整行看，條列標題（「一、…如下：」）後面
+    # 緊接的表頭會和標題算成同一行、認不出是表格，結果表頭被接到標題後面、和下面的列分家（Dot：第 13 章）。
+    segs = []
+    for seg in t.split("\u2029"):
+        rebuilt = []
+        for ln in seg.split("\n"):
+            tableish = bool(TIME.search(ln)) or len(re.findall(r"\S\s{2,}\S", ln)) >= 1 or _ROWISH(ln)
+            rebuilt.append(("\u2029" if tableish and rebuilt else "") + ln + ("\u2029" if tableish else ""))
+        segs.append("\n".join(rebuilt))
+    t = "\u2029".join(segs)
     # 中文之間的 PDF 斷行去掉（只吃空白和 tab，不吃上面標的段落界線 \u2029）
     t = re.sub(r"(?<=[\u4e00-\u9fff，、（）「」0-9：；％%)])[ \t]*\n[ \t]*(?=[\u4e00-\u9fff，、（）「」0-9])", "", t)
     units, item = [], -1
@@ -378,7 +387,7 @@ def _children(doc: "Doc", i: int) -> list[int]:
     kids, first = [], None
     for k in range(i + 1, len(units)):
         lk = units[k]["level"]
-        if lk == 0:
+        if lk is not None and lk <= 0:
             break
         if lk is not None and (base is None or lk > base):
             if first is None:
@@ -574,8 +583,8 @@ def item_block(doc: "Doc", a: int) -> list[int]:
     out = []
     for k in blk:
         if rowlike(doc, k) and k - 1 >= 0 and not rowlike(doc, k - 1) \
-                and not LEAD_IN.search(doc.units[k - 1]["text"]):
-            break
+                and not (LEAD_IN.search(doc.units[k - 1]["text"]) and "表" in doc.units[k - 1]["text"]):
+            break                         # 前一段要是「…如下表：」才算表格的主人；「（二）外套：」不算
         out.append(k)
     return out
 
@@ -585,8 +594,7 @@ def rowlike(doc: "Doc", k: int) -> bool:
     u = doc.units[k]
     if u["table"]:
         return True
-    return (u["level"] is None and not u["note"] and len(u["text"]) <= 60
-            and not re.search(r"[，。；：:！？]", u["text"]) and " " in u["text"])
+    return u["level"] is None and not u["note"] and _ROWISH(u["text"])
 
 
 _HISTORY = re.compile(
@@ -611,6 +619,78 @@ def is_history(text: str) -> bool:
     return len(rest) < 8 or (len(rest) <= 20 and len(rest) * 2 <= len(t))
 
 
+# ------------------------------------------------------------------ 2026-12-22.6：保守排除
+# Dot 用真手冊驗第五版：第五版的表格和修訂紀錄修法在真手冊上沒生效（真 PDF 抽出來的樣子和假資料不同：
+# 「（二）外套：」這種子項也以冒號結尾、被當成表格引言；修訂紀錄的日期寫法不一樣；表格列裡有標點、
+# 「同上」）。Dot 建議：讀不確定的表格、修訂紀錄、沒有上下文的段落整段不用，寧可少學也不要學錯。
+
+_DATE = (r"(?:(?:中華)?民國)?\s*[0-9０-９〇○零一二三四五六七八九十百]{2,5}\s*"
+         r"(?:年\s*[0-9０-９〇○零一二三四五六七八九十]{1,3}\s*月(?:\s*[0-9０-９〇○零一二三四五六七八九十]{1,3}\s*日)?"
+         r"|[./．\-－][0-9０-９]{1,2}[./．\-－][0-9０-９]{1,2})")
+_HIST_VERB = r"(?:通過|修正|修訂|訂定|核定|核備|公布|公告|發布|頒布|施行|實施|會議|增訂|廢止)"
+_HISTORY_ANY = re.compile(_DATE + r"[^。；\n]{0,40}?" + _HIST_VERB)
+
+
+def has_history(text: str) -> bool:
+    """有沒有「日期＋通過／修正／實施…」這種修訂紀錄（不管旁邊還有什麼）。整條模式遇到就整段不用。"""
+    return bool(_HISTORY_ANY.search(text or ""))
+
+
+TABLE_WORDS = re.compile(r"同上|仝上|〃|附表|下表|上表|如表|列表|表列|欄")
+REF_START = re.compile(r"^(?:原文：)?(?:但|惟|前項|前條|前款|前開|同上|上述|如上|依上|依前|其他|另)")
+
+
+def table_signals(text: str) -> bool:
+    """看起來有表格（或提到表格）：表格字眼、一行裡有兩個以上「中文 空白 中文」的欄位間隔。"""
+    if TABLE_WORDS.search(text or ""):
+        return True
+    return any(len(re.findall(r"[\u4e00-\u9fff0-9）)](?= +[\u4e00-\u9fff0-9（(])", ln)) >= 2
+               for ln in (text or "").splitlines())
+
+
+def table_certain(doc: "Doc", ks: list[int]) -> bool:
+    """一串表格行讀得確不確定：要有表頭（第一列）、每一列的欄數和表頭一樣、沒有「同上」、
+    列和列之間沒有夾別的句子。不確定就整段不用。"""
+    rows = [k for k in ks if rowlike(doc, k)]
+    if len(rows) < 2:
+        return False
+    if rows != list(range(rows[0], rows[-1] + 1)):
+        return False                      # 表格中間夾了別的段落
+    def cols(k):
+        return len(re.split(r"\s+", doc.units[k]["text"].strip()))
+    n = cols(rows[0])
+    if n < 2 or any(cols(k) != n for k in rows[1:]):
+        return False
+    if any(re.search(r"同上|仝上|〃", doc.units[k]["text"]) for k in rows):
+        return False
+    return True
+
+
+def table_run_ok(doc: "Doc", run: list[int]) -> bool:
+    """一整串表格列（在原文裡連續的）能不能用：
+    1. table_certain（有表頭、欄數一致、沒有「同上」）；
+    2. 前面要有主人：前一段是「…：」「…如下」這種引言，或是章名（沒有標點的短標題）；
+       跟在一般句子或沒有冒號的子項（「（一）外套：冬季得穿外套。」）後面的表格，不知道是誰的 → 不用；
+    3. 同一條裡沒有被別的段落隔開的另一串表格列（表頭和列分家，Dot：第 13 章表頭 :25 和 :27 分開）。"""
+    if not run or not table_certain(doc, run):
+        return False
+    p = run[0] - 1
+    if p >= 0:
+        pt = doc.units[p]["text"]
+        title = doc.units[p]["level"] is None and len(pt) <= 20 and not re.search(r"[，。；：、]", pt)
+        if not (LEAD_IN.search(pt) or title):
+            return False
+    anc = _ancestors(doc, run[0])
+    root = anc[-1] if anc else None
+    scope = _block(doc, root) if root is not None else range(len(doc.units))
+    others = [k for k in scope if rowlike(doc, k) and k not in run]
+    if root is not None and others:
+        return False
+    if root is None and any(abs(k - run[0]) <= 3 or abs(k - run[-1]) <= 3 for k in others):
+        return False
+    return True
+
+
 def _ancestors(doc: "Doc", i: int) -> list[int]:
     """第 i 段往上的條列祖先（近的在前）。沒有編號的段落，祖先是它前面最近的條列項目。"""
     units = doc.units
@@ -622,7 +702,7 @@ def _ancestors(doc: "Doc", i: int) -> list[int]:
         if cur is None or lk < cur:
             chain.append(k)
             cur = lk
-            if lk == 0:
+            if lk <= 0:
                 break
     return chain
 
@@ -632,7 +712,8 @@ def whole_items(doc: "Doc", units: set, max_chars: int) -> tuple[set, str]:
     回傳（段落集合, 拿到哪一層：article／sub／item／as_selected）。"""
     if not units:
         return units, "as_selected"
-    chains = {i: [i] + _ancestors(doc, i) for i in units}
+    # 「壹、」「第一章」這種大項（層級 -1）不往上爬：選句模式只拿到「條」為止（2026-12-22.6）
+    chains = {i: [i] + [a for a in _ancestors(doc, i) if (doc.units[a]["level"] or 0) >= 0] for i in units}
     depth = max(len(c) for c in chains.values())
     for d in range(depth - 1, -1, -1):          # d 越大越上層
         out = set()
@@ -815,6 +896,18 @@ def locate_fact(doc: "Doc", text: str, cfg: dict | None = None):
         if rest and [clause_status(doc, rest, ev, own, cfg) for ev, own in zip(evs, owns)] == st:
             units = rest
             pruned += 1
+    # 2026-12-22.6：選到表格的某一列，就拿整張表（表頭＋所有列＋表下的註），表格不只拿一半
+    for k in sorted(units):
+        if rowlike(doc, k):
+            a = k
+            while a - 1 >= 0 and rowlike(doc, a - 1):
+                a -= 1
+            b = k
+            while b + 1 < len(doc.units) and rowlike(doc, b + 1):
+                b += 1
+            while b + 1 < len(doc.units) and doc.units[b + 1]["note"]:
+                b += 1
+            units = units | set(range(a, b + 1))
     n_cov = sum(1 for s in st if s == "covered")
     entry = dict(entry, clauses=len(clauses), clauses_covered=n_cov,
                  clauses_missing=[k for k, s in enumerate(st) if s == "missing"],

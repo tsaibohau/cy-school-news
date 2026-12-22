@@ -19,7 +19,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
-PACK_VERSION = "2026-12-22.5"
+PACK_VERSION = "2026-12-22.6"
 TAIPEI = _dt.timezone(_dt.timedelta(hours=8))
 
 
@@ -123,11 +123,42 @@ def card_input_official(card: dict, db: dict, official: dict, with_title: bool =
     rep["unverified_docs"] = sorted(set(unverified))
     if not passages:
         return "", rep
+    for e in rep["locators"]:            # 2026-12-22.6：讀不確定的表格整張卡不用
+        if e.get("status") == "ok" and e.get("doc") in docs and not table_ok(L, docs[e["doc"]], e.get("units") or []):
+            rep["reject"] = "table_excluded"
+            return "", rep
     lines = [f"原文：{x}" for x in passages]
     if with_offices:
         offices = office_map(db)
         lines += [f"處室：{offices[o]['name']}" for o in card.get("offices") or [] if o in offices]
     return "\n".join(lines), rep
+
+
+def table_ok(L, d, ks) -> bool:
+    """選到的段落如果有表格（或提到表格），每一張表都要讀得確定（L.table_certain）才算可以用。"""
+    ks = sorted(ks)
+    text = "\n".join(d.units[k]["text"] for k in ks)
+    rows = [k for k in ks if L.rowlike(d, k)]
+    if not rows and not L.table_signals(text):
+        return True
+    if not rows:
+        return False                      # 提到表格（附表、同上、欄）卻沒有讀到表格列
+    # 每一列所在的「整串表格列」（原文裡連續的那一段，不只選到的列）都要讀得確定
+    def full_run(k):
+        a = k
+        while a - 1 >= 0 and L.rowlike(d, a - 1):
+            a -= 1
+        b = k
+        while b + 1 < len(d.units) and L.rowlike(d, b + 1):
+            b += 1
+        return tuple(range(a, b + 1))
+    if not all(L.table_run_ok(d, list(r)) for r in {full_run(k) for k in rows}):
+        return False
+    if any(k not in ks for r in {full_run(k) for k in rows} for k in r):
+        return False                      # 只拿到表格的一部分
+    # 表格以外的文字也不能有「同上」「欄」這種只有對著表才看得懂的字
+    other = "\n".join(d.units[k]["text"] for k in ks if k not in rows)
+    return not re.search(r"同上|仝上|〃", other)
 
 
 def official_fact_passages(db: dict, official: dict, allow_unverified: bool = False,
@@ -158,6 +189,10 @@ def official_fact_passages(db: dict, official: dict, allow_unverified: bool = Fa
         else:
             passages, rep = L.locate_fact(docs[did], f.get("text", ""), locator_cfg)
             row["report"] = rep
+            if passages and not table_ok(L, docs[did], rep.get("units") or []):
+                # 2026-12-22.6（Dot 驗第五版：hb07-02 表格缺表頭和「同上」列）：讀不確定的表格整段不用
+                row["report"] = dict(rep, status="table_excluded")
+                passages = None
             if passages:
                 text = "\n".join(f"原文：{x}" for x in passages)
                 if text in seen:
@@ -192,8 +227,11 @@ def official_article_passages(official: dict, allow_unverified: bool = False, ma
     st.setdefault("too_long", 0)
     st.setdefault("history_only", 0)
     st.setdefault("history_lines_dropped", 0)
+    for k_ in ("history_mixed", "no_context", "table_uncertain", "loose_fragment", "heading_inside"):
+        st.setdefault(k_, 0)
 
-    def emit(did, d, ks, lead=None):
+    def emit(did, d, ks, lead=None, piece=False):
+        """piece=True：這一段是從太長的一條拆出來的（前面帶的是上一層的引言）。"""
         hist = [k for k in ks if L.is_history(d.units[k]["text"])]
         st["history_lines_dropped"] += len(hist)
         ks = [k for k in ks if k not in hist]
@@ -204,6 +242,30 @@ def official_article_passages(official: dict, allow_unverified: bool = False, ma
             if hist:
                 st["history_only"] += 1
             return
+        joined = "\n".join(body)
+        # 2026-12-22.6 保守排除（Dot 驗第五版，真手冊上第五版的修法沒生效）：
+        # 1. 還有任何修訂紀錄（日期＋通過／修正…，各種日期寫法）→ 整段不用
+        if L.has_history(joined):
+            st["history_mixed"] += 1
+            return
+        # 2. 沒有上下文：第一句是「但」「前項」「同上」這種要接前文的；最後一句是「…如下：」卻沒有下文
+        if L.REF_START.match(body[0]) or L.LEAD_IN.search(body[-1]):
+            st["no_context"] += 1
+            return
+        # 3. 表格：讀得不確定（沒表頭、欄數不一、有「同上」、中間夾句子、只提到附表）→ 整段不用；
+        if not table_ok(L, d, ks):
+            st["table_uncertain"] += 1
+            return
+        # 4. 拆出來的段落裡沒有任何有編號的項目（也不是確定的表格）→ 零散的句子，可能掛錯引言
+        if piece and not any(d.units[k]["level"] is not None for k in ks) \
+                and not any(L.rowlike(d, k) for k in ks):
+            st["loose_fragment"] += 1
+            return
+        # 5. 段落中間有像標題的行（短、沒標點、沒空白）→ 可能把下一個大項併進來了
+        if any(len(x) <= 16 and not re.search(r"[，。；：、]", x) and " " not in x
+               and d.units[k]["level"] is None for k, x in zip(ks[1:], body[1:])):
+            st["heading_inside"] += 1
+            return
         lines = ([lead] if lead is not None else []) + body
         if sum(len(x) for x in lines) > max_chars:
             st["too_long"] += 1
@@ -213,28 +275,28 @@ def official_article_passages(official: dict, allow_unverified: bool = False, ma
         rows.append({"id": f"article:{did}:{ks[0]}", "doc": did, "input": text, "passage_sha": sha,
                      "split": split_of(sha), "chars": sum(len(x) for x in lines)})
 
-    def emit_table(did, d, ks, lead=None):
+    def emit_table(did, d, ks, lead=None, piece=False):
         """一張表（表頭＋各列＋註）：放得下就一段；放不下就分段，每段都帶表頭和註。"""
         rows_ = [k for k in ks if not d.units[k]["note"]]
         notes = [k for k in ks if d.units[k]["note"]]
         if not rows_:
-            emit(did, d, ks, lead)
+            emit(did, d, ks, lead, piece)
             return
         head, body = rows_[0], rows_[1:]
         fixed = len(lead or "") + len(d.units[head]["text"]) + sum(len(d.units[k]["text"]) for k in notes)
         if fixed + sum(len(d.units[k]["text"]) for k in body) <= max_chars or not body:
-            emit(did, d, [head] + body + notes, lead)
+            emit(did, d, [head] + body + notes, lead, piece)
             return
         chunk, size = [], fixed
         for k in body:
             n = len(d.units[k]["text"])
             if chunk and size + n > max_chars:
-                emit(did, d, [head] + chunk + notes, lead)
+                emit(did, d, [head] + chunk + notes, lead, True)
                 chunk, size = [], fixed
             chunk.append(k)
             size += n
         if chunk:
-            emit(did, d, [head] + chunk + notes, lead)
+            emit(did, d, [head] + chunk + notes, lead, True)
 
     def runs(d, ks):
         """把一串沒有條列編號的段落分成「表格」和「一般段落」兩種連續的組。表格組含表下的註。"""
@@ -254,7 +316,7 @@ def official_article_passages(official: dict, allow_unverified: bool = False, ma
     def table_lead(d, first, default):
         """表格的引言：表格前一段是「…如下表：」就用它，否則用上一層的引言。"""
         if first - 1 >= 0 and L.LEAD_IN.search(d.units[first - 1]["text"]) \
-                and len(d.units[first - 1]["text"]) <= 120:
+                and "表" in d.units[first - 1]["text"] and len(d.units[first - 1]["text"]) <= 120:
             return d.units[first - 1]["text"]
         return default
 
@@ -264,10 +326,11 @@ def official_article_passages(official: dict, allow_unverified: bool = False, ma
         # 這一條裡有「跟在某個子項後面、但不屬於那個子項」的表格 → 就算放得下也拆開，免得改寫時把
         # 表格（裙裝）當成那個子項（外套）的內容
         orphan = any(L.rowlike(d, k) and k - 1 != root and not L.rowlike(d, k - 1)
-                     and d.units[k - 1]["level"] is not None and not L.LEAD_IN.search(d.units[k - 1]["text"])
+                     and d.units[k - 1]["level"] is not None
+                     and not (L.LEAD_IN.search(d.units[k - 1]["text"]) and "表" in d.units[k - 1]["text"])
                      for k in blk if k - 1 >= 0)
         if sum(len(d.units[k]["text"]) for k in blk) + extra <= max_chars and not orphan:
-            emit(did, d, blk, lead)
+            emit(did, d, blk, lead, piece=lead is not None)
             return
         if len(blk) == 1:
             st["too_long"] += 1
@@ -291,9 +354,9 @@ def official_article_passages(official: dict, allow_unverified: bool = False, ma
     def flush(did, d, ks, lead):
         for kind, grp in runs(d, ks):
             if kind == "table":
-                emit_table(did, d, grp, table_lead(d, grp[0], lead))
+                emit_table(did, d, grp, table_lead(d, grp[0], lead), piece=True)
             else:
-                emit(did, d, grp, lead)
+                emit(did, d, grp, lead, piece=True)
 
     def top_loose(did, d, ks):
         """章首或沒有條列的段落：表格整張一段；一般段落相鄰的併起來，不超過 max_chars。"""

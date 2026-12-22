@@ -40,6 +40,14 @@ def unit_tests():
     assert L.is_history("學生自治組織辦法中華民國九十三年六月二十一日校務會議通過九十八年一月五日修正")
     assert not L.is_history("本辦法經校務會議通過後實施，修正時亦同。")
     assert not L.is_history("一、學生於一百年一月一日起應依本規定辦理請假。")
+    # 2026-12-22.6：各種日期寫法的修訂紀錄；條列標題後面緊接的表頭要自己成一行；有逗號的三欄表格列
+    assert L.has_history("學生獎懲辦法93.06.21 校務會議通過") and L.has_history("民國102年8月28日修正第三條")
+    assert not L.has_history("第三條 本辦法經校務會議通過後實施，修正時亦同。")
+    u3 = L.split_units("一、服裝規定如下：\n項目 男生 女生\n裙子 無 百褶裙，長度及膝\n長褲 黑色長褲 黑色長褲")
+    assert [u["text"] for u in u3] == ["一、服裝規定如下：", "項目 男生 女生", "裙子 無 百褶裙，長度及膝",
+                                       "長褲 黑色長褲 黑色長褲"], u3
+    u4 = L.split_units("壹、總則\n一、甲。\n貳、選舉\n一、乙。")
+    assert [u["level"] for u in u4] == [-1, 1, -1, 1], u4
     assert L.normalize("第七八節") == "第7、8節" and L.normalize("一百二十") == "120"
     cl = L.fact_clauses("病假超過 60 分打五折（例如考 80 分記 70 分）；四捨五入到整數。")
     assert len(cl) == 2 and "80" not in "".join(cl), cl
@@ -89,7 +97,8 @@ def main():
             "syn-f15": ("ok", "法定代理人得代為提起"), "syn-f16": ("ok", "非住宿生得申請"),
             "syn-f17": ("ok", "小數點以下四捨五入"), "syn-f18": ("ok", "館藏清查期間"),
             "syn-f19": ("ok", "任期一年"), "syn-f20": ("ok", "書面、言詞或電子郵件"),
-            "syn-f21": ("ok", "開館時間內均可辦理還書"), "syn-f22": ("needs_check", None)}
+            "syn-f21": ("ok", "開館時間內均可辦理還書"), "syn-f22": ("needs_check", None),
+            "syn-f23": ("not_ok", None)}
     for fid, (st, must) in want.items():
         r = frows.get(fid)
         got = r["report"].get("status") if r else None
@@ -124,15 +133,35 @@ def main():
                 fails.append(f"整條模式（上限 {mc}）：修訂紀錄被當成規定")
             if "（二）外套" in t and mc < 700 and "學生服裝規定如下" not in t:
                 fails.append(f"整條模式（上限 {mc}）：子項沒帶上引言")
-        if not any("冬季    百褶裙" in t or "冬季 百褶裙" in t for t in texts):
-            fails.append(f"整條模式（上限 {mc}）：裙裝表格整段不見了")
-        if not any("球鞋 白色或黑色" in t for t in texts):
-            fails.append(f"整條模式（上限 {mc}）：單格空白的鞋款表格整段不見了")
+        # 2026-12-22.6：第十章的裙裝、鞋款表格跟在「（二）外套：…。」「（三）鞋襪：…。」這種一般子項後面，
+        # 看不出是誰的表 → 寧可不用（第五版會把它們拆出來，第六版整張排除）。有「依下表」引言的第七章表格要留著。
+        if not any("冬季 白色長袖襯衫 黑色長褲" in t and "季節 上衣 下身" in t for t in texts):
+            fails.append(f"整條模式（上限 {mc}）：有「依下表」引言的確定表格不見了")
         if not any("第一條" in t for t in texts) or not any("修正時亦同" in t for t in texts):
             fails.append(f"整條模式（上限 {mc}）：修訂紀錄後面的條文不見了")
+        # 2026-12-22.6：照 Dot 描述的真手冊樣子
+        for t in texts:
+            if "外套" in t and ("裙子" in t or "運動鞋" in t or "上衣 白色襯衫" in t):
+                fails.append(f"整條模式（上限 {mc}）：表格列被接到外套後面（像第 13 章 :27／:49）")
+            if "裙子 無" in t or "運動鞋 白色或黑色" in t:
+                fails.append(f"整條模式（上限 {mc}）：讀不確定的表格（表頭被隔開、欄數不一、只有一列）沒有排除")
+            if "93.06.21" in t or "98.01.05" in t or "102年8月28日" in t:
+                fails.append(f"整條模式（上限 {mc}）：點號日期的修訂紀錄沒有排除（像第 28 章 :0）")
+            if "附表二" in t:
+                fails.append(f"整條模式（上限 {mc}）：附表標題（沒有表格內容）被當成規定（像第 35 章 :36）")
+            if t.split("\n")[-1].startswith("原文：但申請證明影本") or "\n原文：但申請證明影本" in t and "在學證明" not in t:
+                fails.append(f"整條模式（上限 {mc}）：只剩但書、沒有上下文")
+            if "全體學生組成" in t and "候選人應於" in t:
+                fails.append(f"整條模式（上限 {mc}）：下一個大項（貳、）被併進來（像第 13 章 :16）")
+            if "同上" in t:
+                fails.append(f"整條模式（上限 {mc}）：有「同上」的表格沒有排除")
+        if not any("第一條 本辦法依學生獎懲" in t for t in texts):
+            fails.append(f"整條模式（上限 {mc}）：修訂紀錄後面的條文不見了")
+        if not any("會長由全體學生直接選舉" in t for t in texts):
+            fails.append(f"整條模式（上限 {mc}）：「貳、」下面的條文不見了")
         if st.get("history_only", 0) < 1:
             fails.append(f"整條模式（上限 {mc}）：只有修訂紀錄的段落沒被排除")
-    print(f"整條模式：{len(arts)} 段（上限 700 字），修訂紀錄段排除 {st.get('history_only')}")
+    print(f"整條模式：{len(arts)} 段（上限 700 字），排除：{ {k: v for k, v in st.items() if v} }")
     if fails:
         print("\n失敗：\n- " + "\n- ".join(fails))
         sys.exit(1)

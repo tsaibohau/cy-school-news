@@ -50,6 +50,9 @@ def _articles(official, allow_unverified):
             "too_long_skipped": st.get("too_long", 0),
             "history_only_skipped": st.get("history_only", 0),
             "history_lines_dropped": st.get("history_lines_dropped", 0),
+            "excluded_2026_12_22_6": {k: st.get(k, 0) for k in
+                                      ("history_mixed", "no_context", "table_uncertain", "loose_fragment",
+                                       "heading_inside")},
             "chars_median": sorted(r["chars"] for r in rows)[len(rows) // 2] if rows else 0}
 
 
@@ -104,6 +107,7 @@ def main():
             "by_status": dict(fstatus),
             "ok_by_split": dict(Counter(r["split"] for r in oks)),
             "needs_check": sum(1 for r in cands if r["report"].get("status") == "needs_check"),
+            "table_excluded": sum(1 for r in frows if r["report"].get("status") == "table_excluded"),
             "ok_with_any_clause_missing": sum(1 for r in oks if r["report"].get("clauses_missing")),
             "ok_whole_level": dict(Counter(r["report"].get("whole") for r in oks)),
             "llm_check": dict(Counter(f"{r['report'].get('status')}:{r.get('llm_check')}" for r in cands))
@@ -149,6 +153,7 @@ def main():
     rng2 = random.Random(args.seed)
     apick = rng2.sample(arts, min(args.article_sample, len(arts)))
     am = ["# 整條模式抽查表", "",
+          "第六版起，讀不確定的表格、修訂紀錄、沒有上下文的段落已經整段排除（數字在 summary.json 的 articles）。"
           "每段判四件事：**是不是規定**（不是只有章名或修訂紀錄）、**沒有混段**（沒有把別條或別的子項接進來，"
           "表格沒有接到不相干的說明後面）、**沒有截斷**（沒有切在句子或條文中間）、**表格完整**（有表頭、欄位、表下附註）。"
           "第一行是引言（上一層的「…如下：」）時，它是幫忙看懂的，不算混段。", ""]
