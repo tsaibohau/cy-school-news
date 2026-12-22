@@ -392,3 +392,6 @@
   - 45/47 雜湊一致；06、26 仍排除。首次06：104 ok、2 needs_check、53 table_excluded；整條排除 table_uncertain 150、history_mixed 16、no_context 15、loose_fragment 28、heading_inside 3。
   - 07 checker、prompts、卡片和本機模型 digest 與第五版相同；106 候選中 90 完全相同（fact_id、passage_sha、input）沿用已驗結果；16 筆新核對。
   - 下一步：07，再跑第二次06；正式訓練未執行。
+
+- 第六版 07 核對完成，96 段通過、10 段拒絕。
+  - 90 筆完全相同核對沿用、16 筆新核（12 ok pass、3 ok fail、1 needs_check pass）；106 筆 unique、0 error。
