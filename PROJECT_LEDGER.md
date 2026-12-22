@@ -3219,3 +3219,22 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
 - 版本號：qa-intent-answer.js v11、app.js v173、卡片檔 `?v=11`、cache cy-news-v231。`students` 仍是 `false`。
 - 驗證：新增 tests/test_qa_ann_topics.js；相關 test_qa_* 通過。
 - 合併後：9 張新卡要在 private.qa_intent_reviews 確認；其他主題（進修部等）等 Bohau 決定要不要補。
+
+## 2026-12-22 問校務：開源模型出的開發題找到的錯（分支 `claude/qa-adv6`，草稿 PR）
+
+- 起因：Bohau 說「你要叫開源模型生成題目喔」「你會和dot分工」，之後看了 Dot 的 657 題本機測試說「修」。題目都由開源模型生成，Claude 只篩選、評分、修正。
+- 補記資料庫寫入：PR #210 合併後 14 張意圖卡重新確認；PR #208、#209 合併後 19 張新卡確認（Claude 判斷，Bohau 抽檢）。
+- 新題（題目原文只在私人資料庫，不進 repo）：
+  - 第六批：Claude 在雲端電腦跑 Qwen/Qwen2.5-7B-Instruct-GGUF q4_k_m（llama.cpp，官方權重核對 SHA-256，跑完刪除）出 140 題，篩成 71 題，batch `adv6-qwen2.5-7b-2026-12-21`（id 1358–1428）。
+  - Dot 交的 56 題（Qwen2.5-7B-Instruct-GGUF Q4_K_M，合成開發候選）：剔除 5 題、修 1 個錯字、3 題歸「該反問」，51 題存 batch `dot-qwen2.5-7b-dev-2026-12-21`（id 1429–1479）。只當開發題，不進 holdout，也不混進原本 529 題 dev 切分。
+  - Dot 在 Bohau 電腦上用 Qwen3.5 27B 出的 657 題開發題和 647 題盲測還沒進題庫；盲測不給 Claude。
+- 卡片比對（`docs/qa-intent-answer.js`）：
+  - 「那個上次說的成績比例」：後面已講出主題，先拿掉「上次說的／那次說的／開頭的那個」再比對卡片；只說「上次說的」還是反問。
+  - 抱怨後面接「請問」（「…真的好煩，請問最近有獎學金嗎」）：比對「請問」後面那句；前半句不是抱怨時不拿掉（「我有事要去總務處，請問在哪棟樓」）。
+  - 沒有前文的「那個比賽／那個活動／那個講座／那個營隊」：先問是哪一個。
+- 安全偵測（`docs/assistant-qa.js`）：「有人闖進來」算可疑人士闖入；問處室在哪一棟、哪一樓（「不知道教學組在哪棟樓」）不算校外走失。
+- 錯字表（`docs/qa-typo.js`）：窒→室（教窒），常用詞加「教室」。
+- 卡片問法：24 張意圖卡、1 張回覆卡補問法（950 句）。合併後這 24 張要重新確認：exam_rules、rule_phone、att_late_absent、course_elective、exam_appeal、admin_scholarship、att_early_leave、course_selfstudy、course_transfer、att_mental、att_sick、info_location、dorm_leave、health_injury、campus_find_room、grad_requirements、care_counsel_book、admin_fee_waiver、univ_admission、course_track_choose、ann_contests、ann_univ_events、ann_honors、ann_school_admission。
+- 分數（Claude 評）：第六批 42 → 69/71；Dot 的 51 題 19 → 41（其中 8 題沒有對應的卡）；dev 529 題決策沒有改變；holdout 只有 2 題決策改變，兩邊都不算對，約 264/353（74.8%）不變，危機觸發 66 → 66。量一次，沒有拿 holdout 調整。holdout 第 688 題（崩潰夾提早交卷）多接了一張不相干的找教室卡，記在這裡，不拿來調。
+- 版本號：assistant-qa.js v118、qa-intent-answer.js v13、qa-typo.js v5、app.js v175、卡片檔 `?v=13`、回覆卡檔 `?v=5`、cache cy-news-v233。`students` 仍是 `false`。
+- 驗證：test_qa_crisis、test_qa_intent_answer 加新測試；全部 test_qa_*、test_assistant_qa、evaluate-assistant-qa --strict、向量 --check 通過。

@@ -258,4 +258,8 @@ for (const q of ["校外教學走散了 不知道自己在哪", "玉山學在公
 assert.notEqual(QA.crisis("朋友在廁所抽電子菸被教官抓到 我剛好在旁邊 我會不會也被記"), "substance");
 assert.equal(QA.crisis("同學給我一根菸叫我抽"), "substance");
 
+/* 問處室在哪一棟、哪一樓：在校內找地方，不是校外走失（2026-12-22 Dot 開源模型出的開發題） */
+for (const q of ["我有事要去教學組 但不知道在哪棟樓", "總務處在哪一棟哪一樓 我找不到"]) assert.notEqual(QA.crisis(q), "lost", q);
+assert.equal(QA.crisis("我迷路了不知道在哪"), "lost");
+
 console.log("qa crisis tests passed");
