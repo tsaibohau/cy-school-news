@@ -445,3 +445,9 @@
 - 第七版整條10段固定抽查均未見錯主題、漏內容、混段或截斷。
   - 第13章圖說已排除、拾條獨立保留；第35章只餘普通條文，原附註及截斷列無輸出；第28章開頭歷史已排除。hb20-05、hb19-03 帶必要引言，hb27-02 獨立完整，hb39-02/hb19-06 multi_article、hb07-02 table_excluded；待07正式核對。
   - 07已背景啟動，共84候選，50舊核對完全相同、34筆新查；監控已排程，完成後第二次06及人工抽20，正式訓練仍停。
+
+- 2026-12-22 21:51（台北）：第七版依本輪品質關卡抽樣通過，正式訓練等待 Bohau 選擇及批准。
+  - 07 84個候選鍵全部核對（50筆相同原文與同設定沿用、34筆新核對，其中32 pass、2 fail），總79 pass、5 fail、0 error。第二次06 facts.usable_for_training=79（train63/val9/test7）、table_excluded19、context_excluded57。整條704（train565/val76/test63）；excluded_2026_12_22_6：history_mixed16／no_context6／table_uncertain57／loose_fragment9／heading_inside0／note_without_table3／figure_zone25／truncated13／context_uncertain0／orphan_after_break406；history_only_skipped27、history_lines_dropped137。
+  - 固定seed 20261222，人工20選句：錯主題0、漏必要內容0、混段0、截斷0；兩筆 needs_check（hb42-04、hb20-08）原文要點完整。整條10抽查結果一致，錯主題0、漏內容0、混段0、截斷0，無圖表或附註孤立、修訂史。此為抽樣驗收，不能宣稱所有段落無錯或網站答對率。
+  - 指定回歸：hb20-05、hb19-03、hb27-02、hb10-06 均 pass 且原文必要上下文完整；hb39-02/hb19-06/hb24-03/hb40-09/hb17-03 multi_article、hb39-01 context_uncertain、hb29-01/hb40-02 partial、hb32-02 too_long、hb13-12 figure_zone、hb07-02 table_excluded，均排除。第13章示範圖、舊表格、制服刺繡混接全擋，10段普通條文保留；第35章僅5段普通條文，舊指數表附註及截斷殘列全部擋；第28章首歷史排除。
+  - 07模型判定並非形式證明：會接受所有回傳點true但未必檢出模型漏報，人工抽樣及實際原文回歸已做。建議以整條模式（704段）只讀官方原文，較選句79段覆蓋多且不依賴Claude摘要；正式02/03須Bohau明確同意，訓練用本機已批准開源模型且不花錢。停止第七版監控。
