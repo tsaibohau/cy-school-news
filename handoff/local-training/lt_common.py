@@ -19,7 +19,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
-PACK_VERSION = "2026-12-22.1"
+PACK_VERSION = "2026-12-22.2"
 TAIPEI = _dt.timezone(_dt.timedelta(hours=8))
 
 
@@ -85,70 +85,49 @@ def official_sentences(text: str) -> list[str]:
     return [re.sub(r"[ \t]+", " ", p).strip() for p in parts if len(p.strip()) >= 6]
 
 
-def _bigrams(s: str) -> set:
-    s = re.sub(r"\s+", "", s)
-    return {s[i:i + 2] for i in range(len(s) - 1)}
+_DOC_CACHE: dict = {}
 
 
-def locate_passages(locators: list[str], doc_text: str, min_score: float = 0.35,
-                    max_chars: int = 700) -> tuple[list[str], int]:
-    """用資訊條（摘要）當「定位器」在原文裡找最像的句子；輸出只有原文句子，摘要的字一個都不放。
-    回傳（依原文順序的句子, 找不到的定位器數）。"""
-    sents = official_sentences(doc_text)
-    grams = [_bigrams(x) for x in sents]
-    picked, missed = set(), 0
-    for loc in locators:
-        g = _bigrams(loc)
-        if not g:
-            continue
-        scores = [len(g & h) / len(g) for h in grams]
-        if not scores or max(scores) < min_score:
-            missed += 1
-            continue
-        best = max(range(len(sents)), key=lambda i: scores[i])
-        picked.add(best)
-        # 摘要常把兩三句併成一條：鄰句也夠像就一起拿
-        for j in (best - 1, best + 1):
-            if 0 <= j < len(sents) and scores[j] >= max(min_score, 0.6 * scores[best]):
-                picked.add(j)
-    out, total = [], 0
-    for i in sorted(picked):
-        if total + len(sents[i]) > max_chars:
-            break
-        out.append(sents[i])
-        total += len(sents[i])
-    return out, missed
+def official_docs(official: dict, allow_unverified: bool = False) -> dict:
+    """把 official/ 的章節做成 locator.Doc（算一次就快取）。雜湊沒對上網站的章節預設不用。"""
+    import locator as L
+    key = (id(official), allow_unverified)
+    if key not in _DOC_CACHE:
+        _DOC_CACHE[key] = {did: L.Doc(rec["text"]) for did, rec in official.items()
+                           if rec.get("revision_match") or allow_unverified}
+    return _DOC_CACHE[key]
 
 
 def card_input_official(card: dict, db: dict, official: dict, with_title: bool = False,
-                        with_offices: bool = False, allow_unverified: bool = False):
-    """--source official：只放官方原文句子。回傳（輸入文字, 說明）；沒有可用原文時輸入是空字串。"""
+                        with_offices: bool = False, allow_unverified: bool = False,
+                        locator_cfg: dict | None = None):
+    """--source official：只放官方原文段落。回傳（輸入文字, 報表）；不輸出時輸入是空字串、報表有 reject。
+
+    資訊條（摘要）只當定位器；卡片標題和答案句不讀（DOT_RULES 第 2 條：卡片答案句和標題是 Claude 寫的）。
+    涵蓋率用卡片「全部」資訊條算，引用學校網頁或維基的資訊條找不到原文也算沒定位到，預設就不輸出。"""
+    import locator as L
+    if with_title:
+        sys.exit("--with-title 已移除：卡片標題是 Claude 寫的，不能進訓練輸入（DOT_RULES 第 2 條）")
     facts = fact_map(db)
-    by_doc: dict[str, list[str]] = {}
-    for ref in card.get("fact_refs") or []:
-        f = facts.get(ref)
-        if f and f.get("source") in official:
-            by_doc.setdefault(f["source"], []).append(f.get("text", ""))
-    info = {"docs": [], "missed_locators": 0, "unverified_docs": []}
-    lines = []
-    for doc_id, locs in by_doc.items():
-        rec = official[doc_id]
-        if not rec.get("revision_match") and not allow_unverified:
-            info["unverified_docs"].append(doc_id)
-            continue
-        sents, missed = locate_passages(locs, rec["text"])
-        info["missed_locators"] += missed
-        if sents:
-            info["docs"].append(doc_id)
-            lines += [f"原文：{x}" for x in sents]
-    if not lines:
-        return "", info
-    head = [f"主題：{card.get('title', '')}"] if with_title else []
-    tail = []
+    docs = official_docs(official, allow_unverified)
+    refs = [r for r in (card.get("fact_refs") or []) if r in facts]
+    locs, unverified = [], []
+    for ref in refs:
+        src = facts[ref].get("source", "")
+        if src in official and src not in docs:
+            unverified.append(src)
+        locs.append((ref, src, facts[ref].get("text", "")))
+    if not refs:
+        return "", {"reject": "no_fact_refs", "locators": [], "coverage": 0.0, "located": 0, "total": 0}
+    passages, rep = L.locate_card(locs, docs, locator_cfg, total_refs=len(refs))
+    rep["unverified_docs"] = sorted(set(unverified))
+    if not passages:
+        return "", rep
+    lines = [f"原文：{x}" for x in passages]
     if with_offices:
         offices = office_map(db)
-        tail = [f"處室：{offices[o]['name']}" for o in card.get("offices") or [] if o in offices]
-    return "\n".join(head + lines + tail), info
+        lines += [f"處室：{offices[o]['name']}" for o in card.get("offices") or [] if o in offices]
+    return "\n".join(lines), rep
 
 
 def card_input_text(card: dict, db: dict, source: str = "card", office_contacts: bool = False) -> str:

@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""用 make_synthetic.py 的假卡、假手冊檢查原文定位（不需要模型、不需要 GPU、不讀真資料）。
+
+每張假卡都有預期：該輸出的要輸出、而且要包含引言／子項／但書；陷阱卡（錯主題、摘要數字寫錯、
+涵蓋率不足、雜湊對不上、分不出是哪段）一定要整張不輸出。任一不符就失敗（exit 1）。
+
+用法：python test_locator.py --syn out/smoke/syn --official out/smoke/official
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import lt_common as C  # noqa: E402
+import locator as L  # noqa: E402
+
+
+def unit_tests():
+    n = L.normalize
+    assert n("請假一日") == "請假1日", n("請假一日")
+    assert n("二十二時三十分") == "22時30分", n("二十二時三十分")
+    assert n("22:30") == "22時30分"
+    assert n("十四日內") == "14日內"
+    assert n("1 天") == "1日"
+    assert n("星期五") == n("週五") == n("周五") == "週5"
+    assert n("一般規定") == "一般規定"
+    assert L.cn_to_int("一百二十") == 120 and L.cn_to_int("十") == 10 and L.cn_to_int("二〇二六") == 2026
+    units = L.split_units("三、核准權責如下：\n（一）一日者，\n由導師核准。\n（二）二日者，由組長核准。\n但住院者另計。")
+    assert [u["level"] for u in units] == [1, 2, 2, None], units
+    assert units[1]["text"] == "（一）一日者，由導師核准。", units[1]["text"]
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--syn", required=True)
+    ap.add_argument("--official", required=True)
+    args = ap.parse_args()
+    unit_tests()
+    db = C.load_db(Path(args.syn) / "cards.json")
+    expected = json.load(open(Path(args.syn) / "expected.json", encoding="utf-8"))
+    official = C.load_official(args.official)
+    fails = []
+    for card in db["intents"]:
+        exp = expected[card["id"]]
+        text, rep = C.card_input_official(card, db, official)
+        got = "ok" if text else "reject"
+        want = "reject" if exp["expect"].startswith("reject") else "ok"
+        line = f"{card['id']:<14} 預期 {exp['expect']:<18} 得到 {got:<6} {rep.get('reject') or ''} " \
+               f"{[(e['fact'], e['status'], e.get('score')) for e in rep['locators']]}"
+        print(line)
+        if got != want:
+            fails.append(f"{card['id']}：預期 {want}，得到 {got}（{rep.get('reject')}）")
+            continue
+        if exp["expect"] == "reject_unverified" and not rep.get("unverified_docs"):
+            fails.append(f"{card['id']}：應該因為章節未驗證而不輸出")
+        for m in exp["must"]:
+            if m not in text:
+                fails.append(f"{card['id']}：漏了必要段落「{m}」")
+        for m in exp["must_not"]:
+            if m in text:
+                fails.append(f"{card['id']}：多選了不相關的「{m}」")
+        if "哨兵" in text:
+            fails.append(f"{card['id']}：輸出含卡片答案或標題")
+    if fails:
+        print("\n失敗：\n- " + "\n- ".join(fails))
+        sys.exit(1)
+    print(f"定位測試通過：{len(db['intents'])} 張假卡都符合預期")
+
+
+if __name__ == "__main__":
+    main()

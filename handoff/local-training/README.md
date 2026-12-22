@@ -5,7 +5,31 @@
 
 **誰負責（2026-12-21 Bohau：把跑訓練監督的工作交給 Dot）**：在 Bohau 電腦上執行和監督 01～05（出題、老師改寫、蒸餾、匯出、評測）是 **Dot** 的事；回答程式、卡片檔、評分和要不要接到網站是 **Claude** 的事。電腦上每次安裝、下載都要 Bohau 先說好。
 
-版本：2026-12-22.1（Claude 寫腳本；題目和改寫都由開源模型產生）
+版本：2026-12-22.2（Claude 寫腳本；題目和改寫都由開源模型產生）
+
+## 2026-12-22.2 改了什麼（Dot 09:27 實測：原文定位品質關卡沒過）
+Dot 用真手冊（45/47 章雜湊對上）跑舊版定位：118 張候選卡只有 63 張有結果、漏 102 個定位器，抽查有選錯主題、漏必要段落。這版重寫定位（新檔 `locator.py`）：
+- **數字寫法對齊**：摘要寫「1 天、8 點 50 分」，手冊寫「一日、八時五十分」。比對前兩邊都轉成同一種寫法（只用來比對，輸出還是原文原字）。條列編號（「七、」）的數字不算。
+- **錯主題擋下**：用整章的稀有字加權，常見字（學生、規定、辦理）不再把錯的段落拉高；分數門檻 0.40；定位器的數字要出現在選到的段落；要有稀有字當「錨」；最高分和第二名太接近（分不出是哪段）就不選。
+- **漏段落補齊**：選到子項會補上「…如下：」引言，選到引言會補上底下子項，長條文的續句、緊接的「但」書一起帶；一條摘要併了好幾條規定時拆成分句，每個分句都要定位到。
+- **寧缺勿錯**：一張卡的資訊條**全部**都要定位到才輸出（引用學校網頁、維基的資訊條沒有原文，也算沒定位到）；補完超過 900 字也不輸出，不截斷。所以有輸出的卡會比 63 張少，但每張都完整。
+- **卡片標題不再能放進輸入**：`--with-title` 移除（DOT_RULES 第 2 條：標題是 Claude 寫的）。
+- 新檔：`06_locate_report.py`（定位報表＋抽查表）、`test_locator.py`（假資料定位測試）、`00b_merge_official.py`（兩個 pypdf 版本的重建結果逐章挑雜湊對上的）。
+- `smoke_test.sh` 加跑定位測試和報表；拿掉 `--allow-unverified`；假卡的標題另藏一個哨兵，出題以外的產出出現就失敗。
+- 舊版備份：專案檔案 `exports/backup/local-training-2026-12-22.1/`。
+
+**只在假資料和公開法規上驗過**：雲端連不到學校網站，沒有真手冊。我用 repo 裡 `docs/data/knowledge/laws.json` 的「高級中等學校學生學習評量辦法」條文（就是手冊第 1 章的內容）代替手冊試：手冊第 1 章 16 條資訊條定位到 13 條，抽看都對題、引言和子項有帶上；拿另外 492 條別章的資訊條去配這份條文，只有 5 條被接受，而且都是同一件事（假別、缺課三分之一、獎懲種類這類兩章都寫到的規定）。真手冊的排版（PDF 斷行、表格）可能讓結果不同，要 Dot 實測。
+
+### Dot 怎麼重驗、怎麼算過關
+1. `sha256sum -c SHA256SUMS` 全過；`bash smoke_test.sh <repo>` 最後一行是「試跑完成：定位測試通過…」。
+2. 用同一組 45 章（兩個 pypdf 版本各跑 `00_official_text.py`，再 `python 00b_merge_official.py <6.21.4 的資料夾> <7.4.2 的資料夾> --out official`）。
+3. `python 06_locate_report.py --db cy-school-news/docs/data/qa-intents/cysh.json --official-dir official --sample 20`，看 `out/locate/summary.json` 和 `out/locate/sample.md`。
+4. 建議的過關標準（由 Bohau 決定）：
+   - `locators_missed_in_output_cards` 是 0（有輸出的卡沒有漏定位器）；
+   - 抽查 20 張有輸出的卡：**錯主題 0 張**、**漏必要段落 0 張**；
+   - 有輸出的卡數記下來給 Bohau 看（預期比 63 少；太少的話再談放寬 `--min-coverage`，例如 0.8，但那就會有缺段落的卡）。
+5. 過關前不跑 02 的正式老師改寫和蒸餾。
+
 
 ## 2026-12-22 改了什麼（Dot 回報的兩個問題）
 1. **舊的 smoke_test 會讀卡片答案**：它吃真的 `cysh.json`，02 預設又是 `--source card`。現在 smoke_test 全部用 `make_synthetic.py` 編的假卡和假手冊頁面，假卡答案裡藏了一個哨兵字串，跑完檢查所有產出，出現就算失敗。用法改成 `bash smoke_test.sh <cy-school-news 路徑>`。
@@ -87,14 +111,19 @@ pip install -r requirements-distill.txt
 pip install -r requirements-distill.txt   # 已含 pypdf
 bash smoke_test.sh cy-school-news
 ```
-最後一行要是「試跑完成：沒有任何產出讀到卡片答案」。
+最後一行要是「試跑完成：定位測試通過，訓練資料沒有讀到卡片答案或標題」。
 
 ### 0.5 重建官方手冊原文（幾分鐘）
 ```
 python 00_official_text.py --repo cy-school-news --fetch
 ```
 （或先自己從學校網站「學生手冊」頁下載完整版 PDF，改用 `--pdf 檔名.pdf`。`--fetch` 只連 www.cysh.cy.edu.tw。）
-看印出的 `revision_match`：和章節數一樣代表每章都和網站用的文字一字不差；`mismatch` 列出的章節多半是 pypdf 版本不同、空白抽得不一樣，可以抽幾章和 PDF 原頁比對後決定要不要加 `--allow-unverified`。
+看印出的 `revision_match`：和章節數一樣代表每章都和網站用的文字一字不差；`mismatch` 列出的章節多半是 pypdf 版本不同、空白抽得不一樣。Dot 12-22 實測：pypdf 6.21.4 對上 43 章、7.4.2 對上 20 章，兩個版本各跑一次再用 `00b_merge_official.py` 逐章挑，可以到 45/47。`--allow-unverified` 要 Bohau 個別同意才用。
+
+重建完先跑定位報表，過關才往下：
+```
+python 06_locate_report.py --db cy-school-news/docs/data/qa-intents/cysh.json --official-dir official --sample 20
+```
 `official/` 是手冊原文，網站上是會員限定，**不要 commit 進 repo**。
 
 下面的指令都假設 repo 抓在這個資料夾裡（`cy-school-news/`）。
@@ -119,9 +148,9 @@ python 01_gen_questions.py --db cy-school-news/docs/data/qa-intents/cysh.json --
 ```
 python 02_teacher_rewrites.py --db cy-school-news/docs/data/qa-intents/cysh.json --source official --official-dir official --backend ollama --model qwen2.5:14b-instruct-q4_K_M --samples 3
 ```
-最多 79 張有手冊原文的卡 × 3 種風格 × 3 個樣本 ≈ 710 次。通過檢查的寫進 `out/teacher_pairs.jsonl`，沒過的在 `out/teacher_rejected.jsonl`。
+有輸出的卡（看 06 的 `cards_output`） × 3 種風格 × 3 個樣本 ≈ 710 次。通過檢查的寫進 `out/teacher_pairs.jsonl`，沒過的在 `out/teacher_rejected.jsonl`。
 - `--db` 只拿來知道每張卡引用了手冊哪幾條、要定位哪幾句；卡片答案句不會被讀。
-- 要老師知道卡片在問什麼可以加 `--with-title`（卡片標題是 Claude 寫的短句），要放處室名稱加 `--with-offices`。預設兩個都不放。
+- 要放處室名稱加 `--with-offices`（預設不放）。`--with-title` 已移除。
 - 先抽幾筆 `out/teacher_pairs.jsonl` 的 `input`，確認定位到的原文句子對不對題，再跑全部。
 - 通過率太低（少於一半）：先看 `python rewrite_check.py --db cy-school-news/docs/data/qa-intents/cysh.json --in out/teacher_rejected.jsonl`，多半是 7B 會漏數字，換回 14B。
 
@@ -154,7 +183,7 @@ python 05_eval_student.py --db cy-school-news/docs/data/qa-intents/cysh.json --o
 
 ## 要老實說的限制
 - 這麼小的學生模型改寫時偶爾會漏數字或亂接字。網站上真的要用的話，每次輸出都要先過 `rewrite_check.py` 同一套檢查，沒過就顯示卡片原文。
-- 只讀原文時只有 79 張卡可以練，資料不多；`--samples` 加到 5 會比較穩，老師時間也會多一倍。
+- 只讀原文、而且卡片每條資訊條都要定位到才用，能練的卡比 79 張更少，資料不多；`--samples` 加到 5 會比較穩，老師時間也會多一倍。
 - 雲端試跑只用假資料和 CPU，分數沒有意義；真正的品質要等你電腦跑完 05 才知道。
 - 原文定位（用資訊條找手冊裡最像的句子）只在假資料上試過；學校網站雲端連不到，真的手冊還沒試，第一次跑要抽查。
 - 用原文訓練的學生模型，上線時輸入也要是原文句子，而手冊原文在網站上是會員限定；要不要給學生看、怎麼放，是之後接到網站時要決定的事。
@@ -164,6 +193,10 @@ python 05_eval_student.py --db cy-school-news/docs/data/qa-intents/cysh.json --o
 | 檔案 | 內容 |
 | --- | --- |
 | `00_official_text.py` | 從學校官方 PDF 重建手冊各章原文（`official/`），和網站雜湊比對 |
+| `00b_merge_official.py` | 合併不同 pypdf 版本的重建結果，每章挑雜湊對上的 |
+| `locator.py` | 原文定位：正規化、計分、補引言子項但書、拒絕條件 |
+| `06_locate_report.py` | 定位報表和抽查表（重驗用） |
+| `test_locator.py` | 假資料定位測試 |
 | `make_synthetic.py` | 試跑用的假卡、假手冊（含哨兵字串） |
 | `prompts.json` | 出題和改寫的指示、五種口氣、三種風格（可以改，改了請改 version） |
 | `lt_common.py` | 共用：讀卡片檔、讀官方原文、在原文裡定位句子、呼叫本機模型（只連 127.0.0.1） |

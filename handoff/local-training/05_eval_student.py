@@ -64,7 +64,7 @@ def main():
     ap.add_argument("--source", default="official", choices=["card", "facts", "official"],
                     help="card：卡片答案句；official：只用 00_official_text.py 重建的官方原文；facts：資訊條摘要（不是原文）")
     ap.add_argument("--official-dir", default=str(HERE / "official"), help="--source official 用的原文資料夾")
-    ap.add_argument("--with-title", action="store_true", help="official 模式也放卡片主題（Claude 寫的短標題）")
+    ap.add_argument("--with-title", action="store_true", help="已移除：卡片標題是 Claude 寫的，不能進訓練輸入")
     ap.add_argument("--with-offices", action="store_true", help="official 模式也放處室名稱")
     ap.add_argument("--allow-unverified", action="store_true",
                     help="official 模式也用雜湊對不上網站記錄的章節（文字仍來自官方 PDF）")
