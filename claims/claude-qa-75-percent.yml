@@ -27,9 +27,9 @@ paths:
   - set:adv6
   - set:dot-qwen2.5-7b-dev-2026-12-21
 branch: claude/qa-adv6
-pr:
+pr: 212
 started: 2026-12-20T05:05+08:00
-updated: 2026-12-22T11:00+08:00
-waiting_on: 
-next: "Bohau 12-22 10:56 說「修」：在 claude/qa-adv6 上修 Dot 51 題和 657 題本機測試找到的錯（校址→停課、手機→失物等），開草稿 PR，合併等 Bohau；657 題清單等 Bohau 決定怎麼交"
+updated: 2026-12-22T11:20+08:00
+waiting_on: "Bohau 說「合併」PR #212；Dot 交 657 題開發題的錯題清單（Bohau 會傳到 Claude Duet，不進 repo；盲測不給）"
+next: "草稿 PR #212（claude/qa-adv6）：第六批 42→69/71、Dot 51 題 19→41、dev 不變、holdout 約 74.8% 不變、危機 66。合併後 24 張卡重新確認。收到 657 題清單後存私人題庫、評分、再修"
 handoff: "handoff/claude-qa-75-percent.md"
