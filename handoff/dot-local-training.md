@@ -431,3 +431,6 @@
 - [x] 不碰 Claude 的檔案、main、holdout／盲測題目、付費服務
 - [x] 重讀第6.1節
 - [x] 讀過 handoff/DOT_PLAIN_TALK.md
+
+- 第七版19個檔案完整性核對全過。
+  - SHA256SUMS blob aa87df41；假資料試跑已啟動。
