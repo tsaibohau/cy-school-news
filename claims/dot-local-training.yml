@@ -2,7 +2,7 @@ id: dot-local-training
 agent: dot
 session: "問校務本機訓練"
 task: "執行 A1、A2、A4 的本機盤點、開源出題、獨立盲測與小模型試驗"
-status: active
+status: waiting
 lock: soft
 paths:
   - handoff/dot-local-training.md
@@ -11,6 +11,6 @@ branch: agents/board
 pr:
 started: 2026-12-21T21:22+08:00
 updated: 2026-12-22T18:06+08:00
-waiting_on: ""
-next: "第二次06及固定抽樣、舊錯回歸"
+waiting_on: "Bohau：第六版選句及整條人工抽查未過，等待後續修正；正式訓練未批准"
+next: "第六版未過關；等待 Bohau 決定修正表格殘句、圖示與條文混接。"
 handoff: "handoff/dot-local-training.md"
