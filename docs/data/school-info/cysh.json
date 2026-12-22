@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-22T19:48:22+08:00",
+ "generated_at": "2026-12-23T04:08:12+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -9156,7 +9156,7 @@
   "873": {
    "page_id": 873,
    "status": "personal_data",
-   "checked_at": "2026-10-31T20:16:28+08:00",
+   "checked_at": "2026-12-23T04:08:01+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -9168,7 +9168,7 @@
   "877": {
    "page_id": 877,
    "status": "ok",
-   "checked_at": "2026-10-31T20:16:30+08:00",
+   "checked_at": "2026-12-23T04:08:03+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -9186,14 +9186,45 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-877.json",
-   "detail_revision": "6f4fd1bf190592a1bfdf4d949c29a881077464ea4616e59fd24e3b3e1772662c",
+   "detail_revision": "80c9a65fc202d40de92740f886e73cb983ae40c749ea30469e14f9e83ad0126b",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [],
+    "segments": [
+     {
+      "s": 2,
+      "t": [
+       "中正",
+       "嘉大",
+       "考試",
+       "#exam"
+      ],
+      "k": [
+       "audience"
+      ],
+      "d": [
+       "2026-07-01"
+      ]
+     },
+     {
+      "s": 13,
+      "t": [
+       "#enrollment"
+      ],
+      "k": [],
+      "d": [
+       "2019-02-20"
+      ]
+     }
+    ]
+   }
   },
   "879": {
    "page_id": 879,
    "status": "ok",
-   "checked_at": "2026-10-31T20:16:33+08:00",
+   "checked_at": "2026-12-23T04:08:06+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -9212,14 +9243,101 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-879.json",
-   "detail_revision": "7cdf1949773620675d116832a12b724e5a46cbe8b4cde7a5fa1aeaeaf81af2ba",
+   "detail_revision": "268b8dcbf1abd0b11e4051383ec19373bcf392b50103815348c9f705d3e0bbb1",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "中正",
+       "嘉大",
+       "#grading"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 1,
+      "t": [
+       "#enrollment",
+       "#grading"
+      ],
+      "k": []
+     },
+     {
+      "s": 2,
+      "t": [
+       "#enrollment",
+       "#grading"
+      ],
+      "k": []
+     },
+     {
+      "s": 6,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1,
+       2
+      ]
+     },
+     {
+      "s": 7,
+      "t": [
+       "#grading"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "考試",
+       "#exam",
+       "#enrollment"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 10,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 11,
+      "t": [
+       "選課",
+       "#grading"
+      ],
+      "k": []
+     },
+     {
+      "s": 12,
+      "t": [
+       "#grading"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "888": {
    "page_id": 888,
    "status": "excluded_section",
-   "checked_at": "2026-10-31T20:16:35+08:00",
+   "checked_at": "2026-12-23T04:08:08+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -9231,7 +9349,7 @@
   "889": {
    "page_id": 889,
    "status": "excluded_section",
-   "checked_at": "2026-10-31T20:16:37+08:00",
+   "checked_at": "2026-12-23T04:08:10+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -55399,8 +55517,39 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-877.json",
-   "detail_revision": "6f4fd1bf190592a1bfdf4d949c29a881077464ea4616e59fd24e3b3e1772662c",
-   "detail_status": "parsed"
+   "detail_revision": "80c9a65fc202d40de92740f886e73cb983ae40c749ea30469e14f9e83ad0126b",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [],
+    "segments": [
+     {
+      "s": 2,
+      "t": [
+       "中正",
+       "嘉大",
+       "考試",
+       "#exam"
+      ],
+      "k": [
+       "audience"
+      ],
+      "d": [
+       "2026-07-01"
+      ]
+     },
+     {
+      "s": 13,
+      "t": [
+       "#enrollment"
+      ],
+      "k": [],
+      "d": [
+       "2019-02-20"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-879",
@@ -55421,8 +55570,95 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-879.json",
-   "detail_revision": "7cdf1949773620675d116832a12b724e5a46cbe8b4cde7a5fa1aeaeaf81af2ba",
-   "detail_status": "parsed"
+   "detail_revision": "268b8dcbf1abd0b11e4051383ec19373bcf392b50103815348c9f705d3e0bbb1",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "中正",
+       "嘉大",
+       "#grading"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 1,
+      "t": [
+       "#enrollment",
+       "#grading"
+      ],
+      "k": []
+     },
+     {
+      "s": 2,
+      "t": [
+       "#enrollment",
+       "#grading"
+      ],
+      "k": []
+     },
+     {
+      "s": 6,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1,
+       2
+      ]
+     },
+     {
+      "s": 7,
+      "t": [
+       "#grading"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "考試",
+       "#exam",
+       "#enrollment"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 10,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 11,
+      "t": [
+       "選課",
+       "#grading"
+      ],
+      "k": []
+     },
+     {
+      "s": 12,
+      "t": [
+       "#grading"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-890",
@@ -92002,5 +92238,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-22T19:48:22+08:00"
+ "last_run_at": "2026-12-23T04:08:12+08:00"
 }
