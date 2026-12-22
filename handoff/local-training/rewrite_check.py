@@ -15,6 +15,7 @@
   chatter           「好的，以下是…」「希望對你有幫助」這種客套話（2026-12-22.8）
   missing_quantity / invented_range / unbound_quantity / missing_clause / missing_condition /
   missing_actor / actor_swapped   忠實度檢查（2026-12-22.8，見 faithful_issues）
+  invented_count    改寫說「有兩項／三種」，但原文沒寫這個數、也沒真的列出這麼多項（2026-12-22.9）
 
 CLI：
   python rewrite_check.py --db cysh.json --in out/teacher_pairs.jsonl [--input-field input --output-field output]
@@ -145,6 +146,7 @@ def check(src: str, out: str, db: dict | None = None, card_offices: list | None 
     if len(out_n) > 2.5 * body_len + 80:
         issues.append(("too_long", len(out_n)))
     issues.extend(faithful_issues(src, out))
+    issues.extend(count_issues(src, out))
     simp = sorted(ch for ch in set(out_n) if ch in SIMPLIFIED and ch not in src_n)
     if simp:
         issues.append(("simplified", simp))  # 2026-12-22.8 起簡體字算沒過（學生模型會學走）
@@ -162,7 +164,7 @@ def check(src: str, out: str, db: dict | None = None, card_offices: list | None 
 # 原本只看阿拉伯數字和處室名稱，抓不到中文數字、條件、例外、範圍和誰負責。下面幾項專門補這些，
 # 寧可多退、不放過：看不出來就算沒保留。
 
-CHECK_VERSION = "2026-12-22.8"
+CHECK_VERSION = "2026-12-22.9"
 
 _CN_NUM = "零〇一二兩三四五六七八九十百"
 # 數量的單位（長的放前面）。同義的單位算同一種。
@@ -386,6 +388,50 @@ def faithful_issues(src: str, out: str) -> list[tuple]:
     if swapped:
         issues.append(("actor_swapped", sorted(set(swapped))))
     return issues
+
+
+# 2026-12-22.9（Dot rewrite-quality-20261222-count：article:cysh-handbook-115-14:154 friendly 改寫說「兩項」，原文只有一個事由）
+# 改寫說「有幾項／幾種／幾類…」，數字要對得上：原文自己寫的數量（「下列二項」），或原文真的列出來的項目數。
+# 條款序號（「第十四款」「(十四)」）不是數量。原文沒列出的項數不能自己說。
+_COUNT = re.compile(rf"(?<![第\d{_CN_NUM}])(\d+|[{_CN_NUM}]+)\s*(?:個|大)?"
+                    r"(項|種|類|款|條(?!例)|個?條件|種?情形|種?情況|個?步驟|個?重點|件事|大原則)")
+_STYLE_RE = [
+    ("paren_cn", r"[（(][一二三四五六七八九十]+[)）]"), ("paren_num", r"[（(]\d+[)）]"),
+    ("cn_dun", r"[一二三四五六七八九十]+、"), ("num_dot", r"\d+[、.．]"), ("art", r"第[\d一二三四五六七八九十百]+[條款]"),
+    ("big", r"[壹貳參肆伍陸柒捌玖拾]+、"), ("latin", r"[a-zA-Z][.．]"),
+]
+
+
+def _list_sizes(src: str) -> set:
+    """原文真的列出的項目數：同一種編號連續出現幾個（遇到上一層的編號就重算）。"""
+    sizes, first, runs = set(), {}, {}
+    for ln in norm(src).splitlines():
+        ln = re.sub(r"^(?:原文|資料|答案|補充)[：:]", "", ln.strip()).strip()
+        st = next((k for k, r_ in _STYLE_RE if re.match(rf"\s*{r_}", ln)), None)
+        if st is None:
+            continue
+        first.setdefault(st, len(first))
+        for k in list(runs):  # 上一層（比較早出現的樣式）出現 → 下層重算
+            if first[k] > first[st]:
+                sizes.add(runs.pop(k))
+        runs[st] = runs.get(st, 0) + 1
+    sizes.update(runs.values())
+    return sizes
+
+
+def count_issues(src: str, out: str) -> list[tuple]:
+    src_n, out_n = norm(src), norm(out)
+    allowed = {1} | _list_sizes(src_n)
+    for m in _COUNT.finditer(src_n):
+        v = _cn_to_int(m.group(1))
+        if v is not None:
+            allowed.add(v)
+    bad = []
+    for m in _COUNT.finditer(out_n):
+        v = _cn_to_int(m.group(1))
+        if v is not None and v not in allowed:
+            bad.append(m.group(0))
+    return [("invented_count", bad)] if bad else []
 
 
 def rule_count(src: str) -> int:
