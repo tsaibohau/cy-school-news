@@ -2,7 +2,7 @@ id: claude-qa-75-percent
 agent: claude
 session: "Claude Duet 頻道「問校務模型訓練自動化助理」"
 task: "把問校務答對率拉到 75%（以 holdout 和乾淨新題驗收）"
-status: paused
+status: active
 lock: exclusive
 paths:
   - docs/assistant-qa.js
@@ -29,7 +29,7 @@ paths:
 branch: claude/qa-adv6
 pr:
 started: 2026-12-20T05:05+08:00
-updated: 2026-12-21T19:10+08:00
-waiting_on: "Bohau／Dot 確認要不要照評分結果修（分工）"
-next: "Dot 交的 Qwen2.5-7B 開發題已篩（剔除 5、修字 1、該反問 3）並存私人題庫 batch dot-qwen2.5-7b-dev-2026-12-21（51 題）；main 一般題 14/48 對、9 題只給出處、該反問 0/3；修正建議在 Claude Duet 專案檔 eval-dot-qwen7b/result.md。第六批分支在這批有 2 題退步，恢復前要先修"
+updated: 2026-12-22T11:00+08:00
+waiting_on: 
+next: "Bohau 12-22 10:56 說「修」：在 claude/qa-adv6 上修 Dot 51 題和 657 題本機測試找到的錯（校址→停課、手機→失物等），開草稿 PR，合併等 Bohau；657 題清單等 Bohau 決定怎麼交"
 handoff: "handoff/claude-qa-75-percent.md"
