@@ -382,9 +382,18 @@
     var kept = parts.filter(function (p) { return !MOOD_CLAUSE.test(p); });
     return kept.length && kept.length < parts.length && hanLen(kept.join("")) >= 6 ? kept.join(" ") : q;
   }
+  /* 「那個上次說的成績比例」：「上次說的」後面已經講出是什麼，指代那幾個字只會干擾比對，先拿掉（2026-12-21 第六批開源模型出題） */
+  var COMPLAINT = /煩|累|慘|崩潰|難過|好怕|厭世|無聊|好氣|氣死|想哭/;
+  function dropRef(q) {
+    var t = str(q).replace(/(?:那個|這個)?(?:上次|那次|之前)(?:說|問|講)的(?=[\u3400-\u9fff])/g, "").replace(/^(?:欸+|誒+|阿+|啊+)?[，,、\s]*那個[，,、\s!！]*(?=[\u3400-\u9fff])/, "");
+    /* 「…真的好煩，請問最近有獎學金嗎？」：抱怨後面接「請問」，真正的問題在「請問」後面 */
+    var ask = t.split(/[，,。！!？?\s]+請問/);
+    if (ask.length > 1 && hanLen(ask[ask.length - 1]) >= 4 && COMPLAINT.test(ask.slice(0, -1).join(""))) t = ask[ask.length - 1];
+    return hanLen(t) >= 4 ? t : q;
+  }
   function cardQuery(question, crisisFn, urgent) {
     if (urgent && !REFUSAL_KINDS[urgent]) return typoFixed(crisisRest(question, crisisFn, urgent));
-    return typoFixed(dropMood(coreQuestion(question)));
+    return typoFixed(dropRef(dropMood(coreQuestion(question))));
   }
   /* 一題要用哪一種回答：{ use: "engine" | "intent" | "reply", match, answer }。
      opts = { engine: 引擎結果, replies: 回覆卡檔, semantic: 卡片向量排名（兩種卡混在同一份）, config, asOf, events, announcements（公告列表，給公告主題卡） } */
@@ -420,11 +429,13 @@
     return /沒找到|沒有找到|沒有寫到|沒有提到|找不到/.test(t);
   }
   /* 明確指著「那張／那份／那一聯／那個東西／上次說的」：學校資料不可能知道是哪一張，就算引擎或卡片勉強對到什麼，也先問清楚。 */
-  var STRONG_VAGUE = /(?:那|這)(?:張|份|一聯)(?:[白紅藍綠黃紫黑粉]色?的)?|(?:那|這)個東西|他說的那個|上次說的|上次說要.{0,4}的那(?:個|張|份)|上次那(?:張|份|個)/;
+  var STRONG_VAGUE = /(?:那|這)(?:張|份|一聯)(?:[白紅藍綠黃紫黑粉]色?的)?|(?:那|這)個東西|他說的那個|上次說的(?=(?:那|這)?(?:個|張|份|件|東西|單子|表|事|規定|那個)?(?:[\s，,。？?！!~～…]|嗎|啊|阿|呢|$))|上次說要.{0,4}的那(?:個|張|份)|上次那(?:張|份|個)/;
+  /* 沒有前文就說「那個比賽的成績」「那個活動是不是只限高三」：不知道是哪一個，先問清楚（2026-12-22 Dot 開源模型出的開發題） */
+  var BARE_REF = /^[，,\s]*那個(?:比賽|活動|講座|營隊)(?=的|是不是|有沒有|還|要|[，,？?])/;
   function clarify(question, deck, engine, force) {
     var q = str(question).trim();
     if (force ? (engine && engine.crisis) : !engineWeak(engine)) return null;
-    var vague = VAGUE_TOPIC.test(q) ? null : VAGUE.exec(q);
+    var vague = BARE_REF.test(q) ? /那個(?:比賽|活動|講座|營隊)/.exec(q) : VAGUE_TOPIC.test(q) ? null : VAGUE.exec(q);
     if (!vague && hanLen(q) < 25) return null;
     var offices = (deck && Array.isArray(deck.offices) ? deck.offices : []), byId = {}, picked = [];
     offices.forEach(function (o) { byId[o.id] = o; });
@@ -455,7 +466,7 @@
       return { use: "engine", reason: "crisis", match: null, answer: null };
     }
     var intent = answer(question, deck, confirmedRows, opts);
-    if (cfg.clarify !== false && STRONG_VAGUE.test(question) && !VAGUE_TOPIC.test(question) && !(intent.answer && intent.match.score >= 0.78)) {
+    if (cfg.clarify !== false && ((STRONG_VAGUE.test(question) && !VAGUE_TOPIC.test(question)) || BARE_REF.test(question)) && !(intent.answer && intent.match.score >= 0.78)) {
       var sv = clarify(question, deck, engine, true);
       if (sv) return { use: "clarify", reason: "vague", match: intent.match, answer: sv };
     }

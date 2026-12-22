@@ -161,8 +161,8 @@ const fakeEmbed = (text) => { const v = new Float32Array(DIM); for (const ch of 
 
   /* ---------- 頁面接線 ---------- */
   const index = read("docs/index.html"), sw = read("docs/sw.js"), app = read("docs/app.js");
-  assert(/data-lazy-src="qa-intent-answer\.js\?v=12"/.test(index), "loaded with the assistant scripts");
-  assert(sw.includes('"./qa-intent-answer.js?v=12"'), "cached by the service worker");
+  assert(/data-lazy-src="qa-intent-answer\.js\?v=13"/.test(index), "loaded with the assistant scripts");
+  assert(sw.includes('"./qa-intent-answer.js?v=13"'), "cached by the service worker");
   assert(/intentTrialLater\(question, result, turnIndex, target/.test(app), "trial card runs after the answer is shown");
   assert(/turn\.intentHtml\) intentTrialSlot/.test(app), "the trial card survives a re-render");
   assert(/rpc\/qa_intent_confirmed/.test(app), "confirmations come from the anon-readable gate");
@@ -258,5 +258,19 @@ const fakeEmbed = (text) => { const v = new Float32Array(DIM); for (const ch of 
   assert.equal(A.clarify("你這個破AI什麼都不會", deck, weak), null, "an insult is not a vague reference");
   /* 「上次說要交的那個」也是指代不清，先問清楚（2026-12-21 第四批自出題） */
   assert.equal(A.decide("老師上次說要交的那個 是今天截止嗎", deck, rows, { engine: weak, config: on }).use, "clarify");
+  /* 「上次說的」後面已經講出是什麼：拿掉指代再比對卡片；只講「上次說的」還是先問（2026-12-21 第六批開源模型出題） */
+  assert.equal(A.cardQuery("那個上次說的成績比例是怎麼算啦？", QA.crisis, ""), "成績比例是怎麼算啦？");
+  assert.equal(A.cardQuery("那個上次說的受傷要去哪啊？", QA.crisis, ""), "受傷要去哪啊？");
+  assert.equal(A.cardQuery("那個流程是什麼", QA.crisis, ""), "流程是什麼");
+  assert.notEqual(A.decide("那個上次說的成績比例是怎麼算啦？", deck, rows, { engine: weak, config: on }).reason, "vague", "a named topic is not forced into asking back");
+  assert.equal(A.decide("那個上次說的 是什麼時候", deck, rows, { engine: weak, config: on }).reason, "vague", "a bare reference is still asked back");
+  /* 抱怨後面接「請問」：比對「請問」後面的問題 */
+  assert.equal(A.cardQuery("這週末又要補習又要比賽真的好煩，請問最近有獎學金嗎？", QA.crisis, ""), "最近有獎學金嗎？");
+  /* 錯字：教窒 → 教室 */
+  assert.equal(A.cardQuery("我在找教窒", QA.crisis, ""), "我在找教室");
+  /* 沒有前文的「那個比賽／那個活動」：先問是哪一個（2026-12-22 Dot 開源模型出的開發題） */
+  assert.equal(A.decide("那個比賽的成績，是不是保密的？", deck, rows, { engine: { status: "answered", mode: "document", reply: { text: "答案" } }, config: on }).use, "clarify");
+  /* 「請問」前面不是抱怨時，不要把前半句丟掉（「我有事要去總務處，請問在哪棟樓」） */
+  assert.equal(A.cardQuery("我有事要去總務處，請問在哪棟樓啊？", QA.crisis, ""), "我有事要去總務處，請問在哪棟樓啊？");
   console.log("test_qa_intent_answer: ok");
 })().catch((e) => { console.error(e); process.exit(1); });

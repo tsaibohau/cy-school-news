@@ -107,7 +107,7 @@ assert.equal(meta.source_hash, B.sourceHash(prow, Sem.MODEL_ID), "vector file is
 
 /* ---------- 頁面接線 ---------- */
 const app = read("docs/app.js"), wf = read(".github/workflows/qa-intent-vectors.yml");
-assert(/data\/qa-replies\/cysh\.json\?v=4/.test(app), "the admin trial loads the reply cards");
+assert(/data\/qa-replies\/cysh\.json\?v=5/.test(app), "the admin trial loads the reply cards");
 assert(/A\.decide\(text, data\.deck, data\.confirmed, \{ engine: result, replies: data\.replies/.test(app), "the trial decides with the engine result");
 assert(/REFUSAL_KINDS\[urgent\]/.test(app), "refusals keep their own handling");
 assert(wf.includes("docs/data/qa-replies/cysh.json"), "changing reply cards rebuilds the vectors");
