@@ -2,14 +2,14 @@ id: dot-qa-question-intake
 agent: dot
 session: "福爾摩斯 Dot"
 task: "問校務：開源模型出題、表單整理、獨立驗收題組"
-status: waiting
+status: active
 lock: exclusive
 paths:
   - ext:dot-qa-question-intake
 branch:
 pr:
 started: 2026-12-21T17:57+08:00
-updated: 2026-12-22T10:00+08:00
-waiting_on: "Bohau：同意取得原網站同版繁簡轉換工具"
-next: "以 main 本機程式唯讀測 657 開發題，評分修正仍由 Claude"
+updated: 2026-12-22T10:03+08:00
+waiting_on:
+next: "取得已同意的工具與唯讀確認狀態，跑本機 657 題測試"
 handoff: "由 Bohau 在私人對話交接，公開認領表不放資料原文"
