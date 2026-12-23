@@ -2,7 +2,7 @@ id: dot-local-training
 agent: dot
 session: "問校務本機訓練"
 task: "執行 A1、A2、A4 的本機盤點、開源出題、獨立盲測與小模型試驗"
-status: waiting
+status: active
 lock: exclusive
 paths:
   - handoff/dot-local-training.md
@@ -11,7 +11,7 @@ paths:
 branch: agents/board
 pr:
 started: 2026-12-21T21:22+08:00
-updated: 2026-12-24T01:50+08:00
-waiting_on: "Bohau：確認修復模型輸出格式後小試"
-next: "第一版30/30 not_json，0有效卡；第二版仍共用相同回傳接口；待批准修正版先1段確認，原30段再驗，不訓練。"
+updated: 2026-12-24T07:51+08:00
+waiting_on: ""
+next: "Bohau 07:50 本人同意；第三版先核原檔SHA及假資料，1段格式過才重驗凍結30段。未過停，不訓練。"
 handoff: "handoff/dot-local-training.md"
