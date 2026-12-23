@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""嘉中、嘉女公告清理（手動工作流程 announcement-prune.yml 執行）。
+"""嘉中公告清理（手動工作流程 announcement-prune.yml 執行）。
 
 1. recheck：回過一次 404 的公告頁，隔 20 小時以上再確認一次（link_health 兩次才算下架）。
    sweep：讀過內文的舊公告也輪流抽查連結（學校事後刪掉的頁面，原本沒人再查）；回 404 記第一次。
@@ -28,7 +28,7 @@ ARCHIVE_PATH = ROOT / "docs" / "data" / "archive.json"
 REMOVED_PATH = ROOT / "docs" / "data" / "removed-announcements.json"
 WIPE_PATH = ROOT / ".announcement-wipe.json"
 DETAIL_ROOT = ROOT / "docs" / "data" / "details"
-SCHOOLS = {"cysh", "cygsh"}
+SCHOOLS = {"cysh"}
 CONDENSE_VERSION = 2  # tools/condense-expired.js VERSION; version 1 notices are condensed again
 NO_DATE_EXPIRY_DAYS = 365
 SWEEP_INTERVAL_DAYS = 7  # 同一則公告的連結，一週內不重複抽查
@@ -104,7 +104,7 @@ def retry_targets(items, today):
 
 
 def prune(recent_doc, archive_doc):
-    """Remove confirmed-gone notices of 嘉中、嘉女. Returns the removed items."""
+    """Remove confirmed-gone notices of 嘉中. Returns the removed items."""
     removed = []
     for doc in (recent_doc, archive_doc):
         keep = []

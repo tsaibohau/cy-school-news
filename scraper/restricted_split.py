@@ -18,6 +18,10 @@ repository, as gzip blobs in a private Supabase Storage bucket
   restore --root . --in DIR
       merge the blobs back (lists are concatenated, per-school files are put back,
       derived counters recomputed) so the scraper sees what it saw before the split.
+  private-copy --root .
+      print active or frozen (docs/restricted-files.json).  frozen: the workflows skip
+      restore, upload and apply, so the private bucket is left untouched; stage and verify
+      still run, and any restricted entry in the tree stops the commit.
   verify  --root .
       leak scan: exit 1 when a restricted school id, host or school field value is
       still present in docs/data, scraper/*.json or docs/calendar.ics.
@@ -88,7 +92,31 @@ def parse_registry(root: Path, rules: dict) -> list[dict]:
                         "short": field("short"), "aliases": aliases})
     if not schools:
         raise SplitError("the school registry has no schools")
-    return schools
+    return schools + private_schools(root, rules, {s["id"] for s in schools})
+
+
+def private_schools(root: Path, rules: dict, known: set[str]) -> list[dict]:
+    """Schools the site no longer lists.  Without them the leak scan would not recognise their data,
+    so a missing or broken list is an error, never an empty list."""
+    rel = rules.get("private_school_list")
+    if not rel:
+        return []
+    try:
+        rows = json.loads((Path(root) / rel).read_text(encoding="utf-8"))["schools"]
+        out = [{"id": str(r["id"]), "site": str(r["site"]), "name": str(r["name"]), "short": str(r["short"]),
+                "aliases": [str(a) for a in r.get("aliases", [])]} for r in rows]
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise SplitError(f"cannot read the private school list: {exc.__class__.__name__}") from None
+    if not out:
+        raise SplitError("the private school list has no schools")
+    return [r for r in out if r["id"] not in known]
+
+
+def private_copy_state(rules: dict) -> str:
+    state = rules.get("private_copy", "active")
+    if state not in ("active", "frozen"):
+        raise SplitError("private_copy must be active or frozen")
+    return state
 
 
 def _base_host(url_or_host: str) -> str:
@@ -746,6 +774,11 @@ def cmd_verify(root: Path) -> int:
             print(f"LEAK {shown}: {n} x {kind}")
         print(f"verify FAILED: {len(findings)} finding(s) in {files} files (values are never printed)")
         return 1
+    if private_copy_state(rules) == "frozen":
+        # Nothing is moved out any more: say so (count only) when the split would have moved something.
+        moved = plan_split(root, rules, pol).moved
+        if moved:
+            print(f"verify: WARNING {moved} entr(ies) not recognised as a public school's")
     print(f"verify ok: {files} files scanned, no restricted school data "
           f"(not scanned, code/config: {ignored})")
     return 0
@@ -816,6 +849,8 @@ def main(argv=None) -> int:
                    help="also fail when a split file differs from the git index (what will be committed)")
     p = sub.add_parser("stage")
     p.add_argument("--root", default=".")
+    p = sub.add_parser("private-copy")
+    p.add_argument("--root", default=".")
     args = parser.parse_args(argv)
     try:
         root = Path(args.root).resolve()
@@ -825,6 +860,9 @@ def main(argv=None) -> int:
             return cmd_restore(root, Path(args.in_dir).resolve())
         if args.cmd == "stage":
             return cmd_stage(root)
+        if args.cmd == "private-copy":
+            print(private_copy_state(load_rules(root)))
+            return 0
         return cmd_verify_staged(root) if args.staged else cmd_verify(root)
     except SplitError as exc:
         print(f"restricted_split: ERROR {exc}", file=sys.stderr)

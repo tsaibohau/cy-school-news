@@ -1,7 +1,7 @@
 name: 公告 token 補建（手動）
 
 # Run by hand. Re-reads notices that have no segment labels yet (newest first), so 問校務 can
-# match questions segment by segment: 嘉中、嘉女 by default, every school with readable article
+# match questions segment by segment: 嘉中 by default, every school with readable article
 # pages when schools=all (at most per_school notices from one school per run, schools in turn).
 # Requests stay one at a time, 0.5 s apart (TOKEN_REQUEST_DELAY_SEC, never lower), with a 30 s pause
 # whenever a school's server answers busy or drops the connection; this workflow has no
@@ -20,7 +20,7 @@ on:
         required: false
         default: "30"
       schools:
-        description: "哪些學校：qa＝嘉中、嘉女；all＝全部可讀文章頁的學校"
+        description: "哪些學校：qa＝嘉中；all＝全部可讀文章頁的學校"
         required: false
         default: "qa"
         type: choice
@@ -108,10 +108,10 @@ jobs:
         run: |
           node -e '
           const d = require("./docs/data/announcements.json").items, a = require("./docs/data/archive.json").items;
-          const all = d.concat(a).filter((i) => i.school === "cysh" || i.school === "cygsh");
-          const others = d.concat(a).filter((i) => i.school !== "cysh" && i.school !== "cygsh");
+          const all = d.concat(a).filter((i) => i.school === "cysh");
+          const others = d.concat(a).filter((i) => i.school !== "cysh");
           const lines = [
-            "token 化：" + all.filter((i) => i.tokens).length + " / " + all.length + " 則（嘉中、嘉女）",
+            "token 化：" + all.filter((i) => i.tokens).length + " / " + all.length + " 則（嘉中）",
             "token 化（其他學校合計）：" + others.filter((i) => i.tokens).length + " / " + others.length + " 則",
           ];
           // Counts only. Also printed as ::notice:: so the numbers show as run annotations,

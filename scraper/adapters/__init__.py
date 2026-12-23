@@ -86,6 +86,3 @@ def get_adapter(school_or_name) -> Adapter:
 def registered_names() -> List[str]:
     return sorted(_REGISTRY)
 
-
-# 各校網系統的 adapter 模組（匯入即登錄）
-from . import ccms, ischool_json, parser_cms, tadnews, wordpress  # noqa: E402,F401

@@ -173,9 +173,10 @@ for (const school of ["cysh", "cygsh"]) {
   if (fs.existsSync(indexFile)) assert.doesNotMatch(fs.readFileSync(indexFile, "utf8"), /embedded_text|"blocks"|"summary"/);
 }
 /* Comparing schools: each school answers from its own data, then the answers sit side by side. */
-const Registry = require("../docs/school-registry.js");
-Registry.setAdminViewer(true); // co-admin view: 嘉女 is visible
-const plan = (q, prev) => QA.comparePlan(q, Registry.mentionedSchools(q), prev);
+/* The page lists 嘉中 only now; the shared compare code stays, so the schools named are given here. */
+const NAMED = [["cysh", "嘉中"], ["cygsh", "嘉女"], ["mhvs", "民雄農工"], ["cyivs", "嘉義高工"]];
+const named = q => NAMED.filter(row => q.includes(row[1])).map(row => ({ id: row[0], short: row[1], name: row[1] }));
+const plan = (q, prev) => QA.comparePlan(q, named(q), prev);
 assert.deepEqual(plan("嘉中跟嘉女的請假規定差在哪"), { schools: ["cysh", "cygsh"], topic: "請假規定" });
 assert.deepEqual(plan("比較民雄農工、嘉義高工的手機規定").schools, ["mhvs", "cyivs"]);
 assert.equal(plan("嘉中和嘉女哪個比較早段考").topic, "段考");

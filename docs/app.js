@@ -63,6 +63,11 @@
     if (!OTHER_SCHOOLS_UI && SCHOOL_REGISTRY && SCHOOL_REGISTRY.setAdminViewer) SCHOOL_REGISTRY.setAdminViewer(false);
     var HIDDEN_SCHOOL_IDS = SCHOOL_REGISTRY && SCHOOL_REGISTRY.hiddenIds ? SCHOOL_REGISTRY.hiddenIds() : {};
     var HIDDEN_SCHOOL_NAMES = SCHOOL_REGISTRY && SCHOOL_REGISTRY.hiddenNames ? SCHOOL_REGISTRY.hiddenNames() : [];
+    /* 只放行名單上看得到的學校（白名單）：不認識的學校代號一律不顯示，不會因為名單變短就跑出來。 */
+    var SHOWN_SCHOOL_IDS = SCHOOL_REGISTRY ? SCHOOL_REGISTRY.schools().reduce(function (out, school) { out[school.id] = true; return out; }, Object.create(null)) : null;
+    function shownSchoolId(value) { return !SHOWN_SCHOOL_IDS || !!SHOWN_SCHOOL_IDS[String(value)]; }
+    /* 以前存過的學校如果已經不在名單上，就改看「全部」；存著的設定不刪。 */
+    function knownSchool(value) { value = String(value || "all"); return value === "all" || shownSchoolId(value) ? value : "all"; }
     var HIDDEN_SCHOOL_PREFIX = Object.keys(HIDDEN_SCHOOL_IDS).length
       ? new RegExp("^(?:" + Object.keys(HIDDEN_SCHOOL_IDS).join("|") + ")(?:-|$)") : null;
     function linkGone(item) { return !!item && item.link_status === "gone"; }
@@ -94,6 +99,9 @@
         value = String(value || "");
         return !!value && HIDDEN_SCHOOL_NAMES.indexOf(value) !== -1;
       })) return false;
+      if (row.school_id && !shownSchoolId(row.school_id)) return false;
+      if (/^[a-z0-9]{2,16}$/.test(String(row.school || "")) && !shownSchoolId(row.school)) return false;
+      if (/^[a-z][a-z0-9]{1,15}$/.test(String(row.id || "")) && (row.short || row.name) && !shownSchoolId(row.id)) return false; // 學校清單的列
       return [row.school, row.school_id, row.source_id, row.id].every(function (value) {
         value = String(value || "");
         return !HIDDEN_SCHOOL_IDS[value] && !(HIDDEN_SCHOOL_PREFIX && HIDDEN_SCHOOL_PREFIX.test(value));
@@ -111,9 +119,9 @@
     }
     var state = {
       data: null,
-      school: HIDDEN_SCHOOL_IDS[loadSchool()] ? "all" : loadSchool(),
+      school: knownSchool(loadSchool()),
       calendarSchool: "all",
-      calendarSchoolChoice: HIDDEN_SCHOOL_IDS[localStorage.getItem(LS_CALENDAR_SCHOOL)] ? "" : (localStorage.getItem(LS_CALENDAR_SCHOOL) || ""),
+      calendarSchoolChoice: localStorage.getItem(LS_CALENDAR_SCHOOL) || "",
       cat: "all",
       q: "",
       tab: "home",
@@ -284,8 +292,7 @@
     /* 問校務的範圍：有設定學校時多一個「我的學校」；所有人都能直接挑任何一間學校或所有學校。 */
     var LS_ASK_SCOPE = "cy-news-ask-scope";
     /* 問校務目前只開放這幾間學校（規定、行事曆、公告都收齊的學校）；其他學校顯示「尚未開放」。 */
-    /* 問校務開放嘉中、嘉女；嘉女（和其他學校）只有聯席管理員以上看得到，由 school-registry 決定。 */
-    var ASSISTANT_OPEN_SCHOOLS = ["cysh", "cygsh"].filter(function (id) { return !SCHOOL_REGISTRY || !!SCHOOL_REGISTRY.find(id); });
+    var ASSISTANT_OPEN_SCHOOLS = ["cysh"].filter(function (id) { return !SCHOOL_REGISTRY || !!SCHOOL_REGISTRY.find(id); });
     function assistantOpen(id) { return ASSISTANT_OPEN_SCHOOLS.indexOf(String(id || "")) !== -1; }
     function assistantOpenNames() {
       var registry = window.CyNewsSchoolRegistry;
@@ -350,7 +357,7 @@
       el.profileClass.placeholder = grade >= 1 && grade <= 3 ? "例如 " + grade + "01" : "三位數班級，例如 101";
     }
     if (el.profileGrade) el.profileGrade.addEventListener("change", syncClassPlaceholder);
-    /* Features the user's school does not have are hidden (class timetables: 嘉中、嘉女). */
+    /* Features the user's school does not have are hidden (class timetables: 嘉中). */
     function updateSchoolSupport() {
       if (!window.CyNewsCapabilities || !window.CyNewsCapabilities.setSchoolSupport) return;
       var school = window.CyNewsSchoolRegistry && window.CyNewsSchoolRegistry.find(preferredSchoolId());
@@ -1080,7 +1087,7 @@
         state.reminderCustomOffsets = "1";
         state.reminderRules = [];
         state.reminderDeviceActive = false;
-        state.school = String(state.profile.school_id || "all");
+        state.school = knownSchool(state.profile.school_id);
         state.archive = "none";
         state.archivePromise = null;
         if (el.reminderPreset) el.reminderPreset.value = "single";
@@ -1117,7 +1124,7 @@
         requestedUid = null;
         readyUid = null;
         accountPhase = "ANONYMOUS_READY";
-        state.school = String(loadVisitorContext().school_id || "all");
+        state.school = knownSchool(loadVisitorContext().school_id);
         localStorage.setItem(LS_SCHOOL, state.school);
         state.archive = "none";
         state.archivePromise = null;
@@ -2244,7 +2251,7 @@
     function officialTimetableUrl(value) {
       try {
         var url = new URL(String(value || ""), window.location.href);
-        return url.protocol === "https:" && (url.hostname === "www.cysh.cy.edu.tw" || url.hostname === "classtable.cygsh.cy.edu.tw") ? url.href : "";
+        return url.protocol === "https:" && url.hostname === "www.cysh.cy.edu.tw" ? url.href : "";
       } catch (_) { return ""; }
     }
     function timetableSchool(id) {
@@ -2796,7 +2803,7 @@
     /* Every school's public pages and handbook (scraper/school_info.py); a school not collected yet is a 404 = nothing. */
     function schoolInfoIds() {
       var all = window.CyNewsSchoolRegistry ? window.CyNewsSchoolRegistry.schools().map(function (school) { return school.id; }) : [];
-      return all.length ? all : ["cysh", "cygsh", "fjsh", "ccjh"];
+      return all.length ? all : ["cysh"];
     }
     function fetchSchoolInfo(scopeId) {
       var members = scopeMembers(scopeId);

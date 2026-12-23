@@ -6,6 +6,8 @@ description: >-
   mode=split    moves the other schools' data out of the working tree: write blobs, upload them and read
                 them back, and only then remove them from the tree; call it right before `git add`.
                 Any failure fails the job, nothing is committed and nothing is deleted.
+  When docs/restricted-files.json says private_copy = frozen, the private bucket is neither read nor written:
+  restore does nothing, and split only stages and runs the leak scan (another school's data fails the job).
 
 # Composite actions cannot read secrets, so every calling step must pass them like this
 # (the whole block, on the `uses:` step):
@@ -40,9 +42,18 @@ runs:
           *) echo "::error::restricted-data: mode must be restore or split"; exit 1 ;;
         esac
 
+    - name: 私有備份的狀態（active＝還原並上傳；frozen＝完全不動，只做洩漏掃描）
+      id: copy
+      shell: bash
+      run: |
+        set -euo pipefail
+        state="$(python scraper/restricted_split.py private-copy --root .)"
+        echo "state=$state" >> "$GITHUB_OUTPUT"
+        echo "private copy: $state"
+
     # ---- restore -------------------------------------------------------------------------
     - name: 還原其他學校資料（私有儲存）
-      if: inputs.mode == 'restore'
+      if: inputs.mode == 'restore' && steps.copy.outputs.state == 'active'
       shell: bash
       run: |
         set -euo pipefail
@@ -53,7 +64,7 @@ runs:
 
     # ---- split ---------------------------------------------------------------------------
     - name: 切分：寫出其他學校資料的備份檔
-      if: inputs.mode == 'split'
+      if: inputs.mode == 'split' && steps.copy.outputs.state == 'active'
       shell: bash
       run: |
         set -euo pipefail
@@ -61,14 +72,14 @@ runs:
         python scraper/restricted_split.py split --root . --out "$RUNNER_TEMP/restricted-out" --phase blobs
 
     - name: 切分：上傳到私有儲存並讀回比對
-      if: inputs.mode == 'split'
+      if: inputs.mode == 'split' && steps.copy.outputs.state == 'active'
       shell: bash
       run: |
         set -euo pipefail
         python scraper/restricted_sync.py upload --src "$RUNNER_TEMP/restricted-out"
 
     - name: 切分：上傳確認後才從工作目錄移除
-      if: inputs.mode == 'split'
+      if: inputs.mode == 'split' && steps.copy.outputs.state == 'active'
       shell: bash
       run: |
         set -euo pipefail

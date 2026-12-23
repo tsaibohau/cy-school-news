@@ -22,7 +22,7 @@ CONFIG = json.loads((ROOT / "scraper/config.json").read_text(encoding="utf-8"))
 
 def frontend_schools():
     js = ("const r=require(process.argv[1]);"
-          "const all=['cysh','cygsh','fjsh','pksh'].concat(%s).map(id=>r.find(id)).filter(Boolean);"
+          "const all=r.ids().concat(%s).map(id=>r.find(id)).filter(Boolean);"
           "console.log(JSON.stringify(all));")
     ids = json.dumps(sorted(SCHOOLS))
     out = subprocess.run(["node", "-e", js % ids, str(ROOT / "docs/school-registry.js")],
@@ -46,19 +46,16 @@ def test_config_and_registry_agree():
 
 
 def test_source_urls_are_valid_for_their_adapter():
-    """每個來源網址都在學校自己的網域；iSchool 來源帶有效 uid；新上架學校有 notify_since。"""
+    """每個來源網址都在學校自己的網域；新上架學校有 notify_since。"""
     from urllib.parse import urlsplit
-    from adapters.ischool_json import source_uid
     from adapters.common import same_site
-    original = {"cysh", "cygsh"}
+    original = {"cysh"}
     for school in CONFIG["schools"]:
         urls = list(school.get("scan_pages", [])) + [p if isinstance(p, str) else p["url"] for p in school.get("list_pages", [])]
         assert urls, school["id"]
         for url in urls:
             assert urlsplit(url).scheme == "https", (school["id"], url)
             assert same_site(url, school), (school["id"], url)
-            if adapters.get_adapter(school).name == "ischool-json":
-                assert source_uid(url), (school["id"], url)
         if school["id"] not in original:
             assert school.get("notify_since"), school["id"] + " must not push its backlog"
 
@@ -75,6 +72,17 @@ def test_history_capacity_has_headroom():
             total += len(json.loads(path.read_text(encoding="utf-8")).get("items", []))
     new_school_backlog = 120 * sum(1 for s in CONFIG["schools"] if s.get("notify_since"))
     assert CONFIG["max_items"] >= 2 * (total + new_school_backlog), (CONFIG["max_items"], total, new_school_backlog)
+
+
+def test_only_cysh_and_the_leak_scan_still_knows_the_others():
+    """2026-12-23：三份名單都只剩嘉中；其他學校的代號只留在洩漏掃描用的檔案裡。"""
+    assert list(SCHOOLS) == ["cysh"] and list(frontend_schools()) == ["cysh"]
+    rules = json.loads((ROOT / "docs/restricted-files.json").read_text(encoding="utf-8"))
+    private = json.loads((ROOT / rules["private_school_list"]).read_text(encoding="utf-8"))["schools"]
+    ids = [row["id"] for row in private]
+    assert len(ids) == len(set(ids)) == 57 and not set(ids) & set(SCHOOLS)
+    assert all(row["site"].startswith("http") and row["name"] and row["short"] for row in private)
+    assert rules["private_school_list"] in rules["leak_scan"]["ignored"]
 
 
 def test_backlog_does_not_overlap_live_schools():

@@ -308,59 +308,10 @@ def _parse_cysh_layout(text, **context):
     return rows
 
 
-def _parse_cygsh_layout(text, **context):
-    items, current = [], None
-    for raw in str(text).splitlines():
-        line = _normal_title(raw)
-        numbered = re.match(r"^\d{1,2}\.\s*(.*)$", line)
-        if numbered:
-            if current:
-                items.append(current)
-            current = numbered.group(1)
-        elif current and line not in {"星期", "日期", "預定重要工作", "備考"}:
-            current += " " + line
-    if current:
-        items.append(current)
-    rows, seen, cleaned_seen, index = [], set(), set(), 0
-    for item in items:
-        title = _normal_title(item)
-        stamp = RANGE.search(title) or MD.search(title)
-        if not stamp or len(title) < 5:
-            continue
-        month = int(stamp["m1"] if stamp.re is RANGE else stamp["month"])
-        day = int(stamp["d1"] if stamp.re is RANGE else stamp["day"])
-        try:
-            start = _term_date(context["academic_year"], context["semester"], month, day)
-        except ValueError:
-            continue
-        key = (start.isoformat(), title)
-        if key in seen:
-            continue
-        seen.add(key)
-        end = start
-        if stamp.re is RANGE:
-            try:
-                candidate = _term_date(context["academic_year"], context["semester"],
-                                       int(stamp["m2"] or month), int(stamp["d2"]))
-                # 超過一個月的區間（例如投稿期間）保留在標題文字裡，不當成連續事件。
-                if 0 < (candidate - start).days <= 31:
-                    end = candidate
-            except ValueError:
-                pass
-        clean = clean_calendar_title(title, start, end) or title
-        index += 1
-        # PDF 有時把同一事件印在兩欄，整理後完全相同就只留一則（索引照算，既有 ID 不位移）。
-        if (start, clean) in cleaned_seen:
-            continue
-        cleaned_seen.add((start, clean))
-        rows.append(_event(start=start, end=end, title=clean, index=index - 1, id_title=title, **context))
-    return rows
-
-
 def calendar_quality_gate(events, *, school_id, academic_year, semester,
                           last_known_good_count=None):
     rows = list(events or [])
-    minimum = {"cysh": 40, "cygsh": 25}.get(school_id, 20)
+    minimum = {"cysh": 40}.get(school_id, 20)
     term_start = _term_date(academic_year, semester, 8 if int(semester) == 1 else 2, 1)
     term_end = _term_date(academic_year, semester, 2 if int(semester) == 1 else 7, 28)
     titles = [_normal_title(row.get("title")) for row in rows]
@@ -404,8 +355,6 @@ def parse_calendar_text(text, *, school_id, academic_year, semester, source_url,
                    source_revision_value=source_revision_value, fetched_at=fetched_at)
     if "\f" in text and school_id == "cysh":
         return validate_events(_parse_cysh_layout(text, **context), school_id=school_id)
-    if "\f" in text and school_id == "cygsh":
-        return validate_events(_parse_cygsh_layout(text, **context), school_id=school_id)
     default_year = _calendar_year(academic_year, semester, 8 if int(semester) == 1 else 2)
     rows = []
     for index, raw in enumerate(text.splitlines()):

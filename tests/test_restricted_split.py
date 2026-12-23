@@ -32,9 +32,12 @@ RULES = json.loads((ROOT / "docs/restricted-files.json").read_text(encoding="utf
 REGISTRY_JS = """var schools = [
     { id: "cysh", county: "A", site: "https://www.cysh.cy.edu.tw/", name: "國立嘉義高級中學", short: "嘉中", aliases: ["嘉義高中", "cysh"], capabilities: { announcements: true } },
     { id: "xxsh", county: "B", site: "https://www.xxsh.example.edu.tw/", name: "測試甲高中", short: "甲高", aliases: ["甲高中", "xxsh"], capabilities: { announcements: true } },
-    { id: "yysh", county: "C", site: "https://rpage.yysh.example.edu.tw/", name: "測試乙高中", short: "乙高", aliases: ["yysh"], capabilities: { announcements: true } },
 ];
 """
+# Since 2026-12-23 the site lists 嘉中 only; the leak scan reads the others from private_school_list.
+PRIVATE_LIST = {"schools": [
+    {"id": "yysh", "site": "https://rpage.yysh.example.edu.tw/", "name": "測試乙高中", "short": "乙高", "aliases": ["yysh"]},
+]}
 SCHOOL_IDS = ["cysh", "xxsh", "yysh"]
 SHORT = {"cysh": "嘉中", "xxsh": "甲高", "yysh": "乙高"}
 HOST = {"cysh": "www.cysh.cy.edu.tw", "xxsh": "www.xxsh.example.edu.tw", "yysh": "rpage.yysh.example.edu.tw"}
@@ -50,6 +53,7 @@ def make_tree(base: Path) -> Path:
     (root / "docs").mkdir(parents=True)
     (root / "docs/school-registry.js").write_text(REGISTRY_JS, encoding="utf-8")
     shutil.copy(ROOT / "docs/restricted-files.json", root / "docs/restricted-files.json")
+    write_json(root / RULES["private_school_list"], PRIVATE_LIST)
     d = root / "docs/data"
     items = [{"id": f"{s}-{n}", "title": f"公告{n}", "school": s, "school_name": SHORT[s], "tokens": ["b", "a"],
               "url": f"https://{HOST[s]}/p/{n}"} for s in SCHOOL_IDS for n in range(1, 4)]
@@ -558,6 +562,13 @@ def test_workflows():
     action = load_yaml(ROOT / ".github/actions/restricted-data/action.yml")
     if action is not None:
         assert action["inputs"]["mode"]["required"] is True and action["runs"]["using"] == "composite"
+        # frozen: the private bucket is neither read nor written, the leak scan always runs
+        assert rs.private_copy_state(RULES) == "frozen"
+        for step in action["runs"]["steps"]:
+            if any(k in step["run"] for k in ("restricted_sync.py", "restricted_split.py restore", "restricted_split.py split")):
+                assert step["if"].endswith("&& steps.copy.outputs.state == 'active'"), step["name"]
+            elif "restricted_split.py verify" in step["run"] or "restricted_split.py stage" in step["run"]:
+                assert step["if"] == "inputs.mode == 'split'", step["name"]
         steps = [s for s in action["runs"]["steps"] if "if" in s]
         modes = [re.search(r"'(\w+)'", s["if"]).group(1) for s in steps]
         assert modes[0] == "restore" and set(modes[1:]) == {"split"}
@@ -670,6 +681,32 @@ def test_stage_commits_every_split_file():
         assert "docs/data/announcements.json" in staged, staged
 
 
+def test_leak_scan_knows_schools_the_site_dropped():
+    """Another school's announcement planted in the real public files must be caught for every dropped
+    school, and a missing list must stop the run instead of passing quietly."""
+    private = json.loads((ROOT / RULES["private_school_list"]).read_text(encoding="utf-8"))["schools"]
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        for rel in ("docs/school-registry.js", "docs/restricted-files.json", RULES["private_school_list"]):
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(ROOT / rel, root / rel)
+        ann = root / "docs/data/announcements.json"
+        own = {"id": "cysh-1", "school": "cysh", "school_name": "嘉中", "title": "公告", "url": "https://www.cysh.cy.edu.tw/p/1"}
+        write_json(ann, {"items": [own]})
+        code, out = run("verify", "--root", str(root))
+        assert code == 0, out
+        for row in private:
+            for planted in ({"id": row["id"] + "-1", "school": row["id"]}, {"id": "x", "school_name": row["short"]},
+                            {"id": "x", "url": row["site"] + "news/1"}):
+                write_json(ann, {"items": [own, planted]})
+                code, out = run("verify", "--root", str(root))
+                assert code == 1 and "LEAK" in out, f"{row['id']}: {sorted(planted)} not caught"
+        write_json(ann, {"items": [own]})
+        (root / RULES["private_school_list"]).unlink()
+        code, out = run("verify", "--root", str(root))
+        assert code == 2, "without the list the scan would be blind: it must stop"
+
+
 def main():
     test_synthetic()
     print("restricted_split synthetic: ok")
@@ -681,6 +718,8 @@ def main():
     print("restricted_split stage + verify --staged: ok")
     test_sync_client()
     print("restricted_sync: ok")
+    test_leak_scan_knows_schools_the_site_dropped()
+    print("leak scan: every dropped school is still caught")
     test_workflows()
     print("workflow wiring: ok")
     test_real_tree_round_trip()

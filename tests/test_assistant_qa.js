@@ -2,7 +2,6 @@ const assert = require("node:assert/strict");
 const QA = require("../docs/assistant-qa.js");
 const Feedback = require("../docs/assistant-feedback.js");
 const Schools = require("../docs/school-registry.js");
-Schools.setAdminViewer(true); // the engine is tested with every school visible (co-admin view)
 
 const items = [
   { id: "a1", title: "學生行動載具管理規定", school_name: "嘉中", summary: "手機由學生自行保管，上課依教師指示使用。", url: "https://school.example/a1", date: "2026-08-20" },
@@ -22,9 +21,9 @@ assert.match(result.summary, /^根據嘉中 8 月 20 日的公告「學生行動
 assert(!result.summary.includes("整理出以下重點"), "answer lead should be natural instead of a generic result count");
 assert.equal(QA.smoothEvidence("主旨：請於九月十日前送件。"), "請於九月十日前送件。");
 assert.match(QA.composeSummary([{ text: "科學營於九月五日前報名。" }, { text: "寫作工作坊於九月十日前報名。" }], [{ id: "one" }, { id: "two" }], []), /不同的事項，日期和資格請分開確認/);
-assert.equal(Schools.mentionedSchool("嘉義女中的獎學金有哪些？").id, "cygsh");
+assert.equal(Schools.mentionedSchool("嘉義女中的獎學金有哪些？"), null, "other schools are not a scope");
 assert.equal(Schools.mentionedSchool("請查 CYSH 宿舍規定").id, "cysh");
-assert.equal(Schools.mentionedSchool("北港高中模擬考公告了嗎").id, "pksh");
+assert(Schools.hiddenNames().includes("北港高中"), "but their names are known, so the page can say they are not open");
 assert.equal(QA.questionPlan("目前最新的報名方式是什麼").wants_latest, true);
 const split = QA.answerLines([
   { announcement_id: "one", text: "科學營於九月五日前報名。" },

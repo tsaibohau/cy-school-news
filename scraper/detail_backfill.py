@@ -28,12 +28,12 @@ ARCHIVE_PATH = ROOT / "docs" / "data" / "archive.json"
 BACKFILL_STATE_KEY = "__member_detail_backfill__"
 OCR_BACKFILL_STATE_KEY = "__member_ocr_backfill__"
 SEARCHABLE_ATTACHMENT_EXTENSIONS = {".pdf", ".docx", ".xlsx", ".pptx"}
-OCR_TARGET_SCHOOLS = {"cysh", "cygsh"}
+OCR_TARGET_SCHOOLS = {"cysh"}
 try:
     from school_registry import SCHOOLS as _REGISTRY
     DETAIL_SCHOOLS = "|".join(sorted(_REGISTRY))
 except ImportError:  # pragma: no cover
-    DETAIL_SCHOOLS = "cysh|cygsh"
+    DETAIL_SCHOOLS = "cysh"
 DETAIL_REF_RE = re.compile(r"^data/details/(?:%s)/[A-Za-z0-9._-]+\.json$" % DETAIL_SCHOOLS)
 
 
@@ -210,7 +210,7 @@ DEFAULT_ALL_SCHOOLS_PER_SCHOOL_CAP = 40
 
 
 def token_schools(scope):
-    """TOKEN_SCHOOLS: "qa" (default) = 問校務 schools 嘉中、嘉女; "all" = every enabled school whose
+    """TOKEN_SCHOOLS: "qa" (default) = 問校務 school 嘉中; "all" = every enabled school whose
     article pages can be read (an adapter with fetch_articles off has only JS shells to read)."""
     scope = str(scope or "qa").strip().lower()
     if scope == "qa":

@@ -11,8 +11,7 @@ const stateSource = fs.readFileSync(path.join(repo, "docs", "notification-state.
 const profileSource = fs.readFileSync(path.join(repo, "docs", "profile.js"), "utf8");
 const relevanceSource = fs.readFileSync(path.join(repo, "docs", "relevance.js"), "utf8");
 const registrySource = fs.readFileSync(path.join(repo, "docs", "school-registry.js"), "utf8");
-assert.match(registrySource, /id: "pksh"[\s\S]*short: "北港高中"/,
-  "the browser school registry must accept PKSH instead of resetting its filter");
+assert.deepEqual(registrySource.match(/\bid: "[a-z0-9]+"/g), ['id: "cysh"'], "the browser school registry lists 嘉中 only");
 const searchQuerySource = fs.readFileSync(path.join(repo, "docs", "search-query.js"), "utf8");
 const appSource = fs.readFileSync(path.join(repo, "docs", "app.js"), "utf8");
 const indexSource = fs.readFileSync(path.join(repo, "docs", "index.html"), "utf8");
@@ -637,7 +636,7 @@ function testServiceWorkerContract() {
   assert.match(appSource, /data-read-id/);
   assert.match(appSource, /read\.upsert/);
   assert.match(appSource, /it\.date is publication date/);
-  assert.match(swSource, /cy-news-v234/);
+  assert.match(swSource, /cy-news-v235/);
   assert.match(swSource, /addEventListener\("push"/);
   assert.match(swSource, /showNotification/);
   assert.match(swSource, /addEventListener\("notificationclick"/);

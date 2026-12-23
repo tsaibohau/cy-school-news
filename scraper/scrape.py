@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """嘉校快訊爬蟲
-抓取嘉義高中(cysh)與嘉義女中(cygsh)官網公告(RulingDigital 校園系統),
+抓取嘉義高中(cysh)官網公告(RulingDigital 校園系統),
 合併去重後輸出 docs/data/announcements.json,並將本次新增項目寫入
 scraper/new_items.json 供推播使用。
 
@@ -424,7 +424,7 @@ def extract_ischool_next_page(html: str, school: dict, source_url: str) -> str:
 
 
 class NewClassicCmsAdapter(source_adapters.Adapter):
-    """銳鼎新版校網（/p/403-、/p/412-、/p/406-）：嘉中、嘉女。"""
+    """銳鼎新版校網（/p/403-、/p/412-、/p/406-）：嘉中。"""
     name = "new-classic-cms"
     coverage_sentinel = True
 
@@ -741,29 +741,10 @@ def system_ca_bundle() -> str:
     return ""
 
 
-INTERMEDIATES_PEM = ROOT / "scraper" / "certs" / "intermediates.pem"
-
-
-def intermediate_ca_bundle() -> str:
-    """certifi 根憑證 + 專案固定的中繼憑證（來自憑證機構 AIA 網址，不是學校）。
-
-    部分校網伺服器沒有送出中繼憑證，Linux 上會驗證失敗；補上中繼憑證後
-    仍是完整的憑證鏈驗證，絕不關閉 TLS 檢查。
-    """
-    import certifi
-    import tempfile
-    target = Path(tempfile.gettempdir()) / "cy-school-news-ca-bundle.pem"
-    if not target.exists() or target.stat().st_mtime < INTERMEDIATES_PEM.stat().st_mtime:
-        target.write_bytes(Path(certifi.where()).read_bytes() + b"\n" + INTERMEDIATES_PEM.read_bytes())
-    return str(target)
-
-
 def _tls_fallback_bundle(school: dict | None) -> str:
     mode = (school or {}).get("tls_verify_fallback")
     if mode == "system-ca":
         return system_ca_bundle()
-    if mode == "bundled-intermediates" and INTERMEDIATES_PEM.is_file():
-        return intermediate_ca_bundle()
     return ""
 
 

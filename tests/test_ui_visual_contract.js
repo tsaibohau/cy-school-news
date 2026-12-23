@@ -51,13 +51,13 @@ assert.match(index, /legal\.html\?v=20260925/, "the legal notice link bypasses s
     "a malformed legacy row cannot bypass a hidden school through its display name");
   assert.equal(context.visibleSchool({ id: "xxsh-9", school: "unknown" }), false,
     "hidden-school ids are filtered even when the id appears before school");
-  assert.equal(context.visibleSchool({ id: "pksh-1", school: "pksh", school_name: "北港高中" }), true,
-    "PKSH is public again");
-  assert.equal(context.visibleSchool({ id: "pksh-3", school: "pksh", date_status: "unverified" }), false,
+  assert.equal(context.visibleSchool({ id: "pksh-1", school: "pksh", school_name: "北港高中" }), false,
+    "a school that is not in the registry is never shown");
+  assert.equal(context.visibleSchool({ id: "cysh-3", school: "cysh", date_status: "unverified" }), false,
     "the persisted public marker also hides the item");
-  assert.equal(context.visibleSchool({ id: "pksh-4", school: "pksh", date_status: "verified" }), true,
+  assert.equal(context.visibleSchool({ id: "cysh-4", school: "cysh", date_status: "verified" }), true,
     "confirmed legacy items are shown");
-  assert.equal(context.visibleSchool({ id: "pksh-2", school: "pksh", date_source: "legacy_unverified" }), false,
+  assert.equal(context.visibleSchool({ id: "cysh-2", school: "cysh", date_source: "legacy_unverified" }), false,
     "unverified legacy dates stay hidden until the official article confirms them");
   assert.equal(context.visibleSchool({ id: "legacy-2", school: "cysh", school_name: "嘉義高中" }), true,
     "an active Chiayi school remains visible");

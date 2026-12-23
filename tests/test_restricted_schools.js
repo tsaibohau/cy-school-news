@@ -1,4 +1,4 @@
-/* 只有嘉中公開；嘉女和其他學校只給聯席管理員以上（owner、co_admin）。 */
+/* 網站只有嘉中（2026-12-23 起名單也只剩嘉中）；資料庫仍依學校擋下其他學校的內文。 */
 const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
@@ -13,14 +13,14 @@ assert.deepStrictEqual(Registry.schools().map((s) => s.id), ["cysh"]);
 assert.strictEqual(Registry.find("cygsh"), null, "嘉女 is not found for guests");
 assert.strictEqual(Registry.find("pksh"), null);
 assert.strictEqual(Registry.mentionedSchool("嘉女有收男生嗎"), null, "a restricted school is never resolved for guests");
-assert.ok(Registry.hiddenIds().cygsh && Registry.hiddenIds().pksh && !Registry.hiddenIds().cysh);
-assert.ok(Registry.hiddenNames().indexOf("嘉女") !== -1);
+for (const name of ["嘉女", "嘉義女中", "輔仁高中", "北港高中"]) assert.ok(Registry.hiddenNames().indexOf(name) !== -1, name + ": known by name, so 問校務 says it is not open");
+for (const name of ["嘉中", "嘉義高中", "國立嘉義高級中學"]) assert.ok(Registry.hiddenNames().indexOf(name) === -1, name);
 assert.strictEqual(Registry.find("cysh").short, "嘉中");
 
-// 聯席管理員以上：全部學校
+// 管理員身分也叫不出其他學校
 assert.strictEqual(Registry.setAdminViewer(true), true, "reports a change");
-assert.ok(Registry.schools().length > 50);
-assert.strictEqual(Registry.find("cygsh").short, "嘉女");
+assert.deepStrictEqual(Registry.schools().map((s) => s.id), ["cysh"]);
+assert.strictEqual(Registry.find("cygsh"), null);
 assert.strictEqual(Registry.setAdminViewer(true), false, "no change, no reload");
 Registry.setAdminViewer(false);
 
@@ -52,4 +52,28 @@ assert.match(sql, /function public\.member_historical_reference_index[\s\S]*scho
 const digest = fs.readFileSync(path.join(repo, "supabase", "functions", "announcement-email-digest", "digest.js"), "utf8");
 assert.match(digest, /schools: \["cysh"\]/);
 
-console.log("✓ 只有嘉中公開，其他學校限聯席管理員以上");
+// 網頁是白名單：不在名單上的學校一律不顯示；以前存過別校的裝置退回「全部」，設定不刪
+const vm = require("vm");
+const block = app.slice(app.indexOf("    var HIDDEN_SCHOOL_IDS ="), app.indexOf("    function linkGone(item)")) +
+  app.slice(app.indexOf("    function visibleSchool(row)"), app.indexOf("    function normalizeEmailDigest("));
+const box = vm.runInNewContext("(function (SCHOOL_REGISTRY) {" + block + "return { visibleSchool, knownSchool }; })", {})(Registry);
+const visible = (row) => box.visibleSchool(row);
+assert.ok(visible({ id: "cysh-1", school: "cysh", school_name: "嘉中" }));
+assert.ok(visible({ id: "official-calendar:cysh:115-1:x", school_id: "cysh", school: "嘉中", title: "段考" }));
+assert.ok(visible({ id: "cysh", name: "國立嘉義高級中學", short: "嘉中" }), "school list row");
+assert.ok(visible({ id: "u1", title: "我的事件" }), "personal events carry no school");
+for (const row of [
+  { id: "cygsh-1", school: "cygsh", school_name: "嘉女" },
+  { id: "x-1", school_id: "neverlisted" },
+  { id: "official-calendar:cygsh:115-1:x", school_id: "cygsh", school: "嘉女" },
+  { id: "neverlisted-1", school: "neverlisted", school_name: "沒聽過的學校" },
+  { id: "cygsh", name: "國立嘉義女子高級中學", short: "嘉女" },
+  { id: "neverlisted", name: "沒聽過的學校", short: "沒聽過" },
+]) assert.ok(!visible(row), JSON.stringify(row));
+assert.strictEqual(box.knownSchool("cysh"), "cysh");
+for (const value of ["cygsh", "pksh", "", null, undefined, "all"]) assert.strictEqual(box.knownSchool(value), "all", String(value));
+assert.match(app, /school: knownSchool\(loadSchool\(\)\)/);
+assert.match(app, /state\.school = knownSchool\(state\.profile\.school_id\);/);
+assert.match(app, /state\.school = knownSchool\(loadVisitorContext\(\)\.school_id\);/);
+
+console.log("✓ 只有嘉中公開，不認識的學校一律不顯示");
