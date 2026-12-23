@@ -2,15 +2,15 @@ id: dot-calendar-emoji-export
 agent: dot
 session: "福爾摩斯 Dot 本機網站修復"
 task: "修復公告含輔助 Unicode 字元時行事曆匯出中斷"
-status: waiting
+status: review
 lock: exclusive
 paths:
   - docs/google-calendar.js
   - tests/test_announcement_sort_calendar.js
 branch: dot/calendar-emoji-export
-pr:
+pr: 213
 started: 2026-12-23T15:17+08:00
-updated: 2026-12-23T15:27+08:00
-waiting_on: "Bohau 同意上傳草稿 PR"
-next: "本機回歸全過，待批准後提交並推獨立分支、開草稿 PR，不合併"
+updated: 2026-12-23T16:13+08:00
+waiting_on: "Bohau 審查及明確合併批准，遠端 CI 尚待核對"
+next: "草稿 PR #213 已驗證，待 CI、Bohau 決定，不合併"
 handoff: "handoff/dot-calendar-emoji-export.md"
