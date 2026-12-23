@@ -3,6 +3,8 @@
   python prototype.py cards  --pack <handoff/local-training> --official-dir official --docs <章 id,章 id,章 id> \\
                              --n 30 --seed 1 --backend llama_cpp --model <gguf> --out work/cards.jsonl
       開源模型替選到的段落做證據卡；同時寫 work/cards.jsonl.review.csv 給人工核對。
+      第一段讀不出 JSON 就停；每段的原始回覆、結束原因、內容和思考長度存在 work/cards.jsonl.raw.jsonl（留在本機）。
+      先用 --only <一個段落識別碼> 做技術確認，再跑全部。
   python prototype.py score  --review work/cards.jsonl.review.csv --out work/card_score.json
       讀人工核對表，逐欄算準確率、漏掉的值、編出來的值（輸出只有數字、識別碼和代碼）。
   python prototype.py needs  --pack … --official-dir official --cards work/cards.jsonl --questions <鎖好的題> \\
@@ -67,17 +69,78 @@ def text_of(S, r):
     return "\n".join(S.units_of(r))
 
 
+# ------------------------------------------------------------------ 結構化回傳（Dot 12/24 01:50：30 張全 not_json）
+
+def chat_json(llm, messages, max_tokens=2048, seed=1, no_think=True):
+    """要模型只回 JSON：關掉思考、開 JSON 模式、給足輸出長度；回傳 (文字, 診斷)。
+    診斷有結束原因、內容長度、思考長度，讓 Dot 看得出是被截斷、思考用完長度、還是格式不對。"""
+    meta = {"finish_reason": None, "content_chars": 0, "reasoning_chars": 0}
+    backend = getattr(llm, "backend", None)
+    if no_think:
+        messages = [dict(m) for m in messages]
+        messages[-1]["content"] += "\n/no_think"   # Qwen3 系列的非思考指令；其他模型會當成普通文字
+    if backend == "llama_cpp":
+        out = llm._llm.create_chat_completion(messages=messages, temperature=0.0, max_tokens=max_tokens, seed=seed,
+                                              response_format={"type": "json_object"})
+        ch = out["choices"][0]
+        text = ch["message"].get("content") or ""
+        meta["finish_reason"] = ch.get("finish_reason")
+    elif backend == "ollama":
+        body = {"model": llm.model, "messages": messages, "stream": False, "format": "json",
+                "options": {"temperature": 0.0, "num_predict": max_tokens, "seed": seed}}
+        if no_think:
+            body["think"] = False
+        try:
+            out = llm._post("/api/chat", body)
+        except Exception:   # 舊版 ollama 或不支援思考開關的模型：拿掉 think 再試一次
+            body.pop("think", None)
+            out = llm._post("/api/chat", body)
+            meta["think_flag_dropped"] = True
+        text = (out.get("message") or {}).get("content") or ""
+        meta["finish_reason"] = out.get("done_reason")
+        meta["reasoning_chars"] = len((out.get("message") or {}).get("thinking") or "")
+    elif backend == "openai":
+        body = {"model": llm.model, "messages": messages, "temperature": 0.0, "max_tokens": max_tokens, "seed": seed,
+                "response_format": {"type": "json_object"}}
+        out = llm._post("/v1/chat/completions", body)
+        ch = out["choices"][0]
+        text = ch["message"].get("content") or ""
+        meta["finish_reason"] = ch.get("finish_reason")
+        meta["reasoning_chars"] = len(ch["message"].get("reasoning_content") or "")
+    else:   # mock 或測試用的假模型
+        text = llm.chat(messages, temperature=0.0, max_tokens=max_tokens, seed=seed)
+    import re as _re
+    text = _re.sub(r"<think>.*?</think>", "", text or "", flags=_re.S)
+    meta["content_chars"] = len(text)
+    return text, meta
+
+
 # ------------------------------------------------------------------ 步驟一：做證據卡
 
-def make_cards(rows, llm, S, temperature=0.0, max_tokens=700, seed=1):
+def make_cards(rows, llm, S, max_tokens=2048, seed=1, raw_path=None, stop_on_fail=True, no_think=True):
+    """raw_path：每段的原始回覆和診斷存在本機（不要上傳）。stop_on_fail：第一段讀不出 JSON 就停，不等 30 段。"""
     out = []
-    for r in rows:
-        prompt = f"章名：{title_of(r)}\n原文：\n{text_of(S, r)}"
-        raw = llm.chat([{"role": "system", "content": K.CARD_SYSTEM}, {"role": "user", "content": prompt}],
-                       temperature=temperature, max_tokens=max_tokens, seed=seed)
-        card, probs = K.check_card(K.parse_json(raw), text_of(S, r), title_of(r))
-        out.append({"id": r["id"], "doc": r.get("doc"), "source_ref": r.get("source_ref"), "card": card,
-                    "auto_problems": probs, "raw_ok": card is not None})
+    raw_fh = open(raw_path, "w", encoding="utf-8") if raw_path else None
+    try:
+        for r in rows:
+            prompt = f"章名：{title_of(r)}\n原文：\n{text_of(S, r)}"
+            raw, meta = chat_json(llm, [{"role": "system", "content": K.CARD_SYSTEM},
+                                        {"role": "user", "content": prompt}], max_tokens=max_tokens, seed=seed,
+                                  no_think=no_think)
+            if raw_fh:
+                raw_fh.write(json.dumps({"id": r["id"], "raw": raw, **meta}, ensure_ascii=False) + "\n")
+                raw_fh.flush()
+            card, probs = K.check_card(K.parse_json(raw), text_of(S, r), title_of(r))
+            out.append({"id": r["id"], "doc": r.get("doc"), "source_ref": r.get("source_ref"), "card": card,
+                        "auto_problems": probs, "raw_ok": card is not None, "diag": meta})
+            if card is None and stop_on_fail:
+                print(f"第 {len(out)} 段讀不出 JSON（結束原因 {meta['finish_reason']}、內容 {meta['content_chars']} 字、"
+                      f"思考 {meta['reasoning_chars']} 字），先停下來。原始回覆在 {raw_path or '（沒給 --raw）'}。",
+                      file=sys.stderr)
+                break
+    finally:
+        if raw_fh:
+            raw_fh.close()
     return out
 
 
@@ -119,8 +182,14 @@ def cmd_cards(a):
     C, S, RT, E = load_pack(a.pack)
     official, rows = article_rows(C, S, a.official_dir)
     picked = pick_rows(rows, set(a.docs.split(",")) if a.docs else None, a.n, a.seed)
+    if a.only:
+        want = set(a.only.split(","))
+        picked = [r for r in rows if r["id"] in want]
+        if not picked:
+            sys.exit("--only 的段落識別碼對不上")
     llm = C.LLM(a.backend, a.model, url=a.url, n_ctx=a.n_ctx, hash_model=not a.no_hash)
-    out = make_cards(picked, llm, S, seed=a.seed)
+    out = make_cards(picked, llm, S, max_tokens=a.max_tokens, seed=a.seed, raw_path=a.out + ".raw.jsonl",
+                     stop_on_fail=not a.no_stop, no_think=not a.allow_think)
     fields = json.load(open(a.scope_fields, encoding="utf-8")) if a.scope_fields else {}
     byid = {r["id"]: r for r in rows}
     scope_of = lambda i: RT.scope_value(fields, byid[i], official, "system") or "unknown" if fields else "unknown"
@@ -130,7 +199,9 @@ def cmd_cards(a):
             fh.write(json.dumps({**c, "model": llm.meta, "version": K.VERSION}, ensure_ascii=False) + "\n")
     write_review(a.out + ".review.csv", out, scope_of)
     probs = Counter(p for c in out for p in c["auto_problems"])
-    print(f"做了 {len(out)} 張卡（{len({c['doc'] for c in out})} 章）；程式檢查的問題：{dict(probs) or '沒有'}")
+    fins = Counter(str((c.get("diag") or {}).get("finish_reason")) for c in out)
+    print(f"做了 {len(out)}/{len(picked)} 張卡（{len({c['doc'] for c in out})} 章）；程式檢查的問題：{dict(probs) or '沒有'}；"
+          f"結束原因：{dict(fins)}")
     print(f"人工核對表：{a.out}.review.csv（留在本機）")
 
 
@@ -207,8 +278,8 @@ def make_needs(questions, ret, cards, llm, seed=1):
         ids, opts = options_for(q["question"], ret, cards)
         prompt = "問題：" + q["question"] + "\n候選清單（實體 → 事項）：\n" + \
                  "\n".join(f"- {e} → {'、'.join(m)}" for e, m in opts.items())
-        raw = llm.chat([{"role": "system", "content": K.NEED_SYSTEM}, {"role": "user", "content": prompt}],
-                       temperature=0.0, max_tokens=300, seed=seed)
+        raw, _ = chat_json(llm, [{"role": "system", "content": K.NEED_SYSTEM}, {"role": "user", "content": prompt}],
+                           max_tokens=1024, seed=seed)
         need, probs = K.check_need(K.parse_json(raw), opts)
         out.append({"qid": q.get("id"), "need": need, "problems": probs, "candidates": ids})
     return out
@@ -401,6 +472,10 @@ def main():
             p.add_argument("--docs", help="逗號分隔的章 id（3 類主題）")
             p.add_argument("--n", type=int, default=30)
             p.add_argument("--seed", type=int, default=1)
+            p.add_argument("--only", help="只做這幾段（逗號分隔的段落識別碼），先用 1 段做技術確認")
+            p.add_argument("--max-tokens", type=int, default=2048)
+            p.add_argument("--no-stop", action="store_true", help="讀不出 JSON 也繼續做下一段（預設第一段失敗就停）")
+            p.add_argument("--allow-think", action="store_true", help="不關思考（預設關掉）")
         if name in ("needs", "answer"):
             p.add_argument("--cards", required=True)
         if name in ("needs", "answer", "matrix"):

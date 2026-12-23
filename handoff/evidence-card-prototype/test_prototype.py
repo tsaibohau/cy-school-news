@@ -237,6 +237,67 @@ expect("人工需求＋人工卡：卡上的詞和需求的詞不同（借期／
        res["hh"][q_days]["action"] == "refuse", str(res["hh"][q_days]))
 expect("人工需求＋模型卡：詞一樣就答", res["hm"][q_days]["action"] == "answer", str(res["hm"][q_days]))
 
+# ---- 4c. 結構化回傳（Dot 01:50：30 張全 not_json）
+class FakeOllama:
+    backend, model = "ollama", "x"
+
+    def __init__(self):
+        self.bodies = []
+
+    def _post(self, path, body):
+        self.bodies.append(body)
+        return {"message": {"content": '{"entity": "借閱", "matter": "借閱冊數", "values": [], "mode": "rule"}',
+                            "thinking": ""}, "done_reason": "stop"}
+
+
+fo = FakeOllama()
+txt, meta = P.chat_json(fo, [{"role": "system", "content": K.CARD_SYSTEM}, {"role": "user", "content": "原文：x"}])
+b = fo.bodies[0]
+expect("ollama：要 JSON 格式、關思考、給足長度", b["format"] == "json" and b["think"] is False
+       and b["options"]["num_predict"] >= 2048 and b["messages"][-1]["content"].endswith("/no_think"), str(b))
+expect("ollama：記下結束原因", meta["finish_reason"] == "stop" and meta["content_chars"] > 0, str(meta))
+
+
+class FakeOpenAI(FakeOllama):
+    backend = "openai"
+
+    def _post(self, path, body):
+        self.bodies.append(body)
+        return {"choices": [{"message": {"content": "", "reasoning_content": "想" * 500}, "finish_reason": "length"}]}
+
+
+class FakeLlamaInner:
+    def __init__(self):
+        self.kw = None
+
+    def create_chat_completion(self, **kw):
+        self.kw = kw
+        return {"choices": [{"message": {"content": "<think>想一想</think>{\"entity\": \"借閱\""}, "finish_reason": "length"}]}
+
+
+class FakeLlama:
+    backend, model = "llama_cpp", "x"
+
+    def __init__(self):
+        self._llm = FakeLlamaInner()
+
+
+fl = FakeLlama()
+txt, meta = P.chat_json(fl, [{"role": "user", "content": "q"}])
+expect("llama.cpp：要 JSON 格式、去掉思考段", fl._llm.kw["response_format"] == {"type": "json_object"}
+       and "<think>" not in txt and meta["finish_reason"] == "length", str(fl._llm.kw) + txt)
+fa = FakeOpenAI()
+with tempfile.TemporaryDirectory() as tmp:
+    raw = os.path.join(tmp, "raw.jsonl")
+    out = P.make_cards(ROWS[:3], fa, S, raw_path=raw)
+    lines = [json.loads(l) for l in open(raw, encoding="utf-8")]
+    expect("第一段讀不出 JSON 就停，不等全部", len(out) == 1 and out[0]["card"] is None, str(len(out)))
+    expect("原始回覆和診斷存在本機", len(lines) == 1 and lines[0]["finish_reason"] == "length"
+           and lines[0]["reasoning_chars"] == 500, str(lines))
+    expect("openai：要 JSON 格式", fa.bodies[0]["response_format"] == {"type": "json_object"}, str(fa.bodies[0]))
+    out = P.make_cards(ROWS[:3], fa, S, stop_on_fail=False)
+    expect("--no-stop 時做完全部", len(out) == 3, str(len(out)))
+
 # ---- 4. 人工核對表算分
 with tempfile.TemporaryDirectory() as tmp:
     path = os.path.join(tmp, "review.csv")
@@ -261,4 +322,4 @@ if fail:
     print(f"證據卡小原型試跑失敗（{len(fail)} 項）：\n- " + "\n- ".join(fail))
     sys.exit(1)
 print("證據卡小原型試跑通過（假模型只測流程）：值／條件／否定字詞要出自原文、清單外選項當 none、四類虛構題、每週和一次不混用、"
-      "共用專用互補給兩個、矛盾不答、版本缺漏不答、網站危機判斷優先、四種組合、照抄歸屬、算分")
+      "共用專用互補給兩個、矛盾不答、版本缺漏不答、網站危機判斷優先、四種組合、JSON 模式和關思考、第一段失敗就停、照抄歸屬、算分")

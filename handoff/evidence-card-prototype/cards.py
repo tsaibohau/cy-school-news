@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 import re
 
-VERSION = "evidence-card-prototype-2026-12-24.2"
+VERSION = "evidence-card-prototype-2026-12-24.3"
 
 VALUE_TYPES = ["procedure", "office", "place", "person", "duration", "deadline", "date", "count", "money",
                "condition", "penalty", "requirement", "other"]

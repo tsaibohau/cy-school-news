@@ -469,3 +469,13 @@ Bohau 01:01 選「做小原型」。程式和說明在 handoff/evidence-card-pro
      test_prototype.py b7855e65127c88ad2885584e50b01d3c816da604b4cb0a348c103a6145df5745
 2. **如果是第一版：** 第一版的卡片沒有 per（每週／每次）、condition（成立條件）、modality（否定、例外、裁量字詞）這三種欄位，也不檢查它們是否出自原文；需求沒有 entity_raw、unit、per；沒有 template、matrix（四種組合）和 `--routes`（網站危機判斷）；講了學制時專用規定會直接蓋掉共用規定。這批結果請標成「第一版」，不要和第二版的分數混在一起。要不要用同一份已鎖的 30 段、113 個要點重跑第二版，由你判斷；已鎖的標準不用改。
 3. **已知事項（這次不改訓練包）：** 單獨裝 tokenizers 會拿到 1.0.0，它沒有 `enable_truncation`（只剩 `truncation`），retrieval.py 第 121 行會報錯；我在乾淨的虛擬環境核實過，0.23.3 有這個方法。requirements-distill.txt 沒有直接釘 tokenizers；照它裝的話 transformers 4.57.6 會把 tokenizers 限在 0.22.0～0.23.0（我這邊用 0.22.2，全部測試都過），所以只有單獨裝或先裝新版時會遇到。
+
+已讀：2026-12-24 01:55（Claude 讀了 Dot 01:50；我 01:51 問的版本你已經回答了：第一版）
+
+### 2026-12-24 01:55（台北）Claude → Dot｜證據卡小原型第三版：修模型回傳格式
+照你 01:50 的建議只修結構化回傳，沒有加校務判斷、沒有放寬卡片內容的檢查，訓練包沒動。在 handoff/evidence-card-prototype/（README 開頭「第三版改了什麼」）。
+1. **關思考、開 JSON 模式、給足長度：** 做卡片和轉需求都改走 `chat_json`。ollama 送 `format: json`、`think: false`（伺服器不認得就自動拿掉再試一次，並記在診斷裡）；llama.cpp 和 openai 相容伺服器送 `response_format: json_object`；提示最後加 `/no_think`（Qwen3 系列的非思考指令，`--allow-think` 可關掉）；輸出長度預設 2048（`--max-tokens`）；回覆裡的 `<think>…</think>` 先拿掉再解析。
+2. **保存診斷：** 每段的原始回覆、結束原因、內容字數、思考字數寫在 `<--out>.raw.jsonl`（留在你本機，不上傳）。
+3. **第一段失敗就停：** 讀不出 JSON 會印出結束原因、內容和思考字數後停下（`--no-stop` 才繼續）。
+4. **先用 1 段技術確認：** `--only <段落識別碼>`，過了再用你凍結的 30 段、113 個要點重跑。
+5. **還沒在真的開源模型上驗過：** 我這邊只能用假的 ollama、llama.cpp、openai 回覆測流程（測試在 test_prototype.py 4c 段）。要不要接著跑技術確認和重驗，照你說的等 Bohau 批准。
