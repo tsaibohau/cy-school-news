@@ -26,7 +26,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import lt_common as C  # noqa: E402
 import stable_first as S  # noqa: E402
-import retrieval as RT  # noqa: E402
+import retrieval as RT
+import evidence as E  # noqa: E402
 
 
 def passages(args) -> tuple:
@@ -76,6 +77,8 @@ def _rank_of(ids, want):
 def cmd_baseline(args):
     official, rows = passages(args)
     qs = [json.loads(l) for l in open(args.questions, encoding="utf-8") if l.strip()]
+    if getattr(args, "v19", False) and not args.hybrid:
+        sys.exit("--v19 要和 --hybrid 一起用")
     if args.hybrid:
         emb = RT.OnnxEmbedder(args.model_dir, None if args.no_query_instruction else RT.QUERY_INSTRUCTION) \
             if args.model_dir else None
@@ -85,10 +88,13 @@ def cmd_baseline(args):
         if args.announce_status:
             stat = json.load(open(args.announce_status, encoding="utf-8")).get("status", {})
         fields = json.load(open(args.scope_fields, encoding="utf-8")) if args.scope_fields else None
-        ret = RT.HybridRetriever(rows, official, emb, min_score=args.min_score, min_margin=args.min_margin,
-                                 agree=not args.no_agree, announcements=anns, announce_status=stat, today=args.today,
-                                 scope_fields=fields)
-        mode = "hybrid" + ("" if emb else "_lexical_only") + ("+step1" if fields is not None else "")
+        Ret = E.EvidenceRetriever if args.v19 else RT.HybridRetriever
+        ret = Ret(rows, official, emb, min_score=args.min_score, min_margin=args.min_margin,
+                  agree=not args.no_agree, announcements=anns, announce_status=stat, today=args.today,
+                  scope_fields=fields)
+        mode = "hybrid" + ("" if emb else "_lexical_only") + ("+step1" if fields is not None else "") + ("+v19" if args.v19 else "")
+        if args.v19 and args.route_file:
+            sys.exit("第十九版只改第一步，第二步（卡片帶路）維持關閉：--v19 不能和 --route-file 一起用")
         routes, scopes = None, None
         if args.route_file:
             if not args.card_scope:
@@ -134,6 +140,9 @@ def cmd_baseline(args):
                 "card_scope_hit": hit_scope}
         if q.get("expected_action"):
             row_["expected_action"] = q["expected_action"]
+        for k in ("allowed_actions", "required_ids", "allowed_ids", "expected_system", "manual_verdict"):
+            if k in q:
+                row_[k] = q[k]   # 第十九版計分用（鎖題時寫好）
         if "expected_id" in q:
             row_["expected_id"] = q["expected_id"]   # null＝手冊沒有答案（要拒答）；沒寫＝不知道標準答案
         gids = a.get("group_ids") or ([a["id"]] if a.get("id") else [])
@@ -147,12 +156,16 @@ def cmd_baseline(args):
                     "risk": list(a.get("risk") or ()), "source_ref": [r["source_ref"] for r in grows],
                     "final": a["final"], "fallback": a.get("fallback"), "reasons": a.get("reasons", []),
                     "faithful": (RT.faithful_group(grows, a["final"]) if grows else None) if a["answerable"] else None,
+                    "attribution_ok": (E.attribution_ok(grows, a["final"]) if grows else None)
+                    if a.get("action") in ("answer", "split") or (a["answerable"] and not a.get("action")) else None,
+                    "system": a.get("system"),
                     "rank": {k: _rank_of(v, q.get("expected_id")) for k, v in top.items() if v is not None}
                     if q.get("expected_id") else {},
-                    "mode": mode, "version": RT.VERSION})
+                    "mode": mode, "version": E.VERSION if args.hybrid and args.v19 else RT.VERSION})
     met = {"mode": mode, **S.metrics(out)}
     if args.hybrid:
         met["v3"] = RT.metrics_v3(out)
+    met["v4"] = E.metrics_v4(out)   # 第十九版計分：四種做法都用同一套算，才比得起來
     gold = [o for o in out if o.get("expected_id")]
     if gold and args.hybrid:
         met["rank_hits"] = {ch: {f"top{k}": sum(1 for o in gold if o["rank"].get(ch) and o["rank"][ch] <= k)
@@ -211,6 +224,8 @@ def main():
             p.add_argument("--announcements", help="<repo>/docs/data/announcements.json（時效資料要查有效公告）")
             p.add_argument("--announce-status", help="announcement_status.js 算好的公告狀態")
             p.add_argument("--today", help="YYYY-MM-DD，預設今天")
+            p.add_argument("--v19", action="store_true",
+                           help="第十九版（evidence.py）：先核證據再判歧義、合組不刪角色職責、學制各自覆核；要和 --hybrid 一起用")
             p.add_argument("--scope-fields", help="第一步：人工確認過的適用範圍欄位（10_scope_fields.py 的格式）；給了就開第一步")
             p.add_argument("--route-file", help="第二步：card_route.js 的輸出；要和 --card-scope 一起給")
             p.add_argument("--card-scope", help="第二步：11_card_scope.py 的輸出")
