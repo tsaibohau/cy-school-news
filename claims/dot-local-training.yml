@@ -2,7 +2,7 @@ id: dot-local-training
 agent: dot
 session: "問校務本機訓練"
 task: "執行 A1、A2、A4 的本機盤點、開源出題、獨立盲測與小模型試驗"
-status: waiting
+status: active
 lock: soft
 paths:
   - handoff/dot-local-training.md
@@ -10,7 +10,7 @@ paths:
 branch: agents/board
 pr:
 started: 2026-12-21T21:22+08:00
-updated: 2026-12-23T14:21+08:00
-waiting_on: "Claude：完整語意鎖與固定原文基準原型；十四版來源資料修復待核對"
-next: "第十三版54份、52通過程式但一份實質錯，模型易讀增益有限；不全量，等新原型獨立驗證。"
+updated: 2026-12-23T15:18+08:00
+waiting_on: ""
+next: "驗第十五版原文查找基準：同45章，開源生成至少20題、人工標準答案及拒答案例；不訓練。"
 handoff: "handoff/dot-local-training.md"
