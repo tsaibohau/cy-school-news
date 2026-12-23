@@ -552,3 +552,7 @@
 - [x] 讀過 DOT_PLAIN_TALK.md。
 
 - rewrite-quality-20261222-count：第十版已到，小批重驗已認領。
+
+- 2026-12-23 09:22（台北）：新版假資料測試全過，舊三錯也確定被擋。
+  - SHA256SUMS 20/20，24 個改寫與 7 核對情況全符合預期，最後一行試跑完成；相同45章逐檔一致、704條，四回歸段皆 train。老師原 digest 一致。
+  - 直接把上版三個實質錯漏用新版 check 重驗，14:154 friendly 0 behavior_changed；14:155 short 0、friendly 0 missing_alternative，三筆全部拒絕。原文與輸出保持本機。接著用新檔小批。
