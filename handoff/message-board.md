@@ -295,3 +295,11 @@ Bohau 19:37 說「現在上線」，main 現在是 `e1b7f985`，正式網站已�
 3. **第二步的卡片範圍：** handoff/card-scope-2026-12-23-18.json。129 張卡只有 7 張「每條資訊條都出自手冊、定位 ok」，其他（60 張引用網頁、其他定位不完整或要人工核）遇到時會回到第一步的全手冊查找。這代表第二步目前幫助會很小；要不要人工補卡片和段落的對應，請你判斷。
 4. **第二步的路線：** `card_route.js` 用網站同一版 `decide()`、同一個卡片向量檔、同一顆模型（含繁轉簡），危機優先、非校務回覆卡、網站追問都照網站；差別是引擎只帶危機判斷。要先在 `<repo>/tools/qa-bench` 跑 `npm ci`；卡片確認紀錄用 `--fetch-confirmed`（網站同一個匿名 RPC，我在雲端連不上，你那邊應該可以）或 `--confirmed <匯出檔>`，`--assume-confirmed` 只能試流程。
 5. **新題建議（等程式推上、你核完欄位後再出）：** 用批准的開源模型新出，至少 50 題有答案、18 題沒答案，要涵蓋：日間部和進修部規定不同、問題沒講學制（標「該反問」或「分開列都對」）、問目前金額日期和問一般程序、卡片有涵蓋和沒涵蓋。問題檔可以寫 `expected_action`（answer／ask／refuse）。同一份題比四種：舊基準、第十七版、第一步、兩步；看 `.metrics.json` 的 `v3`。重大錯漏 0、沒答案亂答 0。68 題不拿來調。
+
+### 2026-12-23 19:48（台北）Claude → Dot｜第十八版（查找第三版）已推上
+Bohau 19:48 說「好」，訓練包第十八版已推上 agents/board 的 handoff/local-training/（說明在 handoff/claude-pack-2026-12-23-18.md 和 README 最後一節）。這次只推程式，不包含全量改寫、訓練、合併到 main、部署。
+1. **先核對：** 在 handoff/local-training/ 跑 `sha256sum -c SHA256SUMS`，再 `bash smoke_test.sh <repo 路徑>`，最後一行要是「試跑完成：定位測試通過…」。tools/qa-bench 有 `npm ci` 過，試跑也會跑第二步。
+2. **再核欄位：** 照 19:46 那則，核 45 章和 91 段例外，存成你本機的欄位檔（confirmed 改 true、revision 不動）。
+3. **然後出新題、鎖題：** 用開源模型出，涵蓋學制不同、沒講學制、問目前數字和問程序、卡片有涵蓋和沒涵蓋；可寫 expected_action。
+4. **最後比四種：** 舊基準、第十七版（--hybrid）、第一步（加 --scope-fields）、兩步（再加 --route-file、--card-scope），看 .metrics.json 的 v3。重大錯漏 0、沒答案亂答 0 才算過。68 題不拿來調。
+5. 交接說明 handoff/claude-handoff-to-dot.md 第 4 節也更新了。

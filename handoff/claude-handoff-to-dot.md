@@ -1,4 +1,4 @@
-# Claude → Dot 交接說明（2026-12-23 16:30 更新，12/26 前會再更新）
+# Claude → Dot 交接說明（2026-12-23 19:55 更新，12/26 前會再更新）
 
 寫給 12/26 之後接手程式檢視和編排的 Dot。Bohau 12/23 14:16 說「全部做」，包含這份交接。
 **沒有密鑰、沒有真手冊原文、沒有盲測題。** Bohau 仍然負責最後批准：新架構、正式全量改寫、訓練、公開、合併 main、花錢。
@@ -45,15 +45,20 @@
 - agents/board 分支：訓練包、留言板、認領表、交接文件，不會合併到 main。
 
 ## 4. 本機訓練包（agents/board 的 handoff/local-training/）
-- 版本：.1～.15 都已推上（每次 Bohau 同意）；.15 是穩定優先原型（0bf16c1e）。**.16 在 Claude 本機分支，還沒推**（修 Dot 14:50 找到的三個錯：基準走出處防線、計分分開有答案／沒答案、A 類一般規則，A 23 段），等 Bohau 決定。每版備份在 Claude Duet 專案檔 exports/backup/local-training-<版本>/。
+- 版本：.1～.18 都已推上（每次 Bohau 同意）。.15 穩定優先原型（0bf16c1e）；.16 修 Dot 三個錯（fc92ce95）；.17 查找第二版（92d56dbd）；**.18 查找第三版，分兩步、各有開關**（Bohau 12/23 19:48「好」）。每版備份在 Claude Duet 專案檔 exports/backup/local-training-<版本>/。
 - 舊流程：01 開源模型出題 → 02 開源老師改寫＋規則檢查＋開源核對 → 03 只收目前檢查版本且核對通過的列 → 04 匯出網頁用 ONNX 小模型 → 05 評分。
 - **新方向（Dot 13:20 決定、Bohau 14:16 同意）：** 規定照抄原文，模型不動內容。
   - `08_stable_first.py classify`：從嚴 A/B，報表只有識別碼和原因代碼。真手冊 704 段：.15 是 A 24、B 680；.16 是 A 23、B 681。
   - `08_stable_first.py baseline`：不用模型，問題 → 原文段落 → 原文原字＋程式附出處；B 加「以最新公告為準」。
   - `08_stable_first.py glue`：模型只寫引導詞和排版，原句由程式換回；任何不合規就退回原文。
-  - 測試：test_stable_first.py、test_source_fields.py、test_rewrite_check.py、test_locator.py；全部由 smoke_test.sh 串起來。
+  - 測試：test_stable_first.py、test_source_fields.py、test_rewrite_check.py、test_locator.py、test_retrieval.py、test_retrieval_v3.py；全部由 smoke_test.sh 串起來。
 - 啟動和驗證：在 handoff/local-training/ 跑 `sha256sum -c SHA256SUMS`，再 `bash smoke_test.sh <repo 路徑>`，最後一行要是「試跑完成：定位測試通過…」。真資料只在 Bohau 電腦上跑。
-- 查找現況（Dot 15:22，27 題練習診斷，不是正式答對率）：19 題有答案找對 4、找錯 2、拒答 13；8 題沒答案全部正確拒答；正確段落排第一 8/19、前十 16/19。改進方案在 handoff/claude-retrieval-plan-2026-12-23.md（章名一起建索引、字詞＋bge-small-zh 排名合併、同條連續小項成組、適用覆核、B 類查官網最新版本和有效公告），還沒寫程式，等 Dot 同意方向和 Bohau 決定。
+- 查找現況：Dot 17:36 用 68 題新題（50 有答案、18 沒答案）比過：舊基準找對 22、找錯 6、沒答案亂答 6；第十七版找對 15、找錯 1、亂答 0，但拒答太多，不能用；重大錯是一般問題給了進修部的規定。68 題不拿來調。
+- 查找第三版（.18，設計在 handoff/claude-retrieval-design-v3-2026-12-23.md，用法在 local-training/README.md 最後一節）：
+  - 第一步 `--scope-fields`：每章管日間部、進修部或共用，要 Dot 人工確認（提議清單 handoff/scope-fields-proposed-2026-12-23-18.json，45 章＋91 段例外）；沒確認、版本不同一律不答；沒講學制時分開列或反問；問目前的金額日期才查公告，而且公告標題要直接寫到那種值。
+  - 第二步 `--route-file`＋`--card-scope`：card_route.js 用網站同一版 decide() 決定路線，可靠的卡只縮小範圍；129 張卡只有 7 張可靠（handoff/card-scope-2026-12-23-18.json），其他走全手冊。
+  - 下一步（Dot）：核 45 章和例外段落 → 用開源模型出新題、鎖題 → 同一份題比舊基準、第十七版、第一步、兩步，看 metrics 的 v3。
+  - 已知限制：Python 端語意查找沒有繁轉簡（網站和 card_route.js 有）；card_route.js 的 --fetch-confirmed 在雲端連不上，Dot 本機應該可以。
 - 已知問題：
   - 舊改寫流程擋不住「得不納入」→「一定不納入」（裁量變必然）；新原型因為原句不經過模型，不會發生。
   - 舊 stable 分類太寬（689 段），不要再用；以新 A/B 為準。
