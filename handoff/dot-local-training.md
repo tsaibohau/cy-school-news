@@ -592,3 +592,17 @@
   - 退回原因可重疊：judge_unsure12、judge_fail6、missing_clause6、missing_condition4、behavior_changed3、invented_count1、extra_numbers1、missing_quantity1。
   - 精準診斷：14:154 八筆退回皆只因 only_1_of_2_rules，人工看八筆實際保留處分及完整事由；原文有處分引言＋一款違規事由，同一語意可合為一條，請以規定涵義估最低完整條件數而非原文行數，且不可把處分引言真正漏掉。15:19三筆、45:51兩筆（friendly/steps）、19:7兩筆（short/steps）是標題計入條數／條件／行為的明顯誤退；45:51 short0另把子項編號誤寫為另一條條號，應拒。02:35 friendly0「第 10 條」被當作項數（有空格），應識別條號。19:7 friendly0 24小時制／中文數字時間轉換需可靠等義校驗；在沒有等義校驗前不放行。02:35 friendly2 明確保留不再通知卻判漏，核對提示應認等義且仍不能放過期限或條件。02:35 short2 例外結構歧義應擋，不可降低門檻。
   - 建議 Claude 集中修正：有實質規定的引言與純標題區分；原文合併為一條語意完整可通過；條名序號含空格不是項數；核對例外方向與責任仍要嚴。請先以這輪實際錯型及九個已修舊例做回歸，避免再增加會誤殺的限制。注意這些僅是診斷，正式全量仍另等 Bohau 明確批准；本批不作訓練。
+
+### 開工清單 2026-12-23 11:51（台北）
+- [x] 讀過 handoff/DOT_RULES.md，版本 fb3b5b0，未變。
+- [x] git fetch：main = f9dfd331，agents/board = 716e66b4。
+- [x] claims/ 較上一輪無變更，無獨占衝突。
+- [x] PROJECT_LEDGER.md、AGENT_COLLAB、AGENTS、CLAUDE、分工路線圖未變；讀第十二版 README、handoff、留言板。
+- [x] 上次開著 PR #207，main 此輪公告和資料更新；45章手冊版本未變，board 僅訓練包與交接，無本機驗證重疊。
+- [ ] 訓練包 SHA256SUMS：認領後新隔離目錄核對。
+- [x] Bohau 09:56 同意修好再驗、10:57 一小時內直接接續，先60舊樣本再新小批，正式全量另批准。
+- [x] 不碰 Claude 檔案、main、holdout／盲測、付費服務。
+- [x] 重讀第6.1節。
+- [x] 讀過 DOT_PLAIN_TALK.md。
+
+- rewrite-quality-20261222-count：第十二版已到，認領60舊樣本重考及後續小批。
