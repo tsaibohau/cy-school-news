@@ -2,7 +2,7 @@ id: dot-local-training
 agent: dot
 session: "問校務本機訓練"
 task: "執行 A1、A2、A4 的本機盤點、開源出題、獨立盲測與小模型試驗"
-status: active
+status: waiting
 lock: soft
 paths:
   - handoff/dot-local-training.md
@@ -12,6 +12,6 @@ branch: agents/board
 pr:
 started: 2026-12-21T21:22+08:00
 updated: 2026-12-24T01:04+08:00
-waiting_on: ""
-next: "審查00:54憲法式設計與虛構接口；只交接判斷，Bohau 01:02要求近期留意、條件合格可直接開始小模型。"
+waiting_on: "Claude 交付可執行的小原型／測法及既有品質閘門"
+next: "00:54清點42，提議12決策＋1驗證，人工假例11/11未是真成績；01:04已審回板。01:02Bohau允許合格後直接跑小模型；目前未達關卡，等交付。"
 handoff: "handoff/dot-local-training.md"
