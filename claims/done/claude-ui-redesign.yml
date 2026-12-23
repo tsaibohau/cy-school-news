@@ -2,7 +2,7 @@ id: claude-ui-redesign
 agent: claude
 session: "Claude 雲端任務：重新設計網站介面"
 task: "全站介面改版（五個分頁＋左側導覽、嘉中藍）與開站直接顯示上次登入畫面"
-status: review
+status: done
 lock: exclusive
 paths:
   - docs/index.html
@@ -24,7 +24,7 @@ paths:
 branch: claude/ui-redesign
 pr: 215
 started: 2026-12-23T17:22+08:00
-updated: 2026-12-23T17:52+08:00
-waiting_on: "Bohau：遠端的 Vercel 檢查因為今天額度用完沒有跑，要不要現在就上線"
-next: "草稿 PR #215 做好了；Bohau 回答後合併、核對正式網站"
+updated: 2026-12-23T19:42+08:00
+waiting_on: "無"
+next: "已上線（main e1b7f985）；檔案都放開了"
 handoff: "PR 說明"
