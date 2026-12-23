@@ -1,10 +1,10 @@
 # claude-cysh-cleanup 交接筆記
 
 - 目標：把和嘉中無關的程式碼從這個專案移除，嘉中的功能完全不變。
-- 最後成功點：第一批 = 分支 `claude/cysh-cleanup-1`、草稿 PR #214（刪 27 個檔案、改 3 處引用）。沒有合併。
-- 等誰決定：Bohau 說「合併」。
-- 下一個唯一動作：PR #214 合併，而且新介面（claim `claude-ui-redesign`）也上線後，從最新 main 開 `claude/cysh-cleanup-2`。
-- 更新時間：2026-12-23T17:41+08:00
+- 最後成功點：第一批 = 分支 `claude/cysh-cleanup-1`、PR #214（刪 27 個檔案、改 3 處引用），Bohau 12-23 19:37 說「合併」後合併，main = f08ede8f。退回方法：對 f08ede8f 開一個 revert PR。
+- 等誰決定：新介面（PR #215）上線。
+- 下一個唯一動作：新介面（claim `claude-ui-redesign`）上線後，從最新 main 開 `claude/cysh-cleanup-2`。
+- 更新時間：2026-12-23T19:40+08:00
 
 ## 第二批：名單縮到只剩嘉中（會動到網站檔案，等新介面上線）
 

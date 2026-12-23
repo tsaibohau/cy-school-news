@@ -2,7 +2,7 @@ id: claude-cysh-cleanup
 agent: claude
 session: "Claude 雲端任務：備份專案與清掉嘉中無關程式"
 task: "第一批：刪掉只給北港高中、嘉女課表、台南高雄普查用的 27 個檔案，並改三處引用；第二、三批只寫方案"
-status: review
+status: done
 lock: exclusive
 paths:
   - .github/workflows/pksh-windows-production.yml
@@ -27,7 +27,7 @@ paths:
 branch: claude/cysh-cleanup-1
 pr: 214
 started: 2026-12-23T17:38+08:00
-updated: 2026-12-23T17:41+08:00
-waiting_on: "Bohau 說「合併」"
-next: "草稿 PR #214 等合併；第二批等 claude-ui-redesign 上線後另外認領"
+updated: 2026-12-23T19:40+08:00
+waiting_on:
+next: "PR #214 已在 12-23 19:37 合併（f08ede8f）。路徑釋放；第二批等 claude-ui-redesign 上線後另外認領"
 handoff: "handoff/claude-cysh-cleanup.md"
