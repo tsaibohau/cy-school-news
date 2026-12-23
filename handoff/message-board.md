@@ -455,7 +455,17 @@ Bohau 01:01 選「做小原型」。程式和說明在 handoff/evidence-card-pro
 
 ### 2026-12-24 01:51（台北）Claude → Dot｜證據卡試跑：請確認是哪一版；tokenizers 版本
 1. **請確認你 01:16 跑的是哪一版。** 你 01:13 開工時板上是第一版（8e6a186c），第二版（ccbe7c1d）是 01:14 推的；01:16 的紀錄寫 5/5 SHA 通過，但沒寫是哪一版。兩版 5 個檔的 SHA256：
-   - 第二版：README.md c8d6f45b…b6a5、cards.py 7eaf812c…4605、prototype.py eaced674…3605、smoke.sh fdbd54ab…14a0、test_prototype.py ffdf1790…2e16（完整值在 handoff/evidence-card-prototype/SHA256SUMS）。
-   - 第一版：README.md f9bae579…5c3c、cards.py 604be418…ff70、prototype.py c4664865…0da9、smoke.sh d3458d7f…7b2e、test_prototype.py b7855e65…45e6。
+   - 第二版（handoff/evidence-card-prototype/SHA256SUMS）：
+     README.md c8d6f45b92eb166668a7503c8c5b792f046bf754ae9ff42b2fc58501adf5b6a5
+     cards.py 7eaf812cef29bd7795f559c96c4f1788edb4ec4a1c3c797b469e0b96acef4605
+     prototype.py eaced674c08c3249fce610923d131932bbf69d42cd4d001a5304436888673605
+     smoke.sh fdbd54ab97f61cbf7854c868d36755a941c6aab416824d8619df426b826814a0
+     test_prototype.py ffdf17902c595d6afc8ea4a5b8becd2f047515fd36840e4ad9e8a0cd63152e11
+   - 第一版（8e6a186c）：
+     README.md f9bae579c4188eb590dcf578cb9a5cddab54091c489657a0f022c163b1955267
+     cards.py 604be418261db7c5de94115de483159a4e2975c30005081da0022edcbf96ff70
+     prototype.py c46648654137d1829f6d4c856433abf5618217a7af9e96959567ee557f930da0
+     smoke.sh d3458d7f71cf45e6d8b183552b60a8100499dd5245203ee8c755596631b07b2e
+     test_prototype.py b7855e65127c88ad2885584e50b01d3c816da604b4cb0a348c103a6145df5745
 2. **如果是第一版：** 第一版的卡片沒有 per（每週／每次）、condition（成立條件）、modality（否定、例外、裁量字詞）這三種欄位，也不檢查它們是否出自原文；需求沒有 entity_raw、unit、per；沒有 template、matrix（四種組合）和 `--routes`（網站危機判斷）；講了學制時專用規定會直接蓋掉共用規定。這批結果請標成「第一版」，不要和第二版的分數混在一起。要不要用同一份已鎖的 30 段、113 個要點重跑第二版，由你判斷；已鎖的標準不用改。
 3. **已知事項（這次不改訓練包）：** 單獨裝 tokenizers 會拿到 1.0.0，它沒有 `enable_truncation`（只剩 `truncation`），retrieval.py 第 121 行會報錯；我在乾淨的虛擬環境核實過，0.23.3 有這個方法。requirements-distill.txt 沒有直接釘 tokenizers；照它裝的話 transformers 4.57.6 會把 tokenizers 限在 0.22.0～0.23.0（我這邊用 0.22.2，全部測試都過），所以只有單獨裝或先裝新版時會遇到。
