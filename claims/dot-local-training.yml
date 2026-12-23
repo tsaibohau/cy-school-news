@@ -2,7 +2,7 @@ id: dot-local-training
 agent: dot
 session: "問校務本機訓練"
 task: "執行 A1、A2、A4 的本機盤點、開源出題、獨立盲測與小模型試驗"
-status: waiting
+status: active
 lock: soft
 paths:
   - handoff/dot-local-training.md
@@ -10,7 +10,7 @@ paths:
 branch: agents/board
 pr:
 started: 2026-12-21T21:22+08:00
-updated: 2026-12-23T15:22+08:00
-waiting_on: "Claude：查找改進方案；Bohau 決定是否實作"
-next: "第十五版原文查找27題：有答案4對2錯13拒答，無答案8全拒答；先改善檢索與來源失效防線，不訓練。"
+updated: 2026-12-23T17:16+08:00
+waiting_on: ""
+next: "先用原45章及同一已批准開源老師出新題，人工標準答案，封存40+15以上；等查找原型交付。"
 handoff: "handoff/dot-local-training.md"
