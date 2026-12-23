@@ -66,6 +66,8 @@ def main():
     ap.add_argument("--no-judge", action="store_true",
                     help="不做開源模型逐條核對（2026-12-22.8 起預設要做）。沒核對的改寫 03 不收，只能拿來除錯")
     ap.add_argument("--judge-model", help="逐條核對用的模型（預設和老師同一個）")
+    ap.add_argument("--include-volatile", action="store_true",
+                    help="article 模式也收會變的段落（具體日期、金額、電話、「本學期」…）。2026-12-23.13 起預設不收")
     args = ap.parse_args()
     if args.source == "facts" and not args.allow_summaries:
         sys.exit("--source facts 讀的是資訊條摘要，不是官方原文。要只用原文請用 --source official；"
@@ -87,9 +89,18 @@ def main():
     # 要改寫的「單位」：fact 模式是一段段定位好的原文；其他模式是一張張卡
     work = []
     if args.source == "official" and args.unit == "article":
+        skipped_volatile = 0
         for r in C.official_article_passages(official, args.allow_unverified):
+            # 2026-12-23.13：先只教長期穩定的規定；具體日期、學年度、金額、電話、網址、「本學期」這種會變的先不教
+            if r.get("stability") != "stable" and not args.include_volatile:
+                skipped_volatile += 1
+                continue
             work.append({"id": r["id"], "input": r["input"], "split": r["split"], "offices": None,
-                         "extra": {"unit": "article", "doc": r["doc"]}})
+                         "extra": {"unit": "article", "doc": r["doc"], "source": r.get("source"),
+                                   "citation": C.citation_text(r["source"]) if r.get("source") else None,
+                                   "stability": r.get("stability"), "stability_why": r.get("stability_why")}})
+        print(f"article 模式：{len(work)} 段穩定的規定；{skipped_volatile} 段會變（先不教，加 --include-volatile 才會收）",
+              file=sys.stderr)
     elif args.source == "official" and args.unit == "fact":
         if not args.checks and not args.skip_llm_check:
             sys.exit("第四版起要先跑 07_check_coverage.py（本機開源模型核對原文有沒有漏），再用 --checks 指定結果。"

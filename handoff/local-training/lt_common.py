@@ -19,7 +19,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
-PACK_VERSION = "2026-12-23.12"
+PACK_VERSION = "2026-12-23.13"
 TAIPEI = _dt.timezone(_dt.timedelta(hours=8))
 
 
@@ -298,8 +298,11 @@ def official_article_passages(official: dict, allow_unverified: bool = False, ma
             return
         text = "\n".join(f"原文：{x}" for x in lines)
         sha = hashlib.sha256(text.encode("utf-8")).hexdigest()
+        stab, why = classify_stability(text)
         rows.append({"id": f"article:{did}:{ks[0]}", "doc": did, "input": text, "passage_sha": sha,
-                     "split": split_of(sha), "chars": sum(len(x) for x in lines)})
+                     "split": split_of(sha), "chars": sum(len(x) for x in lines),
+                     "source": source_of(official, did, ([lead] if lead is not None else []) + body),
+                     "stability": stab, "stability_why": why})
 
     def emit_table(did, d, ks, lead=None, piece=False):
         """一張表（表頭＋各列＋註）：放得下就一段；放不下就分段，每段都帶表頭和註。"""
@@ -432,6 +435,55 @@ def official_article_passages(official: dict, allow_unverified: bool = False, ma
     for r in out:
         r["too_long_in_pack"] = st["too_long"]
     return out
+
+
+# ------------------------------------------------------------------ 2026-12-23.13 出處由程式附上、穩定／會變分類
+# Bohau（Dot 2026-12-23 轉述）：不要再追著模型寫錯的條號補規則。條號、出處、手冊版本由程式保存、由程式附給讀者；
+# 老師模型和學生模型只寫說明，不寫也不改條號。先做長期穩定的規定，會隨公告、日期、金額變的先擱置，網站去查官方最新原文。
+_LABEL = re.compile(r"^\s*(第\s*[0-9０-９一二三四五六七八九十百]+\s*[條章節款](?:之[一二三四五六七八九十])?|"
+                    r"[壹貳參肆伍陸柒捌玖拾]+、|[一二三四五六七八九十百]+、|[（(]\s*[一二三四五六七八九十百0-9]+\s*[)）]|"
+                    r"\d+[、.．]|[a-zA-Z][.．])")
+
+
+def source_of(official: dict, did: str, lines: list) -> dict:
+    """這一段原文的出處：章名、每一行開頭的編號（照原文，不經過模型）、手冊版本。"""
+    rec = official.get(did) or {}
+    labels = []
+    for x in lines:
+        m = _LABEL.match(x)
+        if m:
+            labels.append(re.sub(r"\s+", "", m.group(1)))
+    return {"doc": did, "title": rec.get("title"), "labels": labels,
+            "revision": rec.get("revision") or rec.get("detail_revision"),
+            "pdf_file": rec.get("pdf_file"), "source_url": rec.get("source_url")}
+
+
+def citation_text(source: dict) -> str:
+    """網站顯示用的出處（程式產生，模型不碰）：「出處：學生手冊〈…〉十五、(十四)（版本 xxxxxxxx）」。"""
+    title = (source.get("title") or source.get("doc") or "").replace("學生手冊 › ", "")
+    lab = "".join(source.get("labels") or [])
+    rev = (source.get("revision") or "")[:8]
+    return f"出處：學生手冊〈{title}〉{lab}" + (f"（版本 {rev}）" if rev else "")
+
+
+_VOLATILE = [
+    ("date", r"(?:民國)?\s*\d{2,4}\s*年\s*\d{1,2}\s*月(?:\s*\d{1,2}\s*日)?|\d{1,2}\s*月\s*\d{1,2}\s*日|"
+             r"[一二三四五六七八九十]{1,3}月[一二三四五六七八九十]{1,3}日|\d{2,4}[./]\d{1,2}[./]\d{1,2}"),
+    ("school_year", r"\d{2,3}\s*學年度|[一二三四五六七八九十百]+學年度"),
+    ("money", r"\d[\d,]*\s*元|新臺幣|新台幣|[一二三四五六七八九十百千萬]+元"),
+    ("phone", r"分機|\d{2,4}-\d{5,8}|(?<!行動)電話\s*[:：(（]?\s*\d"),
+    ("web", r"https?://|網址|網站公告"),
+    ("this_term", r"本學期|本學年|當學期|當學年|今年|本年度"),
+    ("announced_values", r"以(?:當學期|每學期|最新)?.{0,4}公告為準|依.{0,10}最新公告"),
+]
+
+
+def classify_stability(text: str) -> tuple:
+    """「stable」（長期不太變的規定：條件、程序、期限天數、處分）或「volatile」（具體日期、學年度、金額、電話、網址、
+    「本學期」「以公告為準」這種會跟著公告變的）。拿不準的一律算 volatile（先不教）。回傳（分類, [原因]）。"""
+    t = re.sub(r"^原文[：:]", "", text, flags=re.M)
+    why = [k for k, r_ in _VOLATILE if re.search(r_, t)]
+    return ("volatile" if why else "stable"), why
 
 
 def card_input_text(card: dict, db: dict, source: str = "card", office_contacts: bool = False) -> str:
@@ -607,7 +659,7 @@ class LLM:
             return json.dumps({"points": [{"rule": f"第{i + 1}條", "kept": True, "same": True} for i in range(n)],
                                "unsure": False}, ensure_ascii=False)
         if "改寫" in messages[0]["content"]:
-            body = [l.split("：", 1)[1] for l in user.splitlines()
+            body = [_LABEL.sub("", l.split("：", 1)[1]).strip() for l in user.splitlines()
                     if l.startswith(("答案：", "補充：", "資料：", "原文："))]
             off = re.findall(r"處室：([^，\n]+)", user)
             tail = f"有問題可以問{off[0]}。" if off else ""

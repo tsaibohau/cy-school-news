@@ -47,6 +47,10 @@ def _articles(official, allow_unverified):
     st = {}
     rows = C.official_article_passages(official, allow_unverified, stats=st)
     return {"passages": len(rows), "by_split": dict(Counter(r["split"] for r in rows)),
+            # 2026-12-23.13：穩定（先教）／會變（先不教，網站查官方最新原文）
+            "stability": dict(Counter(r.get("stability") for r in rows)),
+            "stable_by_split": dict(Counter(r["split"] for r in rows if r.get("stability") == "stable")),
+            "volatile_why": dict(Counter(w for r in rows for w in (r.get("stability_why") or []))),
             "too_long_skipped": st.get("too_long", 0),
             "history_only_skipped": st.get("history_only", 0),
             "history_lines_dropped": st.get("history_lines_dropped", 0),

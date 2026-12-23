@@ -18,6 +18,8 @@
   invented_count    改寫說「有兩項／三種」，但原文沒寫這個數、也沒真的列出這麼多項（2026-12-22.9）
   missing_alternative  原文括號裡的另一種寫法（「塗改(鴉)」的塗鴉）改寫沒寫到（2026-12-23.10）
   exception_reversed  原文是「除…，方得」（只有這樣才可以），改寫卻用「除…外」（這些以外的才可以），方向可能反了（2026-12-23.12）
+  citation_in_output  改寫寫了原文條文內容裡沒有的條號／款號（出處由程式附上，模型不能寫或改）（2026-12-23.13）
+  label_in_output   改寫行首寫了「十五、」「(十四)」這種編號（出處由程式附上）（2026-12-23.13）
   missing_time      原文的時間點（學期末、月底、翌日、放學後…）改寫沒寫到（2026-12-23.11）
   behavior_changed  獎懲條文的行為描述有一小段整個不見或被換掉（「據為己有」被講成某一種去向）（2026-12-23.10）
 
@@ -153,6 +155,7 @@ def check(src: str, out: str, db: dict | None = None, card_offices: list | None 
     issues.extend(count_issues(src, out))
     issues.extend(scope_issues(src, out))
     issues.extend(time_issues(src, out))
+    issues.extend(citation_issues(src, out))
     simp = sorted(ch for ch in set(out_n) if ch in SIMPLIFIED and ch not in src_n)
     if simp:
         issues.append(("simplified", simp))  # 2026-12-22.8 起簡體字算沒過（學生模型會學走）
@@ -170,7 +173,7 @@ def check(src: str, out: str, db: dict | None = None, card_offices: list | None 
 # 原本只看阿拉伯數字和處室名稱，抓不到中文數字、條件、例外、範圍和誰負責。下面幾項專門補這些，
 # 寧可多退、不放過：看不出來就算沒保留。
 
-CHECK_VERSION = "2026-12-23.12"
+CHECK_VERSION = "2026-12-23.13"
 
 _CN_NUM = "零〇一二兩三四五六七八九十百"
 # 數量的單位（長的放前面）。同義的單位算同一種。
@@ -211,7 +214,7 @@ _TERMS = [
 _STOPCH = set("之的為於及與或者其此該等由應須得在將並以而各如")
 _STOPBI = {"學生", "本校", "學校", "規定", "辦理", "相關", "可以", "需要", "應該"}
 _ENUM_LINE = re.compile(r"^\s*(?:第[\d一二三四五六七八九十百]+[條章節款]|[壹貳參肆伍陸柒捌玖拾]+、|"
-                        r"[一二三四五六七八九十]+、|[（(][一二三四五六七八九十\d]+[)）]|\d+[、.．]|[a-zA-Z][.．])\s*")
+                        r"[一二三四五六七八九十百]+、|[（(]\s*[一二三四五六七八九十百\d]+\s*[)）]|\d+[、.．]|[a-zA-Z][.．])\s*")
 
 
 def _cn_to_int(tok: str):
@@ -535,6 +538,36 @@ def time_issues(src: str, out: str) -> list[tuple]:
             if not re.search(o_re, out_flat):
                 miss.append(s_re.split("|")[0])
     return [("missing_time", miss)] if miss else []
+
+
+# 2026-12-23.13（Bohau 經 Dot 轉述：條號鎖定，不交給模型）：出處、條號、款號由程式附上。
+# 改寫裡出現的條號／款號／項目編號，必須是原文「條文內容」裡本來就有的引用（例如「依第八條所定」），
+# 行首的編號（「十五、」「(十四)」「第五條」）是出處，不能寫進改寫；原文沒有的條號更不行（Dot：45:51 short0 把子項編號寫成別條條號）。
+_REF = re.compile(rf"第\s*([0-9０-９{_CN_NUM}]+)\s*([條章節款項點目](?:之[一二三四五六七八九十])?)")
+_HEADLAB = re.compile(r"(?m)^\s*(?:[壹貳參肆伍陸柒捌玖拾]+、|[一二三四五六七八九十百]+、(?![一二三四五六七八九十0-9])|[（(]\s*[一二三四五六七八九十百]+\s*[)）])")
+
+
+def _refs(text: str) -> set:
+    out = set()
+    for m in _REF.finditer(text):
+        v = _cn_to_int(re.sub(r"\s", "", m.group(1)))
+        if v is not None:
+            out.add((v, m.group(2)[0]))
+    return out
+
+
+def citation_issues(src: str, out: str) -> list[tuple]:
+    issues = []
+    content = "\n".join(_ENUM_LINE.sub("", re.sub(r"^(?:原文|資料|答案|補充)[：:]", "", l.strip()), count=1)
+                        for l in norm(src).splitlines())
+    out_n = norm(out)
+    extra = sorted(f"第{v}{u}" for v, u in _refs(out_n) - _refs(content))
+    if extra:
+        issues.append(("citation_in_output", extra))
+    heads = [m.group(0).strip() for m in _HEADLAB.finditer(out_n)]
+    if heads:
+        issues.append(("label_in_output", heads[:5]))
+    return issues
 
 
 def rule_count(src: str) -> int:
