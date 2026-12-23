@@ -2,9 +2,10 @@
 
 - 目標：把和嘉中無關的程式碼從這個專案移除，嘉中的功能完全不變。
 - 最後成功點：第一批 = 分支 `claude/cysh-cleanup-1`、PR #214（刪 27 個檔案、改 3 處引用），Bohau 12-23 19:37 說「合併」後合併，main = f08ede8f。退回方法：對 f08ede8f 開一個 revert PR。
-- 等誰決定：新介面（PR #215）上線。
-- 下一個唯一動作：新介面（claim `claude-ui-redesign`）上線後，從最新 main 開 `claude/cysh-cleanup-2`。
-- 更新時間：2026-12-23T19:40+08:00
+- 第二批：分支 `claude/cysh-cleanup-2`、草稿 PR #216（還沒合併）。
+- 等誰決定：PR #216 的檢查與合併。
+- 下一個唯一動作：合併後看第一次公告抓取和網站，再把認領改成 done。
+- 更新時間：2026-12-23T22:25+08:00
 
 ## 第二批：名單縮到只剩嘉中（會動到網站檔案，等新介面上線）
 
@@ -21,6 +22,13 @@
 6. 清零星的嘉女段落、說明頁文字；最後才加版本號（`index.html`、`sw.js`）。
 
 不要刪：`cross-school.js`（活動頁用它整理資料）、`activity-overview.js`、`schools.html`、`adapters/common.py`。`sw.js` 的 `SHELL` 少一個檔案，離線快取會整個裝不起來。
+
+### 第二批實際做法和計畫不同的地方
+
+- 私有備份改成「凍結」（`docs/restricted-files.json` 的 `private_copy`）：工作流程不下載也不上傳，別校資料一筆都不動。照舊還原再上傳的話，名單變短會把幾個檔裡的學校清單洗成空的。
+- `school-registry.js` 留著附近學校的校名，問校務才會對「嘉女…」的問題照實說沒有開放。
+- `test_source_adapters.py` 沒有刪，改寫成嘉中的主迴圈、TLS、舊日期測試。
+- `scraper/school_rules.py` 只有嘉女用，一起刪了。
 
 ## 第三批：拆掉「分開存放」（只有方案，要 Bohau 另外點頭）
 
