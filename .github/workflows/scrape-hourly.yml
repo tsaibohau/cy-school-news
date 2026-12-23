@@ -46,7 +46,7 @@ jobs:
       - name: 安裝相依套件
         run: pip install -r scraper/requirements.txt
 
-      - name: 還原其他學校資料（私有儲存；公開倉庫只有嘉中）
+      - name: 其他學校的私有備份（目前凍結：不還原也不上傳）
         uses: ./.github/actions/restricted-data
         with:
           mode: restore
@@ -97,7 +97,7 @@ jobs:
         # so each run makes only a handful of extra requests. A failure must not block
         # the announcement update.
         continue-on-error: true
-        # All 28 schools share a fixed time budget, the least recently updated school first.
+        # 嘉中 only; the fixed time budget keeps one run short.
         env:
           SCHOOL_INFO_PAGE_CAP: '10'
           SCHOOL_INFO_PDF_CAP: '2'
@@ -177,7 +177,7 @@ jobs:
             --header "content-type: application/json" \
             --data-binary @docs/data/reminder-targets.json
 
-      - name: 切分其他學校資料（上傳私有儲存並確認後才移除，再提交）
+      - name: 洩漏掃描：公開檔只能有嘉中，才能提交
         uses: ./.github/actions/restricted-data
         with:
           mode: split

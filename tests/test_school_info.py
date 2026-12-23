@@ -134,34 +134,30 @@ def main():
     assert sorted(i["title"] for i in items) == ["網路服務 › 校務行政系統", "網路服務 › 考試範圍公告", "網路服務 › 自修室預約系統"]
     assert all(i["kind"] == "school_service" and i["url"].startswith("https://") for i in items)
     print("✓ 需登入系統只記錄入口連結")
-    # 嘉女: same collector, documents on Google Drive, custom-layout pages, no 網路服務 menu.
-    assert si.SCHOOLS["cygsh"]["unit"] == "1013" and si.SCHOOLS["cygsh"]["short"] == "嘉女"
+    # Documents on Google Drive, custom-layout pages, pages without a 網路服務 menu.
     drive = ('<div class="module-path"></div><a href="https://drive.google.com/file/d/abc/view">學生獎懲規定</a>'
              '<a href="https://drive.google.com/x">（請按我連結）</a><a href="https://drive.google.com/y">得獎名單</a>')
-    names = [d["name"] for d in si.doc_links(drive, "https://www.cygsh.cy.edu.tw/p/412-1013-1843.php")]
+    names = [d["name"] for d in si.doc_links(drive, "https://www.cysh.cy.edu.tw/p/412-1008-1843.php")]
     assert names == ["學生獎懲規定", "（請按我連結）"], names
     custom = ('<div class="mpgdetail"><style>.x{color:red}</style><div class="protocol"><div>圖書館借閱辦法</div>'
               '<div>(4)學 生：借出圖書總數為五冊，圖書借期14天。</div></div></div>:::')
     lines = si.page_text_lines(custom)
     assert lines == ["圖書館借閱辦法", "(4)學 生：借出圖書總數為五冊，圖書借期14天。"], lines
-    no_menu = ('<a href="https://cygsh-cy.k12ea.gov.tw/SCH_UI/">校務系統入口</a>'
-               '<a href="https://www.ceec.edu.tw/">大學入學考試中心</a><a href="https://library.cygsh.cy.edu.tw">圖書查詢與借閱</a>')
-    found = {row["name"] for row in ss.build_services([("https://www.cygsh.cy.edu.tw/p/412-1013-4239.php", no_menu)])}
+    no_menu = ('<a href="https://cysh-cy.k12ea.gov.tw/SCH_UI/">校務系統入口</a>'
+               '<a href="https://www.ceec.edu.tw/">大學入學考試中心</a><a href="https://library.cysh.cy.edu.tw/webopac">圖書查詢與借閱</a>')
+    found = {row["name"] for row in ss.build_services([("https://www.cysh.cy.edu.tw/p/412-1008-4239.php", no_menu)])}
     assert found == {"校務行政系統", "圖書館館藏查詢"}, "without a 網路服務 menu only known systems are kept"
-    print("✓ 嘉女：雲端文件、自訂版面頁面、系統入口")
-    # Other Rpage schools: roots come from the home-page menu, links to other sites are ignored.
-    fj = si.SCHOOLS["fjsh"]
-    assert fj["roots"] == "auto" and si.SCHOOLS["ccjh"]["roots"] == "auto"
+    print("✓ 雲端文件、自訂版面頁面、系統入口")
+    # Only 嘉中 is collected. The general modes stay for a school added later; they are tested with made-up schools.
+    assert list(si.SCHOOLS) == ["cysh"] and list(si.all_schools()) == ["cysh"]
+    fj = {"name": "測試甲高中", "short": "甲高", "origin": "https://rpage.fjsh.cy.edu.tw", "unit": "1000", "roots": "auto"}
     home = ('<a href="/p/412-1000-12.php">學校簡介</a><a href="https://rpage.fjsh.cy.edu.tw/p/412-1000-34.php">學務處</a>'
             '<a href="/p/412-1000-12.php">dup</a><a href="https://www.cysh.cy.edu.tw/p/412-1008-86.php">x</a>')
     assert si.home_roots(fj, home) == [12, 34]
-    print("✓ 其他學校從首頁選單找起點")
-    # Every other school: general site mode (iSchool, WordPress, XOOPS, CCMS, ASP).
+    print("✓ 從首頁選單找起點")
+    # General site mode (iSchool, WordPress, XOOPS, CCMS, ASP).
     schools = si.all_schools()
-    import json as _json
-    config_ids = [row["id"] for row in _json.loads((ROOT / "scraper" / "config.json").read_text(encoding="utf-8"))["schools"]]
-    assert set(config_ids) <= set(schools), "every school in config.json is collected"
-    tl = schools["tlsh"]
+    tl = {"name": "國立斗六高級中學", "short": "斗六高中", "origin": "https://www.tlsh.ylc.edu.tw", "mode": "site", "roots": "auto"}
     assert si.is_site(tl) and tl["origin"] == "https://www.tlsh.ylc.edu.tw" and not si.is_site(schools["cysh"])
     home = ('<nav><a href="/">首頁</a></nav><a href="/about/">學校簡介</a><a href="https://tlsh.ylc.edu.tw/office/affairs/">學務處</a>'
             '<a href="/2026/10/sports-day/">運動會花絮</a><a href="/category/news/">最新消息</a><a href="/feed/">RSS</a>'
@@ -210,7 +206,7 @@ def main():
     assert leave and leave[0]["depth"] == 1 and leave[0]["parent_path"] == ["學務處"], child
     item = si.public_item("tlsh", tl, entry)
     assert item["url"] == url and item["id"] == f"tlsh-info-{pid}" and item["school_name"] == "斗六高中"
-    print("✓ 其他 24 校：一般網站模式（首頁選單、去掉選單與頁尾、只往下兩層）")
+    print("✓ 一般網站模式（首頁選單、去掉選單與頁尾、只往下兩層）")
     print("所有校園資訊測試通過 ✅")
 
 

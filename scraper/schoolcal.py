@@ -46,7 +46,7 @@ def build_public_events(events) -> list:
     result = []
     for e in events:
         school = e.get("school", "")
-        school_id = e.get("school_id") or {"嘉中": "cysh", "嘉女": "cygsh"}.get(school, "")
+        school_id = e.get("school_id") or {"嘉中": "cysh"}.get(school, "")
         source_url = e.get("source_url") or next(
             (s.calendar_sources[0].url for s in SCHOOLS.values() if s.short_name == school), ""
         )

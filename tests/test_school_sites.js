@@ -29,20 +29,13 @@ function makeDom() {
 }
 const script = html.slice(html.lastIndexOf("<script>") + 8, html.lastIndexOf("</script>"));
 const dom = makeDom();
-Registry.setAdminViewer(true); // co-admin view lists every school
 vm.runInNewContext(script, { window: { CyNewsSchoolRegistry: Registry }, document: dom.document, URL });
-const total = Registry.schools().length;
-assert.strictEqual(dom.nodes.sitesCount.textContent, "共 " + total + " 校");
+assert.strictEqual(dom.nodes.sitesCount.textContent, "共 1 校");
+assert.strictEqual(dom.nodes.sitesFilter.hidden, true, "nothing to search with one school");
 assert.match(dom.nodes.sitesList.innerHTML, /<h2 class="sites-county">嘉義市<\/h2>/);
-assert.match(dom.nodes.sitesList.innerHTML, /<h2 class="sites-county">雲林縣<\/h2>/);
-assert(dom.nodes.sitesList.innerHTML.indexOf("嘉義市") < dom.nodes.sitesList.innerHTML.indexOf("雲林縣"), "counties follow the fixed order");
-assert.match(dom.nodes.sitesList.innerHTML, /href="https:\/\/www\.pksh\.ylc\.edu\.tw\/" target="_blank" rel="noopener"/);
-dom.nodes.sitesSearch.value = "北港";
-dom.listeners["sitesSearch:input"]();
-assert.match(dom.nodes.sitesCount.textContent, /^2 \/ \d+ 校$/, "北港 matches 北港高中 and 北港農工");
-assert.match(dom.nodes.sitesList.innerHTML, /國立北港高級中學/);
-assert.match(dom.nodes.sitesList.innerHTML, /國立北港高級農工職業學校/);
-assert.doesNotMatch(dom.nodes.sitesList.innerHTML, /嘉義女子/);
+assert.match(dom.nodes.sitesList.innerHTML, /國立嘉義高級中學/);
+assert.match(dom.nodes.sitesList.innerHTML, /href="https:\/\/www\.cysh\.cy\.edu\.tw\/" target="_blank" rel="noopener"/);
+assert.doesNotMatch(dom.nodes.sitesList.innerHTML, /嘉義女子|雲林縣/);
 dom.nodes.sitesSearch.value = "不存在的學校";
 dom.listeners["sitesSearch:input"]();
 assert.match(dom.nodes.sitesList.innerHTML, /找不到符合的學校/);

@@ -3275,3 +3275,19 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
 - 驗證：新增 tests/test_session_shell.js、tests/test_today_view.js；10 支檢查舊外觀的測試照新設計更新（安全、權限、登入的檢查沒有拿掉）。跟上 #214 之後重跑：JS 測試 127 支，122 支通過，5 支沒過，跟當時的 main 是同樣 5 支（test_load_performance、test_production_announcement_export、test_reviewed_validity_cases、test_rls_behavioral、test_rls_deployed，缺的是測試環境或早就過期的期待值）。Python 測試 32 支，30 支通過，沒過的 test_local_ocr（缺中文字型）、test_school_registry_sync 也跟 main 一樣。
 - 還沒做：沒有在真的 iPhone 上看過（用模擬圖檢查手機、電腦、淺色、深色）。
 - 怎麼退回舊版：在 main 上 `git revert <#215 的 commit>`，再把 `docs/sw.js` 的 `cy-news-v234` 改成下一號（例如 v235，不能重用舊號），推上去等 GitHub Pages 更新。資料庫沒有動，不用還原。手機裡留下的 `cyNews.session.v1` 舊版不會讀。
+
+## 2026-12-23 清掉和嘉中無關的程式：第二批，名單只剩嘉中（分支 `claude/cysh-cleanup-2`，草稿 PR）
+
+- 起因：Bohau 說要「移除本案和嘉義高中無關程式碼」；第一批（#214）和新介面（#215）上線後接著做。做法照 `agents/board` 的 `handoff/claude-cysh-cleanup.md`。整個 repo 的備份已放進私人儲存庫 `cy-school-news-backup-2026-12-23`（243 個分支逐一比對相同）。
+- **名單：** `scraper/config.json`、`scraper/school_registry.py`、`docs/school-registry.js` 三份同時縮成只有嘉中。爬蟲不再抓另外 57 間學校。
+- **洩漏警報：** 別校的代號、校名、網址另存在 `scraper/private_school_ids.json`，只給 `restricted_split.py` 用。這個檔不見或壞掉時，掃描會直接失敗，不會默默放行。新測試把 57 間別校的假資料一間一間放進公開檔，全部抓得到。
+- **私有備份凍結：** `docs/restricted-files.json` 多了 `"private_copy": "frozen"`。工作流程不再下載、也不再上傳 Supabase 私有儲存區的別校資料，那邊的檔案停在最後一次的樣子。如果照舊還原再上傳，名單變短會把其中幾個檔的學校清單洗成空的，所以改成完全不碰。洩漏掃描每次都還會跑，抓到別校資料就不提交。改回 `"active"` 就恢復原本的還原與上傳。
+- **網頁：** `docs/app.js` 的 `visibleSchool()` 改成白名單，不在名單上的學校一律不顯示。以前存過別校的裝置改看「全部」，存著的設定不刪。`school-registry.js` 留著附近學校的「校名」（不是名單），有人問「嘉女的請假規定」時，問校務才會照實說沒有開放，不會拿嘉中的規定亂答。
+- **刪除：** `scraper/adapters/` 的 `ccms`、`ischool_json`、`parser_cms`、`tadnews`、`wordpress`，`scraper/certs/`，`scraper/school_rules.py`（只有嘉女用）和測試，`tests/fixtures/sites/`、`tests/fixtures/tls/`。
+- **改寫：** 拿別校當例子的測試改用嘉中或編的學校；行事曆、校園資訊、系統入口、公告清理、內文補齊裡只給嘉女等校用的段落拿掉；`legal.html` 改寫成目前的服務範圍。
+- **停止更新：** 57 間別校的公告；嘉女的行事曆、校園資訊、學生規定、下架檢查與 token 補建；輔仁、竹崎等校的校園資訊。一般使用者本來就看不到這些。
+- **沒有動：** 問校務引擎、意圖卡、學生開關（`students` 仍是 `false`）、`cross-school.js`、`activity-overview.js`、`schools.html`、`docs/data/**`、工作流程的排程時間、資料庫。
+- 版本號：school-registry.js v52、app.js v177、cache cy-news-v235。PR #213 要用再下一號。
+- 驗證：公開資料的 70,253 筆物件用新舊兩版 `visibleSchool()` 各看一次，結果完全相同。main（de3e2c70）與分支用同一個環境各跑一次全部測試（不含會連正式資料庫的 test_rls_deployed.js），新增失敗 0，還修好原本就失敗的 test_school_registry_sync；剩 7 個沒過的跟 main 一樣。test_parser.py 通過。沒有用真的 iPhone 看過。
+- 怎麼退回：revert 這個 PR 的 commit，再把 `docs/sw.js` 的快取號改成下一號（不能重用舊號）。
+- 下一步：第三批（拆掉切分機制、決定別校私有資料的去留）只有方案，要 Bohau 另外點頭。

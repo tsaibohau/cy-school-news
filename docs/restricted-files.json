@@ -1,10 +1,13 @@
 {
   "schema_version": 1,
-  "note": "Single source of truth for which collected data is public. Only public_schools may stay in this public repository; every other school's entries are moved to the private Supabase bucket by scraper/restricted_split.py. Plain JSON on purpose: browser code may read it. School ids, names and hosts come from docs/school-registry.js (not repeated here).",
+  "note": "Single source of truth for which collected data is public. Only public_schools may stay in this public repository; every other school's entries are moved to the private Supabase bucket by scraper/restricted_split.py. Plain JSON on purpose: browser code may read it. School ids, names and hosts come from docs/school-registry.js plus private_school_list, which only the leak scan and the split use (not repeated here).",
   "public_schools": ["cysh"],
   "bucket": "restricted-data",
   "blob_suffix": ".gz",
   "registry": "docs/school-registry.js",
+  "private_school_list": "scraper/private_school_ids.json",
+  "private_copy": "frozen",
+  "private_copy_note": "frozen (2026-12-23): only 嘉中 is collected now, so the workflows neither download nor upload the other schools' copies in the bucket; they stay exactly as they are until the owner decides. Any other school's data in the tree fails the leak scan and stops the commit. active: restore and split as before.",
   "files": [
     {
       "path": "docs/data/announcements.json",
@@ -112,12 +115,13 @@
   },
   "neutral_files": [
     "scraper/config.json",
+    "scraper/private_school_ids.json",
     "scraper/subscriptions.json",
     "scraper/series_overrides.json"
   ],
   "leak_scan": {
     "roots": ["docs/data", "scraper/*.json", "docs/calendar.ics"],
-    "ignored": ["docs/school-registry.js", "scraper/config.json"],
+    "ignored": ["docs/school-registry.js", "scraper/config.json", "scraper/private_school_ids.json"],
     "note": "The ignored files are code/config (the school directory itself), not collected data."
   }
 }

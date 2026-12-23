@@ -49,34 +49,9 @@ SCHOOLS = {
         # Menu roots from the site navigation (網站導覽). Children are discovered.
         "roots": [86, 94, 97, 184, 194, 195, 196, 199, 206, 117, 132, 151, 3951],
     },
-    "cygsh": {
-        "name": "國立嘉義女中",
-        "short": "嘉女",
-        "origin": "https://www.cygsh.cy.edu.tw",
-        "unit": "1013",
-        # 認識嘉女、行政單位、教學單位、學校夥伴、招生資訊、升學資訊、新生專區、處室分機.
-        "roots": [1592, 1591, 1674, 1675, 1727, 3258, 2082, 1752],
-    },
-    # Same Rpage CMS. Not surveyed by hand: the menu pages linked from the home page are the
-    # roots (found on the first run and kept in the index); the same exclusion rules apply.
-    "fjsh": {
-        "name": "嘉義市私立輔仁高級中學",
-        "short": "輔仁高中",
-        "origin": "https://rpage.fjsh.cy.edu.tw",
-        "unit": "1000",
-        "roots": "auto",
-    },
-    "ccjh": {
-        "name": "嘉義縣立竹崎高級中學",
-        "short": "竹崎高中",
-        "origin": "https://www.ccjh.cyc.edu.tw",
-        "unit": "1000",
-        "roots": "auto",
-    },
 }
 AUTO_ROOT_CAP = 40
-# Every other school in scraper/config.json runs on another CMS (iSchool, WordPress, XOOPS,
-# 雲林 CCMS, ASP). Those use the general "site" mode below: start from the home-page menu,
+# A school in scraper/config.json without an entry above (another CMS) uses the general "site" mode below: start from the home-page menu,
 # follow same-site pages at most SITE_MAX_DEPTH levels down, never announcements or files.
 SITE_MAX_DEPTH = 2
 SITE_MAX_PAGES = 300
@@ -567,16 +542,6 @@ def discover(school_id: str = "cysh", cap: int | None = None, deadline: float | 
         log_counts.add("handbook update", str(status), level="info")
     except Exception as exc:  # keep the previous chapters; try again next run
         log_counts.add_error("handbook update failed", exc)
-    try:
-        import school_rules
-        if school_id in school_rules.RULES:
-            force_rules = os.environ.get("SCHOOL_DOCS_FORCE") == "1"
-            status = school_rules.update(index, school_id, school["short"], session, delay=delay,
-                                         now=datetime.now(TW_TZ), force=force_rules,
-                                         limit=school_rules.MAX_FILES_PER_RUN if force_rules else int(os.environ.get("SCHOOL_RULES_CAP", "6")))
-            print(f"[info] 學生規定: {status}")  # status holds counts only
-    except Exception as exc:  # keep the previous rules; try again next run
-        log_counts.add_error("school rules update failed", exc)
     try:
         import school_services
         status = school_services.update(index, school_id, session,

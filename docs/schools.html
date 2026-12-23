@@ -62,7 +62,7 @@
 
   <div id="sitesFilter" class="sites-filter">
     <label for="sitesSearch" class="visually-hidden">搜尋學校</label>
-    <input id="sitesSearch" type="search" placeholder="搜尋學校，例如：北港、嘉義" autocomplete="off">
+    <input id="sitesSearch" type="search" placeholder="搜尋學校" autocomplete="off">
     <span id="sitesCount" class="sites-count" aria-live="polite"></span>
   </div>
   <div id="sitesList"></div>
@@ -70,7 +70,7 @@
 
   <a class="sites-back" href="./">← 回到校訊</a>
 </main>
-<script src="school-registry.js?v=51"></script>
+<script src="school-registry.js?v=52"></script>
 <script>
 (function () {
   "use strict";
@@ -78,7 +78,7 @@
   var list = document.getElementById("sitesList");
   var count = document.getElementById("sitesCount");
   var search = document.getElementById("sitesSearch");
-  var COUNTY_ORDER = ["嘉義市", "嘉義縣", "雲林縣", "臺南市"];
+  var COUNTY_ORDER = ["嘉義市"];
   function esc(value) {
     return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
