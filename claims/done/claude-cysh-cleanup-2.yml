@@ -2,7 +2,7 @@ id: claude-cysh-cleanup-2
 agent: claude
 session: "Claude 雲端任務：備份專案與清掉嘉中無關程式"
 task: "第二批：爬蟲和學校名單縮到只剩嘉中，拿掉別校的讀取程式；開草稿 PR，不合併"
-status: review
+status: done
 lock: exclusive
 paths:
   - scraper/**
@@ -21,7 +21,7 @@ paths:
 branch: claude/cysh-cleanup-2
 pr: 216
 started: 2026-12-23T19:58+08:00
-updated: 2026-12-23T22:13+08:00
-waiting_on: "協調檢查後合併（Bohau 12-23 19:58 說「合併」）"
-next: "PR #216 草稿開好，等檢查；不自己合併"
+updated: 2026-12-23T22:23+08:00
+waiting_on:
+next: "已合併 6f4b9e95；第三批要 Bohau 另外點頭"
 handoff: "handoff/claude-cysh-cleanup.md"
