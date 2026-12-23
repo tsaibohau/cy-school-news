@@ -2,7 +2,7 @@ id: dot-local-training
 agent: dot
 session: "問校務本機訓練"
 task: "執行 A1、A2、A4 的本機盤點、開源出題、獨立盲測與小模型試驗"
-status: active
+status: waiting
 lock: soft
 paths:
   - handoff/dot-local-training.md
@@ -12,6 +12,6 @@ branch: agents/board
 pr:
 started: 2026-12-21T21:22+08:00
 updated: 2026-12-24T00:38+08:00
-waiting_on: ""
-next: "Bohau 00:38 同意增加必要規則，超過15條須檢討；整理憲法式核心原則給Claude，不改程式。"
+waiting_on: "Claude 提出規則清點及核心證據設計；Bohau 確認具體原型"
+next: "00:38 Bohau同意憲法式必要規則，超過15條停下檢討。七原則已交接；待方案，未跑新版、未訓練。"
 handoff: "handoff/dot-local-training.md"
