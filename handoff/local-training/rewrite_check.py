@@ -17,6 +17,7 @@
   missing_actor / actor_swapped   忠實度檢查（2026-12-22.8，見 faithful_issues）
   invented_count    改寫說「有兩項／三種」，但原文沒寫這個數、也沒真的列出這麼多項（2026-12-22.9）
   missing_alternative  原文括號裡的另一種寫法（「塗改(鴉)」的塗鴉）改寫沒寫到（2026-12-23.10）
+  missing_time      原文的時間點（學期末、月底、翌日、放學後…）改寫沒寫到（2026-12-23.11）
   behavior_changed  獎懲條文的行為描述有一小段整個不見或被換掉（「據為己有」被講成某一種去向）（2026-12-23.10）
 
 CLI：
@@ -150,6 +151,7 @@ def check(src: str, out: str, db: dict | None = None, card_offices: list | None 
     issues.extend(faithful_issues(src, out))
     issues.extend(count_issues(src, out))
     issues.extend(scope_issues(src, out))
+    issues.extend(time_issues(src, out))
     simp = sorted(ch for ch in set(out_n) if ch in SIMPLIFIED and ch not in src_n)
     if simp:
         issues.append(("simplified", simp))  # 2026-12-22.8 起簡體字算沒過（學生模型會學走）
@@ -167,7 +169,7 @@ def check(src: str, out: str, db: dict | None = None, card_offices: list | None 
 # 原本只看阿拉伯數字和處室名稱，抓不到中文數字、條件、例外、範圍和誰負責。下面幾項專門補這些，
 # 寧可多退、不放過：看不出來就算沒保留。
 
-CHECK_VERSION = "2026-12-23.10"
+CHECK_VERSION = "2026-12-23.11"
 
 _CN_NUM = "零〇一二兩三四五六七八九十百"
 # 數量的單位（長的放前面）。同義的單位算同一種。
@@ -491,6 +493,40 @@ def scope_issues(src: str, out: str) -> list[tuple]:
     return issues
 
 
+# 2026-12-23.11（Dot 第十版小批，02:15）：改寫漏了「學期末」這個時間點卻過關。
+# 原文有的時間點，改寫要留下（可以用同義的說法）。長的先比，比過的字不再算第二次。
+_TIMES = [
+    (r"上、下學期|上下學期", r"上、下學期|上下學期|上學期.{0,8}下學期|每學期|每個學期|兩個學期"),
+    (r"學期末|學期結束", r"學期末|學期結束|期末時|學期最後"),
+    (r"學年末|學年結束", r"學年末|學年結束|學年最後"),
+    (r"學期初|學期開始", r"學期初|學期開始|開學"),
+    (r"學年初|學年開始", r"學年初|學年開始|新學年"),
+    (r"開學", r"開學|學期初|學期開始"),
+    (r"寒暑假", r"寒暑假|寒假.{0,6}暑假"), (r"寒假", r"寒假"), (r"暑假", r"暑假"),
+    (r"月底", r"月底|每月最後|月末"), (r"月初", r"月初|每月一開始"),
+    (r"每週", r"每週|每星期|每個星期|每周|(?:週|星期|禮拜)[一二三四五六日天]"), (r"每月", r"每月|每個月"), (r"每日|每天", r"每日|每天"),
+    (r"翌日|次日|隔日", r"翌日|次日|隔日|隔天|第二天|後一天"),
+    (r"當日|當天", r"當日|當天|那天|同一天|同天"),
+    (r"前一日|前一天", r"前一日|前一天|前天"),
+    (r"假日", r"假日"), (r"上班日", r"上班日|工作日"), (r"上課日", r"上課日|上課的日子"),
+    (r"放學", r"放學"), (r"午休", r"午休"), (r"早自習", r"早自習"), (r"晚自習", r"晚自習"),
+    (r"中午", r"中午|午休"), (r"上午", r"上午|早上"), (r"下午", r"下午"), (r"晚上|夜間", r"晚上|夜間|夜裡"),
+    (r"期限內|期限前", r"期限|以前|之前|前|內"),
+]
+
+
+def time_issues(src: str, out: str) -> list[tuple]:
+    body = "\n".join(_rule_lines(norm(src)))
+    out_flat = _flat(norm(out))
+    miss = []
+    for s_re, o_re in _TIMES:
+        if re.search(s_re, body):
+            body = re.sub(s_re, "\u3000", body)  # 比過的時間點拿掉，免得「學期末」又被「期末」算一次
+            if not re.search(o_re, out_flat):
+                miss.append(s_re.split("|")[0])
+    return [("missing_time", miss)] if miss else []
+
+
 def rule_count(src: str) -> int:
     return len(_rule_lines(norm(src)))
 
@@ -498,8 +534,14 @@ def rule_count(src: str) -> int:
 def judge_rewrite(llm, P: dict, src: str, out: str, seed: int | None = None) -> dict:
     """第二道關：本機開源模型逐條核對改寫（2026-12-22.8）。拆出來的規定比原文句數少、JSON 讀不懂、
     任何一條沒保留或意思不一樣、模型自己說不確定 → 都算沒過（不確定就拒）。"""
+    # 2026-12-23.11：條名、標題行（「第四條補充規定如下」）不給核對的模型看，免得它把標題當成一條沒保留的規定
+    keep = set(_rule_lines(norm(src)))
+    shown = "\n".join(l for l in src.splitlines()
+                       if not re.sub(r"^(?:原文|資料|答案|補充)[：:]", "", norm(l).strip()).strip()
+                       or _ENUM_LINE.sub("", re.sub(r"^(?:原文|資料|答案|補充)[：:]", "", norm(l).strip()).strip(), count=1) in keep
+                       or norm(l).startswith(("主題", "處室"))) or src
     msgs = [{"role": "system", "content": P["judge_system"]},
-            {"role": "user", "content": P["judge_user"].format(source=src, rewrite=out)}]
+            {"role": "user", "content": P["judge_user"].format(source=shown, rewrite=out)}]
     raw = llm.chat(msgs, temperature=0.0, max_tokens=900, seed=seed)
     need = rule_count(src)
     m = re.search(r"\{.*\}", raw or "", re.S)
