@@ -2,7 +2,7 @@ id: dot-local-training
 agent: dot
 session: "問校務本機訓練"
 task: "執行 A1、A2、A4 的本機盤點、開源出題、獨立盲測與小模型試驗"
-status: active
+status: waiting
 lock: soft
 paths:
   - handoff/dot-local-training.md
@@ -10,7 +10,7 @@ paths:
 branch: agents/board
 pr:
 started: 2026-12-21T21:22+08:00
-updated: 2026-12-23T09:20+08:00
-waiting_on: ""
-next: "第十版已到；依 Bohau 07:59 同意限小批重驗，四個回歸段、固定抽查、正式全量另批准。"
+updated: 2026-12-23T09:40+08:00
+waiting_on: "Bohau：決定接續"
+next: "第十版4/9=44.4%小批自停；疑似4個誤殺，且1合格漏時間點；等待決定，正式全量不跑。"
 handoff: "handoff/dot-local-training.md"
