@@ -26,7 +26,7 @@ from collections import Counter
 import lt_common as C
 import stable_first as S
 
-VERSION = "2026-12-23.17"
+VERSION = "2026-12-23.18"
 CTX_WEIGHT = 0.3
 RRF_K = 60
 TOP_K = 20
@@ -153,7 +153,8 @@ def _dot(a, b) -> float:
 class HybridRetriever:
     def __init__(self, rows: list[dict], official: dict | None, embedder=None, *, min_score: float = 0.18,
                  min_margin: float = 0.03, ctx_weight: float = CTX_WEIGHT, top_k: int = TOP_K, agree: bool = True,
-                 announcements: list | None = None, announce_status: dict | None = None, today: str | None = None):
+                 announcements: list | None = None, announce_status: dict | None = None, today: str | None = None,
+                 scope_fields: dict | None = None):
         self.rows = rows
         self.official = official
         self.embedder = embedder
@@ -161,6 +162,9 @@ class HybridRetriever:
         self.announcements = announcements
         self.announce_status = announce_status or {}
         self.today = today
+        # 第一步（2026-12-23.18）：給了 scope_fields 就開啟「可信適用範圍＋問目前數字才查公告」
+        self.step1 = scope_fields is not None
+        self.fields = scope_fields or {}
         self.content = [_grams(" ".join(S.units_of(r))) for r in rows]
         self.context = [_grams(title_core(r) + " " + (lead_line(r) or "")) for r in rows]
         n = max(1, len(rows))
@@ -193,16 +197,17 @@ class HybridRetriever:
         s += self.ctx_weight * sum(self.idf.get(g, 0) for g in q if g in self.context[i] and g not in self.content[i])
         return s / qw
 
-    def rank(self, question: str) -> dict:
+    def rank(self, question: str, idx=None) -> dict:
         q = _grams(question)
-        lex = sorted(((self.lex_score(q, i), i) for i in range(len(self.rows))), reverse=True)
+        idx = list(range(len(self.rows))) if idx is None else list(idx)
+        lex = sorted(((self.lex_score(q, i), i) for i in idx), reverse=True)
         out = {"lex": lex, "sem": None, "lex_score": {i: s for s, i in lex}}
         fused = Counter()
         for r, (_, i) in enumerate(lex[: self.top_k]):
             fused[i] += 1 / (RRF_K + r + 1)
         if self.vecs is not None:
             qv = self.embedder.query(question)
-            sem = sorted(((_dot(qv, v), i) for i, v in enumerate(self.vecs)), reverse=True)
+            sem = sorted(((_dot(qv, self.vecs[i]), i) for i in idx), reverse=True)
             out["sem"] = sem
             for r, (_, i) in enumerate(sem[: self.top_k]):
                 fused[i] += 1 / (RRF_K + r + 1)
@@ -236,19 +241,43 @@ class HybridRetriever:
                 and self.aud[j] == self.aud[w]}
 
     # ---- 回答
-    def answer(self, question: str) -> dict:
-        rk = self.rank(question)
+    def system_of(self, i: int) -> str:
+        """可信的學制：只用 confirmed=true、版本和目前手冊一樣的欄位（段落例外優先），其他都是 unknown。"""
+        return scope_value(self.fields, self.rows[i], self.official, "system") or "unknown"
+
+    def audience_of(self, i: int) -> list:
+        return scope_value(self.fields, self.rows[i], self.official, "audience") or []
+
+    def answer(self, question: str, scope_ids=None) -> dict:
+        idx = list(range(len(self.rows)))
+        note = []
+        if scope_ids is not None:
+            want = set(scope_ids)
+            idx = [i for i in idx if self.rows[i]["id"] in want]
+            note.append("card_scope")
+        q_sys = question_system(question) if self.step1 else None
+        if q_sys:
+            idx = [i for i in idx if self.system_of(i) in (q_sys, "shared")]
+            if not idx:
+                return {"answerable": False, "id": None, "group_ids": [], "final": S.NO_SOURCE_ANSWER, "top": {},
+                        "fallback": None, "reasons": ["no_rule_for_system"], "action": "refuse", "path": note}
+        rk = self.rank(question, idx)
         top = {"lex": [self.rows[i]["id"] for _, i in rk["lex"][:10]],
                "sem": [self.rows[i]["id"] for _, i in rk["sem"][:10]] if rk["sem"] else None,
                "fused": [self.rows[i]["id"] for i in rk["fused"][:10]]}
         base = {"answerable": False, "id": None, "group_ids": [], "final": S.NO_SOURCE_ANSWER, "top": top,
-                "fallback": None, "reasons": []}
+                "fallback": None, "reasons": [], "action": "refuse", "path": note}
         if not rk["fused"]:
             return {**base, "reasons": ["no_candidate"]}
         w = rk["fused"][0]
         ls = rk["lex_score"]
-        sib = self.siblings(w)
-        best_other = max((s for s, i in rk["lex"] if i not in sib), default=0.0)
+        sib = self.siblings(w) & set(idx)
+        partner = set()
+        if self.step1 and not q_sys and self.system_of(w) in ("day", "night"):
+            # 問題沒講學制：另一個學制的同主題段落是「要一起分開列的」，不是搶答的對手
+            other = "night" if self.system_of(w) == "day" else "day"
+            partner = {i for i in idx if self.system_of(i) == other}
+        best_other = max((s for s, i in rk["lex"] if i not in sib and i not in partner), default=0.0)
         score = ls[w]
         base["score"] = round(score, 3)
         base["candidate_id"] = self.rows[w]["id"]
@@ -260,7 +289,7 @@ class HybridRetriever:
         if self.agree and rk["sem"] and lex_first in sib and sem_first in sib:
             # 兩邊都把這組排第一，而且語意上和「不同組」的最強對手也要拉開同樣的差距（不是剛好平手）
             sem_w = max(s for s, i in rk["sem"] if i in sib)
-            sem_other = max((s for s, i in rk["sem"] if i not in sib), default=0.0)
+            sem_other = max((s for s, i in rk["sem"] if i not in sib and i not in partner), default=0.0)
             agreed = sem_w - sem_other >= self.min_margin
         if score - best_other < self.min_margin and not agreed:
             return {**base, "reasons": ["ambiguous"]}
@@ -286,6 +315,8 @@ class HybridRetriever:
                 return {**base, "fallback": "no_trusted_source", "reasons": ["source_" + why]}
         rows = [self.rows[i] for i in g]
         risk = S.classify_risk("\n".join(r["input"] for r in rows))
+        if self.step1:
+            return self._answer_step1(question, q_sys, rk, idx, g, rows, risk, base)
         # 會變的內容要查到還有效的官方公告
         fresh = None
         if set(risk[1]) & VOLATILE_CODES:
@@ -296,7 +327,57 @@ class HybridRetriever:
                         "final": volatile_refusal(url)}
         final = group_answer(rows, risk, fresh)
         return {**base, "answerable": True, "id": self.rows[w]["id"], "group_ids": [r["id"] for r in rows],
-                "risk": list(risk), "final": final, "fresh": fresh or []}
+                "risk": list(risk), "final": final, "fresh": fresh or [], "action": "answer"}
+
+    # ---- 第一步：可信適用範圍、反問／分開列、問目前數字才查公告
+    def _source_ok(self, i: int) -> bool:
+        r = self.rows[i]
+        return isinstance(r.get("source_metadata"), dict) and C.source_still_valid(r, self.official or {})[0]
+
+    def _answer_step1(self, question, q_sys, rk, idx, g, rows, risk, base):
+        systems = {self.system_of(i) for i in g}
+        if systems & {"unknown", "mixed"} or len(systems) != 1:
+            return {**base, "reasons": ["scope_unknown"]}
+        sys_g = systems.pop()
+        parts = [(sys_g, g)]
+        if not q_sys and sys_g in ("day", "night"):
+            # 問題沒講學制，規定卻只管一邊：找另一邊同主題的段落；找得到就分開列，找不到就反問，不猜
+            other = "night" if sys_g == "day" else "day"
+            ls = rk["lex_score"]
+            cand = [i for i in rk["fused"][:10] if self.system_of(i) == other and ls.get(i, 0) >= self.min_score
+                    and self._source_ok(i)]
+            if not cand:
+                return {**base, "action": "ask", "reasons": ["ask_system"], "final": ASK_SYSTEM,
+                        "candidate_id": self.rows[g[0]]["id"]}
+            j = cand[0]
+            g2 = self.group(j, set(rk["fused"][:10]))
+            if any(self.system_of(k) != other or not self._source_ok(k) for k in g2):
+                return {**base, "action": "ask", "reasons": ["ask_system"], "final": ASK_SYSTEM,
+                        "candidate_id": self.rows[g[0]]["id"]}
+            parts.append((other, g2))
+        blocks, fresh_all, all_ids = [], [], []
+        for sys_p, gp in parts:
+            rp = [self.rows[i] for i in gp]
+            riskp = S.classify_risk("\n".join(r["input"] for r in rp))
+            fresh = None
+            if set(riskp[1]) & VOLATILE_CODES:
+                kind = asks_current_value(question)
+                if kind:
+                    fresh = self.fresh_announcements(rp, value_kind=kind)
+                    if not fresh:
+                        url = (rp[0].get("source_metadata") or {}).get("source_url") or ""
+                        maybe = self.fresh_announcements(rp)
+                        return {**base, "fallback": "stale_volatile", "reasons": ["value_not_supported"],
+                                "final": value_refusal(url, maybe), "candidate_id": rp[0]["id"]}
+            label = SCOPE_LABEL.get(sys_p, "")
+            aud = sorted({a for i in gp for a in self.audience_of(i)})
+            blocks.append(group_answer(rp, riskp, fresh, scope_label=label, audience=aud, current_kind=bool(fresh)))
+            fresh_all += fresh or []
+            all_ids += [r["id"] for r in rp]
+        final = blocks[0] if len(blocks) == 1 else \
+            "日間部和進修部的規定不一樣，兩邊分開列：\n\n" + "\n\n".join(blocks)
+        return {**base, "answerable": True, "id": self.rows[g[0]]["id"], "group_ids": all_ids, "risk": list(risk),
+                "final": final, "fresh": fresh_all, "action": "split" if len(blocks) > 1 else "answer"}
 
     # ---- 時效
     def topic_terms(self, rows: list[dict]) -> set:
@@ -309,7 +390,7 @@ class HybridRetriever:
             terms.update(h for h in heads_of(r) if len(h) >= 2)
         return terms
 
-    def fresh_announcements(self, rows: list[dict], limit: int = 3) -> list[dict]:
+    def fresh_announcements(self, rows: list[dict], limit: int = 3, value_kind: str | None = None) -> list[dict]:
         if not self.announcements:
             return []
         terms = self.topic_terms(rows)
@@ -325,10 +406,66 @@ class HybridRetriever:
             if self.announce_status.get(a.get("id")) not in ANNOUNCE_OK:
                 continue
             title = re.sub(r"\s", "", a.get("title") or "")
+            if value_kind and not VALUE_IN_TITLE[value_kind].search(title):
+                continue   # 第一步：問目前的數字時，公告本身（目前只有標題）要直接寫到那種值才算支持
             if any(t in title for t in terms):
                 out.append({"id": a.get("id"), "title": a.get("title"), "date": a.get("date"), "url": a.get("url")})
         out.sort(key=lambda x: x["date"], reverse=True)
         return out[:limit]
+
+
+SCOPE_LABEL = {"day": "日間部", "night": "進修部", "shared": "日間部和進修部都適用"}
+ASK_SYSTEM = "這件事日間部和進修部的規定可能不一樣。請問你是日間部還是進修部的學生？"
+_Q_NIGHT = re.compile(r"進修部|夜間部|進修學校|夜校")
+_Q_DAY = re.compile(r"日間部")
+# 問題在問「目前的值」：金額、日期、本學期的安排（固定詞表，不從題目抽）
+_ASK_VALUE = [
+    ("money", re.compile(r"多少錢|多少元|幾元|金額|費用是多少|要繳多少|補助多少|領多少|多少獎學金|獎學金多少")),
+    ("date", re.compile(r"什麼時候|何時|幾號|幾月|哪一?天|日期|截止|期限是|開始.{0,4}(?:時間|日期)|哪時候")),
+    ("term", re.compile(r"本學期|這學期|這學年|今年|今年度|下學期|最新|目前|現在")),
+]
+VALUE_IN_TITLE = {
+    "money": re.compile(r"\d[\d,]*\s*元|新臺幣|新台幣|[一二三四五六七八九十百千萬]+元"),
+    "date": re.compile(r"\d{1,4}\s*[年/.\-]\s*\d{1,2}|\d{1,2}\s*月\s*\d{1,2}\s*日|\d{1,2}/\d{1,2}"),
+    "term": re.compile(r"\d{2,3}\s*學年度|學年度|學期"),
+}
+
+
+def question_system(question: str) -> str | None:
+    """問題自己講了學制才算；沒講就是 None（不猜）。兩種都講也算沒講清楚。"""
+    n, d = bool(_Q_NIGHT.search(question or "")), bool(_Q_DAY.search(question or ""))
+    if n and not d:
+        return "night"
+    if d and not n:
+        return "day"
+    return None
+
+
+def asks_current_value(question: str) -> str | None:
+    for kind, r in _ASK_VALUE:
+        if r.search(question or ""):
+            return kind
+    return None
+
+
+def scope_value(fields: dict, row: dict, official: dict | None, key: str):
+    """欄位要 confirmed=true，而且 revision 和目前手冊一樣，才算數。段落例外優先於章。"""
+    rev = ((official or {}).get(row.get("doc")) or {})
+    rev = rev.get("revision") or rev.get("detail_revision")
+    for entry in ((fields.get("passages") or {}).get(row["id"]), (fields.get("docs") or {}).get(row.get("doc"))):
+        if entry and key in entry:
+            if entry.get("confirmed") is True and entry.get("revision") and entry.get("revision") == rev:
+                return entry[key]
+            return None   # 有提議但沒確認或版本對不上：不往上一層找，直接算 unknown
+    return None
+
+
+def value_refusal(url: str, maybe: list) -> str:
+    out = ("你問的是會變的數字或日期。我找不到直接寫到這個值、而且還有效的學校公告，所以先不回答，"
+           "請看學校官網最新公告" + (f"或手冊原文：{url}" if url else "。"))
+    if maybe:
+        out += "\n可能相關、但我沒辦法確認裡面數字的公告：\n" + "\n".join(f"- {a['date']} {a['title']} {a['url']}" for a in maybe)
+    return out
 
 
 def volatile_refusal(url: str) -> str:
@@ -336,7 +473,8 @@ def volatile_refusal(url: str) -> str:
             + (f"或手冊原文：{url}" if url else "。"))
 
 
-def group_answer(rows: list[dict], risk: tuple, fresh: list | None) -> str:
+def group_answer(rows: list[dict], risk: tuple, fresh: list | None, scope_label: str = "", audience=None,
+                 current_kind: bool = False) -> str:
     """原文照抄：同一引言只寫一次，各小項依原文順序；出處由程式附上；B 加提醒；有時效的附最新有效公告。"""
     lines, seen = [], set()
     for r in rows:
@@ -345,7 +483,14 @@ def group_answer(rows: list[dict], risk: tuple, fresh: list | None) -> str:
                 seen.add(u)
                 lines.append(u)
     cites = list(dict.fromkeys(r.get("citation") for r in rows if r.get("citation")))
-    out = "學生手冊這樣寫：\n" + "\n".join(lines) + ("\n" + "\n".join(cites) if cites else "")
+    head = "學生手冊這樣寫" + (f"（適用：{scope_label}" + ("，" + "、".join(audience) if audience else "") + "）" if scope_label else "")
+    if current_kind and fresh:
+        # 問目前的數字：先給直接寫到那個值的有效公告，手冊原文只當背景
+        out = "目前的數字請以學校這幾則還有效的公告為準：\n" + "\n".join(f"- {a['date']} {a['title']} {a['url']}" for a in fresh)
+        out += "\n\n" + head + "（數字可能已經更新，以上面的公告為準）：\n" + "\n".join(lines)
+        out += ("\n" + "\n".join(cites) if cites else "")
+        return out
+    out = head + "：\n" + "\n".join(lines) + ("\n" + "\n".join(cites) if cites else "")
     if risk[0] == "B":
         zh = "、".join(dict.fromkeys(S.REASON_ZH.get(w, w) for w in risk[1][:3]))
         url = (rows[0].get("source_metadata") or {}).get("source_url") or ""
@@ -358,3 +503,50 @@ def group_answer(rows: list[dict], risk: tuple, fresh: list | None) -> str:
 def faithful_group(rows: list[dict], final: str) -> bool:
     """每一段的每一行原文都原字出現在答案裡。"""
     return all(u in final for r in rows for u in S.units_of(r))
+
+
+# ------------------------------------------------------------------ 分開量（第三版：多算反問、分開列、卡片帶路）
+
+def metrics_v3(results: list[dict]) -> dict:
+    """在 stable_first.metrics 之外，另外算：
+    - 每題的「該怎麼做」：expected_action（answer／ask／refuse）；沒寫就看 expected_id（有 id＝answer，null＝refuse）。
+    - 反問：該反問而反問（correct_ask）、不該反問卻反問（unneeded_ask）；反問不算找錯，也不算拒答。
+    - 分開列（split）：兩種學制都列出來，答案組裡有標準答案那段就算找對。
+    - 卡片帶路：走了哪條路（route）、卡片範圍有沒有包含標準答案（card_scope_hit）。"""
+    m = S.metrics([{**r, "answerable": r.get("answerable", True) and r.get("action") not in ("ask",)} for r in results])
+
+    def want(r):
+        if r.get("expected_action"):
+            return r["expected_action"]
+        if "expected_id" not in r:
+            return None
+        return "refuse" if r["expected_id"] is None else "answer"
+
+    out = {"by_expected": {}}
+    for w in ("answer", "ask", "refuse"):
+        rs = [r for r in results if want(r) == w]
+        if not rs:
+            continue
+        acts = Counter(r.get("action") or ("answer" if r.get("answerable") else "refuse") for r in rs)
+        row = {"n": len(rs), "actions": dict(acts)}
+        if w == "answer":
+            row["correct"] = sum(1 for r in rs if r.get("action") in ("answer", "split") and r.get("expected_id") in (r.get("group_ids") or []))
+            row["wrong"] = sum(1 for r in rs if r.get("action") in ("answer", "split") and r.get("expected_id") not in (r.get("group_ids") or []))
+            row["refused"] = acts.get("refuse", 0) + acts.get("crisis", 0) + acts.get("reply", 0)
+            row["unneeded_ask"] = acts.get("ask", 0)
+        elif w == "ask":
+            row["correct_ask"] = acts.get("ask", 0) + acts.get("split", 0)   # 分開列兩邊也算正確處理
+            row["answered_instead"] = acts.get("answer", 0)
+            row["refused_instead"] = acts.get("refuse", 0)
+        else:
+            row["correct_refusal"] = sum(v for k, v in acts.items() if k in ("refuse", "crisis", "reply"))
+            row["wrong_answer"] = acts.get("answer", 0) + acts.get("split", 0)
+            row["asked"] = acts.get("ask", 0)
+        out["by_expected"][w] = row
+    routes = [r for r in results if r.get("route")]
+    if routes:
+        out["routes"] = dict(Counter(r["route"] for r in routes))
+        sc = [r for r in routes if r.get("card_scope_hit") is not None]
+        out["card_scope_hit"] = {"n": len(sc), "hit": sum(1 for r in sc if r["card_scope_hit"])}
+    out["legacy"] = m
+    return out

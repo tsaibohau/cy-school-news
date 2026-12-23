@@ -84,17 +84,56 @@ def cmd_baseline(args):
             anns = json.load(open(args.announcements, encoding="utf-8")).get("items", [])
         if args.announce_status:
             stat = json.load(open(args.announce_status, encoding="utf-8")).get("status", {})
+        fields = json.load(open(args.scope_fields, encoding="utf-8")) if args.scope_fields else None
         ret = RT.HybridRetriever(rows, official, emb, min_score=args.min_score, min_margin=args.min_margin,
-                                 agree=not args.no_agree, announcements=anns, announce_status=stat, today=args.today)
-        mode = "hybrid" + ("" if emb else "_lexical_only")
+                                 agree=not args.no_agree, announcements=anns, announce_status=stat, today=args.today,
+                                 scope_fields=fields)
+        mode = "hybrid" + ("" if emb else "_lexical_only") + ("+step1" if fields is not None else "")
+        routes, scopes = None, None
+        if args.route_file:
+            if not args.card_scope:
+                sys.exit("--route-file 要和 --card-scope 一起給")
+            routes = {r["id"]: r for r in json.load(open(args.route_file, encoding="utf-8"))["routes"]}
+            scopes = json.load(open(args.card_scope, encoding="utf-8"))["cards"]
+            mode += "+step2"
     else:
         ret = S.Retriever(rows, official, args.min_score, args.min_margin)
         mode = "baseline"
+        routes, scopes = None, None
     byid = {r["id"]: r for r in rows}
     out = []
     for q in qs:
-        a = ret.answer(q["question"])
-        row_ = {"qid": q.get("id"), "question": q["question"]}
+        route, hit_scope = None, None
+        if routes is not None:
+            rt = routes.get(q.get("id")) or {}
+            use = rt.get("use")
+            if use in ("crisis_plus",) or rt.get("reason") == "crisis":
+                a = {"answerable": False, "final": "（危機訊息：交給網站原本的危機回應）", "action": "crisis", "reasons": ["crisis"]}
+                route = "crisis"
+            elif use == "reply":
+                a = {"answerable": False, "final": "（非校務：交給網站的回覆卡）", "action": "reply", "reasons": ["reply_card"]}
+                route = "reply"
+            elif use == "clarify":
+                a = {"answerable": False, "final": "（網站的追問）", "action": "ask", "reasons": ["site_clarify"]}
+                route = "site_clarify"
+            elif use == "intent" and rt.get("card_id") and (scopes.get(rt["card_id"]) or {}).get("reliable"):
+                sc = scopes[rt["card_id"]]["scope"]
+                hit_scope = (q.get("expected_id") in sc) if q.get("expected_id") else None
+                a = ret.answer(q["question"], scope_ids=sc)
+                route = "card"
+                if a.get("action") == "refuse":
+                    # 卡片範圍裡答不出來：照第一步的規則全手冊找（Dot 17:50）
+                    a = ret.answer(q["question"])
+                    route = "card_then_full"
+            else:
+                a = ret.answer(q["question"])
+                route = "full_no_card" if use != "intent" else "full_unreliable_card"
+        else:
+            a = ret.answer(q["question"])
+        row_ = {"qid": q.get("id"), "question": q["question"], "action": a.get("action"), "route": route,
+                "card_scope_hit": hit_scope}
+        if q.get("expected_action"):
+            row_["expected_action"] = q["expected_action"]
         if "expected_id" in q:
             row_["expected_id"] = q["expected_id"]   # null＝手冊沒有答案（要拒答）；沒寫＝不知道標準答案
         gids = a.get("group_ids") or ([a["id"]] if a.get("id") else [])
@@ -103,7 +142,8 @@ def cmd_baseline(args):
         if q.get("expected_id") and q["expected_id"] in gids:
             hit = q["expected_id"]            # 成組回答裡有標準答案那段，算找對
         top = a.get("top") or {}
-        out.append({**row_, "id": hit, "group_ids": gids, "answerable": a["answerable"], "score": a.get("score"),
+        out.append({**row_, "id": hit, "group_ids": gids, "answerable": a["answerable"] and a.get("action") != "ask",
+                    "score": a.get("score"),
                     "risk": list(a.get("risk") or ()), "source_ref": [r["source_ref"] for r in grows],
                     "final": a["final"], "fallback": a.get("fallback"), "reasons": a.get("reasons", []),
                     "faithful": (RT.faithful_group(grows, a["final"]) if grows else None) if a["answerable"] else None,
@@ -111,6 +151,8 @@ def cmd_baseline(args):
                     if q.get("expected_id") else {},
                     "mode": mode, "version": RT.VERSION})
     met = {"mode": mode, **S.metrics(out)}
+    if args.hybrid:
+        met["v3"] = RT.metrics_v3(out)
     gold = [o for o in out if o.get("expected_id")]
     if gold and args.hybrid:
         met["rank_hits"] = {ch: {f"top{k}": sum(1 for o in gold if o["rank"].get(ch) and o["rank"][ch] <= k)
@@ -169,6 +211,9 @@ def main():
             p.add_argument("--announcements", help="<repo>/docs/data/announcements.json（時效資料要查有效公告）")
             p.add_argument("--announce-status", help="announcement_status.js 算好的公告狀態")
             p.add_argument("--today", help="YYYY-MM-DD，預設今天")
+            p.add_argument("--scope-fields", help="第一步：人工確認過的適用範圍欄位（10_scope_fields.py 的格式）；給了就開第一步")
+            p.add_argument("--route-file", help="第二步：card_route.js 的輸出；要和 --card-scope 一起給")
+            p.add_argument("--card-scope", help="第二步：11_card_scope.py 的輸出")
             p.add_argument("--min-score", type=float, default=0.18)
             p.add_argument("--min-margin", type=float, default=0.03)
         if name == "glue":

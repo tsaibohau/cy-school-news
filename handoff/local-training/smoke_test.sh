@@ -24,6 +24,7 @@ python "$HERE/test_rewrite_check.py"
 python "$HERE/test_source_fields.py"
 python "$HERE/test_stable_first.py"
 python "$HERE/test_retrieval.py"
+python "$HERE/test_retrieval_v3.py"
 python "$HERE/06_locate_report.py" --db "$OUT/syn/cards.json" --official-dir "$OUT/official" --sample 5 --out "$OUT/locate"
 python "$HERE/01_gen_questions.py" --db "$OUT/syn/cards.json" --backend mock --model mock --out "$OUT/questions.jsonl"
 python "$HERE/07_check_coverage.py" --db "$OUT/syn/cards.json" --official-dir "$OUT/official" --backend mock --model mock \
@@ -81,6 +82,43 @@ if [ -f "$REPO/docs/models/Xenova/bge-small-zh-v1.5/onnx/model_int8.onnx" ]; the
     --announcements "$REPO/docs/data/announcements.json" --announce-status "$OUT/stable_first/announce_status.json" \
     --out "$OUT/stable_first/hybrid.jsonl" > /dev/null
 fi
+# 2026-12-23.18 查找第三版：第一步（適用範圍欄位；這裡把提議全部自動當確認，只測流程，正式要 Dot 人工確認）
+python "$HERE/10_scope_fields.py" --official-dir "$OUT/official" --out "$OUT/stable_first/scope_fields.proposed.json" > /dev/null
+python - "$OUT/stable_first/scope_fields.proposed.json" "$OUT/stable_first/scope_fields.TESTONLY.json" <<'PY'
+import json, sys
+f = json.load(open(sys.argv[1], encoding="utf-8"))
+for part in ("docs", "passages"):
+    for v in f[part].values():
+        v["confirmed"] = True
+json.dump(f, open(sys.argv[2], "w", encoding="utf-8"), ensure_ascii=False)
+PY
+python "$HERE/08_stable_first.py" baseline --hybrid --official-dir "$OUT/official" --questions "$OUT/stable_first/questions.jsonl" \
+  --announcements "$REPO/docs/data/announcements.json" --announce-status "$OUT/stable_first/announce_status.json" \
+  --scope-fields "$OUT/stable_first/scope_fields.TESTONLY.json" --out "$OUT/stable_first/step1.jsonl" > /dev/null
+# 第二步（卡片帶路）：要先在 <repo>/tools/qa-bench 跑過 npm ci 才有網站的模型程式；沒有就跳過
+if [ -d "$REPO/tools/qa-bench/node_modules/@huggingface" ]; then
+  node "$HERE/card_route.js" "$REPO" "$OUT/stable_first/questions.jsonl" "$OUT/stable_first/routes.json" --assume-confirmed > /dev/null
+  python "$HERE/11_card_scope.py" --repo "$REPO" --official-dir "$OUT/official" --out "$OUT/stable_first/card_scope.json" > /dev/null
+  python "$HERE/08_stable_first.py" baseline --hybrid --official-dir "$OUT/official" --questions "$OUT/stable_first/questions.jsonl" \
+    --announcements "$REPO/docs/data/announcements.json" --announce-status "$OUT/stable_first/announce_status.json" \
+    --scope-fields "$OUT/stable_first/scope_fields.TESTONLY.json" \
+    --route-file "$OUT/stable_first/routes.json" --card-scope "$OUT/stable_first/card_scope.json" \
+    --out "$OUT/stable_first/step12.jsonl" > /dev/null
+else
+  echo "（跳過第二步試跑：$REPO/tools/qa-bench 還沒 npm ci）"
+fi
+python - "$OUT/stable_first" <<'PY'
+import json, os, sys
+d = sys.argv[1]
+for name in ("step1", "step12"):
+    p = f"{d}/{name}.jsonl.metrics.json"
+    if not os.path.exists(p):
+        continue
+    m = json.load(open(p, encoding="utf-8"))["v3"]["by_expected"]
+    if m.get("refuse", {}).get("wrong_answer"):
+        sys.exit(f"失敗：查找第三版（{name}）沒答案的題亂答：{m}")
+    print(f"查找第三版（{name}）：{json.dumps(m, ensure_ascii=False)}")
+PY
 python - "$OUT/stable_first" <<'PY'
 import json, os, sys
 d = sys.argv[1]
