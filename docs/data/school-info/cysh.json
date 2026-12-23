@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-23T04:08:12+08:00",
+ "generated_at": "2026-12-23T11:43:42+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -9445,7 +9445,7 @@
   "918": {
    "page_id": 918,
    "status": "ok",
-   "checked_at": "2026-10-31T20:16:39+08:00",
+   "checked_at": "2026-12-23T11:43:40+08:00",
    "path": [
     "行政單位",
     "學務處",
@@ -9462,9 +9462,52 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-918.json",
-   "detail_revision": "5e325ef53c03f52dc1f78faac98ddaa165a97322c97d2cfe91831f884844137d",
+   "detail_revision": "e5fddae1a701b05db0f8c269e6ebbb2e7a85cd3b8acfedcd9e63c51bfaef308d",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處"
+    ],
+    "segments": [
+     {
+      "s": 1,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 2,
+      "t": [
+       "運動會",
+       "比賽",
+       "#contest",
+       "#celebration"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 6,
+      "t": [
+       "游泳課"
+      ],
+      "k": []
+     },
+     {
+      "s": 7,
+      "t": [
+       "游泳課",
+       "#safety",
+       "#event"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "920": {
    "page_id": 920,
@@ -55747,8 +55790,51 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-918.json",
-   "detail_revision": "5e325ef53c03f52dc1f78faac98ddaa165a97322c97d2cfe91831f884844137d",
-   "detail_status": "parsed"
+   "detail_revision": "e5fddae1a701b05db0f8c269e6ebbb2e7a85cd3b8acfedcd9e63c51bfaef308d",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處"
+    ],
+    "segments": [
+     {
+      "s": 1,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 2,
+      "t": [
+       "運動會",
+       "比賽",
+       "#contest",
+       "#celebration"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 6,
+      "t": [
+       "游泳課"
+      ],
+      "k": []
+     },
+     {
+      "s": 7,
+      "t": [
+       "游泳課",
+       "#safety",
+       "#event"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-920",
@@ -92238,5 +92324,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-23T04:08:12+08:00"
+ "last_run_at": "2026-12-23T11:43:42+08:00"
 }
