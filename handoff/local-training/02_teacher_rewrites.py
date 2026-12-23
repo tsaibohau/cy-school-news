@@ -96,8 +96,7 @@ def main():
                 skipped_volatile += 1
                 continue
             work.append({"id": r["id"], "input": r["input"], "split": r["split"], "offices": None,
-                         "extra": {"unit": "article", "doc": r["doc"], "source": r.get("source"),
-                                   "citation": C.citation_text(r["source"]) if r.get("source") else None,
+                         "extra": {"unit": "article", "doc": r["doc"], **C.source_fields(r.get("source")),
                                    "stability": r.get("stability"), "stability_why": r.get("stability_why")}})
         print(f"article 模式：{len(work)} 段穩定的規定；{skipped_volatile} 段會變（先不教，加 --include-volatile 才會收）",
               file=sys.stderr)

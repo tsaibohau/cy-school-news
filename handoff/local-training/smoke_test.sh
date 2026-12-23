@@ -21,6 +21,7 @@ python "$HERE/00_official_text.py" --repo "$REPO" --pages-json "$OUT/syn/pages.j
 python "$HERE/test_locator.py" --syn "$OUT/syn" --official "$OUT/official"
 # 2026-12-22.8：改寫忠實度回歸測試（漏條件、期限混成範圍、換人一定要擋下；忠實改寫要能過）
 python "$HERE/test_rewrite_check.py"
+python "$HERE/test_source_fields.py"
 python "$HERE/06_locate_report.py" --db "$OUT/syn/cards.json" --official-dir "$OUT/official" --sample 5 --out "$OUT/locate"
 python "$HERE/01_gen_questions.py" --db "$OUT/syn/cards.json" --backend mock --model mock --out "$OUT/questions.jsonl"
 python "$HERE/07_check_coverage.py" --db "$OUT/syn/cards.json" --official-dir "$OUT/official" --backend mock --model mock \
@@ -34,6 +35,19 @@ python "$HERE/02_teacher_rewrites.py" --db "$OUT/syn/cards.json" --backend mock 
 python "$HERE/02_teacher_rewrites.py" --db "$OUT/syn/cards.json" --backend mock --model mock --samples 1 \
   --source official --official-dir "$OUT/official" --unit article \
   --out "$OUT/pairs_article.jsonl" --rejected "$OUT/rejected_article.jsonl"
+# 2026-12-23.14：article 模式每一列都要帶完整出處物件，"source" 欄位不能把它蓋掉
+python - "$OUT/pairs_article.jsonl" "$OUT/rejected_article.jsonl" "$OUT/official" "$HERE" <<'PY'
+import json, sys, os
+sys.path.insert(0, sys.argv[4])
+import lt_common as C
+official = C.load_official(sys.argv[3])
+rows = [json.loads(l) for p in sys.argv[1:3] if os.path.exists(p) for l in open(p, encoding="utf-8") if l.strip()]
+bad = [r["card_id"] for r in rows if r.get("source") != "official" or not isinstance(r.get("source_metadata"), dict)
+       or not C.source_still_valid(r, official)[0]]
+if not rows or bad:
+    sys.exit(f"失敗：article 模式的出處欄位不完整或失效：{bad[:5]}（共 {len(rows)} 列）")
+print(f"article 模式 {len(rows)} 列都帶完整出處，和目前手冊版本對得上")
+PY
 # needs_check 的段落（syn-f22）沒過核對，不能出現在訓練資料
 if grep -q "syn-f22" "$OUT/pairs.jsonl"; then echo "失敗：沒過核對的段落進了訓練資料" >&2; exit 1; fi
 python "$HERE/rewrite_check.py" --db "$OUT/syn/cards.json" --in "$OUT/pairs.jsonl" --show 0

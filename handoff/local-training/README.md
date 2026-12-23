@@ -5,7 +5,7 @@
 
 **誰負責（2026-12-21 Bohau：把跑訓練監督的工作交給 Dot）**：在 Bohau 電腦上執行和監督 01～05（出題、老師改寫、蒸餾、匯出、評測）是 **Dot** 的事；回答程式、卡片檔、評分和要不要接到網站是 **Claude** 的事。電腦上每次安裝、下載都要 Bohau 先說好。
 
-版本：2026-12-23.13（Claude 寫腳本；題目和改寫都由開源模型產生）
+版本：2026-12-23.14（Claude 寫腳本；題目和改寫都由開源模型產生）
 
 ## 2026-12-23.13 改了什麼（Bohau 換方法：條號由程式附上，先只教穩定的規定）
 Dot 用第十二版重考時又抓到一個：`45:51` 簡短第 0 個把子項編號寫成另一條規定的條號，新版檢查和逐條核對都放過了。
@@ -576,3 +576,12 @@ python 05_eval_student.py --db cy-school-news/docs/data/qa-intents/cysh.json --o
 | `05_eval_student.py` | 評測 |
 | `smoke_test.sh` | 假模型、假資料流程試跑，檢查沒有讀卡片答案 |
 | `requirements-*.txt` | 套件清單 |
+
+## 2026-12-23.14：出處資料另外存，不會被蓋掉
+
+Dot 在第十三版小試發現：02 寫每一列時，最後的 `"source": "official"` 會把完整出處物件蓋掉，所以 citation 文字是對的，但版本、PDF、網址都沒存下來。
+
+- 每一列改存三個欄位：`source_metadata`（完整出處：章、行首編號、手冊版本、PDF、網址）、`source_ref`（固定代號：章#編號@版本前 12 碼）、`citation`（顯示用文字）。`source` 仍是 official／card／facts，舊程式照常讀。
+- `lt_common.source_still_valid(row, official)`：手冊版本換了、章不見了、沒有出處物件、代號被改，都判失效。
+- 新測試 `test_source_fields.py`（存檔讀回不掉欄位、5 種失效情況），smoke_test.sh 也會檢查 article 模式每一列都帶完整出處、和目前手冊版本對得上。
+- 改寫檢查、提示詞都沒動（check_version、prompt_version 仍是 2026-12-23.13）。第十三版的小試結果照樣有效，只是那 18 份沒有完整出處；要正式使用的列請用 .14 重新產生。

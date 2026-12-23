@@ -19,7 +19,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
-PACK_VERSION = "2026-12-23.13"
+PACK_VERSION = "2026-12-23.14"
 TAIPEI = _dt.timezone(_dt.timedelta(hours=8))
 
 
@@ -464,6 +464,40 @@ def citation_text(source: dict) -> str:
     lab = "".join(source.get("labels") or [])
     rev = (source.get("revision") or "")[:8]
     return f"出處：學生手冊〈{title}〉{lab}" + (f"（版本 {rev}）" if rev else "")
+
+
+def source_ref(source: dict) -> str:
+    """一段原文的固定代號：章＋行首編號＋手冊版本（前 12 碼）。版本一變，代號就跟著變。"""
+    lab = "".join(source.get("labels") or [])
+    rev = (source.get("revision") or "")[:12]
+    return f"{source.get('doc')}#{lab}@{rev}"
+
+
+def source_fields(source: dict) -> dict:
+    """訓練資料每一列要存的出處欄位（2026-12-23.14）。
+    source_metadata 是完整出處物件（章、編號、版本、PDF、網址），source_ref 是固定代號，citation 是顯示用文字。
+    三個都由程式產生，模型不碰；列裡原本的 "source" 欄位仍是 official／card／facts，互不覆蓋。"""
+    if not source:
+        return {"source_ref": None, "source_metadata": None, "citation": None}
+    return {"source_ref": source_ref(source), "source_metadata": dict(source), "citation": citation_text(source)}
+
+
+def source_still_valid(row: dict, official: dict) -> tuple:
+    """這一列的出處和現在的手冊還對得上嗎？手冊版本換了、章不見了、資料缺了，都算失效（要回原文重做）。"""
+    md = row.get("source_metadata")
+    if not isinstance(md, dict) or not md.get("doc"):
+        return False, "no_source_metadata"
+    rec = (official or {}).get(md["doc"])
+    if not rec:
+        return False, "doc_missing"
+    now = rec.get("revision") or rec.get("detail_revision")
+    if not md.get("revision") or not now:
+        return False, "no_revision"
+    if now != md["revision"]:
+        return False, "revision_changed"
+    if row.get("source_ref") != source_ref(md):
+        return False, "ref_mismatch"
+    return True, "ok"
 
 
 _VOLATILE = [
