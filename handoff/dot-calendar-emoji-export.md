@@ -15,3 +15,10 @@ Bohau 已同意在本機修復及測試，尚不發布。
 
 目標：修正含輔助 Unicode 字元的公告標題下載 ICS 時發生 URIError 的問題。
 下一步：重現、修復及測試 UTF-8 折行與裁切邊界。
+
+### 2026-12-23 15:27（台北）
+本機已修好，含表情符號的公告可正常產生行事曆檔。
+- 舊版新增測試實際重現 URIError；根因是 UTF-16 代理對被逐單元編碼，另有截斷邊界同類問題。
+- 修後既有與新增回歸全部通過，包含表情符號、補充平面漢字、折行還原、75 UTF-8 bytes 上限、長文字裁切、Google Calendar URL、單獨代理單元。git diff --check 通過。
+- 分支 dot/calendar-emoji-export，HEAD f9dfd331，本機隔離工作樹有三個未提交修改：docs/google-calendar.js、tests/test_announcement_sort_calendar.js、PROJECT_LEDGER.md。程式碼未推送、未部署；遠端 CI 未驗證。
+- 下一步：Bohau 同意後才提交、推獨立分支及開草稿 PR；不推 main、不合併。
