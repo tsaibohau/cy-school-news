@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-23T22:18:36+08:00",
+ "generated_at": "2026-12-24T03:36:22+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -13677,7 +13677,7 @@
   "1010": {
    "page_id": 1010,
    "status": "ok",
-   "checked_at": "2026-10-31T20:17:07+08:00",
+   "checked_at": "2026-12-24T03:36:02+08:00",
    "path": [
     "行政單位",
     "總務處",
@@ -13690,14 +13690,21 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-1010.json",
-   "detail_revision": "865e0b2e9ff9db125a33c8b2f37c9249e8191c18587d68a9eab8ff6e13ea7f00",
+   "detail_revision": "b0c9a700b2baff4bd745916d65bff01af8c9f80a37d32a70a336c479b5eb7de9",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "總務處"
+    ],
+    "segments": []
+   }
   },
   "1011": {
    "page_id": 1011,
    "status": "ok",
-   "checked_at": "2026-10-31T20:17:09+08:00",
+   "checked_at": "2026-12-24T03:36:04+08:00",
    "path": [
     "行政單位",
     "總務處",
@@ -13710,9 +13717,16 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-1011.json",
-   "detail_revision": "311ad7914af77ba55a8ecc16f7d1be861b8ebd9ad1495191f876632ff755259a",
+   "detail_revision": "44adc2e1d19e6782991138705dd057a1af784a25b5c9e21229919d299c71139e",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "總務處"
+    ],
+    "segments": []
+   }
   },
   "1013": {
    "page_id": 1013,
@@ -14418,7 +14432,7 @@
   "1045": {
    "page_id": 1045,
    "status": "ok",
-   "checked_at": "2026-10-31T20:17:13+08:00",
+   "checked_at": "2026-12-24T03:36:06+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -14433,9 +14447,48 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-1045.json",
-   "detail_revision": "25db6cffeb9cae8641b29e776e87b68b6f9a2ae46c9f2207b8dbc3a5428d003a",
+   "detail_revision": "ddff49a169baf12575b1fba3be6f9b2eb161d2c17e2c238216e18027b69e10c5",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "教務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "教務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 7,
+      "t": [
+       "#national"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "1046": {
    "page_id": 1046,
@@ -14467,7 +14520,7 @@
   "1047": {
    "page_id": 1047,
    "status": "ok",
-   "checked_at": "2026-10-31T20:17:15+08:00",
+   "checked_at": "2026-12-24T03:36:08+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -14482,9 +14535,24 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-1047.json",
-   "detail_revision": "259184d0d13dcdd100f5773b7d5232c38a2a15f7aa841ec381def46bdac088c8",
+   "detail_revision": "bb242a890da965b91938b4e2d5d45ddc590d3ccbc3bb7c22b4b7a657c0edf28a",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處"
+    ],
+    "segments": [
+     {
+      "s": 1,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "1048": {
    "page_id": 1048,
@@ -14931,7 +14999,7 @@
   "1057": {
    "page_id": 1057,
    "status": "ok",
-   "checked_at": "2026-10-31T20:17:17+08:00",
+   "checked_at": "2026-12-24T03:36:10+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -14949,14 +15017,109 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-1057.json",
-   "detail_revision": "bf0b7ef5def982a20a830d2d96730aa04ef6df981724474414ffaf9491fc202b",
+   "detail_revision": "31de23307f5e987bd2f818024a34742f51442cbe4a9aa69f079a1249bd06f211",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "課表",
+     "#course"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "教務處",
+       "課表",
+       "#course"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "教務處",
+       "課表",
+       "#course"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "課表",
+       "#course"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "課表",
+       "#course"
+      ],
+      "k": []
+     },
+     {
+      "s": 7,
+      "t": [
+       "暑輔",
+       "課表",
+       "#course",
+       "#tutoring"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "課表",
+       "#course"
+      ],
+      "k": []
+     },
+     {
+      "s": 11,
+      "t": [
+       "課表",
+       "#course"
+      ],
+      "k": []
+     },
+     {
+      "s": 13,
+      "t": [
+       "課表",
+       "#course"
+      ],
+      "k": []
+     },
+     {
+      "s": 15,
+      "t": [
+       "課表",
+       "#course"
+      ],
+      "k": []
+     },
+     {
+      "s": 17,
+      "t": [
+       "暑輔",
+       "課表",
+       "#course",
+       "#tutoring"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "1059": {
    "page_id": 1059,
    "status": "ok",
-   "checked_at": "2026-10-31T20:17:19+08:00",
+   "checked_at": "2026-12-24T03:36:12+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -14964,22 +15127,77 @@
     "課表/教學進度表/教科書版本",
     "教科書版本"
    ],
-   "changed_at": "2026-10-31T20:17:19+08:00",
-   "content_hash": "3f2fbff4e642f9543003f48ae3957b3b3c956ee7c7fdc89b8011203d3cc478cb",
+   "changed_at": "2026-12-24T03:36:12+08:00",
+   "content_hash": "431234d77a02e078f2415318ffda946340fb76f4cdb2b1efc0b9e2817543a7c4",
    "doc_links": [],
    "keywords": [
     "社會組"
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-1059.json",
-   "detail_revision": "1b670153c6f4fc5b927bafca4922fd6d7085b0580eddd22a05ab0de74df000e0",
+   "detail_revision": "79a996d09d4f1a870f6261a8e0b47728d778443ebd976a9d0c1e7dda56ab2f17",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "課表",
+     "#course"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "教務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "教務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 11,
+      "t": [],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "1921-09-11"
+      ]
+     },
+     {
+      "s": 13,
+      "t": [
+       "#track"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       2
+      ]
+     },
+     {
+      "s": 17,
+      "t": [],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "1935-02-25"
+      ]
+     }
+    ]
+   }
   },
   "1060": {
    "page_id": 1060,
    "status": "ok",
-   "checked_at": "2026-10-31T20:17:21+08:00",
+   "checked_at": "2026-12-24T03:36:14+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -14987,29 +15205,280 @@
     "課程規劃",
     "多元選修"
    ],
-   "changed_at": "2026-10-31T20:17:21+08:00",
-   "content_hash": "7dbc282b490593bb1c4fdb7536db7f0578a842adcbe35a2e0babd09adf881d22",
+   "changed_at": "2026-12-24T03:36:14+08:00",
+   "content_hash": "7fbfd837358bb79cb5183243cbf87f13a501e8ee58b7adf07306009e78c5b217",
    "doc_links": [],
    "keywords": [
     "選課",
     "選修",
     "多元選修",
-    "加深加廣",
     "上課地點",
+    "加深加廣",
     "充實補強",
     "社會組",
     "編班"
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-1060.json",
-   "detail_revision": "f1a5eca757c04e2cf2ad6408d48c2ecf2f173d5c9485b54c0e05770456668e28",
+   "detail_revision": "bbe0e95e3862b1537646f793c0eb103da2168615efd9955081b9d156186b8c0e",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "多元選修",
+     "#elective"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "多元選修",
+       "教務處",
+       "#elective"
+      ],
+      "k": []
+     },
+     {
+      "s": 2,
+      "t": [
+       "多元選修",
+       "選課",
+       "#course",
+       "#elective"
+      ],
+      "k": [
+       "audience",
+       "method"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 4,
+      "t": [
+       "多元選修",
+       "選課",
+       "#course",
+       "#elective"
+      ],
+      "k": [
+       "audience",
+       "method"
+      ],
+      "g": [
+       2
+      ]
+     },
+     {
+      "s": 6,
+      "t": [
+       "選課",
+       "#course"
+      ],
+      "k": [
+       "audience",
+       "method"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 8,
+      "t": [
+       "多元選修",
+       "選課",
+       "#course",
+       "#elective"
+      ],
+      "k": [
+       "audience",
+       "method"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 10,
+      "t": [
+       "多元選修",
+       "選課",
+       "#course",
+       "#elective"
+      ],
+      "k": [
+       "audience",
+       "method"
+      ],
+      "g": [
+       2
+      ]
+     },
+     {
+      "s": 12,
+      "t": [
+       "加深加廣",
+       "選課",
+       "#course",
+       "#advanced"
+      ],
+      "k": [
+       "audience",
+       "method"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 14,
+      "t": [
+       "多元選修",
+       "選課",
+       "#course",
+       "#elective"
+      ],
+      "k": [
+       "place",
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 16,
+      "t": [
+       "選課",
+       "#course",
+       "#remedial"
+      ],
+      "k": [
+       "place",
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 18,
+      "t": [
+       "多元選修",
+       "選課",
+       "#course",
+       "#elective"
+      ],
+      "k": [
+       "place",
+       "audience"
+      ],
+      "g": [
+       2
+      ]
+     },
+     {
+      "s": 20,
+      "t": [
+       "選課",
+       "#enrollment"
+      ],
+      "k": [
+       "place",
+       "audience"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 22,
+      "t": [
+       "多元選修",
+       "選課",
+       "#course",
+       "#elective"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 24,
+      "t": [
+       "加深加廣",
+       "選課",
+       "#course",
+       "#advanced"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       2,
+       3
+      ]
+     },
+     {
+      "s": 26,
+      "t": [
+       "多元選修",
+       "選課",
+       "#course",
+       "#elective"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1,
+       2
+      ]
+     },
+     {
+      "s": 28,
+      "t": [
+       "選課",
+       "#course",
+       "#track"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1,
+       2
+      ]
+     },
+     {
+      "s": 30,
+      "t": [
+       "加深加廣",
+       "選課",
+       "#course",
+       "#advanced"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       2,
+       3
+      ]
+     }
+    ]
+   }
   },
   "1063": {
    "page_id": 1063,
    "status": "ok",
-   "checked_at": "2026-10-31T20:17:23+08:00",
+   "checked_at": "2026-12-24T03:36:17+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -15022,14 +15491,21 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-1063.json",
-   "detail_revision": "e59c6afb97cb17e0e8f43565b802da855d8d78a87a17a41bf932ae10a4a9f283",
+   "detail_revision": "f33635e9154bd7ae3ccc64ccc27f0b4682849f3a3d44cade2d1a0b012e5f20bb",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處"
+    ],
+    "segments": []
+   }
   },
   "1065": {
    "page_id": 1065,
    "status": "ok",
-   "checked_at": "2026-10-31T20:17:26+08:00",
+   "checked_at": "2026-12-24T03:36:19+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -15037,8 +15513,8 @@
     "語文競賽",
     "校內競賽"
    ],
-   "changed_at": "2026-10-31T20:17:26+08:00",
-   "content_hash": "6f69e1b0163bae7435b8ac13337056d27454dd862ff4e3c443b708e9c5a73aa0",
+   "changed_at": "2026-12-24T03:36:19+08:00",
+   "content_hash": "9f4878b6a306636720ce18371aa2d956b1bccce3ac9fdb7c62ed76e111cc8a04",
    "doc_links": [],
    "keywords": [
     "競賽",
@@ -15047,14 +15523,99 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-1065.json",
-   "detail_revision": "d94d55daa39d2389885bec00a0b0fc5c7289e69155e1944b94200354f046e6fd",
+   "detail_revision": "287c51cb9871fe271b0204ab55a7bba348d38e5d0b09644e7ad8c93d20a91d7b",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "比賽",
+     "#contest"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "教務處",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "教務處",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "audience",
+       "allow"
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "time",
+       "audience"
+      ]
+     },
+     {
+      "s": 7,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 9,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 11,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 13,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "1066": {
    "page_id": 1066,
    "status": "ok",
-   "checked_at": "2026-10-31T20:17:28+08:00",
+   "checked_at": "2026-12-24T03:36:21+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -15062,21 +15623,75 @@
     "語文競賽",
     "嘉義市市賽"
    ],
-   "changed_at": "2026-10-31T20:17:28+08:00",
-   "content_hash": "3808a279a82e71fbd12a0dfb4f47151dc1fafb1eb51e373972316af04c37c27d",
+   "changed_at": "2026-12-24T03:36:21+08:00",
+   "content_hash": "f8a2463dde3201f8b28c4f76427bfb5a38ab399c816b0e65a03c7ed91b277757",
    "doc_links": [],
    "keywords": [
     "競賽",
     "語文競賽",
-    "初賽",
     "報名",
     "新生"
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-1066.json",
-   "detail_revision": "02a2c72aabe4a2ece4d7df41176dfb6f3b6a29bd739034b248a2b9f99ef82684",
+   "detail_revision": "ff791ea6b9bb28106a0b3084c232d3dc7826ad3b2cd152770dccdcdf5d4b1406",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "比賽",
+     "#contest"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "教務處",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "教務處",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 6,
+      "t": [
+       "報名",
+       "比賽",
+       "#contest",
+       "#enrollment"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 8,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "1067": {
    "page_id": 1067,
@@ -60008,8 +60623,15 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-1010.json",
-   "detail_revision": "865e0b2e9ff9db125a33c8b2f37c9249e8191c18587d68a9eab8ff6e13ea7f00",
-   "detail_status": "empty"
+   "detail_revision": "b0c9a700b2baff4bd745916d65bff01af8c9f80a37d32a70a336c479b5eb7de9",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "總務處"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-1011",
@@ -60025,8 +60647,15 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-1011.json",
-   "detail_revision": "311ad7914af77ba55a8ecc16f7d1be861b8ebd9ad1495191f876632ff755259a",
-   "detail_status": "empty"
+   "detail_revision": "44adc2e1d19e6782991138705dd057a1af784a25b5c9e21229919d299c71139e",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "總務處"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-1013",
@@ -60691,8 +61320,47 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-1045.json",
-   "detail_revision": "25db6cffeb9cae8641b29e776e87b68b6f9a2ae46c9f2207b8dbc3a5428d003a",
-   "detail_status": "parsed"
+   "detail_revision": "ddff49a169baf12575b1fba3be6f9b2eb161d2c17e2c238216e18027b69e10c5",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "教務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "教務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 7,
+      "t": [
+       "#national"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-1046",
@@ -60734,8 +61402,23 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-1047.json",
-   "detail_revision": "259184d0d13dcdd100f5773b7d5232c38a2a15f7aa841ec381def46bdac088c8",
-   "detail_status": "parsed"
+   "detail_revision": "bb242a890da965b91938b4e2d5d45ddc590d3ccbc3bb7c22b4b7a657c0edf28a",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處"
+    ],
+    "segments": [
+     {
+      "s": 1,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-1048",
@@ -61184,8 +61867,103 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-1057.json",
-   "detail_revision": "bf0b7ef5def982a20a830d2d96730aa04ef6df981724474414ffaf9491fc202b",
-   "detail_status": "parsed"
+   "detail_revision": "31de23307f5e987bd2f818024a34742f51442cbe4a9aa69f079a1249bd06f211",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "課表",
+     "#course"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "教務處",
+       "課表",
+       "#course"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "教務處",
+       "課表",
+       "#course"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "課表",
+       "#course"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "課表",
+       "#course"
+      ],
+      "k": []
+     },
+     {
+      "s": 7,
+      "t": [
+       "暑輔",
+       "課表",
+       "#course",
+       "#tutoring"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "課表",
+       "#course"
+      ],
+      "k": []
+     },
+     {
+      "s": 11,
+      "t": [
+       "課表",
+       "#course"
+      ],
+      "k": []
+     },
+     {
+      "s": 13,
+      "t": [
+       "課表",
+       "#course"
+      ],
+      "k": []
+     },
+     {
+      "s": 15,
+      "t": [
+       "課表",
+       "#course"
+      ],
+      "k": []
+     },
+     {
+      "s": 17,
+      "t": [
+       "暑輔",
+       "課表",
+       "#course",
+       "#tutoring"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-1059",
@@ -61196,15 +61974,70 @@
    "url": "https://www.cysh.cy.edu.tw/p/412-1008-1059.php",
    "category": "校園資訊",
    "date": "",
-   "updated_at": "2026-10-31",
+   "updated_at": "2026-12-24",
    "attachment_names": [],
    "keywords": [
     "社會組"
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-1059.json",
-   "detail_revision": "1b670153c6f4fc5b927bafca4922fd6d7085b0580eddd22a05ab0de74df000e0",
-   "detail_status": "parsed"
+   "detail_revision": "79a996d09d4f1a870f6261a8e0b47728d778443ebd976a9d0c1e7dda56ab2f17",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "課表",
+     "#course"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "教務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "教務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 11,
+      "t": [],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "1921-09-11"
+      ]
+     },
+     {
+      "s": 13,
+      "t": [
+       "#track"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       2
+      ]
+     },
+     {
+      "s": 17,
+      "t": [],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "1935-02-25"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-1060",
@@ -61215,22 +62048,273 @@
    "url": "https://www.cysh.cy.edu.tw/p/412-1008-1060.php",
    "category": "校園資訊",
    "date": "",
-   "updated_at": "2026-10-31",
+   "updated_at": "2026-12-24",
    "attachment_names": [],
    "keywords": [
     "選課",
     "選修",
     "多元選修",
-    "加深加廣",
     "上課地點",
+    "加深加廣",
     "充實補強",
     "社會組",
     "編班"
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-1060.json",
-   "detail_revision": "f1a5eca757c04e2cf2ad6408d48c2ecf2f173d5c9485b54c0e05770456668e28",
-   "detail_status": "parsed"
+   "detail_revision": "bbe0e95e3862b1537646f793c0eb103da2168615efd9955081b9d156186b8c0e",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "多元選修",
+     "#elective"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "多元選修",
+       "教務處",
+       "#elective"
+      ],
+      "k": []
+     },
+     {
+      "s": 2,
+      "t": [
+       "多元選修",
+       "選課",
+       "#course",
+       "#elective"
+      ],
+      "k": [
+       "audience",
+       "method"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 4,
+      "t": [
+       "多元選修",
+       "選課",
+       "#course",
+       "#elective"
+      ],
+      "k": [
+       "audience",
+       "method"
+      ],
+      "g": [
+       2
+      ]
+     },
+     {
+      "s": 6,
+      "t": [
+       "選課",
+       "#course"
+      ],
+      "k": [
+       "audience",
+       "method"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 8,
+      "t": [
+       "多元選修",
+       "選課",
+       "#course",
+       "#elective"
+      ],
+      "k": [
+       "audience",
+       "method"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 10,
+      "t": [
+       "多元選修",
+       "選課",
+       "#course",
+       "#elective"
+      ],
+      "k": [
+       "audience",
+       "method"
+      ],
+      "g": [
+       2
+      ]
+     },
+     {
+      "s": 12,
+      "t": [
+       "加深加廣",
+       "選課",
+       "#course",
+       "#advanced"
+      ],
+      "k": [
+       "audience",
+       "method"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 14,
+      "t": [
+       "多元選修",
+       "選課",
+       "#course",
+       "#elective"
+      ],
+      "k": [
+       "place",
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 16,
+      "t": [
+       "選課",
+       "#course",
+       "#remedial"
+      ],
+      "k": [
+       "place",
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 18,
+      "t": [
+       "多元選修",
+       "選課",
+       "#course",
+       "#elective"
+      ],
+      "k": [
+       "place",
+       "audience"
+      ],
+      "g": [
+       2
+      ]
+     },
+     {
+      "s": 20,
+      "t": [
+       "選課",
+       "#enrollment"
+      ],
+      "k": [
+       "place",
+       "audience"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 22,
+      "t": [
+       "多元選修",
+       "選課",
+       "#course",
+       "#elective"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 24,
+      "t": [
+       "加深加廣",
+       "選課",
+       "#course",
+       "#advanced"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       2,
+       3
+      ]
+     },
+     {
+      "s": 26,
+      "t": [
+       "多元選修",
+       "選課",
+       "#course",
+       "#elective"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1,
+       2
+      ]
+     },
+     {
+      "s": 28,
+      "t": [
+       "選課",
+       "#course",
+       "#track"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1,
+       2
+      ]
+     },
+     {
+      "s": 30,
+      "t": [
+       "加深加廣",
+       "選課",
+       "#course",
+       "#advanced"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       2,
+       3
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-1063",
@@ -61246,8 +62330,15 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-1063.json",
-   "detail_revision": "e59c6afb97cb17e0e8f43565b802da855d8d78a87a17a41bf932ae10a4a9f283",
-   "detail_status": "empty"
+   "detail_revision": "f33635e9154bd7ae3ccc64ccc27f0b4682849f3a3d44cade2d1a0b012e5f20bb",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-1065",
@@ -61258,7 +62349,7 @@
    "url": "https://www.cysh.cy.edu.tw/p/412-1008-1065.php",
    "category": "校園資訊",
    "date": "",
-   "updated_at": "2026-10-31",
+   "updated_at": "2026-12-24",
    "attachment_names": [],
    "keywords": [
     "競賽",
@@ -61267,8 +62358,93 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-1065.json",
-   "detail_revision": "d94d55daa39d2389885bec00a0b0fc5c7289e69155e1944b94200354f046e6fd",
-   "detail_status": "parsed"
+   "detail_revision": "287c51cb9871fe271b0204ab55a7bba348d38e5d0b09644e7ad8c93d20a91d7b",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "比賽",
+     "#contest"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "教務處",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "教務處",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "audience",
+       "allow"
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "time",
+       "audience"
+      ]
+     },
+     {
+      "s": 7,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 9,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 11,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 13,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-1066",
@@ -61279,19 +62455,73 @@
    "url": "https://www.cysh.cy.edu.tw/p/412-1008-1066.php",
    "category": "校園資訊",
    "date": "",
-   "updated_at": "2026-10-31",
+   "updated_at": "2026-12-24",
    "attachment_names": [],
    "keywords": [
     "競賽",
     "語文競賽",
-    "初賽",
     "報名",
     "新生"
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-1066.json",
-   "detail_revision": "02a2c72aabe4a2ece4d7df41176dfb6f3b6a29bd739034b248a2b9f99ef82684",
-   "detail_status": "parsed"
+   "detail_revision": "ff791ea6b9bb28106a0b3084c232d3dc7826ad3b2cd152770dccdcdf5d4b1406",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "比賽",
+     "#contest"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "教務處",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "教務處",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 6,
+      "t": [
+       "報名",
+       "比賽",
+       "#contest",
+       "#enrollment"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 8,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-1067",
@@ -92482,5 +93712,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-23T22:18:36+08:00"
+ "last_run_at": "2026-12-24T03:36:22+08:00"
 }
