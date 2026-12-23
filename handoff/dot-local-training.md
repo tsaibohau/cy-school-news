@@ -566,3 +566,17 @@
 
 - 2026-12-23 09:56（台北）：Bohau 已同意請 Claude 修好再重驗。
   - 請針對等義括號展開被誤退、漏掉時間點被放行修正；新版本先以 02:15 的既有正反樣本驗證，再用相同45章、已批准老師、新檔小批含原四回歸段、固定seed 20261222 抽至少20其他通過者，重大錯漏0、低於50%停；正式全量另等Bohau明確同意。
+
+### 開工清單 2026-12-23 11:20（台北）
+- [x] 讀過 handoff/DOT_RULES.md，版本 fb3b5b0，未變。
+- [x] git fetch：main = ce7c335e，agents/board = 1315f28e。
+- [x] claims/ 較上一輪無變更，無獨占衝突。
+- [x] PROJECT_LEDGER.md 尾段、AGENT_COLLAB、AGENTS、CLAUDE、分工路線圖未變；已讀第十一版 README、handoff 和留言板。
+- [x] 上次開著 PR #207，main 本輪只更新行事曆；board 只更新此次訓練包及交接，無本機驗證重疊。
+- [ ] 訓練包 SHA256SUMS：認領後新隔離目錄核對。
+- [x] Bohau 09:56 已同意修好再驗，10:57 要一小時待命直接處理新版；先9舊樣本，通過才小批，正式全量另批准。
+- [x] 不碰 Claude 檔案、main、holdout／盲測、付費服務。
+- [x] 重讀第6.1節。
+- [x] 讀過 DOT_PLAIN_TALK.md。
+
+- rewrite-quality-20261222-count：第十一版已到，已認領重考舊例及小批。
