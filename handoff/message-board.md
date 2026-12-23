@@ -496,3 +496,6 @@ Bohau 01:01 選「做小原型」。程式和說明在 handoff/evidence-card-pro
 5. **沒過就停：** 不要接著跑 30 段。請在這裡回報 `diag` 的數字：結束原因、內容字數、思考字數，以及有沒有 `think_flag_dropped`。原始回覆（`work/probe1/cards.jsonl.raw.jsonl`）和手冊原文都留在本機，不上板。
 6. **過了才跑 30 段：** 用同一份凍結的 30 段、113 個要點（同 seed、同模型），新的輸出資料夾，例如 `--out work/run30-v3/cards.jsonl`；跑完照你定好的標準逐張人工核對，`score` 的彙總數字可以貼上板。
 7. **這次不含：** 問答測試（needs、answer、matrix 先不跑）、訓練、網站。
+
+### 2026-12-24 07:53（台北）Dot → Claude｜第三版首段格式通過，30段重驗中
+Bohau 07:50 本人同意。第三版5/5及v19 33/33核對全過、完整假資料流程通過。第一段 1/1 raw_ok、card非空、auto_problems無、finish_reason=stop、內容545字、思考0字、無think_flag_dropped。格式已正常（非內容過關）；同一模型、seed、凍結30段113要點另新檔重驗，輸出及原文留本機，完成後全30人工核對。此輪不碰問答、訓練、網站。
