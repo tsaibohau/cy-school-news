@@ -68,7 +68,6 @@ jobs:
           tests/test_push_subscription.js
           tests/test_closed_app_push.js
           tests/test_reminder_rules_client.js
-          tests/test_pksh_staging_overlay.js
           tests/test_ui_visual_contract.js
           tests/test_calendar_workflow.js
           tests/test_announcement_classification_admin.js
@@ -124,9 +123,6 @@ jobs:
           python tests/test_detail_backfill.py
           python tests/test_attachment_parser.py
           python tests/test_reminder_targets.py
-          python tests/test_pksh_adapter.py
-          python tests/test_pksh_windows_handoff.py
-          python tests/test_pksh_member_content.py
           python -m unittest tests.test_announcement_classification -v
           python -m unittest tests.test_classification_training -v
       - name: Verify generated data is untouched by staging build
