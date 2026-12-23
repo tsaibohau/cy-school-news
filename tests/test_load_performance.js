@@ -35,7 +35,7 @@ assert.ok(!/SHELL = \[[^\]]*data\//.test(sw), "no data files in the install-time
 
 /* 網路字型不是 render-blocking <link rel=stylesheet> */
 assert.ok(!/<link[^>]+rel="stylesheet"[^>]+fonts\.googleapis\.com/.test(index.replace(/<noscript>[\s\S]*?<\/noscript>/g, "")), "font css must not block first paint");
-assert.match(app, /__cyNewsLoadFonts/);
+assert.doesNotMatch(index, /fonts\.googleapis\.com|fonts\.gstatic\.com/, "2026-12-23: the phone's own fonts are used, so nothing has to be downloaded");
 
 /* 問校務引擎：延後載入，順序 qa-typo -> answer-composer -> assistant-qa 不變 */
 const lazy = [...index.matchAll(/<script type="text\/lazy-assistant" data-lazy-src="([^"]+)"/g)].map((m) => m[1].split("?")[0]);

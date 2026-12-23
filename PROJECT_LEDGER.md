@@ -3257,3 +3257,21 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
 - 影響：網站檔案、嘉中資料、公告抓取都沒動。管理員看到的嘉女課表會停在最後一次的內容，不再更新。
 - 驗證：main 與分支用同一個環境各跑一次全部測試（不含會連正式資料庫的 test_rls_deployed.js），沒有新增失敗；test_parser.py、test_restricted_split.py 通過。main 上原本就失敗的 8 個不變：test_load_performance、test_local_ocr（缺 Tesseract）、test_production_announcement_export、test_qwen_label_check、test_reviewed_validity_cases、test_rls_behavioral、test_school_registry_sync，以及斷網環境才失敗的 test_restricted_split。
 - 下一步：第二批（學校名單、爬蟲設定、別校 adapter）等新介面上線後再做，做法與已知陷阱在 `agents/board` 的 `handoff/claude-cysh-cleanup.md`。第三批（切分機制）最後才拆。
+
+## 2026-12-23 網站換新介面、開站先畫上次的畫面（分支 `claude/ui-redesign`）
+
+- 起因：Bohau 說「登錄進去的時候，我沒有辦法直接進到使用者登錄的樣子」「看起來不夠專業」，看過私人預覽後說「照這樣做草稿」（17:17），之後說「你可以先上線新介面」（17:36）；知道遠端的 Vercel 檢查因為今天額度用完沒有跑之後，再選「現在上線」（19:37）。
+- 開站修法：
+  - 新檔 `docs/session-shell.js`：登入並同步完成後，把「今天」頁要用的東西存一份在這台裝置（`cyNews.session.v1`）；下次開站在主程式之前就先畫出來，背後照樣向伺服器確認身分。
+  - 只給同一個帳號看：登出、換帳號、刪除同步資料、登入過期、資料壞掉或超過 45 天都整份刪掉。不存 Email、密碼、登入代碼、公告內文、問校務問題。能不能讀寫資料仍由資料庫的權限規則決定，這份只決定先畫什麼。
+  - 登出或過期時，問校務對話、打開中的公告、填到一半的表單也一起清掉。連不上網路時留著上次的畫面並寫明。
+  - 模擬（jsdom，每趟網路 0.4 秒，不是真手機）：看到自己名字的時間，main 約 1.4 秒；新版在主程式之前就畫好。
+- 新介面：五個分頁「今天、公告（含可以報名的活動）、問校務、行事曆（含課表）、我的」；手機在下方，電腦在左邊。嘉中藍和白，朱紅只給快截止和考試，用手機自己的字型（不再下載 Google 字型）。新檔 `docs/today-view.js`（現在第幾節、放假、考試、寒暑假、換學期的判斷）。
+- 收掉的（都寫在 Bohau 看過的預覽裡）：跨校比對的頁面、選學校的欄位（管理員也一樣）、小訊跑到其他頁、五種風格收成「跟著手機／淺色／深色」加「大字」。共用程式（`cross-school.js`、`school-registry.js` 等）沒有刪；`docs/app.js` 的 `OTHER_SCHOOLS_UI = false` 是開關。
+- 管理員「權限」：訪客和一般使用者兩張表合成一張，只送有改的開關。
+- 校徽：不在這個公開 repo。現在放一般圖示 `docs/icons/brand.png`（192×192），之後學校同意，換這一個檔並把版本號加一就好。頂列、頁尾、登入頁都寫「非學校官方網站」。
+- 學生端問校務開關沒有動（`students` 仍是 `false`；公開與一般使用者權限也沒有動）。
+- 版本號：app.js v176、style.css v129、themes.css v2、theme-picker.js v2、capability-layer.js v15、account-config.js v48、圖示 v4、cache cy-news-v234。
+- 驗證：新增 tests/test_session_shell.js、tests/test_today_view.js；10 支檢查舊外觀的測試照新設計更新（安全、權限、登入的檢查沒有拿掉）。跟上 #214 之後重跑：JS 測試 127 支，122 支通過，5 支沒過，跟當時的 main 是同樣 5 支（test_load_performance、test_production_announcement_export、test_reviewed_validity_cases、test_rls_behavioral、test_rls_deployed，缺的是測試環境或早就過期的期待值）。Python 測試 32 支，30 支通過，沒過的 test_local_ocr（缺中文字型）、test_school_registry_sync 也跟 main 一樣。
+- 還沒做：沒有在真的 iPhone 上看過（用模擬圖檢查手機、電腦、淺色、深色）。
+- 怎麼退回舊版：在 main 上 `git revert <#215 的 commit>`，再把 `docs/sw.js` 的 `cy-news-v234` 改成下一號（例如 v235，不能重用舊號），推上去等 GitHub Pages 更新。資料庫沒有動，不用還原。手機裡留下的 `cyNews.session.v1` 舊版不會讀。

@@ -3,23 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>各校網站｜校訊</title>
-  <link rel="stylesheet" href="style.css?v=121">
+  <title>使用說明和嘉中官網｜校訊</title>
+  <meta name="theme-color" content="#174A7C">
+  <script>/* 外觀跟「我的」裡選的一樣，畫面出來前就套上 */
+  (function (d) { try { var t = localStorage.getItem("cyNews.theme.v1"), b = localStorage.getItem("cyNews.big.v1");
+    if (t && t !== "auto") d.setAttribute("data-theme", t === "dark" || t === "ink" ? "dark" : "light");
+    if (b === "1" || b === null && t === "contrast") d.setAttribute("data-size", "big"); } catch (_) {} })(document.documentElement);</script>
+  <link rel="stylesheet" href="style.css?v=129">
+  <link rel="stylesheet" href="themes.css?v=2">
   <style>
     .sites-page { padding-block: 24px 48px; }
-    .sites-head h1 { margin: 0 0 6px; font-size: 24px; letter-spacing: .08em; }
+    .sites-head h1 { margin: 0 0 6px; font-size: 1.75rem; }
     .sites-head p { margin: 0; color: var(--muted); line-height: 1.7; }
-    .sites-howto { margin: 18px 0; padding: 14px 16px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
-    .sites-howto h2 { margin: 0 0 8px; font-size: 15px; letter-spacing: .12em; color: var(--seal); }
-    .sites-howto ul { margin: 0; padding-left: 1.2em; line-height: 1.8; }
+    .sites-howto { margin: 18px 0; padding: 14px 16px; background: var(--paper-deep); border-radius: var(--radius); }
+    .sites-howto h2 { margin: 0 0 8px; font-size: 1.125rem; }
+    .sites-howto ul { list-style: disc; margin: 0; padding-left: 1.2em; line-height: 1.8; }
     .sites-filter { display: flex; gap: 10px; align-items: center; margin: 18px 0 6px; }
     .sites-filter input {
       flex: 1; min-width: 0; padding: 10px 12px; font: inherit; color: var(--ink);
-      background: var(--card); border: 1px solid var(--line); border-radius: 999px;
+      background: var(--card); border: 1px solid var(--line); border-radius: 10px;
     }
     .sites-filter input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .sites-count { color: var(--muted); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .sites-county { margin: 22px 0 8px; font-size: 14px; letter-spacing: .2em; color: var(--muted); }
+    .sites-county { margin: 22px 0 8px; font-size: 14px; color: var(--muted); }
     .sites-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
     .site-card {
       display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center;
@@ -28,32 +34,33 @@
     .site-card strong { font-size: 16px; }
     .site-card small { grid-column: 1; color: var(--muted); font-size: 13px; }
     .site-card a {
-      grid-row: 1 / span 2; grid-column: 2; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px;
-      color: var(--accent); text-decoration: none; font-size: 14px; white-space: nowrap;
+      grid-row: 1 / span 2; grid-column: 2; padding: 10px 14px; border: 1.5px solid var(--accent); border-radius: 10px;
+      color: var(--accent); text-decoration: none; font-weight: 600; white-space: nowrap;
     }
     .site-card a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .sites-empty { color: var(--muted); }
     .sites-back { display: inline-block; margin-top: 24px; color: var(--accent); }
   </style>
 </head>
-<body>
+<body class="doc-page">
+<header class="mast"><div class="mast-row"><a class="brand brand-button" href="./"><img class="brand-mark" src="icons/brand.png?v=1" alt="" width="40" height="40"><span class="brand-text"><b class="brand-name">校訊</b><span class="mast-sub">回到首頁</span></span></a></div></header>
 <main class="wrap sites-page">
   <header class="sites-head">
-    <p class="eyebrow">校訊</p>
-    <h1>各校網站</h1>
-    <p>本站是非官方的公告索引，只整理下列學校官網公開的公告標題、日期與連結。內容、期限與效力一律以學校官網為準。</p>
+    <h1>使用說明和嘉中官網</h1>
+    <p>校訊不是嘉義高中的官方網站，只整理學校官網公開的公告標題、日期與連結。內容、期限與效力一律以學校官網為準。</p>
   </header>
 
   <section class="sites-howto" aria-labelledby="howtoTitle">
     <h2 id="howtoTitle">怎麼使用</h2>
     <ul>
-      <li>公告頁可依學校篩選；在「我的」設定學校後，首頁的今日摘要與問校務會以你的學校為主。</li>
+      <li>打開就是「今天」：現在哪一節課、快截止的公告、接下來的活動。先在「我的」選好班級，課表才會出現。</li>
+      <li>「公告」可以搜尋、選分類，也可以切到「可以報名的活動」。</li>
       <li>每則公告都附官方連結，報名、繳費等請一律在學校官網完成。</li>
       <li>本站每小時低頻抓取一次，新公告最慢約一小時後出現；急件請直接看學校官網。</li>
     </ul>
   </section>
 
-  <div class="sites-filter">
+  <div id="sitesFilter" class="sites-filter">
     <label for="sitesSearch" class="visually-hidden">搜尋學校</label>
     <input id="sitesSearch" type="search" placeholder="搜尋學校，例如：北港、嘉義" autocomplete="off">
     <span id="sitesCount" class="sites-count" aria-live="polite"></span>
@@ -86,6 +93,7 @@
   }
   function render() {
     var schools = registry ? registry.schools() : [];
+    document.getElementById("sitesFilter").hidden = schools.length < 2; /* 只有一所學校就不必搜尋 */
     var q = String(search.value || "").trim().toLowerCase();
     var shown = schools.filter(function (s) {
       if (!q) return true;

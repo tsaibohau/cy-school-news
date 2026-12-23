@@ -35,7 +35,8 @@ assert.match(app, /的內容目前沒有開放。問校務現在可以問/);
 
 // 頁面說明只寫嘉義高中
 const index = fs.readFileSync(path.join(repo, "docs", "index.html"), "utf8");
-assert.match(index, /<span class="mast-sub">嘉義高中公告彙整<\/span>/);
+assert.match(index, /<span class="mast-sub">嘉義高中公告，非學校官方網站<\/span>/);
+assert.match(app, /var OTHER_SCHOOLS_UI = false;/, "2026-12-23: only 嘉中 in the interface, for administrators too; the shared code stays");
 assert.doesNotMatch(index, /嘉義女中官網/);
 const manifest = fs.readFileSync(path.join(repo, "docs", "manifest.webmanifest"), "utf8");
 assert.doesNotMatch(manifest, /嘉義女中/);

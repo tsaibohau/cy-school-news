@@ -5,32 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>校訊｜嘉義高中公告匯集系統</title>
 <meta name="description" content="嘉義高中官網最新公告即時彙整：段考、社團、升學、獎學金分類與關鍵字訂閱。非官方服務。">
-<meta name="theme-color" content="#F3ECDD">
+<meta name="theme-color" content="#174A7C">
 <link rel="manifest" href="manifest.webmanifest">
 <script>
-/* 外觀風格（theme-picker.js）：畫面出來前就套上，不會先閃一下預設樣式。 */
-(function () { try { var t = localStorage.getItem("cyNews.theme.v1"); if (/^(?:ink|fresh|campus|contrast)$/.test(t || "")) { document.documentElement.setAttribute("data-theme", t); var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", { ink: "#1A1714", fresh: "#F6F7F9", campus: "#EEF2F7", contrast: "#FFFFFF" }[t]); } } catch (_) {} })();
+/* 外觀（theme-picker.js）：深淺色和大字在畫面出來前就套上，不會先閃一下。 */
+(function () { try { var d = document.documentElement, t = localStorage.getItem("cyNews.theme.v1"), big = localStorage.getItem("cyNews.big.v1"); if (/^(?:light|fresh|campus|contrast)$/.test(t || "")) d.setAttribute("data-theme", "light"); else if (/^(?:dark|ink)$/.test(t || "")) d.setAttribute("data-theme", "dark"); if (big === "1" || (big === null && t === "contrast")) d.setAttribute("data-size", "big"); } catch (_) {} })();
 </script>
-<link rel="icon" href="icons/icon-192.png?v=3">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="icon" href="icons/icon-192.png?v=4">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=4">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://oppdhtnepjagdwovndra.supabase.co" crossorigin>
-<!-- 宋體網路字型（Noto Serif TC 切成十幾個 ~90KB 的片段）會和公告資料搶頻寬：
-     先用系統宋體畫出公告，公告畫完（app.js 呼叫 __cyNewsLoadFonts）或 12 秒後才載入，載入後平滑換字（display=swap） -->
-<script>
-window.__cyNewsLoadFonts = function () {
-  if (window.__cyNewsFontsRequested) return;
-  window.__cyNewsFontsRequested = true;
-  var link = document.createElement("link");
-  link.rel = "stylesheet";
-  link.href = "https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;700;900&display=swap";
-  document.head.appendChild(link);
-};
-setTimeout(window.__cyNewsLoadFonts, 12000);
-</script>
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;700;900&display=swap"></noscript>
 <script>
 /* 提早開始下載公告資料（與程式檔平行），app.js 第一次載入時直接接手同一個請求。
    先抓「首屏快照」（最新 ~300 則，約 50KB；scraper/latest_slim.py 產生），完整檔案畫完第一頁後才背景載入。
@@ -61,76 +45,111 @@ setTimeout(window.__cyNewsLoadFonts, 12000);
   } catch (_) {}
 })();
 </script>
-<link rel="stylesheet" href="style.css?v=128">
-<link rel="stylesheet" href="themes.css?v=1">
+<link rel="stylesheet" href="style.css?v=129">
+<link rel="stylesheet" href="themes.css?v=2">
 <link rel="stylesheet" href="admin-announcement-export.css?v=1">
 </head>
 <body>
 
-<div id="appLoading" class="app-loading" role="status" aria-live="polite" aria-label="正在載入校訊">
-  <span class="app-loading-seal" aria-hidden="true">訊</span>
-  <strong>校訊</strong>
-  <span>正在整理最新公告</span>
-</div>
 <script src="mascot.js?v=8"></script>
-<script src="theme-picker.js?v=1" defer></script>
+<script src="theme-picker.js?v=2" defer></script>
 
 <header class="mast">
-  <div class="wrap mast-row">
-    <button id="sideMenuToggle" class="icon-btn menu-toggle" type="button" aria-controls="functionDock" aria-expanded="false" aria-label="開啟功能選單">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
-    </button>
-    <button id="brandHome" class="brand brand-button" type="button" aria-label="返回主畫面">
-      <span class="seal" aria-hidden="true">訊</span>
-      <span class="brand-text"><h1>校訊</h1><span class="mast-sub">嘉義高中公告彙整</span></span>
+  <div class="mast-row">
+    <button id="brandHome" class="brand brand-button" type="button" aria-label="校訊，回到今天">
+      <!-- 網站標誌：要換圖時只換 icons/brand.png 這一個檔（192×192）。 -->
+      <img class="brand-mark" src="icons/brand.png?v=1" width="40" height="40" alt="">
+      <span class="brand-text"><h1>校訊</h1><span class="mast-sub">嘉義高中公告，非學校官方網站</span></span>
     </button>
     <div class="mast-tools">
-      <span id="mascotPerch" class="mascot-perch-slot" hidden></span>
-      <span id="updatedAt" class="updated"></span>
-      <button id="btnRefresh" class="icon-btn" title="立即檢查更新" aria-label="立即檢查更新" aria-describedby="refreshState">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
-      </button>
+      <button id="btnRefresh" class="icon-btn" type="button" title="立即檢查更新" aria-label="立即檢查更新" aria-describedby="refreshState"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.300-5.700"/><path d="M20 3.500V8h-4.500"/></svg></button>
+      <button id="mastSearch" class="icon-btn" type="button" title="搜尋公告" aria-label="搜尋公告"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg></button>
+      <button id="mastBell" class="icon-btn" type="button" title="追蹤的公告" aria-label="追蹤的公告"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.500 2 6.500H4S6 15 6 10z"/><path d="M10 20h4"/></svg><em id="subBadge" class="badge" hidden></em></button>
     </div>
   </div>
-  <p id="refreshState" class="refresh-state wrap" role="status" aria-live="polite"></p>
 </header>
+<p id="refreshState" class="refresh-state" role="status" aria-live="polite"></p>
 <p id="staleBanner" class="stale-banner" role="status" hidden></p>
 <!-- 功能關閉說明：主要管理員關掉問校務時寫的話，由 capability-layer.js 填入。 -->
 <p id="featureNotice" class="feature-notice" role="status" hidden></p>
 
-<div class="wrap">
+<div id="page">
 
-  <section id="viewHome" class="home-view" hidden aria-labelledby="homeTitle">
-    <div class="home-hero">
-      <h2 id="homeTitle" class="calligraphy-title"><span>學校公告</span><span>匯集系統</span></h2>
-      <div class="home-hero-copy">
-        <span class="hero-seal" aria-hidden="true">校訊</span>
-        <p id="welcomeTitle" class="home-greeting">今天需要知道什麼？</p>
+  <!-- 今天：首頁、今日摘要、我的今天和待辦合成一頁。內容由 today-view.js 排版；
+       開站時先畫上次存下來的（session-shell.js），資料到了再重畫。 -->
+  <section id="viewHome" class="home-view" aria-labelledby="homeTitle">
+    <div class="hero"><svg class="hero-art" viewBox="0 0 520 300" aria-hidden="true" preserveAspectRatio="xMaxYMax meet"><path class="art-far" d="M0 300c120-34 300-44 520-30v30z"/><g class="art-mid"><path d="M352 282c6-44 2-76-22-104-20-22-52-36-86-44l4-7c40 6 74 18 98 40 3-26-2-48-16-72l9-3c18 26 24 50 22 82 18-30 44-48 84-58l3 8c-40 14-64 36-74 66-9 28-8 58-2 92z"/><path d="M150 138c-8-26 20-42 50-38 6-28 46-42 80-28 18-32 78-36 102-6 34-16 78 0 82 28 32-2 60 18 52 42-6 16-36 20-62 12-22 14-62 10-78-6-24 14-66 12-82-4-24 14-62 10-74-6-24 16-62 20-70 6z"/></g><path class="art-far" d="M206 104c14-16 46-20 66-8 14-20 60-24 84-4 26-14 62-6 70 10-24-6-46-4-62 6-24-14-58-12-76 4-24-14-56-16-82-8z"/></svg>
+      <div class="in">
+        <p class="hero-sync" role="status"><span id="homeSync"></span> <span id="updatedAt"></span></p>
+        <h2 id="homeTitle">今天</h2>
+        <div id="homeHero" class="hero-body"></div>
       </div>
     </div>
-    <!-- 今日摘要：依今天的行事曆、期限、待辦與新公告，以固定規則組成幾句話，打字機樣式逐字出現。 -->
-    <section id="dailyBrief" class="daily-brief" aria-labelledby="dailyBriefTitle">
-      <div class="daily-brief-head"><h2 id="dailyBriefTitle">今日摘要</h2><button id="dailyBriefSkip" type="button" class="daily-brief-skip" hidden>顯示全部</button></div>
-      <div id="dailyBriefText" class="daily-brief-text" aria-hidden="true"></div>
-      <p id="dailyBriefSr" class="visually-hidden"></p>
-    </section>
-    <div class="home-actions" aria-label="個人事項">
-      <button type="button" class="home-action home-action-primary" data-home-tab="today"><span aria-hidden="true">今</span><strong>今天先做什麼</strong><small>待辦、期限與課表</small></button>
-      <button type="button" class="home-action" data-home-tab="timetable"><span aria-hidden="true">課</span><strong>我的課表</strong><small>本週上課時間</small></button>
+    <div class="in">
+      <p id="homeAlert" class="home-alert" role="status" hidden></p>
+      <p id="dailyBrief" class="home-brief"></p>
+      <div class="cols">
+        <div class="col">
+          <section id="homeDeadlinesBox" class="block o1" aria-labelledby="homeDeadlinesTitle" hidden>
+            <div class="block-head"><h3 id="homeDeadlinesTitle">快截止</h3><button type="button" class="link-btn" data-home-tab="deadlines">全部<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+            <ul id="homeDeadlines" class="rows"></ul>
+          </section>
+          <section class="block o3" aria-labelledby="homeNewsTitle">
+            <div class="block-head"><h3 id="homeNewsTitle">新公告</h3><button type="button" class="link-btn" data-home-tab="latest">全部公告<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+            <ul id="homeNews" class="rows"></ul>
+            <p id="appLoading" class="app-loading" role="status">正在整理最新公告</p>
+          </section>
+          <section id="homeRelevantBox" class="block o6" aria-labelledby="homeRelevantTitle" hidden>
+            <div class="block-head"><h3 id="homeRelevantTitle">跟你有關的公告</h3></div>
+            <ul id="homeRelevant" class="rows"></ul>
+          </section>
+        </div>
+        <div class="col">
+          <section id="tasksBox" class="block o2 tasks-box" aria-labelledby="tasksTitle" hidden>
+            <div class="block-head"><h3 id="tasksTitle">待辦</h3><span id="taskOpenCount" class="hint"></span><button id="taskComposerToggle" class="link-btn" type="button" aria-expanded="false" aria-controls="taskForm">新增待辦</button></div>
+            <form id="taskForm" class="task-form task-composer" hidden><label class="task-title-field">要做什麼？<input id="taskTitle" required maxlength="120" placeholder="例如：繳住宿資料"></label><div class="task-form-row"><label>截止日期（選填）<input id="taskDue" type="date"></label><label>優先度（選填）<select id="taskPriority"><option value="">一般</option><option value="5">高</option><option value="3">中</option><option value="1">低</option></select></label></div><label>備註（選填）<textarea id="taskNotes" maxlength="500" rows="2" placeholder="補充資料、地點或注意事項"></textarea></label><div class="profile-actions"><button id="taskSave" class="btn-primary" type="submit">新增待辦</button><button id="taskCancel" class="btn-ghost" type="button">取消</button><span id="taskStatus" class="hint" aria-live="polite"></span></div></form>
+            <div id="taskOpenList" class="task-list"></div>
+            <details class="completed-tasks"><summary>已完成 <span id="taskDoneCount"></span></summary><div id="taskDoneList" class="task-list"></div></details>
+            <details class="completed-tasks"><summary>存到其他日曆</summary><button id="taskIcsExport" class="btn-ghost" type="button">把有日期的待辦存成日曆檔（.ics）</button><p class="hint">可匯入 Google、Apple 或 Outlook 日曆。單一件事可在「更多」裡直接加入 Google 日曆。</p></details>
+          </section>
+          <section id="homeNextBox" class="block o4" aria-labelledby="homeNextTitle" hidden>
+            <div class="block-head"><h3 id="homeNextTitle">接下來</h3><button type="button" class="link-btn" data-home-tab="calendar">行事曆<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+            <ul id="homeNext" class="rows"></ul>
+            <p id="todayCoverage" class="hint" hidden></p>
+          </section>
+          <section id="homeExamBox" class="block o5" aria-labelledby="homeExamTitle">
+            <div class="block-head"><h3 id="homeExamTitle">下一次大考</h3></div>
+            <div id="homeExam" class="big-number"></div>
+          </section>
+        </div>
+      </div>
     </div>
-    <section id="importantSection" class="important-section" aria-labelledby="importantTitle">
-      <div class="section-heading compact-heading"><h2 id="importantTitle">重要公告</h2></div>
-      <div id="importantList" class="important-list"></div>
-    </section>
   </section>
+  <!-- 開站先畫：這兩支很小，主程式還在下載時畫面就出來了。 -->
+  <script src="today-view.js?v=1"></script>
+  <script src="session-shell.js?v=1"></script>
+  <!-- 導覽：手機在下方，電腦在左邊。沒開放的分頁由 capability-layer.js 收起來。 -->
+  <div id="functionDock" class="function-dock">
+    <nav id="navMenu" class="tabbar" aria-label="主要功能">
+      <button id="tabHome" class="tab is-active" type="button" aria-current="page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span class="tab-label">今天</span></button>
+      <button id="tabLatest" class="tab" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11v16H7a2 2 0 0 1-2-2z"/><path d="M16 9h3v9a2 2 0 0 1-2 2M8 8h5M8 12h5M8 16h3"/></svg><span class="tab-label">公告</span></button>
+      <button id="tabAssistant" class="tab" type="button" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4z"/><path d="M8.500 9h7M8.500 12.200h4"/></svg><span class="tab-label">問校務</span></button>
+      <button id="tabCalendar" class="tab" type="button" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.500" width="16" height="14.500" rx="2"/><path d="M4 10h16M8.500 3v4M15.500 3v4"/></svg><span class="tab-label">行事曆</span></button>
+      <button id="tabTimetable" class="tab" type="button" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M4 14.500h16M10 5v14"/></svg><span class="tab-label">課表</span></button>
+      <button id="tabSub" class="tab" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.500" r="3.800"/><path d="M4.500 20c1-4 4-5.500 7.500-5.500s6.500 1.500 7.500 5.500"/></svg><span class="tab-label">我的</span></button>
+    </nav>
+    <!-- 只有電腦的左側欄看得到：管理員入口和目前的帳號。 -->
+    <button id="sideAdmin" class="tab side-admin" type="button" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.500 3v5.500c0 4.500-3 7.700-7.500 9.500-4.500-1.800-7.500-5-7.500-9.500V6z"/><path d="M9 12l2.200 2.200L15.300 10"/></svg><span class="tab-label">管理員</span></button>
+    <div class="side-account">
+      <button id="sideAccountInfo" class="side-account-info" type="button" aria-label="帳號與設定"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.500" r="3.800"/><path d="M4.500 20c1-4 4-5.500 7.500-5.500s6.500 1.500 7.500 5.500"/></svg><span class="side-account-text"><strong id="sideAccountName">訪客</strong><small id="sideAccountRole"></small></span></button>
+      <button id="sideLogin" class="btn-primary side-account-btn" type="button">登入</button>
+      <button id="sideLogout" class="btn-ghost side-account-btn" type="button" hidden>登出</button>
+    </div>
+  </div>
+  <script>try { CyNewsSession.paint(document, localStorage, location.href); } catch (_) {}</script>
 
   <!-- 問校務：對話式校園資訊助理。只整理官方公告、學校規定、行事曆與課表，不呼叫生成式 AI。 -->
   <section id="viewAssistant" class="assistant-view chat-view" hidden aria-labelledby="assistantTitle">
-    <div id="sidebarHint" class="sidebar-hint" role="note" hidden>
-      <span class="sidebar-hint-arrow" aria-hidden="true">↖</span>
-      <p>這裡是問校務，直接問學校的事就好。想自己翻<strong>所有公告</strong>，點左上角的 <b aria-hidden="true">☰</b> 打開側欄。</p>
-      <div class="sidebar-hint-actions"><button type="button" class="btn-primary" data-hint-open>打開側欄看看</button><button type="button" class="btn-ghost" data-hint-close>知道了</button></div>
-    </div>
     <!-- 參考資料：輸入框那一排的按鈕開關；點開是一張可關閉的面板，每問一題就接在下面，不擋回答文字。 -->
     <aside id="assistantSources" class="chat-sources" aria-label="參考資料" hidden>
       <div class="chat-sources-head"><strong>參考資料</strong><button type="button" id="assistantSourcesClose" class="chat-sources-close" aria-label="關閉參考資料">✕</button></div>
@@ -139,7 +158,7 @@ setTimeout(window.__cyNewsLoadFonts, 12000);
     <div id="assistantWelcome" class="chat-welcome">
       <span id="mascotHero" class="chat-mark mascot-hero" aria-hidden="true"></span>
       <h2 id="assistantTitle" class="chat-greeting">想問學校什麼？</h2>
-      <p class="chat-subtitle">規定、行事曆、課表、公告，都可以直接問。答案會附上學校的官方出處。</p>
+      <p class="chat-subtitle">規定、行事曆、課表、公告，都可以直接問。答案會附上學校的出處。這裡是非學校官方網站，重要的事請再看原文。</p>
     </div>
     <div id="assistantThread" class="chat-thread" aria-live="polite">
       <div id="assistantAnswer" class="assistant-answer"></div>
@@ -155,11 +174,11 @@ setTimeout(window.__cyNewsLoadFonts, 12000);
         <label for="assistantQuestion" class="visually-hidden">想問什麼？</label>
         <textarea id="assistantQuestion" rows="1" required maxlength="160" enterkeyhint="send" placeholder="問問學校的事，例如：書可以借多久？"></textarea>
         <div class="chat-box-foot">
-          <label class="assistant-scope">範圍<select id="assistantScope"><option value="preferred">我的學校</option><option value="all">所有學校</option></select></label>
+          <label class="assistant-scope" hidden>範圍<select id="assistantScope"><option value="preferred">我的學校</option><option value="all">所有學校</option></select></label>
           <button type="button" id="assistantDeep" class="chat-deep-toggle" aria-pressed="false" title="多讀幾則公告內文，比對每個關鍵字，並說明為什麼選這則">深度判斷</button>
           <button type="button" id="assistantSourcesToggle" class="chat-sources-toggle" aria-expanded="false" aria-controls="assistantSources" hidden>參考資料 <span id="assistantSourcesCount" class="chat-sources-count">0</span></button>
           <div id="mascotStage" class="mascot-stage"></div>
-          <button id="assistantAsk" class="chat-send" type="submit" aria-label="送出問題"><span aria-hidden="true">↑</span></button>
+          <button id="assistantAsk" class="chat-send" type="submit" aria-label="送出問題"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
         </div>
       </div>
       <div id="assistantToast" class="chat-toast" role="status" aria-live="polite" hidden><span id="assistantToastText"></span><button type="button" id="assistantToastUndo" class="chat-toast-undo">復原</button></div>
@@ -167,55 +186,28 @@ setTimeout(window.__cyNewsLoadFonts, 12000);
     </form>
   </section>
 
-  <!-- 今日：由既有行事曆、公告與待辦即時投影，不另存資料。 -->
-  <section id="viewToday" class="today-view" hidden aria-labelledby="todayTitle">
-    <div class="section-heading"><h2 id="todayTitle">我的今天</h2><span id="todayBriefSummary" class="hint"></span></div>
-    <p id="todayCoverage" class="hint" hidden></p>
-    <section class="today-brief" aria-labelledby="todayBriefTitle">
-      <h3 id="todayBriefTitle" class="visually-hidden">今天先做什麼</h3>
-      <div id="todayFocus" class="today-focus"></div>
-    </section>
-    <section id="todayTimetableSection" class="today-section" aria-labelledby="todayTimetableTitle">
-      <h3 id="todayTimetableTitle">今天課表</h3>
-      <div id="todayTimetable" class="today-list"></div>
-    </section>
-    <section class="today-section"><h3>今天</h3><div id="todayEvents" class="today-list"></div></section>
-    <section class="today-section"><h3>即將到期</h3><div id="todayDeadlines" class="today-list"></div></section>
-    <section class="today-section"><h3>待辦</h3><div id="todayTasks" class="today-list"></div></section>
-    <section class="today-section"><h3>與我相關</h3><div id="todayRelevant" class="today-list"></div></section>
-    <div id="todayEmpty" class="today-empty" hidden>
-      <p>先從一件小事開始。</p>
-      <button type="button" class="btn-soft" data-today-action="profile">設定我的學校</button>
-      <button type="button" class="btn-soft" data-today-action="task">新增待辦</button>
-      <button type="button" class="btn-soft" data-today-action="keyword">追蹤關鍵字</button>
-    </div>
-  </section>
-
-  <section id="viewTimetable" class="today-view" hidden aria-labelledby="timetableTitle">
-    <div class="section-heading"><h2 id="timetableTitle">我的課表</h2></div>
-    <div class="view-switch" role="group" aria-label="切換行事曆與課表" hidden><button type="button" data-view-switch="calendar">行事曆</button><button type="button" data-view-switch="timetable">課表</button></div>
-    <div id="standaloneTimetable" class="today-list"></div>
+  <section id="viewTimetable" class="in" hidden aria-labelledby="timetableTitle">
+    <h2 id="timetableTitle" class="page-title">課表</h2>
+    <div class="view-switch seg" role="group" aria-label="切換行事曆與課表" hidden><button type="button" data-view-switch="calendar">學校行事曆</button><button type="button" data-view-switch="timetable">我的課表</button></div>
+    <div id="standaloneTimetable"></div>
   </section>
 
   <!-- 公告 -->
-  <section id="viewLatest">
-    <div class="section-heading"><h2>公告</h2><p id="countLine" class="count-line"></p></div>
-    <section id="publicAccountEntry" class="access-card" aria-labelledby="publicAccessTitle">
-      <div class="access-copy"><h3 id="publicAccessTitle">免登入閱讀嘉中公告</h3><p id="publicAccessLead">嘉中公告的內文不用登入就能看，內容以校網原文為準；登入後可使用行事曆、提醒等個人功能。</p><p id="publicAccessStatus" role="status" aria-live="polite"></p></div>
-      <div class="access-actions"><button id="publicAccountLogin" class="btn-primary" type="button">登入</button><button id="publicAccountSignUp" class="btn-ghost" type="button">建立帳號</button><button id="accountReapply" class="btn-primary" type="button" hidden>重新送審</button><button id="publicAccountLogout" class="btn-ghost" type="button" hidden>登出</button></div>
-    </section>
+  <section id="viewLatest" class="in" hidden>
+    <h2 class="page-title">公告</h2>
+    <div class="seg" role="group" aria-label="全部公告或可以報名的活動"><button type="button" data-news-switch="latest">全部公告</button><button type="button" data-news-switch="activities">可以報名的活動</button></div>
+    <div class="news-cols"><div class="news-list">
     <div class="controls">
-      <div class="search-row">
-        <input id="q" type="search" inputmode="search" placeholder="搜尋公告" aria-label="搜尋公告">
-        <label class="school-filter" for="schoolFilter">
-          <span class="visually-hidden">學校</span>
-          <select id="schoolFilter" aria-label="選擇公告學校">
-            <option value="all">所有學校</option>
-          </select>
-        </label>
-      </div>
-      <div class="sort-row">
-        <label class="sort-filter" for="sortSelect"><span>排序</span>
+      <div class="find"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg><input id="q" type="search" inputmode="search" placeholder="搜尋公告，例如：寒假 營" aria-label="搜尋公告"></div>
+      <!-- 目前只做嘉義高中：學校選單留給程式用，畫面上不出現。 -->
+      <label class="school-filter" for="schoolFilter" hidden><span class="visually-hidden">學校</span>
+        <select id="schoolFilter" aria-label="選擇公告學校">
+          <option value="all">所有學校</option>
+        </select>
+      </label>
+      <div class="chips" id="catChips" role="group" aria-label="分類篩選"></div>
+      <div class="list-bar"><p id="countLine" class="count-line"></p><button type="button" id="readAll" class="link-btn" hidden>全部標成已讀</button>
+        <label class="sort-filter" for="sortSelect"><span class="visually-hidden">排序</span>
           <select id="sortSelect" aria-label="公告排序">
             <option value="newest">最新在前</option>
             <option value="oldest">最早在前</option>
@@ -224,89 +216,64 @@ setTimeout(window.__cyNewsLoadFonts, 12000);
           </select>
         </label>
       </div>
-      <div class="chips" id="catChips" aria-label="分類篩選"></div>
     </div>
-    <main id="list" class="list"></main>
+    <div id="list" class="list"></div>
+    </div>
+    <!-- 電腦寬螢幕：點左邊的公告，內容開在這裡；手機和平板用彈出視窗。 -->
+    <aside id="newsPane" class="news-pane" aria-label="公告內容"><p class="empty">點左邊的公告，內容會出現在這裡。</p></aside>
+    </div>
   </section>
 
-  <!-- 活動總覽：所有學校還能報名的活動，不分學校，依類別與截止日 -->
-  <section id="viewActivities" class="activity-view" hidden aria-labelledby="activitiesTitle">
-    <div class="section-heading"><h2 id="activitiesTitle">活動總覽</h2><p id="activityCount" class="count-line"></p></div>
-    <p class="cross-lead">所有學校公告裡還能報名的比賽、營隊、講座、招生和獎助學金，不分學校整理；好幾間學校都轉知的活動只列一次。</p>
+  <!-- 可以報名的活動：從公告整理出來，依類別與截止日 -->
+  <section id="viewActivities" class="in" hidden aria-labelledby="activitiesTitle">
+    <h2 id="activitiesTitle" class="page-title">公告</h2>
+    <div class="seg" role="group" aria-label="全部公告或可以報名的活動"><button type="button" data-news-switch="latest">全部公告</button><button type="button" data-news-switch="activities">可以報名的活動</button></div>
     <div class="controls">
-      <div class="search-row">
-        <input id="activityQ" type="search" inputmode="search" placeholder="搜尋活動，例如：營隊" aria-label="搜尋活動">
-        <label class="school-filter" for="activitySort"><span class="visually-hidden">排序</span>
+      <div class="find"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg><input id="activityQ" type="search" inputmode="search" placeholder="搜尋活動，例如：營隊" aria-label="搜尋活動"></div>
+      <div class="chips" id="activityChips" role="group" aria-label="活動類別"></div>
+      <div class="list-bar"><p id="activityCount" class="count-line"></p>
+        <label class="sort-filter" for="activitySort"><span class="visually-hidden">排序</span>
           <select id="activitySort" aria-label="活動排序">
             <option value="category">依類別</option>
-            <option value="deadline">依截止日</option>
-          </select>
-        </label>
-      </div>
-      <div class="chips" id="activityChips" aria-label="活動類別"></div>
-    </div>
-    <main id="activityList" class="list" aria-live="polite"></main>
-    <button id="activityMore" class="btn-ghost cross-more" type="button" hidden>顯示更多</button>
-  </section>
-
-  <!-- 跨校比對：同一項活動在不同學校的公告，與各校公告的時間點 -->
-  <section id="viewCross" class="cross-view" hidden aria-labelledby="crossTitle">
-    <div class="section-heading"><h2 id="crossTitle">跨校比對</h2><p id="crossCount" class="count-line"></p></div>
-    <p class="cross-lead">同一場比賽、營隊、招生或講座，常由好幾間學校轉知。這裡把它們歸成一組：哪些學校公告了、各在哪天公告、截止日是哪天。</p>
-    <div class="controls">
-      <div class="search-row">
-        <input id="crossQ" type="search" inputmode="search" placeholder="搜尋活動，例如：特殊選才" aria-label="搜尋跨校活動">
-        <label class="school-filter" for="crossSchool"><span class="visually-hidden">學校</span>
-          <select id="crossSchool" aria-label="以學校篩選"><option value="all">所有學校</option></select>
-        </label>
-      </div>
-      <div class="sort-row">
-        <label class="sort-filter" for="crossSort"><span>排序</span>
-          <select id="crossSort" aria-label="跨校比對排序">
-            <option value="recent">最近有學校公告</option>
-            <option value="schools">最多學校公告</option>
             <option value="deadline">快截止的在前</option>
           </select>
         </label>
-        <label class="cross-missing-toggle"><input id="crossMissing" type="checkbox"> 只看這間學校還沒公告的</label>
       </div>
     </div>
-    <details id="crossSpeedBox" class="cross-speed">
-      <summary>各校公告速度：多久跟上第一間學校</summary>
-      <div id="crossSpeed"></div>
-    </details>
-    <main id="crossList" class="list" aria-live="polite"></main>
-    <button id="crossMore" class="btn-ghost cross-more" type="button" hidden>顯示更多</button>
+    <div id="activityList" class="list" aria-live="polite"></div>
+    <button id="activityMore" class="btn-ghost cross-more" type="button" hidden>顯示更多</button>
   </section>
 
   <!-- 行事曆 -->
-  <section id="viewCalendar" hidden>
-    <div class="section-heading">
-      <h2>行事曆</h2>
-      <button id="addEvent" class="btn-primary compact-button" type="button" hidden>新增事件</button>
-    </div>
-    <div class="view-switch" role="group" aria-label="切換行事曆與課表" hidden><button type="button" data-view-switch="calendar">行事曆</button><button type="button" data-view-switch="timetable">課表</button></div>
+  <section id="viewCalendar" class="in" hidden aria-labelledby="calendarPageTitle">
+    <h2 id="calendarPageTitle" class="page-title">行事曆</h2>
+    <div class="view-switch seg" role="group" aria-label="切換行事曆與課表" hidden><button type="button" data-view-switch="calendar">學校行事曆</button><button type="button" data-view-switch="timetable">我的課表</button></div>
     <div class="calendar-import">
       <button id="legacyEventImport" class="btn-ghost" type="button" hidden>匯入此裝置的舊事件</button>
       <span id="legacyEventImportStatus" class="hint" aria-live="polite" hidden></span>
     </div>
-    <div class="calendar-panel">
-      <div class="calendar-toolbar">
-        <button id="prevMonth" class="icon-btn" type="button" aria-label="上個月">‹</button>
-        <h3 id="calendarTitle"></h3>
-        <button id="nextMonth" class="icon-btn" type="button" aria-label="下個月">›</button>
-        <button id="todayCalendar" class="btn-ghost" type="button">今天</button>
-      </div>
-      <div class="calendar-meta">
-        <div class="calendar-legend" aria-label="行事曆顏色說明"><span data-legend-school="cysh"><i class="day-dot school-cysh"></i>嘉中</span><span data-legend-school="cygsh"><i class="day-dot school-cygsh"></i>嘉女</span><span><i class="day-dot school-personal"></i>我的</span></div>
-        <label class="school-filter calendar-school-filter" for="calendarSchoolFilter"><span class="visually-hidden">查看學校</span>
+    <div class="cols calendar-cols">
+      <div class="calendar-panel">
+        <div class="calendar-toolbar">
+          <h3 id="calendarTitle"></h3>
+          <button id="todayCalendar" class="link-btn" type="button">回今天</button>
+          <button id="prevMonth" class="icon-btn" type="button" aria-label="上個月"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button id="nextMonth" class="icon-btn" type="button" aria-label="下個月"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+        <div id="calendarGrid" class="calendar-grid" aria-label="月曆"></div>
+        <div class="calendar-legend" aria-label="記號說明"><span><i class="mark is-exam"></i>考試</span><span><i class="mark is-off"></i>放假</span><span><i class="mark is-act"></i>學校活動</span><span><i class="mark is-due"></i>公告截止</span><span><i class="mark is-mine"></i>我的</span></div>
+        <label id="calendarMineWrap" class="switch-row" hidden><span id="calendarMineText">只看我的年級和全校的<small>其他年級的活動先收起來</small></span><input type="checkbox" id="calendarMine" role="switch"></label>
+        <label class="school-filter" for="calendarSchoolFilter" hidden><span class="visually-hidden">查看學校</span>
           <select id="calendarSchoolFilter" aria-label="行事曆學校"></select>
         </label>
       </div>
-      <div id="calendarGrid" class="calendar-grid" aria-label="月曆"></div>
+      <div>
+        <section class="block"><div class="block-head"><h3 id="agendaTitle">近期事件</h3><button id="addEvent" class="link-btn" type="button" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>新增事件</button></div>
+        <div id="agenda" class="agenda"></div></section>
+        <section class="block"><div class="block-head"><h3>之後</h3></div><ul id="agendaNext" class="rows"></ul></section>
+        <p class="calendar-subscribe"><a class="link-btn" href="calendar.ics"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.500" width="16" height="14.500" rx="2"/><path d="M4 10h16M8.500 3v4M15.500 3v4"/></svg>把學校行事曆訂閱到手機</a></p>
+      </div>
     </div>
-    <div class="agenda-heading"><h3 id="agendaTitle">近期事件</h3></div>
-    <div id="agenda" class="agenda"></div>
     <div id="eventFormWrap" class="event-form-wrap" hidden>
       <form id="eventForm" class="event-form">
         <div class="section-heading"><h3 id="eventFormTitle">新增自己的事件</h3><button id="cancelEvent" class="icon-btn" type="button" aria-label="取消">×</button></div>
@@ -318,31 +285,54 @@ setTimeout(window.__cyNewsLoadFonts, 12000);
     </div>
   </section>
 
-  <section id="viewSub" hidden>
-    <div class="sub-head">
-      <div class="section-heading"><h2>設定</h2></div>
-      <section class="my-card account-card" aria-labelledby="accountTitle">
-        <div class="my-card-heading"><div><span class="my-card-icon" aria-hidden="true">人</span><div><h3 id="accountTitle">帳號</h3><p>同步學校、偏好與待辦</p></div></div></div>
-        <div id="accountBox" class="account-actions"><div class="account-identity"><span id="accountState" class="hint">未登入</span><span id="accountService" class="account-service" hidden></span><span id="accountEmail" class="account-email" hidden></span></div><button id="accountLogin" class="btn-primary">登入或註冊</button><button id="accountSwitch" class="btn-ghost" hidden>切換 Google 帳號</button><button id="accountLogout" class="btn-ghost" hidden>登出</button><button id="accountDeleteCloud" class="btn-ghost danger-button" type="button" hidden>刪除已同步資料</button></div>
-      </section>
-      <a id="learnEntry" class="my-card admin-entry" href="learn.html" style="color:inherit;text-decoration:none"><span class="my-card-icon" aria-hidden="true">學</span><span><strong>教學：程式寫法</strong><small>一步一步看這個網站怎麼架起來</small></span><span class="disclosure-mark" aria-hidden="true">›</span></a>
-      <button id="tabAdmin" class="tab my-card admin-entry" type="button" hidden><span class="my-card-icon" aria-hidden="true">管</span><span><strong>管理員介面</strong><small>帳號審核與公告管理</small></span><span class="disclosure-mark" aria-hidden="true">›</span></button>
-      <section class="my-card" aria-labelledby="themeTitle"><div class="my-card-heading"><div><span class="my-card-icon" aria-hidden="true">色</span><div><h3 id="themeTitle">外觀風格</h3><p>選一個看起來舒服的樣子，只存在這台裝置</p></div></div></div><div id="themePicker" class="theme-picker" role="radiogroup" aria-labelledby="themeTitle"></div></section>
-      <details id="profileBox" class="my-card my-disclosure" aria-labelledby="profileTitle">
-        <summary><span class="my-card-icon" aria-hidden="true">設</span><span><strong id="profileTitle">個人設定</strong><small>學校、年級與關注內容</small></span><span class="disclosure-mark" aria-hidden="true">⌄</span></summary>
-        <div class="my-card-body"><p id="profileHint" class="hint" hidden></p><form id="profileForm" class="profile-form">
-          <fieldset><legend>基本資料</legend><label>我的暱稱<input id="profileNickname" maxlength="32" autocomplete="nickname" placeholder="例如：Hau"></label><label>我的學校<select id="profileSchool" required><option value="">請選擇學校</option></select></label><label>我的年級<select id="profileGrade"><option value="">尚未設定</option><option value="1">高一</option><option value="2">高二</option><option value="3">高三</option></select></label><label>我的班級（查看課表需要）<input id="profileClass" maxlength="20" inputmode="numeric" placeholder="三位數班級，例如 101"></label></fieldset><fieldset class="full-service-only"><legend>讓內容更符合我 <span>（選填）</span></legend><label>關注主題<input id="profileInterests" maxlength="160" placeholder="例如 物理, 社團"></label><label>關注分類<input id="profileCategories" maxlength="160" placeholder="例如 競賽, 獎助學金"></label><label>關鍵字<input id="profileKeywords" maxlength="240" placeholder="例如 物理競賽, 選課"></label><label class="personalized-toggle"><input id="personalizedToggle" type="checkbox"> 個人化通知</label></fieldset><div class="profile-actions"><button id="profileSave" class="btn-primary" type="submit">儲存設定</button><span id="profileStatus" class="hint" aria-live="polite"></span></div>
+  <section id="viewSub" class="in" hidden aria-labelledby="meTitle">
+    <h2 id="meTitle" class="page-title">我的</h2>
+    <p id="meSub" class="page-sub" hidden></p>
+      <section id="publicAccountEntry" class="notice-card" aria-labelledby="publicAccessTitle">
+      <div class="access-copy"><h3 id="publicAccessTitle">免登入閱讀嘉中公告</h3><p id="publicAccessLead">嘉中公告的內文不用登入就能看，內容以校網原文為準；登入後可使用行事曆、提醒等個人功能。</p><p id="publicAccessStatus" role="status" aria-live="polite"></p></div>
+      <div class="access-actions"><button id="publicAccountLogin" class="btn-primary" type="button">登入</button><button id="publicAccountSignUp" class="btn-ghost" type="button">建立帳號</button><button id="accountReapply" class="btn-primary" type="button" hidden>重新送審</button><button id="publicAccountLogout" class="btn-ghost" type="button" hidden>登出</button></div>
+    </section>
+
+    <div class="cols">
+      <div class="col">
+        <section id="profileSection" class="block o1" aria-labelledby="profileSectionTitle"><div class="block-head"><h3 id="profileSectionTitle">我的資料</h3></div>
+          <details id="profileBox" class="set-box" aria-labelledby="profileTitle">
+            <summary class="set-row"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.500" r="3.800"/><path d="M4.500 20c1-4 4-5.500 7.500-5.500s6.500 1.500 7.500 5.500"/></svg><span><strong id="profileTitle">個人設定</strong><small>暱稱、班級、關注內容</small></span><svg class="i chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+            <div class="set-body"><p id="profileHint" class="hint" hidden></p><form id="profileForm" class="profile-form">
+          <fieldset><legend>基本資料</legend><label>我的暱稱<input id="profileNickname" maxlength="32" autocomplete="nickname" placeholder="例如：Hau"></label><label hidden>我的學校<select id="profileSchool" required><option value="">請選擇學校</option></select></label><label>我的年級<select id="profileGrade"><option value="">尚未設定</option><option value="1">高一</option><option value="2">高二</option><option value="3">高三</option></select></label><label>我的班級（查看課表需要）<input id="profileClass" maxlength="20" inputmode="numeric" placeholder="三位數班級，例如 101"></label></fieldset><fieldset class="full-service-only"><legend>讓內容更符合我 <span>（選填）</span></legend><label>關注主題<input id="profileInterests" maxlength="160" placeholder="例如 物理, 社團"></label><label>關注分類<input id="profileCategories" maxlength="160" placeholder="例如 競賽, 獎助學金"></label><label>關鍵字<input id="profileKeywords" maxlength="240" placeholder="例如 物理競賽, 選課"></label><label class="personalized-toggle"><input id="personalizedToggle" type="checkbox"> 個人化通知</label></fieldset><div class="profile-actions"><button id="profileSave" class="btn-primary" type="submit">儲存設定</button><span id="profileStatus" class="hint" aria-live="polite"></span></div>
         </form></div>
-      </details>
-      <section class="my-card full-service-only" aria-labelledby="subscriptionTitle"><div class="my-card-heading"><div><span class="my-card-icon" aria-hidden="true">追</span><div><h3 id="subscriptionTitle">關鍵字追蹤</h3><p>有新公告時提醒你</p></div></div></div><form id="kwForm" class="kw-form"><input id="kwInput" type="text" maxlength="20" placeholder="例如：物理競賽" aria-label="新增訂閱關鍵字"><button type="submit" class="btn-primary">新增</button></form><div id="kwChips" class="kw-chips"></div><div class="notify-row"><button id="btnNotify" class="btn-ghost">開啟瀏覽器通知</button><span id="notifyState" class="hint"></span></div><div class="notify-row email-digest-row"><label class="reminder-preset">Email 通知<select id="emailDigestMode" disabled><option value="off">關閉</option><option value="daily">每天早上 7 點一封摘要</option><option value="instant">有新公告就寄（每小時最多一封）</option></select></label><span id="emailDigestState" class="hint" aria-live="polite">登入後可用</span></div></section>
-      <section class="my-card matched-card full-service-only" aria-labelledby="matchedTitle"><div class="my-card-heading"><div><span class="my-card-icon" aria-hidden="true">訊</span><div><h3 id="matchedTitle">符合追蹤的公告</h3><p>依關鍵字篩選</p></div></div></div><main id="subList" class="list"></main></section>
-      <details class="my-card my-disclosure full-service-only" aria-labelledby="reminderPushTitle"><summary><span class="my-card-icon" aria-hidden="true">鈴</span><span><strong id="reminderPushTitle">提醒推播</strong><small>日期接近時在此裝置提醒</small></span><span class="disclosure-mark" aria-hidden="true">⌄</span></summary><div class="my-card-body"><div class="notify-row"><button id="reminderPushToggle" class="btn-primary" type="button">在此裝置開啟</button><span id="reminderPushState" class="hint" aria-live="polite">請先登入</span></div><label class="reminder-preset">預設提醒頻率<select id="reminderPreset"><option value="single">單次：1 天前</option><option value="standard">標準：3 天前、1 天前、當天</option><option value="dense">密集：7 天前、3 天前、1 天前、當天</option><option value="custom">自訂</option></select></label><label id="reminderCustomWrap" class="reminder-preset" hidden>自訂提前天數<input id="reminderCustomOffsets" inputmode="numeric" maxlength="32" placeholder="例如：5,2,0"></label><p id="nextReminder" class="hint">尚無已排程提醒</p></div></details>
-      <section id="tasksBox" class="my-card tasks-box full-service-only" aria-labelledby="tasksTitle"><div class="my-card-heading"><div><span class="my-card-icon" aria-hidden="true">辦</span><div><h3 id="tasksTitle">待辦事項</h3><p>未完成的事項</p></div></div><button id="taskComposerToggle" class="btn-primary compact-button" type="button" aria-expanded="false" aria-controls="taskForm">新增待辦</button></div><form id="taskForm" class="task-form task-composer" hidden><label class="task-title-field">要做什麼？<input id="taskTitle" required maxlength="120" placeholder="例如：繳住宿資料"></label><div class="task-form-row"><label>截止日期（選填）<input id="taskDue" type="date"></label><label>優先度（選填）<select id="taskPriority"><option value="">一般</option><option value="5">高</option><option value="3">中</option><option value="1">低</option></select></label></div><label>備註（選填）<textarea id="taskNotes" maxlength="500" rows="2" placeholder="補充資料、地點或注意事項"></textarea></label><div class="profile-actions"><button id="taskSave" class="btn-primary" type="submit">新增待辦</button><button id="taskCancel" class="btn-ghost" type="button">取消</button><span id="taskStatus" class="hint" aria-live="polite"></span></div></form><div class="task-section-heading"><h4>待處理</h4><span id="taskOpenCount" class="hint"></span></div><div id="taskOpenList" class="task-list"></div><details class="completed-tasks"><summary>查看已完成 <span id="taskDoneCount"></span></summary><div id="taskDoneList" class="task-list"></div></details><div class="calendar-export"><button id="taskIcsExport" class="btn-ghost" type="button">把有日期的待辦存成日曆檔（.ics）</button><p class="hint">可匯入 Google、Apple 或 Outlook 日曆。單一件事可在「•••」裡直接加入 Google 日曆。</p></div></section>
+          </details>
+        </section>
+        <section class="block o2 full-service-only" aria-labelledby="subscriptionTitle"><div class="block-head"><h3 id="subscriptionTitle">通知</h3></div>
+          <p class="set-lead"><b>追蹤關鍵字</b><small>公告有這些字就提醒你</small></p>
+          <div id="kwChips" class="kw-chips"></div>
+          <form id="kwForm" class="kw-form"><input id="kwInput" type="text" maxlength="20" placeholder="例如：物理競賽" aria-label="新增訂閱關鍵字"><button type="submit" class="btn-primary">新增</button></form>
+          <details class="set-box matched-card"><summary class="set-row"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11v16H7a2 2 0 0 1-2-2z"/><path d="M16 9h3v9a2 2 0 0 1-2 2M8 8h5M8 12h5M8 16h3"/></svg><span><strong id="matchedTitle">符合追蹤的公告</strong><small id="matchedCount">依關鍵字篩選</small></span><svg class="i chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary><div class="set-body"><div id="subList" class="list"></div></div></details>
+          <div class="notify-row"><button id="btnNotify" class="btn-ghost" type="button">開啟瀏覽器通知</button><span id="notifyState" class="hint"></span></div>
+          <div class="notify-row email-digest-row"><label class="field">Email 通知<select id="emailDigestMode" disabled><option value="off">不寄</option><option value="daily">每天早上 7 點一封摘要</option><option value="instant">有新公告就寄（每小時最多一封）</option></select></label><span id="emailDigestState" class="hint" aria-live="polite">登入後可用</span></div>
+        </section>
+        <details class="set-box block o3 full-service-only" aria-labelledby="reminderPushTitle"><summary class="set-row"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.500 2 6.500H4S6 15 6 10z"/><path d="M10 20h4"/></svg><span><strong id="reminderPushTitle">提醒推播</strong><small>日期接近時在這台裝置提醒</small></span><svg class="i chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary><div class="set-body"><div class="notify-row"><button id="reminderPushToggle" class="btn-primary" type="button">在此裝置開啟</button><span id="reminderPushState" class="hint" aria-live="polite">請先登入</span></div><label class="reminder-preset">預設提醒頻率<select id="reminderPreset"><option value="single">單次：1 天前</option><option value="standard">標準：3 天前、1 天前、當天</option><option value="dense">密集：7 天前、3 天前、1 天前、當天</option><option value="custom">自訂</option></select></label><label id="reminderCustomWrap" class="reminder-preset" hidden>自訂提前天數<input id="reminderCustomOffsets" inputmode="numeric" maxlength="32" placeholder="例如：5,2,0"></label><p id="nextReminder" class="hint">尚無已排程提醒</p></div></details>
+      </div>
+      <div class="col">
+        <section class="block o4" aria-labelledby="themeTitle"><div class="block-head"><h3 id="themeTitle">外觀</h3></div>
+          <div id="themePicker" class="seg" role="radiogroup" aria-labelledby="themeTitle"></div>
+          <label class="switch-row"><span>大字<small>整個網站的字放大一級，只存在這台裝置</small></span><input type="checkbox" id="bigText" role="switch"></label>
+        </section>
+        <section id="accountSection" class="block o5" aria-labelledby="accountTitle"><div class="block-head"><h3 id="accountTitle">帳號</h3></div>
+          <button id="tabAdmin" class="set-row admin-entry" type="button" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.500 3v5.500c0 4.500-3 7.700-7.500 9.500-4.500-1.800-7.500-5-7.500-9.500V6z"/><path d="M9 12l2.200 2.200L15.300 10"/></svg><span><strong>管理員</strong><small>只有管理員看得到這一列</small></span><svg class="i chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          <div id="accountBox" class="account-actions"><div class="account-identity"><span id="accountState" class="hint">未登入</span><span id="accountService" class="account-service" hidden></span><span id="accountEmail" class="account-email" hidden></span></div><button id="accountLogin" class="btn-primary">登入或註冊</button><button id="accountSwitch" class="btn-ghost" hidden>切換 Google 帳號</button><button id="accountLogout" class="btn-ghost" hidden>登出</button><button id="accountDeleteCloud" class="btn-ghost danger-button" type="button" hidden>刪除已同步資料</button></div>
+        </section>
+        <section class="block o6" aria-labelledby="aboutTitle"><div class="block-head"><h3 id="aboutTitle">關於</h3></div>
+          <a class="set-row" href="schools.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.500c3-1 6-.5 8 1 2-1.500 5-2 8-1V19c-3-1-6-.5-8 1-2-1.500-5-2-8-1zM12 6.500V20"/></svg><span><strong>使用說明和嘉中官網</strong><small>怎麼用、資料從哪裡來</small></span><svg class="i chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+          <a class="set-row" href="legal.html?v=20260925"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span><strong>資料與隱私說明</strong><small>我們存了什麼、怎麼刪</small></span><svg class="i chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+          <a id="learnEntry" class="set-row" href="learn.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5v14h14v-5M14 4h6v6M20 4l-9 9"/></svg><span><strong>教學：程式寫法</strong><small>一步一步看這個網站怎麼架起來</small></span><svg class="i chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+        </section>
+      </div>
     </div>
   </section>
 
-  <section id="viewAdmin" class="admin-view" hidden aria-labelledby="adminTitle">
-    <div class="section-heading"><h2 id="adminTitle">管理員介面</h2></div>
+  <section id="viewAdmin" class="admin-view in" hidden aria-labelledby="adminTitle">
+    <div class="section-heading"><h2 id="adminTitle" class="page-title">管理員</h2></div>
     <div class="section-heading admin-subheading"><div><h3>帳號管理</h3></div><button id="adminRefresh" class="btn-ghost" type="button">重新整理</button></div>
     <p class="assistant-intro">搜尋、審核一般帳號。一般使用者能用哪些功能在「權限」分頁統一決定（只有主要管理員能改）；管理員永遠擁有全部功能。只有主要管理員能授予或移除管理員身分。</p>
     <div id="adminMetrics" class="admin-metrics" aria-label="帳號統計"></div>
@@ -398,21 +388,24 @@ setTimeout(window.__cyNewsLoadFonts, 12000);
   </section>
 
   <footer class="foot">
-    <p>資料來源：<a href="schools.html">各校官網與使用說明</a>・本站為非官方服務，內容以官網為準</p>
-    <p><a href="calendar.ics">訂閱行事曆</a><span aria-hidden="true">・</span><a href="legal.html?v=20260925">資料與隱私說明</a><span aria-hidden="true">・</span><a href="learn.html">教學：程式寫法</a></p>
+    <img class="foot-mark" src="icons/brand.png?v=1" width="48" height="48" alt="">
+    <div><p><b>非學校官方網站</b>，內容以官網為準。</p>
+    <p><a href="schools.html">使用說明與嘉中官網</a><span aria-hidden="true">・</span><a href="calendar.ics">訂閱行事曆</a><span aria-hidden="true">・</span><a href="legal.html?v=20260925">資料與隱私說明</a><span aria-hidden="true">・</span><a href="learn.html">教學：程式寫法</a></p></div>
   </footer>
 </div>
+<div id="toast" class="toast" role="status" hidden></div>
 
 <dialog id="detailDialog" class="detail-dialog" aria-labelledby="detailTitle">
   <div class="detail-sheet">
     <header class="detail-header"><div><h2 id="detailTitle">公告完整內容</h2><p id="detailMeta" class="hint"></p></div><button id="detailClose" class="icon-btn" type="button" aria-label="關閉完整內容">×</button></header>
+    <div id="detailActions" class="detail-actions"></div>
     <div id="detailBody" class="detail-body" aria-live="polite"></div>
   </div>
 </dialog>
 
 <dialog id="passwordAuthDialog" class="nickname-dialog" aria-labelledby="passwordAuthTitle">
   <form id="passwordAuthForm" class="nickname-sheet auth-sheet">
-    <div class="auth-heading"><div><h2 id="passwordAuthTitle">登入校訊</h2></div><button id="passwordAuthCancel" class="auth-close" type="button" aria-label="關閉登入視窗">×</button></div>
+    <div class="auth-heading"><div><h2 id="passwordAuthTitle">登入校訊</h2><p class="auth-unofficial"><b>非學校官方網站。</b>這裡不是學校的登入頁，不要輸入學校系統的帳號密碼。</p></div><button id="passwordAuthCancel" class="auth-close" type="button" aria-label="關閉登入視窗">×</button></div>
     <div id="passwordAuthProgress" class="auth-progress" aria-label="登入進度"><span class="is-active">1</span><i></i><span>2</span></div>
     <p id="passwordAuthHint" class="hint">先輸入 Email 或帳號名稱。</p>
     <label id="passwordAuthUsernameField">Email 或帳號名稱<input id="passwordAuthUsername" required maxlength="254" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="name@example.com 或 hau_115"></label>
@@ -441,39 +434,15 @@ setTimeout(window.__cyNewsLoadFonts, 12000);
 <dialog id="nicknameDialog" class="nickname-dialog" aria-labelledby="nicknameTitle">
   <form id="nicknameForm" class="nickname-sheet">
     <p class="eyebrow">快速設定</p><h2 id="nicknameTitle">讓首頁先認識你</h2>
-    <p class="hint">其他設定之後再補。</p>
+    <p class="hint">班級和其他設定之後在「我的」再補。</p>
     <label>暱稱<input id="nicknameInput" required maxlength="32" autocomplete="nickname" placeholder="例如：Hau"></label>
-    <label>我關心的學校<select id="nicknameSchool" required><option value="">請選擇學校</option></select></label>
+    <label hidden>我關心的學校<select id="nicknameSchool" required><option value="">請選擇學校</option></select></label>
     <div class="profile-actions"><button class="btn-primary" type="submit">儲存並開始</button><button id="nicknameLater" class="btn-ghost" type="button">稍後設定</button></div>
     <p id="nicknameStatus" class="hint" role="status" aria-live="polite"></p>
   </form>
 </dialog>
 
-<div id="sideBackdrop" class="side-backdrop"></div>
-<div id="functionDock" class="function-dock" hidden>
-<p class="side-title">校訊・功能</p>
-<nav id="navMenu" class="tabbar" aria-label="主要功能">
-  <button id="tabAssistant" class="tab"><span class="tab-icon" aria-hidden="true">問</span><span class="tab-label">問校務</span></button>
-  <button id="tabHome" class="tab"><span class="tab-icon" aria-hidden="true">首</span><span class="tab-label">首頁</span></button>
-  <button id="tabLatest" class="tab is-active" aria-current="page"><span class="tab-icon" aria-hidden="true">告</span><span class="tab-label">公告</span></button>
-  <button id="tabActivities" class="tab"><span class="tab-icon" aria-hidden="true">活</span><span class="tab-label">活動總覽</span></button>
-  <button id="tabCross" class="tab"><span class="tab-icon" aria-hidden="true">比</span><span class="tab-label">跨校比對</span></button>
-  <button id="tabCalendar" class="tab"><span class="tab-icon" aria-hidden="true">曆</span><span class="tab-label">行事曆</span></button>
-  <button id="tabTimetable" class="tab"><span class="tab-icon" aria-hidden="true">課</span><span class="tab-label">課表</span></button>
-</nav>
-<!-- 側欄最下方：帳號、登出，旁邊的齒輪進設定（原「我的」頁：帳號、學校與通知設定）。 -->
-<div class="side-account">
-  <button id="sideAccountInfo" class="side-account-info" type="button" aria-label="帳號與設定">
-    <span id="sideAvatar" class="side-avatar" aria-hidden="true">訪</span>
-    <span class="side-account-text"><strong id="sideAccountName">訪客</strong><small id="sideAccountRole">未登入</small></span>
-  </button>
-  <button id="sideLogin" class="btn-primary side-account-btn" type="button">登入</button>
-  <button id="sideLogout" class="btn-ghost side-account-btn" type="button" hidden>登出</button>
-  <button id="tabSub" class="side-settings" type="button" aria-label="設定" title="設定"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="sr-only">設定</span><em id="subBadge" class="badge" hidden></em></button>
-</div>
-</div>
-
-<script src="account-config.js?v=47"></script>
+<script src="account-config.js?v=48"></script>
 <script src="supabase-sync.js?v=58"></script>
 <script src="account-auth.js?v=80"></script>
 <script src="push-subscription.js?v=41"></script>
@@ -512,7 +481,7 @@ setTimeout(window.__cyNewsLoadFonts, 12000);
 <script src="detail-ui.js?v=43"></script>
 <script src="notification-state.js"></script>
 <script src="category-labels.js?v=1"></script>
-<script src="app.js?v=175"></script>
+<script src="app.js?v=176"></script>
 <script src="announcement-csv.js?v=1" defer></script>
 <script src="admin-announcement-export-source.js?v=1" defer></script>
 <script src="admin-announcement-csv-ui.js?v=1" defer></script>

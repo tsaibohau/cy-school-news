@@ -170,6 +170,8 @@ async function createApp({ storage, responses, notification, controller = null, 
     navigator: window.navigator,
     Notification: notification,
     fetch: (url, options) => {
+      /* 「今天」頁會另外讀行事曆和課表；這些測試只排公告檔的回應，所以分開處理 */
+      if (/data\/(?:calendar-|class-timetables)/.test(String(url))) return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve({}), headers: { get: () => null } });
       fetchRequests.push({ url, options: options || {} });
       const next = queue.shift();
       return next instanceof Error ? Promise.reject(next) : Promise.resolve(next);
@@ -514,26 +516,21 @@ async function testSchoolScopedDataLoading() {
 
 async function testSchoolSelectionFallbackAndPersistence() {
   const storage = new MemoryStorage();
-  storage.setItem("cyNews.adminView.v1", "1"); // co-admin view: 嘉女 can be picked
+  storage.setItem("cyNews.adminView.v1", "1"); // 以前聯席管理員看得到其他學校；2026-12-23 起畫面只做嘉中
   const combined = dataOf([item("cysh-1", "2026-08-20T00:00:00Z", "嘉中公告")]);
-  combined.schools = [
-    { id: "cysh", short: "嘉中" },
-    { id: "cygsh", short: "嘉女" },
-    { id: "cygsh", short: "嘉女" },
-  ];
+  combined.schools = [{ id: "cysh", short: "嘉中" }, { id: "cygsh", short: "嘉女" }];
   const run = await createApp({ storage, responses: [response(combined)], notification: makeNotification() });
-  run.queue.push(new Error("manifest unavailable"), response(Object.assign({}, combined, {
-    items: [Object.assign(item("cygsh-1", "2026-08-20T00:00:00Z", "嘉女公告"), { school: "cygsh", school_name: "嘉女" })],
-  })));
-  run.document.elements.schoolFilter.value = "cygsh";
+  assert.doesNotMatch(run.document.elements.schoolFilter.innerHTML, /cygsh|嘉女/, "an old co-admin flag does not bring other schools back");
+  run.queue.push(new Error("manifest unavailable"), response(combined));
+  run.document.elements.schoolFilter.value = "cysh";
   run.document.elements.schoolFilter.emit("change");
   await flush();
-  assert.equal(storage.getItem("cyNews.school.v1"), "cygsh", "school selection persists in localStorage");
-  assert.equal(run.app.getState().school, "cygsh");
+  assert.equal(storage.getItem("cyNews.school.v1"), "cysh", "school selection persists in localStorage");
+  assert.equal(run.app.getState().school, "cysh");
   assert.match(run.fetchRequests.at(-2).url, /data\/schools\/manifest\.json/);
   assert.match(run.fetchRequests.at(-1).url, /data\/announcements\.json/,
     "a failed shard manifest must safely fall back to the combined snapshot");
-  assert.equal(run.app.getState().data.items[0].id, "cygsh-1");
+  assert.equal(run.app.getState().data.items[0].id, "cysh-1");
 }
 
 async function testRefreshStatusContract() {
@@ -640,7 +637,7 @@ function testServiceWorkerContract() {
   assert.match(appSource, /data-read-id/);
   assert.match(appSource, /read\.upsert/);
   assert.match(appSource, /it\.date is publication date/);
-  assert.match(swSource, /cy-news-v233/);
+  assert.match(swSource, /cy-news-v234/);
   assert.match(swSource, /addEventListener\("push"/);
   assert.match(swSource, /showNotification/);
   assert.match(swSource, /addEventListener\("notificationclick"/);
