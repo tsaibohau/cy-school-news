@@ -16,6 +16,8 @@
   missing_quantity / invented_range / unbound_quantity / missing_clause / missing_condition /
   missing_actor / actor_swapped   忠實度檢查（2026-12-22.8，見 faithful_issues）
   invented_count    改寫說「有兩項／三種」，但原文沒寫這個數、也沒真的列出這麼多項（2026-12-22.9）
+  missing_alternative  原文括號裡的另一種寫法（「塗改(鴉)」的塗鴉）改寫沒寫到（2026-12-23.10）
+  behavior_changed  獎懲條文的行為描述有一小段整個不見或被換掉（「據為己有」被講成某一種去向）（2026-12-23.10）
 
 CLI：
   python rewrite_check.py --db cysh.json --in out/teacher_pairs.jsonl [--input-field input --output-field output]
@@ -147,6 +149,7 @@ def check(src: str, out: str, db: dict | None = None, card_offices: list | None 
         issues.append(("too_long", len(out_n)))
     issues.extend(faithful_issues(src, out))
     issues.extend(count_issues(src, out))
+    issues.extend(scope_issues(src, out))
     simp = sorted(ch for ch in set(out_n) if ch in SIMPLIFIED and ch not in src_n)
     if simp:
         issues.append(("simplified", simp))  # 2026-12-22.8 起簡體字算沒過（學生模型會學走）
@@ -164,7 +167,7 @@ def check(src: str, out: str, db: dict | None = None, card_offices: list | None 
 # 原本只看阿拉伯數字和處室名稱，抓不到中文數字、條件、例外、範圍和誰負責。下面幾項專門補這些，
 # 寧可多退、不放過：看不出來就算沒保留。
 
-CHECK_VERSION = "2026-12-22.9"
+CHECK_VERSION = "2026-12-23.10"
 
 _CN_NUM = "零〇一二兩三四五六七八九十百"
 # 數量的單位（長的放前面）。同義的單位算同一種。
@@ -432,6 +435,60 @@ def count_issues(src: str, out: str) -> list[tuple]:
         if v is not None and v not in allowed:
             bad.append(m.group(0))
     return [("invented_count", bad)] if bad else []
+
+
+# 2026-12-23.10（Dot rewrite-quality-20261222-count 第九版小批：3 個意思改變）
+# 1. 括號裡的另一種寫法被漏掉：「塗改(鴉)」＝塗改或塗鴉，改寫只寫塗改；
+# 2. 違規／獎勵的行為被講窄：「據為己有」被改成某一種具體的去向。
+# 獎懲、處分這種「做了什麼就怎樣」的條文，行為描述的每一小段都要留下自己的關鍵詞；括號裡的替代字要留下。
+_PAREN_SKIP = {"含", "不含", "以上", "以下", "下同", "同上", "均同", "註", "附", "略"}
+_PENAL = re.compile(r"記(?:小|大)?過|警告|嘉獎|記功|小功|大功|處分|懲處|懲罰|勒令|退宿|銷過|週輔|愛校服務|獎勵|獎懲")
+
+
+def paren_alternatives(src: str) -> list[tuple]:
+    """「塗改(鴉)點名簿」→ 要找的寫法 {塗鴉, 鴉點, 改鴉}；「附醫院（診所）」→ {診所}。"""
+    out = []
+    for m in re.finditer(r"([\u4e00-\u9fff]{1,3})[（(]([\u4e00-\u9fff]{1,2})[)）]([\u4e00-\u9fff]?)", norm(src)):
+        a, y, b = m.group(1), m.group(2), m.group(3)
+        if y in _PAREN_SKIP or re.fullmatch(rf"[{_CN_NUM}]+", y):
+            continue
+        if len(y) >= 2:
+            cands = {y}
+        else:
+            cands = {a[-1] + y}
+            if len(a) >= 2:
+                cands.add(a[-2] + y)
+            if b:
+                cands.add(y + b)
+        out.append((m.group(0), cands))
+    return out
+
+
+def scope_issues(src: str, out: str) -> list[tuple]:
+    issues = []
+    out_flat = _flat(norm(out))
+    miss_p = [whole for whole, cands in paren_alternatives(src) if not any(c in out_flat for c in cands)]
+    if miss_p:
+        issues.append(("missing_alternative", miss_p))
+    clauses = _rule_lines(norm(src))
+    body = "\n".join(clauses)
+    if not _PENAL.search(body):
+        return issues
+    narrowed = []
+    for c in clauses:
+        if _PENAL.search(c) and not c.rstrip("。").endswith("者"):
+            continue  # 這是「有下列情形之一者，記警告」這種引言，不是行為描述
+        # 行為描述切成小段（逗號、頓號、或、及），每一小段要留下至少一個自己的兩字詞
+        c0 = re.sub(r"[（(][^）)]{0,12}[)）]", "", c)
+        c0 = re.sub(r"(?:經勸導|經查證|情節(?:輕微|嚴重|重大)).*$", "", c0)
+        for part in re.split(r"[，,、；;。]|或|及|與|並", c0):
+            part = re.sub(r"者$", "", part.strip())
+            grams = {g for g in _bigrams(part) if not (g[0] in _STOPCH or g[1] in _STOPCH) and g not in _STOPBI}
+            if len(part) >= 3 and grams and not any(g in out_flat for g in grams):
+                narrowed.append(part[:12])
+    if narrowed:
+        issues.append(("behavior_changed", narrowed))
+    return issues
 
 
 def rule_count(src: str) -> int:

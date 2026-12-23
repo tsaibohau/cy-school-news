@@ -19,7 +19,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
-PACK_VERSION = "2026-12-22.9"
+PACK_VERSION = "2026-12-23.10"
 TAIPEI = _dt.timezone(_dt.timedelta(hours=8))
 
 
