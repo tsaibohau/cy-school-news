@@ -17,6 +17,7 @@
   missing_actor / actor_swapped   忠實度檢查（2026-12-22.8，見 faithful_issues）
   invented_count    改寫說「有兩項／三種」，但原文沒寫這個數、也沒真的列出這麼多項（2026-12-22.9）
   missing_alternative  原文括號裡的另一種寫法（「塗改(鴉)」的塗鴉）改寫沒寫到（2026-12-23.10）
+  exception_reversed  原文是「除…，方得」（只有這樣才可以），改寫卻用「除…外」（這些以外的才可以），方向可能反了（2026-12-23.12）
   missing_time      原文的時間點（學期末、月底、翌日、放學後…）改寫沒寫到（2026-12-23.11）
   behavior_changed  獎懲條文的行為描述有一小段整個不見或被換掉（「據為己有」被講成某一種去向）（2026-12-23.10）
 
@@ -169,7 +170,7 @@ def check(src: str, out: str, db: dict | None = None, card_offices: list | None 
 # 原本只看阿拉伯數字和處室名稱，抓不到中文數字、條件、例外、範圍和誰負責。下面幾項專門補這些，
 # 寧可多退、不放過：看不出來就算沒保留。
 
-CHECK_VERSION = "2026-12-23.11"
+CHECK_VERSION = "2026-12-23.12"
 
 _CN_NUM = "零〇一二兩三四五六七八九十百"
 # 數量的單位（長的放前面）。同義的單位算同一種。
@@ -272,6 +273,8 @@ def _rule_lines(src: str) -> list[str]:
         body = _ENUM_LINE.sub("", ln, count=1)
         if len(body) <= 20 and not re.search(r"[，。；：:、]", body):
             continue  # 條名／標題
+        if len(body) <= 20 and re.fullmatch(r"[^，。；：:、,;]+[：:]", body):
+            continue  # 2026-12-23.12：「實施要點：」「請假期限及規定：」這種只有冒號的小標題也不算規定（Dot：15:19、45:51、19:7 被誤退）
         if re.search(r"補充規定如下$|規定如下[：:]?$", body) and len(body) <= 20:
             continue
         lines.append(body)
@@ -366,6 +369,11 @@ def faithful_issues(src: str, out: str) -> list[tuple]:
     miss_t = [k for k, s_re, o_re in _TERMS if re.search(s_re, body) and not re.search(o_re, out_flat)]
     if miss_t:
         issues.append(("missing_condition", miss_t))
+    # 2026-12-23.12（Dot：02:35 short2）：原文「除特殊重大事故…經核准後，方得補考」是「只有這樣才可以」；
+    # 改寫寫成「除…者外，方得…」就變成「這些人以外的才可以」，方向反了。原文沒有「除…外」，改寫就不能自己用「除…外」。
+    exc = r"(?<![消排去解刪免革拆清廢剔扣切摒割])除(?!非|了解|夕)[^。；;！!？?\n]{0,60}?外"
+    if re.search(exc, out_flat) and not re.search(exc, body):
+        issues.append(("exception_reversed", re.search(exc, out_flat).group(0)[:20]))
     # 6. 誰負責：原文提到的人／單位要在；做某件事的人不能換成別人
     src_actors = [a for a in _ACTORS if re.search(_ACTOR_SRC.get(a, _ACTORS[a]), body)]
     miss_a = [a for a in src_actors if not re.search(_ACTORS[a], out_flat)]
@@ -429,11 +437,13 @@ def count_issues(src: str, out: str) -> list[tuple]:
     allowed = {1} | _list_sizes(src_n)
     for m in _COUNT.finditer(src_n):
         v = _cn_to_int(m.group(1))
-        if v is not None:
+        if v is not None and not re.search(r"第\s*$", src_n[:m.start()]):
             allowed.add(v)
     bad = []
     for m in _COUNT.finditer(out_n):
         v = _cn_to_int(m.group(1))
+        if re.search(r"第\s*$", out_n[:m.start()]):
+            continue  # 「第 10 條」（中間有空格）是條號，不是項數（2026-12-23.12）
         if v is not None and v not in allowed:
             bad.append(m.group(0))
     return [("invented_count", bad)] if bad else []
@@ -528,7 +538,11 @@ def time_issues(src: str, out: str) -> list[tuple]:
 
 
 def rule_count(src: str) -> int:
-    return len(_rule_lines(norm(src)))
+    """核對時至少要拆出幾條：規定句的數目，但「有下列情形之一者，記警告：」這種引言和它下面的事由可以合成一條，
+    所以引言不另算（2026-12-23.12，Dot：14:154 八筆因 only_1_of_2_rules 被誤退）。引言的內容仍由程式檢查管。"""
+    lines = _rule_lines(norm(src))
+    rest = [l for l in lines if not (re.search(r"[：:]$", l) or re.search(r"下列|如下|左列", l))]
+    return max(1, len(rest))
 
 
 def judge_rewrite(llm, P: dict, src: str, out: str, seed: int | None = None) -> dict:
