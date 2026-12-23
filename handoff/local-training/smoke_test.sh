@@ -22,6 +22,7 @@ python "$HERE/test_locator.py" --syn "$OUT/syn" --official "$OUT/official"
 # 2026-12-22.8：改寫忠實度回歸測試（漏條件、期限混成範圍、換人一定要擋下；忠實改寫要能過）
 python "$HERE/test_rewrite_check.py"
 python "$HERE/test_source_fields.py"
+python "$HERE/test_stable_first.py"
 python "$HERE/06_locate_report.py" --db "$OUT/syn/cards.json" --official-dir "$OUT/official" --sample 5 --out "$OUT/locate"
 python "$HERE/01_gen_questions.py" --db "$OUT/syn/cards.json" --backend mock --model mock --out "$OUT/questions.jsonl"
 python "$HERE/07_check_coverage.py" --db "$OUT/syn/cards.json" --official-dir "$OUT/official" --backend mock --model mock \
@@ -47,6 +48,42 @@ bad = [r["card_id"] for r in rows if r.get("source") != "official" or not isinst
 if not rows or bad:
     sys.exit(f"失敗：article 模式的出處欄位不完整或失效：{bad[:5]}（共 {len(rows)} 列）")
 print(f"article 模式 {len(rows)} 列都帶完整出處，和目前手冊版本對得上")
+PY
+# 2026-12-23.15 穩定優先原型：從嚴分類、不用模型的基準、鎖句子的版面（mock）都跑一次
+python "$HERE/08_stable_first.py" classify --official-dir "$OUT/official" --out "$OUT/stable_first/classify.json"
+python "$HERE/08_stable_first.py" glue --official-dir "$OUT/official" --backend mock --model mock --samples 1 \
+  --out "$OUT/stable_first/glue.jsonl" > /dev/null
+# 試跑用的問題：從每段原文抽一小段字當問題（只測流程，分數沒有意義；真的問題要 Dot 人工出）
+python - "$OUT/official" "$HERE" "$OUT/stable_first/questions.jsonl" <<'PY'
+import json, sys
+sys.path.insert(0, sys.argv[2])
+import lt_common as C
+rows = C.official_article_passages(C.load_official(sys.argv[1]))
+with open(sys.argv[3], "w", encoding="utf-8") as f:
+    for i, r in enumerate(rows[:20]):
+        t = r["input"].split("\n")[-1].replace("原文：", "")
+        f.write(json.dumps({"id": f"syn-q{i}", "question": t[: max(8, len(t) // 2)], "expected_id": r["id"]},
+                           ensure_ascii=False) + "\n")
+    f.write(json.dumps({"id": "syn-q-none", "question": "營養午餐的菜單在哪裡看？", "expected_id": None},
+                       ensure_ascii=False) + "\n")
+PY
+python "$HERE/08_stable_first.py" baseline --official-dir "$OUT/official" --questions "$OUT/stable_first/questions.jsonl" \
+  --out "$OUT/stable_first/baseline.jsonl" > /dev/null
+python - "$OUT/stable_first" <<'PY'
+import json, sys
+d = sys.argv[1]
+c = json.load(open(f"{d}/classify.json", encoding="utf-8"))
+g = json.load(open(f"{d}/glue.jsonl.metrics.json", encoding="utf-8"))
+b = json.load(open(f"{d}/baseline.jsonl.metrics.json", encoding="utf-8"))
+rows = [json.loads(l) for l in open(f"{d}/baseline.jsonl", encoding="utf-8") if l.strip()]
+if any("原文" in json.dumps(x, ensure_ascii=False) for x in c["A_ids"] + c["B_ids"]):
+    sys.exit("失敗：分類報表不應該有原文")
+if g["n"] and g["faithful_auto"] < 1.0:
+    sys.exit(f"失敗：鎖句子版面的自動忠實不是 100%：{g}")
+if b["faithful_auto"] < 1.0 or not rows or rows[-1]["answerable"]:
+    sys.exit(f"失敗：基準不忠實，或手冊沒有的問題沒有說找不到：{b}")
+print(f"穩定優先原型：A {c['A']}、B {c['B']}；基準 {b['n']} 題，找對 {b['retrieval_correct']:.0%}、"
+      f"可回答 {b['answerable_rate']:.0%}；版面 {g['n']} 段，回退 {g['fallback_rate']:.0%}")
 PY
 # needs_check 的段落（syn-f22）沒過核對，不能出現在訓練資料
 if grep -q "syn-f22" "$OUT/pairs.jsonl"; then echo "失敗：沒過核對的段落進了訓練資料" >&2; exit 1; fi

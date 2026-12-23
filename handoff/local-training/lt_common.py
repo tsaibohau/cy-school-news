@@ -19,7 +19,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
-PACK_VERSION = "2026-12-23.14"
+PACK_VERSION = "2026-12-23.15"
 TAIPEI = _dt.timezone(_dt.timedelta(hours=8))
 
 
@@ -685,6 +685,10 @@ class LLM:
             return out["choices"][0]["message"]["content"]
         # mock：只用來試跑流程，產物不能拿去用
         user = messages[-1]["content"]
+        if "排版助手" in messages[0]["content"]:
+            # 試跑用：照順序把每個記號放一行（2026-12-23.15 穩定優先原型）
+            toks = re.findall(r"〔規\d+〕", user)
+            return "這條規定的重點：\n" + "\n".join(f"- {t}" for t in toks)
         if "核對改寫" in messages[0]["content"]:
             # 試跑用：照原文句數回「全部保留」（真的模型才會真的核對）
             import rewrite_check as _R
