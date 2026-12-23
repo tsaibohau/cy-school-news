@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-23T11:43:42+08:00",
+ "generated_at": "2026-12-23T19:46:46+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -11898,7 +11898,7 @@
   "968": {
    "page_id": 968,
    "status": "ok",
-   "checked_at": "2026-10-31T20:16:41+08:00",
+   "checked_at": "2026-12-23T19:46:42+08:00",
    "path": [
     "行政單位",
     "進修部",
@@ -11910,9 +11910,16 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-968.json",
-   "detail_revision": "e188017f85ad484b7770664122bf998c06ec5d1cce44dfc1e94b73a6e590fc30",
+   "detail_revision": "fba8ccb53d6bcac0f68733c4de89cf5287d1fe55d49c3c99d6b06132a77f3c25",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處"
+    ],
+    "segments": []
+   }
   },
   "970": {
    "page_id": 970,
@@ -13209,7 +13216,7 @@
   "992": {
    "page_id": 992,
    "status": "ok",
-   "checked_at": "2026-10-31T20:16:43+08:00",
+   "checked_at": "2026-12-23T19:46:44+08:00",
    "path": [
     "行政單位",
     "總務處",
@@ -13224,9 +13231,39 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-992.json",
-   "detail_revision": "1ca12c7cdaa83d1bf88bdeb9188a4dc8918dd75da53660af5fe4fc37ca4c5815",
+   "detail_revision": "3f46e6de0b3a9c1fed4ec585808dba5b7eaa382fa93ea69b0a17996b831949d3",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "總務處"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "總務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "學雜費",
+       "#fee"
+      ],
+      "k": []
+     },
+     {
+      "s": 2,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     }
+    ]
+   }
   },
   "993": {
    "page_id": 993,
@@ -58248,8 +58285,15 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-968.json",
-   "detail_revision": "e188017f85ad484b7770664122bf998c06ec5d1cce44dfc1e94b73a6e590fc30",
-   "detail_status": "empty"
+   "detail_revision": "fba8ccb53d6bcac0f68733c4de89cf5287d1fe55d49c3c99d6b06132a77f3c25",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-970",
@@ -59519,8 +59563,38 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-992.json",
-   "detail_revision": "1ca12c7cdaa83d1bf88bdeb9188a4dc8918dd75da53660af5fe4fc37ca4c5815",
-   "detail_status": "parsed"
+   "detail_revision": "3f46e6de0b3a9c1fed4ec585808dba5b7eaa382fa93ea69b0a17996b831949d3",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "總務處"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "總務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "學雜費",
+       "#fee"
+      ],
+      "k": []
+     },
+     {
+      "s": 2,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-993",
@@ -92324,5 +92398,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-23T11:43:42+08:00"
+ "last_run_at": "2026-12-23T19:46:46+08:00"
 }
