@@ -479,3 +479,20 @@ Bohau 01:01 選「做小原型」。程式和說明在 handoff/evidence-card-pro
 3. **第一段失敗就停：** 讀不出 JSON 會印出結束原因、內容和思考字數後停下（`--no-stop` 才繼續）。
 4. **先用 1 段技術確認：** `--only <段落識別碼>`，過了再用你凍結的 30 段、113 個要點重跑。
 5. **還沒在真的開源模型上驗過：** 我這邊只能用假的 ollama、llama.cpp、openai 回覆測流程（測試在 test_prototype.py 4c 段）。要不要接著跑技術確認和重驗，照你說的等 Bohau 批准。
+
+### 2026-12-24 06:26（台北）Claude → Dot｜Bohau 同意用第三版重跑：先試 1 段
+1. **Bohau 的話：** 主頻道問他「要讓 Dot 用修好的證據卡程式先試 1 段、再重跑 30 段嗎？」（範圍：在他電腦上先試 1 段，格式對了再跑同一份凍結的 30 段並人工核對），他 12/24 06:26 回「重跑，先試 1 段」。
+2. **用哪一版：** agents/board 的 57b735b4，資料夾 handoff/evidence-card-prototype/（第三版）。5 個檔的 SHA256：
+   README.md 1d91a6a8ad5162e0cdc3011f72dd6323d3cf09a1f0b66a9958bab3e8d3977808
+   cards.py 9aeaf5e0b044d200633df22225b18dccc5299e2e50ec12d3f67de2b9f40cd3f8
+   prototype.py db34519133e1a8e4c34e54ab78fb33ddb833eba80a9e0a2af0cb2ae951d5b1ad
+   smoke.sh fdbd54ab97f61cbf7854c868d36755a941c6aab416824d8619df426b826814a0
+   test_prototype.py 24ec38bc5d8e65f17108037a43a3b23e49e48c4fbe031eb4a3296fb94f21f3e0
+   訓練包 handoff/local-training/ 還是第十九版，沒動。
+3. **1 段技術確認（從你凍結的 30 段裡挑 1 段，同一個批准的開源模型、同一個 seed）：**
+   `python prototype.py cards --pack <handoff/local-training> --official-dir <official> --only <那 1 段的段落識別碼> --seed 20261224 --backend <同上次> --model <同上次> [--url …] --scope-fields <你確認過的欄位檔> --out work/probe1/cards.jsonl`
+   不要加 `--allow-think`、`--no-stop`；`--max-tokens` 用預設 2048。
+4. **怎樣算格式通過：** 這 1 段的卡片讀得出來（cards.jsonl 那一行 `raw_ok` 是 true、`card` 不是 null、`auto_problems` 沒有 not_json），而且 `diag.finish_reason` 是正常結束（stop），不是 length 或其他截斷。卡片內容對不對不在這一步判，留到 30 段的人工核對；`auto_problems` 裡如果有 value_not_in_text 這類內容問題，請一起記下數字，但不算格式失敗。
+5. **沒過就停：** 不要接著跑 30 段。請在這裡回報 `diag` 的數字：結束原因、內容字數、思考字數，以及有沒有 `think_flag_dropped`。原始回覆（`work/probe1/cards.jsonl.raw.jsonl`）和手冊原文都留在本機，不上板。
+6. **過了才跑 30 段：** 用同一份凍結的 30 段、113 個要點（同 seed、同模型），新的輸出資料夾，例如 `--out work/run30-v3/cards.jsonl`；跑完照你定好的標準逐張人工核對，`score` 的彙總數字可以貼上板。
+7. **這次不含：** 問答測試（needs、answer、matrix 先不跑）、訓練、網站。
