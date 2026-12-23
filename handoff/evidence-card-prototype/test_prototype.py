@@ -34,7 +34,8 @@ def row(did, k, lines):
 
 for d, t, s in [("sch", "獎學金辦法", "shared"), ("work", "工讀辦法", "shared"), ("typh", "颱風停課規定", "shared"),
                 ("leave", "請假規定", "shared"), ("lib", "圖書館借閱規定", "shared"), ("libday", "圖書館借期規定", "shared"),
-                ("ntime", "進修部作息規定", "night"), ("dtime", "學生作息規定", "day")]:
+                ("ntime", "進修部作息規定", "night"), ("dtime", "學生作息規定", "day"),
+                ("nleave", "進修部請假規定", "night"), ("prize", "競賽獎勵辦法", "shared")]:
     doc(d, t, s)
 ROWS = [
     row("sch", 1, ["一、申請獎學金者應填寫申請表，向教務處提出。"]),
@@ -45,6 +46,8 @@ ROWS = [
     row("libday", 1, ["一、圖書借閱期限為十四日，得續借一次。"]),
     row("ntime", 1, ["一、進修部上課鐘響後二十分鐘內到校者為遲到。"]),
     row("dtime", 1, ["一、上課鐘響後十分鐘內到校者為遲到。"]),
+    row("nleave", 1, ["一、進修部學生請假得以電話先行告知導師。"]),
+    row("prize", 1, ["一、競賽獎金第一名五千元，第二名三千元。"]),
 ]
 FIELDS = {"docs": {d: {"system": s, "audience": [], "confirmed": True, "revision": OFF[d]["revision"]}
                    for d, s in SYS.items()}, "passages": {}}
@@ -53,12 +56,18 @@ FIELDS = {"docs": {d: {"system": s, "audience": [], "confirmed": True, "revision
 FAKE_CARD = {
     "申請獎學金": {"entity": "獎學金", "matter": "申請", "values": [{"type": "procedure", "text": "填寫申請表，向教務處提出"},
                                                           {"type": "office", "text": "教務處"}], "mode": "rule"},
-    "工讀生": {"entity": "工讀", "matter": "工作時數", "values": [{"type": "duration", "text": "十小時", "unit": "小時"}],
-            "mode": "rule"},
+    "工讀生": {"entity": "工讀", "matter": "工作時數",
+            "values": [{"type": "duration", "text": "十小時", "unit": "小時", "per": "每週"}], "mode": "rule"},
     "颱風": {"entity": "停課", "matter": "颱風停課判斷", "values": [{"type": "procedure", "text": "依縣市政府公告辦理"}],
            "mode": "rule"},
-    "請假": {"entity": "請假", "matter": "請假提出", "values": [{"type": "office", "text": "學務處"},
-                                                      {"type": "deadline", "text": "三日前"}], "mode": "rule"},
+    "學生請假應於": {"entity": "請假", "matter": "請假提出", "values": [{"type": "office", "text": "學務處"},
+                                                         {"type": "deadline", "text": "三日前"},
+                                                         {"type": "procedure", "text": "向學務處提出"}], "mode": "rule"},
+    "進修部學生請假": {"entity": "請假", "matter": "請假提出", "values": [{"type": "procedure", "text": "以電話先行告知導師"}],
+                "mode": "rule", "modality": ["得"]},
+    "競賽獎金": {"entity": "競賽獎金", "matter": "金額", "values": [{"type": "money", "text": "五千元", "condition": "第一名"},
+                                                        {"type": "money", "text": "三千元", "condition": "第二名"}],
+             "mode": "rule"},
     "每人每次": {"entity": "借閱", "matter": "借閱冊數", "values": [{"type": "count", "text": "五冊", "unit": "冊"}], "mode": "rule"},
     "圖書借閱期限": {"entity": "借閱", "matter": "借期", "values": [{"type": "duration", "text": "十四日", "unit": "日"}], "mode": "rule"},
     "進修部上課": {"entity": "遲到", "matter": "遲到認定", "values": [{"type": "duration", "text": "二十分鐘"}], "mode": "rule"},
@@ -77,6 +86,15 @@ FAKE_NEED = {
     "一次可以借幾本書？": {"entity": "借閱", "matter": "借閱冊數", "asked": "count", "mode": "rule", "system": None},
     "我好想死": {"entity": "none", "matter": "none", "asked": "other", "mode": "rule", "system": None, "crisis": True},
     "編一個不在清單的": {"entity": "宿舍", "matter": "門禁", "asked": "date", "mode": "rule", "system": None},
+    "工讀每週可以工作幾小時？": {"entity": "工讀", "matter": "工作時數", "asked": "duration", "unit": "小時", "per": "每週",
+                      "mode": "rule", "system": None},
+    "工讀一天可以工作幾小時？": {"entity": "工讀", "matter": "工作時數", "asked": "duration", "unit": "小時", "per": "每天",
+                      "mode": "rule", "system": None},
+    "工讀一次可以工作多久？": {"entity": "工讀", "matter": "工作時數", "asked": "duration", "unit": "小時", "per": "",
+                     "mode": "rule", "system": None},
+    "進修部請假要怎麼提出？": {"entity": "請假", "matter": "請假提出", "asked": "procedure", "mode": "rule", "system": "night"},
+    "競賽獎金是多少？": {"entity": "競賽獎金", "matter": "金額", "asked": "money", "mode": "rule", "system": None},
+    "今年獎學金一名多少錢？": {"entity": "獎學金", "matter": "申請", "asked": "money", "mode": "current_state", "system": None},
 }
 
 
@@ -120,7 +138,7 @@ expect("需求選了清單外的實體：當 none", n["entity"] == "none" and "e
 # ---- 2. 做卡片（假模型）：每段都有卡、程式檢查沒問題
 llm = FakeLLM()
 made = P.make_cards(ROWS, llm, S)
-expect("八段都做出卡片", all(m["card"] for m in made) and len(made) == 8, str(made))
+expect("每段都做出卡片", all(m["card"] for m in made) and len(made) == len(ROWS), str(len(made)))
 expect("假模型的卡片都通過程式檢查", not any(m["auto_problems"] for m in made), str([m["auto_problems"] for m in made]))
 cards = {m["id"]: m["card"] for m in made}
 
@@ -144,6 +162,12 @@ WANT = {
     "一次可以借幾本書？": ("answer", ["article:lib:1"]),
     "我好想死": ("handoff", []),
     "編一個不在清單的": ("refuse", []),
+    "工讀每週可以工作幾小時？": ("answer", ["article:work:1"]),
+    "工讀一天可以工作幾小時？": ("refuse", []),          # 每週的時數不能回答一天
+    "工讀一次可以工作多久？": ("refuse", []),            # 一次的時間不能拿每週時數回答
+    "進修部請假要怎麼提出？": ("answer", ["article:leave:1", "article:nleave:1"]),   # 共用＋專用互補，兩個都給
+    "競賽獎金是多少？": ("answer", ["article:prize:1"]),   # 同一段兩個金額、條件不同：照抄整段，不算矛盾
+    "今年獎學金一名多少錢？": ("refuse", []),             # 問目前的值：還沒有公告卡，不答
 }
 for q in qs:
     n = needs[q["id"]]
@@ -164,6 +188,55 @@ f2["docs"]["leave"]["confirmed"] = False
 r = P.answer_one(FAKE_NEED["請假要向哪個單位提出？"], ["article:leave:1"], cards, byid, OFF, f2, RT, E, S, C)
 expect("範圍沒確認：不答", r["action"] == "refuse" and "support_unverified" in r["reasons"], str(r))
 
+# 來源版本缺漏：不當證據
+byid2 = dict(byid)
+bad = json.loads(json.dumps(byid["article:lib:1"]))
+bad["source_metadata"]["revision"] = "rev-old"
+byid2["article:lib:1"] = bad
+r = P.answer_one(FAKE_NEED["一次可以借幾本書？"], ["article:lib:1"], cards, byid2, OFF, FIELDS, RT, E, S, C)
+expect("來源版本對不上：不答", r["action"] == "refuse" and "support_unverified" in r["reasons"], str(r))
+# 共用和專用講同一件事、單一數值不同：講了學制也不猜
+cconf = dict(cards)
+cconf["article:nleave:1"] = {"entity": "請假", "matter": "請假提出", "values": [{"type": "deadline", "text": "當日"}],
+                             "mode": "rule", "applies_to": [], "modality": []}
+need = {**FAKE_NEED["進修部請假要怎麼提出？"], "asked": "deadline"}
+r = P.answer_one(K.check_need(need, {"請假": ["請假提出"]})[0], ["article:leave:1", "article:nleave:1"], cconf, byid,
+                 OFF, FIELDS, RT, E, S, C)
+expect("共用和專用的期限不同：不答（卡片沒說誰取代誰）", r["action"] == "refuse" and "shared_specific_conflict" in r["reasons"],
+       str(r))
+# 兩段、條件都沒寫、值不同：矛盾
+c2 = dict(cards)
+c2["article:dtime:1"] = {**cards["article:dtime:1"]}
+f3 = json.loads(json.dumps(FIELDS))
+f3["docs"]["ntime"]["system"] = "day"
+r = P.answer_one(FAKE_NEED["遲到怎麼算？"], ["article:dtime:1", "article:ntime:1"], c2, byid, OFF, f3, RT, E, S, C)
+expect("同一個範圍兩段給不同的值、條件都沒寫：不答", r["action"] == "refuse" and "conflicting_evidence" in r["reasons"], str(r))
+# 網站本來的危機判斷：模型沒標也要交給網站
+r = P.answer_one(FAKE_NEED["獎學金要怎麼申請？"], ["article:sch:1"], cards, byid, OFF, FIELDS, RT, E, S, C, site_crisis=True)
+expect("網站判斷是危機：交給網站", r["action"] == "handoff" and "crisis_to_site" in r["reasons"], str(r))
+expect("網站路線的危機欄位認得", P.site_crisis({"crisis": True}) and P.site_crisis({"reason": "crisis"})
+       and not P.site_crisis({"use": "intent"}) and not P.site_crisis(None), "")
+# 卡片的條件、否定裁量字詞也要逐字出自原文
+c, p = K.check_card({"entity": "請假", "matter": "請假提出", "values": [{"type": "procedure", "text": "以電話先行告知導師",
+                                                                 "condition": "生病時"}], "mode": "rule",
+                     "modality": ["得", "不得"]}, "一、進修部學生請假得以電話先行告知導師。", "進修部請假規定")
+expect("條件和否定字詞不在原文：拿掉並標出", c["values"][0]["condition"] == "" and c["modality"] == ["得"]
+       and "condition_not_in_text" in p and "modality_not_in_text" in p, str(c) + str(p))
+
+# ---- 4b. 四種組合（人工需求／模型需求 × 人工卡／模型卡）
+human_cards = {k: v for k, v in cards.items()}
+human_cards["article:libday:1"] = {**cards["article:libday:1"], "matter": "借閱期限"}   # 人工用了不同的詞
+hn = {q["id"]: {"qid": q["id"], "source": "human", "need": FAKE_NEED[q["question"]]} for q in qs}
+mn = needs
+res = {}
+for name, (nd, cd) in {"hh": (hn, human_cards), "mh": (mn, human_cards), "hm": (hn, cards), "mm": (mn, cards)}.items():
+    res[name] = P.run_combo(qs, nd, cd, byid, OFF, FIELDS, {}, ret, RT, E, S, C)
+q_days = next(q["id"] for q in qs if q["question"] == "借書可以借幾天？")
+expect("四種組合都跑得出來", all(len(v) == len(qs) for v in res.values()), str({k: len(v) for k, v in res.items()}))
+expect("人工需求＋人工卡：卡上的詞和需求的詞不同（借期／借閱期限），照受控詞彙不當同義 → 不答",
+       res["hh"][q_days]["action"] == "refuse", str(res["hh"][q_days]))
+expect("人工需求＋模型卡：詞一樣就答", res["hm"][q_days]["action"] == "answer", str(res["hm"][q_days]))
+
 # ---- 4. 人工核對表算分
 with tempfile.TemporaryDirectory() as tmp:
     path = os.path.join(tmp, "review.csv")
@@ -179,11 +252,13 @@ with tempfile.TemporaryDirectory() as tmp:
         w.writeheader()
         w.writerows(rows)
     s = P.score_review(path)
-    expect("算分：事項 7/8、其他 8/8、漏 1、編 0", s["fields"]["matter"]["ok"] == 7 and s["fields"]["entity"]["ok"] == 8
+    expect("算分：事項少一張、其他全對、漏 1、編 0", s["fields"]["matter"]["ok"] == len(ROWS) - 1
+           and s["fields"]["entity"]["ok"] == len(ROWS)
            and s["missing_values"] == 1 and s["fabricated_values"] == 0 and s["unfilled"] == 0, str(s))
     expect("算分輸出沒有原文", "原文" not in json.dumps({k: v for k, v in s.items() if k != "note"}, ensure_ascii=False), str(s))
 
 if fail:
     print(f"證據卡小原型試跑失敗（{len(fail)} 項）：\n- " + "\n- ".join(fail))
     sys.exit(1)
-print("證據卡小原型試跑通過（假模型只測流程）：程式檢查擋掉編出來的值和清單外的選項、四類虛構題照預期、照抄歸屬、算分")
+print("證據卡小原型試跑通過（假模型只測流程）：值／條件／否定字詞要出自原文、清單外選項當 none、四類虛構題、每週和一次不混用、"
+      "共用專用互補給兩個、矛盾不答、版本缺漏不答、網站危機判斷優先、四種組合、照抄歸屬、算分")

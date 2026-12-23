@@ -16,6 +16,9 @@ python "$HERE/prototype.py" score --review "$W/cards.jsonl.review.csv" --out "$W
 head -5 "$O/stable_first/questions.jsonl" > "$W/q.jsonl"
 python "$HERE/prototype.py" needs --pack "$PACK" --official-dir "$O/official" --cards "$W/cards.jsonl" --questions "$W/q.jsonl" --backend mock --model x --no-hash --out "$W/needs.jsonl" > /dev/null
 python "$HERE/prototype.py" answer --pack "$PACK" --official-dir "$O/official" --cards "$W/cards.jsonl" --needs "$W/needs.jsonl" --questions "$W/q.jsonl" --scope-fields "$O/stable_first/scope_fields.TESTONLY.json" --out "$W/answers.jsonl" > /dev/null
+python "$HERE/prototype.py" template --cards "$W/cards.jsonl" --questions "$W/q.jsonl" --out "$W/human" > /dev/null
+python "$HERE/prototype.py" matrix --pack "$PACK" --official-dir "$O/official" --questions "$W/q.jsonl" --scope-fields "$O/stable_first/scope_fields.TESTONLY.json" \
+  --cards-model "$W/cards.jsonl" --cards-human "$W/human.cards.jsonl" --needs-model "$W/needs.jsonl" --needs-human "$W/human.needs.jsonl" --out "$W/matrix" > /dev/null
 python - "$W/answers.jsonl.metrics.json" <<'PY'
 import json, sys
 m = json.load(open(sys.argv[1], encoding="utf-8"))

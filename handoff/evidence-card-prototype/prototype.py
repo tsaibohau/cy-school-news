@@ -11,6 +11,14 @@
   python prototype.py answer --pack … --official-dir official --cards work/cards.jsonl --needs work/needs.jsonl \\
                              --questions <鎖好的題> --scope-fields <確認過的欄位檔> --out work/answers.jsonl
       用 D0～D11 決策回答；同時在同一批段落上跑第十九版，兩邊都用 metrics_v4 計分。
+  python prototype.py template --cards work/cards.jsonl --questions <鎖好的題> --out work/human
+      產生人工填的空白檔：work/human.cards.jsonl（每段一張空卡）、work/human.needs.jsonl（每題一個空需求）。
+  python prototype.py matrix --pack … --official-dir official --questions <鎖好的題> --scope-fields <欄位檔> \
+                             --cards-model work/cards.jsonl --cards-human work/human.cards.jsonl \
+                             --needs-model work/needs.jsonl --needs-human work/human.needs.jsonl --out work/matrix
+      四種組合分開量（Dot 01:04）：人工需求＋人工卡（接口基準）、模型需求＋人工卡（理解）、
+      人工需求＋模型卡（抽取）、模型需求＋模型卡（整體）。
+  D0 危機：給 --routes <card_route.js 的輸出>，就沿用網站本來的危機判斷（不靠模型標的 crisis）。
 
 手冊原文、模型產出的卡片和需求、題目、答案都留在本機（work/ 資料夾），不要推進公開 repo。
 這個原型不能給學生用（危機、個資只有接口位置）。
@@ -162,16 +170,21 @@ def cmd_score(a):
 
 # ------------------------------------------------------------------ 步驟三：題目需求
 
-def load_cards(path):
-    """回傳 (能用的卡片, 這次選到的全部段落識別碼)。模型沒做出卡的段落也算在比較範圍裡。"""
-    out, ids = {}, []
+def load_cards(path, byid=None, S=None):
+    """回傳 (能用的卡片, 這次選到的全部段落識別碼, 程式檢查的問題)。模型沒做出卡的段落也算在比較範圍裡。
+    給了 byid、S 就用同一套 check_card 重新檢查（人工填的卡也一樣：值要逐字出自原文）。"""
+    out, ids, probs = {}, [], Counter()
     for l in open(path, encoding="utf-8"):
         if l.strip():
             c = json.loads(l)
             ids.append(c["id"])
-            if c.get("card"):
-                out[c["id"]] = c["card"]
-    return out, ids
+            card = c.get("card")
+            if card and byid is not None and c["id"] in byid:
+                card, p = K.check_card(card, text_of(S, byid[c["id"]]), title_of(byid[c["id"]]))
+                probs.update(p)
+            if card and card.get("entity"):
+                out[c["id"]] = card
+    return out, ids, probs
 
 
 def options_for(question, ret, cards, top_k=20):
@@ -211,7 +224,7 @@ def carded_retriever(RT, E, rows, official, ids, fields, a):
 def cmd_needs(a):
     C, S, RT, E = load_pack(a.pack)
     official, rows = article_rows(C, S, a.official_dir)
-    cards, ids = load_cards(a.cards)
+    cards, ids, _ = load_cards(a.cards, {r["id"]: r for r in rows}, S)
     _, ret = carded_retriever(RT, E, rows, official, ids, None, a)
     qs = [json.loads(l) for l in open(a.questions, encoding="utf-8") if l.strip()]
     llm = C.LLM(a.backend, a.model, url=a.url, n_ctx=a.n_ctx, hash_model=not a.no_hash)
@@ -225,7 +238,9 @@ def cmd_needs(a):
 
 # ------------------------------------------------------------------ 步驟四：回答和比較
 
-def answer_one(need, cand_ids, cards, byid, official, fields, RT, E, S, C):
+def answer_one(need, cand_ids, cards, byid, official, fields, RT, E, S, C, site_crisis=False):
+    if site_crisis:
+        need = {**need, "crisis": True}   # D0：網站本來的危機判斷說是危機，就交給網站
     scope_of = lambda i: (RT.scope_value(fields, byid[i], official, "system") or "unknown") if fields else "shared"
     source_ok = lambda i: isinstance(byid[i].get("source_metadata"), dict) and C.source_still_valid(byid[i], official)[0]
     d = K.decide(need, [{"id": i, "card": cards[i]} for i in cand_ids if i in cards], scope_of, source_ok)
@@ -248,33 +263,62 @@ def answer_one(need, cand_ids, cards, byid, official, fields, RT, E, S, C):
         cond = next((r for r in d["reasons"] if r.startswith("conditional_")), None)
         if cond:
             final = f"如果你是{RT.SCOPE_LABEL[cond.split('_', 1)[1]]}的學生：\n" + final
-        res.update(final=final, answerable=True, group_ids=[r["id"] for r in all_rows],
+        res.update(final=final, answerable=True,
+                   group_ids=sorted((r["id"] for r in all_rows), key=lambda x: order[x]),
                    attribution_ok=all(E.attribution_ok([byid[i] for i in ids_], final)
                                       for ids_ in d["by_system"].values()),
                    system=next(iter(d["by_system"])) if len(d["by_system"]) == 1 else "both")
     return res
 
 
+def load_routes(path):
+    if not path:
+        return {}
+    return {r["id"]: r for r in json.load(open(path, encoding="utf-8"))["routes"]}
+
+
+def site_crisis(route) -> bool:
+    return bool(route) and (route.get("crisis") or route.get("reason") == "crisis" or route.get("use") == "crisis_plus")
+
+
+def load_needs(path):
+    return {n["qid"]: n for n in (json.loads(l) for l in open(path, encoding="utf-8") if l.strip())}
+
+
+KEEP = ("allowed_actions", "required_ids", "allowed_ids", "expected_system", "expected_id", "expected_action",
+        "manual_verdict")
+
+
+def run_combo(qs, needs, cards, byid, official, fields, routes, ret, RT, E, S, C):
+    out = []
+    for q in qs:
+        gold = {k: q[k] for k in KEEP if k in q}
+        n = needs.get(q.get("id"))
+        if not n or not n.get("need"):
+            out.append({"qid": q.get("id"), "action": "refuse", "reasons": ["no_need"], "group_ids": [], **gold})
+            continue
+        need, probs = K.check_need(n["need"], options_for(q["question"], ret, cards)[1]) \
+            if n.get("source") == "human" else (n["need"], [])
+        cand = n.get("candidates") or options_for(q["question"], ret, cards)[0]
+        out.append({"qid": q.get("id"), **answer_one(need, cand, cards, byid, official, fields, RT, E, S, C,
+                                                      site_crisis(routes.get(q.get("id")))), **gold})
+    return out
+
+
 def cmd_answer(a):
     C, S, RT, E = load_pack(a.pack)
     official, rows = article_rows(C, S, a.official_dir)
-    cards, ids = load_cards(a.cards)
+    allb = {r["id"]: r for r in rows}
+    cards, ids, _ = load_cards(a.cards, allb, S)
     fields = json.load(open(a.scope_fields, encoding="utf-8")) if a.scope_fields else None
     sub, ret19 = carded_retriever(RT, E, rows, official, ids, fields, a)
     byid = {r["id"]: r for r in sub}
-    needs = {n["qid"]: n for n in (json.loads(l) for l in open(a.needs, encoding="utf-8") if l.strip())}
     qs = [json.loads(l) for l in open(a.questions, encoding="utf-8") if l.strip()]
-    keep = ("allowed_actions", "required_ids", "allowed_ids", "expected_system", "expected_id", "expected_action",
-            "manual_verdict")
-    proto, v19 = [], []
+    proto = run_combo(qs, load_needs(a.needs), cards, byid, official, fields, load_routes(a.routes), ret19,
+                      RT, E, S, C)
+    v19 = []
     for q in qs:
-        n = needs.get(q.get("id"))
-        gold = {k: q[k] for k in keep if k in q}
-        if not n:
-            proto.append({"qid": q.get("id"), "action": "refuse", "reasons": ["no_need"], "group_ids": [], **gold})
-        else:
-            proto.append({"qid": q.get("id"), **answer_one(n["need"], n["candidates"], cards, byid, official, fields,
-                                                         RT, E, S, C), **gold})
+        gold = {k: q[k] for k in KEEP if k in q}
         b = ret19.answer(q["question"])
         v19.append({"qid": q.get("id"), "action": b.get("action"), "group_ids": b.get("group_ids", []),
                     "final": b.get("final"), "reasons": b.get("reasons"), "attribution_ok": b.get("attribution_ok"),
@@ -290,10 +334,56 @@ def cmd_answer(a):
         print(f"{k}：沒答案亂答 {m['made_up']}；{json.dumps(m['by_expected'], ensure_ascii=False)}")
 
 
+def cmd_template(a):
+    ids = [json.loads(l)["id"] for l in open(a.cards, encoding="utf-8") if l.strip()]
+    qs = [json.loads(l) for l in open(a.questions, encoding="utf-8") if l.strip()]
+    blank_card = {"entity": "", "matter": "", "values": [], "mode": "rule", "applies_to": [], "modality": []}
+    blank_need = {"entity": "", "entity_raw": "", "matter": "", "asked": "", "unit": "", "per": "", "mode": "rule",
+                  "system": None, "crisis": False}
+    with open(a.out + ".cards.jsonl", "w", encoding="utf-8") as fh:
+        for i in ids:
+            fh.write(json.dumps({"id": i, "source": "human", "card": blank_card}, ensure_ascii=False) + "\n")
+    with open(a.out + ".needs.jsonl", "w", encoding="utf-8") as fh:
+        for q in qs:
+            fh.write(json.dumps({"qid": q.get("id"), "source": "human", "need": blank_need}, ensure_ascii=False) + "\n")
+    print(f"空白人工卡 {len(ids)} 張、空白需求 {len(qs)} 題：{a.out}.cards.jsonl、{a.out}.needs.jsonl（留在本機）")
+
+
+def cmd_matrix(a):
+    C, S, RT, E = load_pack(a.pack)
+    official, rows = article_rows(C, S, a.official_dir)
+    allb = {r["id"]: r for r in rows}
+    fields = json.load(open(a.scope_fields, encoding="utf-8")) if a.scope_fields else None
+    cm, ids, pm = load_cards(a.cards_model, allb, S)
+    ch, ids_h, ph = load_cards(a.cards_human, allb, S)
+    if set(ids) != set(ids_h):
+        sys.exit("人工卡和模型卡的段落不一樣：請用 template 從同一個 cards.jsonl 產生人工卡")
+    sub, ret = carded_retriever(RT, E, rows, official, ids, fields, a)
+    byid = {r["id"]: r for r in sub}
+    qs = [json.loads(l) for l in open(a.questions, encoding="utf-8") if l.strip()]
+    nm, nh = load_needs(a.needs_model), load_needs(a.needs_human)
+    for n in nh.values():
+        n["source"] = "human"
+        n.pop("candidates", None)
+    routes = load_routes(a.routes)
+    combos = {"human_need+human_card": (nh, ch), "model_need+human_card": (nm, ch),
+              "human_need+model_card": (nh, cm), "model_need+model_card": (nm, cm)}
+    met = {"version": K.VERSION, "n_questions": len(qs), "n_passages": len(sub),
+           "card_problems": {"model": dict(pm), "human": dict(ph)}}
+    for name, (needs, cards) in combos.items():
+        res = run_combo(qs, needs, cards, byid, official, fields, routes, ret, RT, E, S, C)
+        met[name] = E.metrics_v4(res)
+        with open(f"{a.out}.{name}.jsonl", "w", encoding="utf-8") as fh:
+            for r in res:
+                fh.write(json.dumps(r, ensure_ascii=False) + "\n")
+        print(f"{name}：沒答案亂答 {met[name]['made_up']}；{json.dumps(met[name]['by_expected'], ensure_ascii=False)}")
+    json.dump(met, open(a.out + ".metrics.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("cards", "needs", "answer"):
+    for name in ("cards", "needs", "answer", "matrix"):
         p = sub.add_parser(name)
         p.add_argument("--pack", required=True)
         p.add_argument("--official-dir", required=True)
@@ -313,14 +403,25 @@ def main():
             p.add_argument("--seed", type=int, default=1)
         if name in ("needs", "answer"):
             p.add_argument("--cards", required=True)
+        if name in ("needs", "answer", "matrix"):
             p.add_argument("--questions", required=True)
+        if name in ("answer", "matrix"):
+            p.add_argument("--routes", help="card_route.js 的輸出；用網站本來的危機判斷（D0）")
         if name == "answer":
             p.add_argument("--needs", required=True)
+        if name == "matrix":
+            for k in ("--cards-model", "--cards-human", "--needs-model", "--needs-human"):
+                p.add_argument(k, required=True)
+    p = sub.add_parser("template")
+    p.add_argument("--cards", required=True)
+    p.add_argument("--questions", required=True)
+    p.add_argument("--out", required=True)
     p = sub.add_parser("score")
     p.add_argument("--review", required=True)
     p.add_argument("--out", required=True)
     a = ap.parse_args()
-    {"cards": cmd_cards, "score": cmd_score, "needs": cmd_needs, "answer": cmd_answer}[a.cmd](a)
+    {"cards": cmd_cards, "score": cmd_score, "needs": cmd_needs, "answer": cmd_answer,
+     "template": cmd_template, "matrix": cmd_matrix}[a.cmd](a)
 
 
 if __name__ == "__main__":
