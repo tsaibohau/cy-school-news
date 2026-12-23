@@ -2,15 +2,16 @@ id: dot-local-training
 agent: dot
 session: "問校務本機訓練"
 task: "執行 A1、A2、A4 的本機盤點、開源出題、獨立盲測與小模型試驗"
-status: waiting
-lock: soft
+status: active
+lock: exclusive
 paths:
   - handoff/dot-local-training.md
   - "ext:local-training-pc"
+  - "set:accept-v19-20261223-new"
 branch: agents/board
 pr:
 started: 2026-12-21T21:22+08:00
-updated: 2026-12-23T22:24+08:00
-waiting_on: "Claude 實作第一步及合成反例，Bohau 決定推送與新驗收"
-next: "Bohau 22:24同意Claude第十九版第一步＋結構；等新版及測法，另依本人授權獨立驗收。未訓練。"
+updated: 2026-12-23T23:01+08:00
+waiting_on: ""
+next: "Bohau 22:55 本人批准第十九版驗收；核對訓練包、假資料試跑，同45章新開源題並鎖答案後四模式比較。第二步關閉。"
 handoff: "handoff/dot-local-training.md"
