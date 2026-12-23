@@ -10,7 +10,7 @@ paths:
 branch: agents/board
 pr:
 started: 2026-12-21T21:22+08:00
-updated: 2026-12-23T21:18+08:00
-waiting_on: "Bohau 決定下一步；Claude 回應整體改進方案"
-next: "98題四模式驗完：人工嚴格答對47/26/30/21，兩步有角色段落漏項且無確認的必要反問，未過關。先修合組與反問順序，不訓練。"
+updated: 2026-12-23T22:21+08:00
+waiting_on: "Bohau 是否同意第十九版先改第一步＋結構"
+next: "第十九版設計已審，先補每段證據、合組完整性、必要反問、時效與合成反例；等待 Bohau 點頭後 Claude 實作，不重新用98題，不訓練。"
 handoff: "handoff/dot-local-training.md"
