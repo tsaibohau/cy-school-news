@@ -22,28 +22,30 @@ from collections import Counter
 
 import lt_common as C
 
-VERSION = "2026-12-23.15"
+VERSION = "2026-12-23.16"
 
 # ------------------------------------------------------------------ A/B 從嚴分類
 
 # 原因代碼 → 規則。任何一個中了就是 B。寧可多擋，不可漏擋。
 RISK = [
-    ("eligibility", r"資格|符合|具備|申請|錄取|甄選|遴選|推薦|適用|對象|限於|始得|方得|才能|才可|身分|身份|專供|僅供|假|編班|轉班|分組|選組"),
+    ("eligibility", r"資格|符合|具備|申請|錄取|甄選|遴選|推薦|適用|對象|限於|始得|方得|才能|才可|身分|身份|專供|僅供|假|編班|轉班|分組|選組|憑|持有|出示|攜帶|證件|證明|學生證|員工證|身分證|借書證"),
     ("reward_penalty", r"懲處|懲戒|處分|處罰|記過|大過|小過|警告|申誡|退學|休學|開除|轉學|留校察看|扣分|沒收|賠償|"
                        r"嘉獎|記功|大功|小功|獎懲|獎勵|銷過|改過|議獎|敘獎|違規|違反|校規|處理|愛校服務|勞動服務|心得寫作|勞作教育|適性輔導"),
     ("grading", r"及格|補考|重修|補修|分數|評分|扣|加分|成績(?!評量)|學分|畢業(?:資格|條件|學分|門檻)|升級|留級|節數|時數"),
     ("money", r"\d[\d,]*\s*元|[一二三四五六七八九十百千萬]+元|費|金額|獎金|補助|獎學金|助學金|罰款|繳交|繳納|退費|收費|新臺幣|新台幣"),
-    ("quantity", r"\d|[零〇一二兩三四五六七八九十百千半][零〇一二兩三四五六七八九十百千]*\s*"
-                 r"(?:分之|%|％|分|次|節|日|天|週|周|個月|月|年|小時|時|學分|人|名|項|堂|科|門|頁|張|公尺|倍|成|以上|以下|以內)"),
+    ("quantity", r"(?<!第)(?<!第\s)\d|(?<![第0-9零〇一二兩三四五六七八九十百千])[零〇一二兩三四五六七八九十百千半][零〇一二兩三四五六七八九十百千]*\s*"
+                 r"(?:分之|%|％|分|次|節|日|天|週|周|個月|月|年|小時|時|學分|人|名|員|位|組|項|類|種|條|款|級|班|座|間|件|份|本|冊|堂|科|門|頁|張|公尺|倍|成|至|到|以上|以下|以內)"),
     ("deadline", r"期限|截止|逾期|以前|之前|期間|起算|屆滿|為止|內(?=[辦完提申繳，。；])|前(?=[辦完提申繳向])|當日|當天|即日"),
     ("negation", r"不(?!同|斷|僅|但|論)|未|非|無(?!論)|否"),
     ("mandate_negative", r"不得|禁止|嚴禁|不准|不可|不能|不應|不宜|勿|非經|未經|不予|不受理|無效"),
-    ("mandate", r"應|須|必須|務必|需|一律|強制|依.{0,6}規定|規定辦理"),
+    ("mandate", r"應|須|必須|務必|需|一律|強制|遵守|嚴守|依.{0,6}規定|規定辦理"),
     ("exception", r"除|但|惟|例外|不在此限|另有規定|另訂|另定|特殊情形|特殊情況"),
     ("sensitive", r"性別|性平|身心障礙|特殊教育|特教|個別化|性別事件|性騷擾|性侵|性霸凌|霸凌|申訴|救濟|調查|隱私|個人資料|保密"),
+    ("safety", r"交通|安全|下車|步行|騎乘|騎車|機車|腳踏車|自行車|行車|陡坡|危險"),
     ("emergency", r"災害|災防|停止上課|停課|颱風|地震|變故|緊急"),
     ("announce", r"公告|宣布|為準|另行通知|另行|隨時|視情況"),
     ("effect", r"施行|生效|廢止|修正|修訂"),
+    ("scope_definition", r"所稱|係指|係以|適用範圍|範圍為|範圍|以下簡稱|定義"),
     ("discretion", r"(?<![獲取記心覺值懂使])得(?![到知])|(?<![許認])可(?!能|愛)|視|酌|斟酌|核准|核定|同意|審核|審查|"
                    r"決定|認定|裁量|准予|准許|經.{0,12}?(?:通過|核准|同意)"),
 ]
@@ -53,7 +55,7 @@ REASON_ZH = {
     "eligibility": "資格或適用對象", "reward_penalty": "獎懲或處分", "money": "金額或費用",
     "quantity": "數量或門檻", "deadline": "期限", "mandate_negative": "禁止或不得", "mandate": "應該或必須",
     "exception": "例外", "negation": "否定的說法", "grading": "成績或考試", "sensitive": "申訴或調查",
-    "emergency": "災害或停課", "announce": "公告", "effect": "規定生效或修改", "discretion": "可以由學校決定的部分", "unknown": "來源不確定",
+    "emergency": "災害或停課", "safety": "交通或安全", "announce": "公告", "effect": "規定生效或修改", "scope_definition": "規定適用的範圍或定義", "discretion": "可以由學校決定的部分", "unknown": "來源不確定",
     "date": "日期", "school_year": "學年度", "phone": "電話", "web": "網址", "this_term": "本學期的安排",
     "announced_values": "以公告為準的內容",
 }
@@ -221,8 +223,9 @@ def _grams(t: str) -> list[str]:
 class Retriever:
     """IDF 加權的字和兩字組比對。分數太低或和第二名太接近就說找不到（寧缺勿錯）。"""
 
-    def __init__(self, rows: list[dict], min_score: float = 0.18, min_margin: float = 0.03):
+    def __init__(self, rows: list[dict], official: dict | None = None, min_score: float = 0.18, min_margin: float = 0.03):
         self.rows = rows
+        self.official = official
         self.min_score, self.min_margin = min_score, min_margin
         self.docs = [Counter(_grams(_plain(r["input"]))) for r in rows]
         df = Counter(g for d in self.docs for g in d)
@@ -247,6 +250,13 @@ class Retriever:
             return {"answerable": False, "id": None, "score": round(top[0][0], 3) if top else 0.0,
                     "final": NO_SOURCE_ANSWER}
         r = self.rows[top[0][1]]
+        # 2026-12-23.16（Dot 14:50／15:22）：基準也要走出處防線。手冊版本換了、章不見了、沒有出處物件，
+        # 就算找到了也不能給舊原文，只能說找不到可以確認的原文。
+        valid, why = C.source_still_valid(r, self.official or {}) if isinstance(r.get("source_metadata"), dict) \
+            else (False, "no_source_metadata")
+        if not valid:
+            return {"answerable": False, "id": None, "candidate_id": r["id"], "score": round(top[0][0], 3),
+                    "final": NO_SOURCE_ANSWER, "fallback": "no_trusted_source", "reasons": ["source_" + why]}
         return {"answerable": True, "id": r["id"], "score": round(top[0][0], 3),
                 "final": template_answer(r), "risk": classify_risk(r["input"])}
 
@@ -254,22 +264,42 @@ class Retriever:
 # ------------------------------------------------------------------ 分開量的數字
 
 def metrics(results: list[dict]) -> dict:
-    """找對、忠實、易讀（只有自動近似，真正易讀要人看）、可回答率、回退率，分開算。"""
+    """分開算（2026-12-23.16，Dot 14:50）：
+    - 有答案的題（expected_id 是段落 id）：找對、找錯、拒答各幾題。
+    - 沒有答案的題（expected_id 明寫成 null）：正確拒答、亂答各幾題。
+    - 沒寫 expected_id 的題不算進找對（不知道標準答案）。
+    - 自動忠實只算「真的給了原文答案」的題，拒答不算忠實的證據。
+    - 回退率、易讀近似（每行平均字數；真正易讀要人看）。"""
     n = len(results)
     if not n:
         return {"n": 0}
-    with_gold = [r for r in results if r.get("expected_id") is not None]
-    ans = [r for r in results if r.get("answerable", True)]
+    gold = [r for r in results if "expected_id" in r and r["expected_id"] is not None]
+    nogold = [r for r in results if "expected_id" in r and r["expected_id"] is None]
+    answered = [r for r in results if r.get("answerable", True) and r.get("final") != NO_SOURCE_ANSWER]
+
+    def ans(r):
+        return r.get("answerable", True) and r.get("final") != NO_SOURCE_ANSWER
+
+    has = {
+        "n": len(gold),
+        "correct": sum(1 for r in gold if ans(r) and r.get("id") == r["expected_id"]),
+        "wrong": sum(1 for r in gold if ans(r) and r.get("id") != r["expected_id"]),
+        "refused": sum(1 for r in gold if not ans(r)),
+    }
+    none = {"n": len(nogold), "correct_refusal": sum(1 for r in nogold if not ans(r)),
+            "wrong_answer": sum(1 for r in nogold if ans(r))}
     out = {
         "n": n,
-        "retrieval_correct": (sum(r.get("id") == r["expected_id"] for r in with_gold if r.get("answerable", True))
-                              / len(with_gold)) if with_gold else None,
-        "answerable_rate": len(ans) / n,
-        "faithful_auto": sum(bool(r.get("faithful")) for r in results) / n,
+        "with_answer": has,
+        "no_answer": none,
+        "retrieval_correct": has["correct"] / has["n"] if has["n"] else None,
+        "wrong_answer_rate": (has["wrong"] + none["wrong_answer"]) / max(1, has["n"] + none["n"]) if (has["n"] or none["n"]) else None,
+        "answerable_rate": len(answered) / n,
+        "faithful_auto_answered": (sum(bool(r.get("faithful")) for r in answered) / len(answered)) if answered else None,
         "fallback_rate": sum(1 for r in results if r.get("fallback")) / n,
         "fallback_reasons": dict(Counter(x for r in results for x in (r.get("reasons") or []))),
         "readability_proxy": {
-            "avg_line_chars": round(sum(_avg_line(r.get("final", "")) for r in ans) / max(1, len(ans)), 1),
+            "avg_line_chars": round(sum(_avg_line(r.get("final", "")) for r in answered) / max(1, len(answered)), 1),
             "note": "只是自動近似（每行平均字數）；易讀要 Dot 和人工另外打分",
         },
     }

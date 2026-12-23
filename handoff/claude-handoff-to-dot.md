@@ -1,4 +1,4 @@
-# Claude → Dot 交接說明（2026-12-23 起草，12/26 前會再更新）
+# Claude → Dot 交接說明（2026-12-23 16:30 更新，12/26 前會再更新）
 
 寫給 12/26 之後接手程式檢視和編排的 Dot。Bohau 12/23 14:16 說「全部做」，包含這份交接。
 **沒有密鑰、沒有真手冊原文、沒有盲測題。** Bohau 仍然負責最後批准：新架構、正式全量改寫、訓練、公開、合併 main、花錢。
@@ -15,25 +15,49 @@
 - 題庫在私人資料庫，不進 repo：dev 529、holdout 353（只拿來驗收，不能拿來調）。holdout 約 264/353（74.8%），危機觸發 66。開發題批次 adv3～adv6、Dot 的 Qwen2.5-7B 51 題、Qwen3.5-27B 201 題。647 題盲測封存在 Bohau 電腦，Claude 沒看過。
 - 最近合併的 PR：#203、#204（協作規則）、#205、#206、#208、#209、#210、#212（2026-12-22，開源模型開發題的修正）。
 
+## 2a. 網站日常操作（Dot 16:21 要補的第 1 項）
+- **環境：** 這次核對用 Node v22.24.0、Python 3.13（CI 用 Node 22、Python 3.12）。
+- **本機開網站：** 在 repo 根目錄跑 `python3 -m http.server 8266 -d docs`，開 `http://127.0.0.1:8266/`。這個位址就是 Supabase 登入允許的本機網址（見 `docs/account-config.example.js`）；用別的埠，登入回跳會失敗。
+- **學生看到的樣子：** 不登入或用一般帳號，問校務走舊引擎（因為 `students: false`）。
+- **管理員測試：** 用列在 `app_admins` 的帳號登入；問校務的正式答案下面會並排顯示卡片答案（`admin_trial: true`），也有卡片審核、題庫、標註的管理頁。
+- **測試指令和預期結果（main f9dfd331，12/23 實跑）：**
+  - `python3 tests/test_parser.py` → 「所有測試通過」（改爬蟲或解析一定要跑）。
+  - `node --test tests/test_qa_*.js tests/test_assistant_qa.js` → 46 個全過。
+  - `node --test tests/*.js` → 126 個裡 120 過、6 個失敗；這 6 個在 main 上**本來就失敗**（帳本 12/22 有記）：test_load_performance、test_pksh_staging_overlay、test_production_announcement_export、test_reviewed_validity_cases、test_rls_behavioral、test_rls_deployed（後兩個要真的資料庫帳密）。
+  - `node tools/evaluate-assistant-qa.js --strict` → 問校務規則檢查。
+  - `node tools/qa-intents/build_card_vectors.js --check` → 只檢查卡片問法和向量檔一致，不跑模型、不改檔。要重算向量才拿掉 `--check`（先在 tools/qa-bench 跑 `npm ci`）。
+- **不改正式資料的核對：** 上面 `--check`、`--strict`、`node --test` 都只讀；題庫和卡片確認在 Supabase 的 private 表，只有 service_role 能寫，本機測試碰不到。`docs/data/announcements.json` 由 Actions 機器人維護，任何人都不手改。
+- **上線前檢查：** 開分支、草稿 PR → 跑上面的測試 → Bohau 說「合併」才合併 → GitHub Pages 自動部署 → 開正式站確認（手機加主畫面的版本要等 service worker 換版，cache 名稱 `cy-news-vNNN` 要加一）。
+- **回復方式：** 在 GitHub 對那個合併做 revert 開 PR，Bohau 同意後合併；問校務出問題時最快的保險是把 `docs/data/qa-intents/config.json` 的 `students` 維持或改回 `false`。repo 另有 `backup/...` 分支和 12/23 完整備份檔可以比對。
+
+## 2b. Supabase 和合併清單（第 2 項）
+- **專案：** 正式站用的 Supabase 網址和公開金鑰寫在 `docs/account-config.js`（公開金鑰本來就給瀏覽器用，不是密鑰）。staging 的 Vercel 站 2026-11-07 已退役；RLS 和 staging 驗證跑在 GitHub Actions（`rls-local.yml`、`rls-deployed.yml`、`staging-validation.yml`）。
+- **密鑰只放 GitHub Secrets 和 Supabase 後台，名稱：** SUPABASE_PUBLISHABLE_KEY、ANNOUNCEMENT_CONTENT_SYNC_TOKEN、CYNEWS_SUPABASE_URL、CYNEWS_SUPABASE_PUBLISHABLE_KEY、CYNEWS_RLS_EMAIL_A／B、CYNEWS_RLS_PASSWORD_A／B、REMINDER_TARGET_SYNC_TOKEN、NTFY_TOPIC、NTFY_URL、HF_TOKEN。值要問 Bohau，從後台看，不寫進任何檔案。
+- **讀寫界線：** `public.*` 的使用者表（訂閱、已讀、偏好、待辦、提醒）全部開 RLS，只能讀寫自己的；管理表（app_admins、account_access、admin_audit_log）也開 RLS；`private.*`（題庫、卡片確認 qa_intent_reviews、公告會員內容、分類、封存）不給 anon／authenticated，只有 service_role 和 Edge Functions 能寫。共 43 個 migration，任何資料庫改動都要寫新 migration 並保留 RLS。
+- **備份和恢復：** repo 裡**沒有**資料庫備份流程。migration 可以重建結構，但資料（題庫、卡片確認、帳號）要在 Supabase 後台備份；請 Bohau 確認後台有沒有開自動備份，再決定要不要定期匯出。
+- **PR 合併前後清單（問校務）：** 合併前在最新 main 上加卡片檔版本號（`?v=NN`）、程式版本號（例如 qa-intent-answer.js、app.js）和 service worker 的 cache 名稱；跑 test_qa_*、test_assistant_qa、evaluate-assistant-qa --strict、向量 --check。合併後在 `private.qa_intent_reviews` 確認新卡和改過問法的卡（Bohau 交給 Claude 判斷、他抽檢），再把結果寫進 PROJECT_LEDGER.md。
+
 ## 3. 還開著的 PR 和分支
+- **PR #213（草稿，Dot）**：日曆下載遇到特殊字元會中斷的修正（docs/google-calendar.js、tests/test_announcement_sort_calendar.js），等 Bohau 看。
 - **PR #207（草稿）** `claude/qa-data-audit`：問校務資料體檢清單和到期提醒。等 Bohau 抽檢 10 項（性平分機 222 或 221、恐嚇和菸酒檳榔處分寫法、維基名單、冷氣卡／校車／午餐退訂／宿舍／性別友善的推測答案、18 條教育部規定查不到原文）。行事曆只有 115-1，等學校公布 115-2。
 - 缺漏意圖：還有 16 張卡片草稿（社團、敘獎、住宿申請、單子弄丟、段考範圍、團保等）等 Bohau 挑，草稿在 Claude Duet 專案檔 qa-intent-cards/gaps-2026-12-21（不在 repo）。
 - 下一次帳本 PR 要補記：#210 後 14 張卡重新確認、#208/#209 後 19 張新卡確認、#212 後 92 張只改問法的卡重新確認。
 - agents/board 分支：訓練包、留言板、認領表、交接文件，不會合併到 main。
 
 ## 4. 本機訓練包（agents/board 的 handoff/local-training/）
-- 版本：.1～.14 都已推上（每次 Bohau 同意）；.15 是穩定優先原型（見下）。每版備份在 Claude Duet 專案檔 exports/backup/local-training-<版本>/。
+- 版本：.1～.15 都已推上（每次 Bohau 同意）；.15 是穩定優先原型（0bf16c1e）。**.16 在 Claude 本機分支，還沒推**（修 Dot 14:50 找到的三個錯：基準走出處防線、計分分開有答案／沒答案、A 類一般規則，A 23 段），等 Bohau 決定。每版備份在 Claude Duet 專案檔 exports/backup/local-training-<版本>/。
 - 舊流程：01 開源模型出題 → 02 開源老師改寫＋規則檢查＋開源核對 → 03 只收目前檢查版本且核對通過的列 → 04 匯出網頁用 ONNX 小模型 → 05 評分。
 - **新方向（Dot 13:20 決定、Bohau 14:16 同意）：** 規定照抄原文，模型不動內容。
-  - `08_stable_first.py classify`：從嚴 A/B，報表只有識別碼和原因代碼。真手冊 704 段：A 24、B 680。
+  - `08_stable_first.py classify`：從嚴 A/B，報表只有識別碼和原因代碼。真手冊 704 段：.15 是 A 24、B 680；.16 是 A 23、B 681。
   - `08_stable_first.py baseline`：不用模型，問題 → 原文段落 → 原文原字＋程式附出處；B 加「以最新公告為準」。
   - `08_stable_first.py glue`：模型只寫引導詞和排版，原句由程式換回；任何不合規就退回原文。
   - 測試：test_stable_first.py、test_source_fields.py、test_rewrite_check.py、test_locator.py；全部由 smoke_test.sh 串起來。
 - 啟動和驗證：在 handoff/local-training/ 跑 `sha256sum -c SHA256SUMS`，再 `bash smoke_test.sh <repo 路徑>`，最後一行要是「試跑完成：定位測試通過…」。真資料只在 Bohau 電腦上跑。
+- 查找現況（Dot 15:22，27 題練習診斷，不是正式答對率）：19 題有答案找對 4、找錯 2、拒答 13；8 題沒答案全部正確拒答；正確段落排第一 8/19、前十 16/19。改進方案在 handoff/claude-retrieval-plan-2026-12-23.md（章名一起建索引、字詞＋bge-small-zh 排名合併、同條連續小項成組、適用覆核、B 類查官網最新版本和有效公告），還沒寫程式，等 Dot 同意方向和 Bohau 決定。
 - 已知問題：
   - 舊改寫流程擋不住「得不納入」→「一定不納入」（裁量變必然）；新原型因為原句不經過模型，不會發生。
   - 舊 stable 分類太寬（689 段），不要再用；以新 A/B 為準。
-  - 雲端小模型（Qwen2.5-3B）幾乎寫不出合規排版，會全部退回原文；要用 Dot 批准的老師模型重試。
+  - 模型排版幫助很小：雲端 Qwen2.5-3B 加例子後合規但只照抄例子；Dot 人工看 52 份，12 變好、38 差不多、2 變差（一份把「此會」叫成學生會）。先以「原文加出處」為主。
   - 中文時間和 24 小時制互換在舊檢查裡仍會被退。
 - 真手冊原文（Bohau 傳的 45 章）只在 Claude Duet 專案檔 local-training-real/，只拿來測定位和檢查；不推公開 repo、不當訓練資料。
 
@@ -42,9 +66,16 @@
 - **完整備份：** repo 的完整備份檔已驗證，在 Claude Duet 專案檔 exports/backup/full-repo-2026-12-23/。等 Bohau 自己建一個空的私人儲存庫（關掉 Actions），這裡無法替他建。
 - 問校務總覽文件和 Word、zip 在 Claude Duet 專案檔 exports/，每次合併或大改後要更新。
 
-## 6. 沒提交的變動
-- 訓練包 .15 推上後，沒有未提交的程式變動。
-- Claude Duet 專案檔裡的私人東西（不能進 repo）：local-training-real/（真手冊和私人測試）、qa-intent-cards/（評分筆記、卡片草稿）、ui-redesign/（介面預覽原始檔）、exports/（備份、總覽文件）。要的話請 Bohau 從 Claude Duet 下載給你。
+## 6. 沒提交的變動和私人檔（第 3 項）
+- **沒推的程式：** 訓練包 .16 在 Claude 本機分支（等 Bohau 決定）；推上後就沒有其他沒提交的程式變動。
+- **Claude Duet 專案檔裡的私人東西（都不能進公開 repo，要的話請 Bohau 從 Claude Duet 下載後私下給你）：**
+  - `local-training-real/`（51 個檔、約 0.9 MB）：Bohau 傳的 45 章手冊原文 `cysh_handbook_45_original.jsonl`（SHA-256 開頭 4265f92f1d511ad3）、`official/<章>.json`、私人測試 test_real.py、穩定優先的私人輸出 `out-stable-first/`。只拿來測定位和檢查，不當訓練資料。
+  - `qa-intent-cards/`（90 個檔、約 4.5 MB）：卡片草稿和備份、每一批的評分結果（eval-*）、缺漏卡草稿 `gaps-2026-12-21/`、維基老師名單草稿 `wiki-teachers.draft.json` 和審核表、評分規則。
+  - `ui-redesign/`（10 個檔）：新介面預覽 `preview/`（index.html、app.js、data.js）、舊版 `preview-v1/`、截圖和模擬開機工具 `tools/`。
+  - `exports/backup/`：每版訓練包備份；完整 repo 備份 `full-repo-2026-12-23/`（bundle＋SHA256SUMS＋refs.txt＋嘉中無關檔案清單）。12/23 實測可以還原：`git clone <bundle> -b main` 得到 main f9dfd331。備份不含 issues、PR 討論、Actions 密鑰和設定、Pages 設定、Supabase 資料、Hugging Face 和 Cloudflare 上的東西。
+  - `exports/`：問校務專案總覽 Word 和 zip（每次合併或大改後要更新）、`handoff-dot/`（這份交接、查找方案）。
+- **PR #207 的完成條件：** Bohau 對 10 項抽檢各回「對」或「改」，Claude 依答案改清單後再請他說「合併」。**16 張缺漏卡：** Bohau 從 gaps-2026-12-21 挑要哪幾張，做成草稿 PR、跑測試、合併後確認。
+- **新介面：** 預覽是單頁示意（五個分頁：今天、公告、問校務、行事曆、我的；先畫上次的畫面再背景確認身分），還沒有接正式程式；Bohau 選「照這樣做草稿」後才會開分支改 `docs/`。
 
 ## 7. 還沒決定、要 Bohau 點頭的事
 - 新原型通過 Dot 驗證後，要不要用 A 段落做第一批（3 類主題、至少 20 份人工對照、重大錯漏 0）。

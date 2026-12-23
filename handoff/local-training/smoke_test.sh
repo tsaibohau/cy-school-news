@@ -78,11 +78,11 @@ b = json.load(open(f"{d}/baseline.jsonl.metrics.json", encoding="utf-8"))
 rows = [json.loads(l) for l in open(f"{d}/baseline.jsonl", encoding="utf-8") if l.strip()]
 if any("原文" in json.dumps(x, ensure_ascii=False) for x in c["A_ids"] + c["B_ids"]):
     sys.exit("失敗：分類報表不應該有原文")
-if g["n"] and g["faithful_auto"] < 1.0:
+if g["n"] and (g["faithful_auto_answered"] or 0) < 1.0:
     sys.exit(f"失敗：鎖句子版面的自動忠實不是 100%：{g}")
-if b["faithful_auto"] < 1.0 or not rows or rows[-1]["answerable"]:
+if (b["faithful_auto_answered"] or 0) < 1.0 or not rows or rows[-1]["answerable"] or b["no_answer"]["wrong_answer"]:
     sys.exit(f"失敗：基準不忠實，或手冊沒有的問題沒有說找不到：{b}")
-print(f"穩定優先原型：A {c['A']}、B {c['B']}；基準 {b['n']} 題，找對 {b['retrieval_correct']:.0%}、"
+print(f"穩定優先原型：A {c['A']}、B {c['B']}；基準 {b['n']} 題，有答案 {b['with_answer']}、沒答案 {b['no_answer']}、"
       f"可回答 {b['answerable_rate']:.0%}；版面 {g['n']} 段，回退 {g['fallback_rate']:.0%}")
 PY
 # needs_check 的段落（syn-f22）沒過核對，不能出現在訓練資料

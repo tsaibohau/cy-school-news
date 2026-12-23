@@ -69,17 +69,20 @@ def cmd_classify(args):
 
 def cmd_baseline(args):
     official, rows = passages(args)
-    ret = S.Retriever(rows, args.min_score, args.min_margin)
+    ret = S.Retriever(rows, official, args.min_score, args.min_margin)
     qs = [json.loads(l) for l in open(args.questions, encoding="utf-8") if l.strip()]
     out = []
     for q in qs:
         a = ret.answer(q["question"])
         r = next((x for x in rows if x["id"] == a.get("id")), None)
-        out.append({"qid": q.get("id"), "question": q["question"], "expected_id": q.get("expected_id"),
+        row_ = {"qid": q.get("id"), "question": q["question"]}
+        if "expected_id" in q:
+            row_["expected_id"] = q["expected_id"]   # null＝手冊沒有答案（要拒答）；沒寫＝不知道標準答案
+        out.append({**row_,
                     "id": a.get("id"), "answerable": a["answerable"], "score": a["score"],
                     "risk": list(a.get("risk") or ()), "source_ref": r["source_ref"] if r else None,
-                    "final": a["final"], "fallback": None, "reasons": [],
-                    "faithful": S.faithful_auto(r, a["final"]) if r else True,
+                    "final": a["final"], "fallback": a.get("fallback"), "reasons": a.get("reasons", []),
+                    "faithful": S.faithful_auto(r, a["final"]) if r else None,
                     "mode": "baseline", "version": S.VERSION})
     write(args.out, out, {"mode": "baseline", **S.metrics(out)})
 

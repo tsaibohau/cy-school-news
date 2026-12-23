@@ -55,7 +55,14 @@ cases = [
     ("negation", "未經登記者，以缺席論。"),
     ("date", "115年3月5日起實施。"),
     ("announce", "實際時間以公告為準。"),
+    ("eligibility", "學生憑學生證借閱。"),            # 需要證件或身分才可以做的事
+    ("quantity", "共設十一組，各組幹部一員。"),       # 組數、員額也是數量
+    ("scope_definition", "本規範所稱服裝，係指制服。"),  # 定義規定管到哪裡
+    ("safety", "上下學騎車請注意，坡道下車。"),         # 交通安全要求
+    ("mandate", "同學要遵守秩序。"),                   # 遵守、嚴守也是強制
 ]
+expect("條號「第三條」不算數量", S.classify_risk("第三條 本社以增進情誼為宗旨。") == ("A", []),
+       str(S.classify_risk("第三條 本社以增進情誼為宗旨。")))
 for code, text in cases:
     k, why = S.classify_risk(text)
     expect(f"「{code}」要判 B", k == "B" and code in why, f"結果 {k} {why}")
@@ -119,20 +126,40 @@ expect("把「得」換成「一定」要被自動忠實檢查抓到", not S.fai
 
 # ---------------------------------------------------------------- 6. 基準檢索：找得到、找不到
 rows = [PURPOSE, DISC]
-ret = S.Retriever(rows, min_score=0.2, min_margin=0.02)
+ret = S.Retriever(rows, OFF, min_score=0.2, min_margin=0.02)
 a = ret.answer("社團的宗旨是什麼？想增進同學情誼")
 expect("問宗旨要找到宗旨段落", a["answerable"] and a["id"] == PURPOSE["id"], str(a))
 a = ret.answer("營養午餐怎麼訂？")
 expect("手冊沒有的要說找不到", not a["answerable"] and a["final"] == S.NO_SOURCE_ANSWER, str(a))
 
+stale = S.Retriever(rows, newer, min_score=0.2, min_margin=0.02)
+a = stale.answer("社團的宗旨是什麼？想增進同學情誼")
+expect("手冊版本更新後，基準也不能給舊原文", not a["answerable"] and a["final"] == S.NO_SOURCE_ANSWER
+       and a.get("reasons") == ["source_revision_changed"], str(a))
+nomd = S.Retriever([{**PURPOSE, "source_metadata": None}, DISC], OFF, min_score=0.2, min_margin=0.02)
+a = nomd.answer("社團的宗旨是什麼？想增進同學情誼")
+expect("沒有出處物件，基準也不能回答", not a["answerable"] and a.get("reasons") == ["source_no_source_metadata"], str(a))
+a = S.Retriever(rows, None, min_score=0.2, min_margin=0.02).answer("社團的宗旨是什麼？想增進同學情誼")
+expect("沒給目前手冊就無法確認版本，不能回答", not a["answerable"], str(a))
+
 # ---------------------------------------------------------------- 7. 分開量的數字
-m = S.metrics([{"expected_id": "x", "id": "x", "answerable": True, "faithful": True, "final": "a\nb", "fallback": None},
-               {"expected_id": "y", "id": None, "answerable": False, "faithful": True, "final": S.NO_SOURCE_ANSWER,
-                "fallback": "no_trusted_source", "reasons": ["source_doc_missing"]}])
-expect("找對、可回答率、回退率分開算", m["retrieval_correct"] == 0.5 and m["answerable_rate"] == 0.5
-       and m["fallback_rate"] == 0.5 and m["fallback_reasons"] == {"source_doc_missing": 1}, str(m))
+m = S.metrics([
+    {"expected_id": "x", "id": "x", "answerable": True, "faithful": True, "final": "a\nb", "fallback": None},   # 找對
+    {"expected_id": "x", "id": "z", "answerable": True, "faithful": True, "final": "c", "fallback": None},      # 找錯
+    {"expected_id": "y", "id": None, "answerable": False, "faithful": None, "final": S.NO_SOURCE_ANSWER,
+     "fallback": "no_trusted_source", "reasons": ["source_doc_missing"]},                                      # 有答案卻拒答
+    {"expected_id": None, "id": None, "answerable": False, "faithful": None, "final": S.NO_SOURCE_ANSWER},       # 正確拒答
+    {"expected_id": None, "id": "w", "answerable": True, "faithful": True, "final": "d"},                       # 沒答案卻亂答
+])
+expect("有答案的題分開算找對、找錯、拒答", m["with_answer"] == {"n": 3, "correct": 1, "wrong": 1, "refused": 1}, str(m))
+expect("沒答案的題分開算正確拒答、亂答", m["no_answer"] == {"n": 2, "correct_refusal": 1, "wrong_answer": 1}, str(m))
+expect("拒答不算忠實的證據", m["faithful_auto_answered"] == 1.0 and m["answerable_rate"] == 3 / 5, str(m))
+expect("錯答率把找錯和亂答一起算", abs(m["wrong_answer_rate"] - 2 / 5) < 1e-9, str(m))
+expect("回退原因分開記", m["fallback_reasons"] == {"source_doc_missing": 1}, str(m))
+m2 = S.metrics([{"expected_id": None, "answerable": False, "final": S.NO_SOURCE_ANSWER}])
+expect("全部拒答時，忠實要是「沒有資料」，不是 100%", m2["faithful_auto_answered"] is None, str(m2))
 
 if fail:
     print("穩定優先原型測試失敗：\n- " + "\n- ".join(fail))
     sys.exit(1)
-print(f"穩定優先原型測試通過：分類 {len(cases) + 4} 種、版面回退 {len(bad)} 種、出處失效 3 種、裁量和檢索都照預期")
+print(f"穩定優先原型測試通過：分類 {len(cases) + 4} 種、版面回退 {len(bad)} 種、出處失效 3 種、基準出處防線 3 種、計分 6 種都照預期")

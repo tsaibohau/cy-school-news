@@ -1,0 +1,7009 @@
+{
+ "version": "2026-12-23.16",
+ "pack_version": "2026-12-23.16",
+ "passages": 704,
+ "A": 19,
+ "B": 685,
+ "A_by_split": {
+  "train": 15,
+  "test": 2,
+  "val": 2
+ },
+ "B_reasons": {
+  "discretion": 339,
+  "quantity": 330,
+  "negation": 326,
+  "mandate": 323,
+  "reward_penalty": 313,
+  "eligibility": 278,
+  "sensitive": 154,
+  "mandate_negative": 135,
+  "deadline": 115,
+  "exception": 95,
+  "grading": 91,
+  "safety": 68,
+  "announce": 47,
+  "scope_definition": 40,
+  "effect": 38,
+  "money": 37,
+  "emergency": 25,
+  "this_term": 2,
+  "school_year": 2,
+  "date": 2,
+  "phone": 1,
+  "web": 1
+ },
+ "old_stable_but_B": 670,
+ "A_ids": [
+  {
+   "id": "article:cysh-handbook-115-01:5",
+   "split": "train",
+   "source_ref": "cysh-handbook-115-01#第三條@f61835839098"
+  },
+  {
+   "id": "article:cysh-handbook-115-10:2",
+   "split": "train",
+   "source_ref": "cysh-handbook-115-10#一、@2a8762e222c1"
+  },
+  {
+   "id": "article:cysh-handbook-115-11:2",
+   "split": "test",
+   "source_ref": "cysh-handbook-115-11#一、@21b9786992fa"
+  },
+  {
+   "id": "article:cysh-handbook-115-11:3",
+   "split": "train",
+   "source_ref": "cysh-handbook-115-11#二、@21b9786992fa"
+  },
+  {
+   "id": "article:cysh-handbook-115-11:5",
+   "split": "train",
+   "source_ref": "cysh-handbook-115-11#四、@21b9786992fa"
+  },
+  {
+   "id": "article:cysh-handbook-115-11:7",
+   "split": "train",
+   "source_ref": "cysh-handbook-115-11#六、@21b9786992fa"
+  },
+  {
+   "id": "article:cysh-handbook-115-11:9",
+   "split": "train",
+   "source_ref": "cysh-handbook-115-11#八、@21b9786992fa"
+  },
+  {
+   "id": "article:cysh-handbook-115-11:10",
+   "split": "train",
+   "source_ref": "cysh-handbook-115-11#九、@21b9786992fa"
+  },
+  {
+   "id": "article:cysh-handbook-115-11:11",
+   "split": "train",
+   "source_ref": "cysh-handbook-115-11#十、@21b9786992fa"
+  },
+  {
+   "id": "article:cysh-handbook-115-31:3",
+   "split": "train",
+   "source_ref": "cysh-handbook-115-31#第1條@3caeaaca58d0"
+  },
+  {
+   "id": "article:cysh-handbook-115-32:8",
+   "split": "train",
+   "source_ref": "cysh-handbook-115-32#二、@05b01fb8719a"
+  },
+  {
+   "id": "article:cysh-handbook-115-33:3",
+   "split": "train",
+   "source_ref": "cysh-handbook-115-33#一、@63b6ffe9832f"
+  },
+  {
+   "id": "article:cysh-handbook-115-34:5",
+   "split": "val",
+   "source_ref": "cysh-handbook-115-34#二、@432d38f58bb8"
+  },
+  {
+   "id": "article:cysh-handbook-115-35:10",
+   "split": "val",
+   "source_ref": "cysh-handbook-115-35#第2條@cbc5b9641624"
+  },
+  {
+   "id": "article:cysh-handbook-115-39:8",
+   "split": "train",
+   "source_ref": "cysh-handbook-115-39#第一章第1條@e715a87c7e9f"
+  },
+  {
+   "id": "article:cysh-handbook-115-42:1",
+   "split": "test",
+   "source_ref": "cysh-handbook-115-42#一、@6e84bc4f60bd"
+  },
+  {
+   "id": "article:cysh-handbook-115-43:5",
+   "split": "train",
+   "source_ref": "cysh-handbook-115-43#第一條@0e4b87bb044d"
+  },
+  {
+   "id": "article:cysh-handbook-115-43:8",
+   "split": "train",
+   "source_ref": "cysh-handbook-115-43#第三條@0e4b87bb044d"
+  },
+  {
+   "id": "article:cysh-handbook-115-45:5",
+   "split": "train",
+   "source_ref": "cysh-handbook-115-45#第二條@250925438b31"
+  }
+ ],
+ "B_ids": [
+  {
+   "id": "article:cysh-handbook-115-01:2",
+   "split": "test",
+   "reasons": [
+    "scope_definition"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-01:6",
+   "split": "test",
+   "reasons": [
+    "quantity",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-01:9",
+   "split": "train",
+   "reasons": [
+    "grading",
+    "quantity",
+    "scope_definition"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-01:30",
+   "split": "val",
+   "reasons": [
+    "eligibility",
+    "grading",
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "exception",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-01:86",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "grading",
+    "quantity",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-01:120",
+   "split": "train",
+   "reasons": [
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-01:121",
+   "split": "val",
+   "reasons": [
+    "effect"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-02:4",
+   "split": "val",
+   "reasons": [
+    "grading",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-02:5",
+   "split": "test",
+   "reasons": [
+    "grading",
+    "quantity",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-02:10",
+   "split": "train",
+   "reasons": [
+    "grading",
+    "quantity",
+    "exception",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-02:15",
+   "split": "train",
+   "reasons": [
+    "grading",
+    "deadline",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-02:20",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "grading",
+    "deadline",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-02:21",
+   "split": "test",
+   "reasons": [
+    "eligibility",
+    "grading",
+    "negation",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-02:22",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "grading",
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-02:25",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "grading",
+    "quantity",
+    "deadline",
+    "negation",
+    "scope_definition",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-02:33",
+   "split": "train",
+   "reasons": [
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-02:35",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "grading",
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "exception",
+    "announce",
+    "scope_definition",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-02:40",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "grading",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "announce",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-02:45",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "grading",
+    "negation",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-02:49",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-02:54",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "grading",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-02:55",
+   "split": "train",
+   "reasons": [
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-02:56",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "grading",
+    "quantity",
+    "sensitive",
+    "scope_definition"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-02:57",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "grading",
+    "mandate",
+    "exception",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-02:61",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "grading",
+    "negation",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-02:65",
+   "split": "train",
+   "reasons": [
+    "grading"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-02:68",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "grading",
+    "deadline",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-02:72",
+   "split": "train",
+   "reasons": [
+    "grading",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-02:73",
+   "split": "train",
+   "reasons": [
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-02:87",
+   "split": "val",
+   "reasons": [
+    "eligibility",
+    "grading"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-03:2",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "quantity",
+    "mandate",
+    "scope_definition"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-03:3",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "sensitive",
+    "scope_definition",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-03:5",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "grading",
+    "negation",
+    "mandate",
+    "scope_definition"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-03:12",
+   "split": "train",
+   "reasons": [
+    "this_term",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "exception",
+    "announce",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-03:26",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "quantity",
+    "mandate",
+    "announce",
+    "scope_definition",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-03:32",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-03:33",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "mandate",
+    "exception",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-03:34",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-04:5",
+   "split": "train",
+   "reasons": [
+    "scope_definition"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-04:6",
+   "split": "val",
+   "reasons": [
+    "quantity",
+    "scope_definition"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-04:7",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-04:14",
+   "split": "train",
+   "reasons": [
+    "mandate",
+    "announce"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-04:16",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-04:21",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "grading",
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-04:24",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "quantity",
+    "deadline",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-04:28",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "quantity",
+    "deadline",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-04:31",
+   "split": "train",
+   "reasons": [
+    "grading",
+    "quantity",
+    "deadline",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-04:37",
+   "split": "train",
+   "reasons": [
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-04:38",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "quantity",
+    "negation",
+    "mandate",
+    "safety",
+    "effect",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-04:51",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "exception"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-04:52",
+   "split": "train",
+   "reasons": [
+    "reward_penalty"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-04:58",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-04:59",
+   "split": "train",
+   "reasons": [
+    "effect",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-05:5",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-05:6",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "negation",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-05:9",
+   "split": "test",
+   "reasons": [
+    "eligibility"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-05:18",
+   "split": "val",
+   "reasons": [
+    "eligibility",
+    "deadline",
+    "negation",
+    "exception",
+    "announce"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-05:23",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "grading",
+    "quantity",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-05:29",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "grading",
+    "quantity",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-05:35",
+   "split": "val",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "grading",
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-05:39",
+   "split": "test",
+   "reasons": [
+    "eligibility",
+    "grading",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-05:56",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "sensitive",
+    "announce",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-05:57",
+   "split": "test",
+   "reasons": [
+    "eligibility",
+    "grading",
+    "negation",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-05:60",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "effect",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-08:1",
+   "split": "val",
+   "reasons": [
+    "eligibility",
+    "money",
+    "quantity",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-08:2",
+   "split": "train",
+   "reasons": [
+    "money",
+    "quantity",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-08:3",
+   "split": "train",
+   "reasons": [
+    "money",
+    "quantity",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-08:4",
+   "split": "test",
+   "reasons": [
+    "money",
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-08:5",
+   "split": "test",
+   "reasons": [
+    "money",
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-08:6",
+   "split": "train",
+   "reasons": [
+    "money",
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-08:7",
+   "split": "train",
+   "reasons": [
+    "money",
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-08:8",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "money",
+    "quantity",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-08:9",
+   "split": "train",
+   "reasons": [
+    "money",
+    "eligibility",
+    "quantity",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-08:10",
+   "split": "train",
+   "reasons": [
+    "money",
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-08:11",
+   "split": "train",
+   "reasons": [
+    "money",
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-08:12",
+   "split": "train",
+   "reasons": [
+    "money",
+    "quantity",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-08:13",
+   "split": "train",
+   "reasons": [
+    "money",
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-08:14",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "money",
+    "quantity",
+    "negation",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-08:15",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "announce"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-09:10",
+   "split": "train",
+   "reasons": [
+    "grading",
+    "effect"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-09:11",
+   "split": "train",
+   "reasons": [
+    "grading"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-09:12",
+   "split": "train",
+   "reasons": [
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-09:13",
+   "split": "val",
+   "reasons": [
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-09:14",
+   "split": "val",
+   "reasons": [
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "exception",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-09:15",
+   "split": "test",
+   "reasons": [
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-09:16",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "exception"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-09:18",
+   "split": "train",
+   "reasons": [
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-09:19",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-09:23",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "grading",
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-09:26",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "grading",
+    "quantity",
+    "deadline",
+    "negation",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-09:36",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "grading",
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-09:40",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "grading",
+    "quantity",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-09:43",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-09:47",
+   "split": "train",
+   "reasons": [
+    "grading",
+    "quantity",
+    "negation",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-09:50",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "grading",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate",
+    "exception"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-09:55",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "quantity",
+    "exception",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-09:56",
+   "split": "test",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-09:57",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "negation",
+    "mandate",
+    "exception",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-09:58",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "grading",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-09:59",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "exception",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-09:60",
+   "split": "train",
+   "reasons": [
+    "mandate",
+    "effect",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-10:3",
+   "split": "train",
+   "reasons": [
+    "scope_definition"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-10:4",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "grading",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-10:5",
+   "split": "test",
+   "reasons": [
+    "eligibility",
+    "grading",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate",
+    "announce",
+    "scope_definition"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-10:13",
+   "split": "train",
+   "reasons": [
+    "grading",
+    "quantity",
+    "deadline"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-10:14",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "grading",
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-10:15",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "grading",
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-10:20",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "grading",
+    "quantity",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-10:24",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "mandate",
+    "safety",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-10:25",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "grading",
+    "quantity",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-10:26",
+   "split": "train",
+   "reasons": [
+    "grading"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-10:27",
+   "split": "train",
+   "reasons": [
+    "deadline",
+    "announce"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-10:28",
+   "split": "train",
+   "reasons": [
+    "school_year",
+    "quantity",
+    "effect"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-11:4",
+   "split": "train",
+   "reasons": [
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-11:6",
+   "split": "val",
+   "reasons": [
+    "reward_penalty",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-11:8",
+   "split": "train",
+   "reasons": [
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-11:12",
+   "split": "train",
+   "reasons": [
+    "mandate",
+    "safety"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-12:13",
+   "split": "val",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "emergency"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-12:14",
+   "split": "test",
+   "reasons": [
+    "eligibility",
+    "emergency"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-12:15",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-12:16",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-12:17",
+   "split": "val",
+   "reasons": [
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-12:18",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "deadline",
+    "mandate",
+    "exception",
+    "emergency",
+    "announce",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-12:19",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-12:20",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "negation",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-12:21",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-12:22",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-12:36",
+   "split": "val",
+   "reasons": [
+    "eligibility",
+    "negation",
+    "emergency",
+    "announce"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-12:40",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-12:41",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "grading",
+    "quantity",
+    "mandate",
+    "exception",
+    "emergency",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-12:42",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "grading",
+    "negation",
+    "mandate_negative",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-12:43",
+   "split": "train",
+   "reasons": [
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-12:44",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "negation",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-12:45",
+   "split": "val",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-12:51",
+   "split": "train",
+   "reasons": [
+    "effect",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-13:6",
+   "split": "train",
+   "reasons": [
+    "negation",
+    "mandate_negative",
+    "exception",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-13:10",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-13:13",
+   "split": "test",
+   "reasons": [
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "exception",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-13:16",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-13:17",
+   "split": "val",
+   "reasons": [
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate",
+    "announce",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-13:25",
+   "split": "val",
+   "reasons": [
+    "scope_definition"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-13:26",
+   "split": "train",
+   "reasons": [
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-13:27",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "mandate",
+    "exception"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-13:28",
+   "split": "train",
+   "reasons": [
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-13:29",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "negation",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:30",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "quantity",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:35",
+   "split": "val",
+   "reasons": [
+    "eligibility",
+    "effect"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:40",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "exception",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:48",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "mandate",
+    "safety",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:55",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "deadline",
+    "mandate",
+    "exception",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:61",
+   "split": "train",
+   "reasons": [
+    "deadline",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:62",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "deadline",
+    "negation",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:63",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:64",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "mandate",
+    "announce",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:65",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "quantity",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:75",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "grading",
+    "negation",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:93",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "grading",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:105",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "grading"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:113",
+   "split": "train",
+   "reasons": [
+    "reward_penalty"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:114",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:115",
+   "split": "val",
+   "reasons": [
+    "reward_penalty"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:116",
+   "split": "test",
+   "reasons": [
+    "reward_penalty",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:117",
+   "split": "test",
+   "reasons": [
+    "reward_penalty",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:118",
+   "split": "test",
+   "reasons": [
+    "reward_penalty",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:119",
+   "split": "val",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:120",
+   "split": "val",
+   "reasons": [
+    "eligibility",
+    "reward_penalty"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:121",
+   "split": "test",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "safety"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:126",
+   "split": "val",
+   "reasons": [
+    "reward_penalty",
+    "safety"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:127",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "safety"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:128",
+   "split": "test",
+   "reasons": [
+    "reward_penalty",
+    "negation",
+    "mandate_negative",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:129",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:130",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation",
+    "mandate",
+    "safety"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:131",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:132",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:133",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "negation",
+    "mandate_negative"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:134",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "grading",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:135",
+   "split": "val",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "negation",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:137",
+   "split": "test",
+   "reasons": [
+    "reward_penalty",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:138",
+   "split": "train",
+   "reasons": [
+    "reward_penalty"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:139",
+   "split": "train",
+   "reasons": [
+    "reward_penalty"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:141",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:142",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:143",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:144",
+   "split": "train",
+   "reasons": [
+    "reward_penalty"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:145",
+   "split": "val",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:146",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:147",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation",
+    "mandate_negative",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:148",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:149",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:150",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation",
+    "safety"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:151",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:152",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:153",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:154",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:155",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:156",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "quantity",
+    "mandate_negative"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:157",
+   "split": "train",
+   "reasons": [
+    "reward_penalty"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:158",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:159",
+   "split": "test",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "negation",
+    "mandate_negative"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:160",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:161",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:162",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:163",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:164",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "negation",
+    "mandate_negative",
+    "safety",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:165",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:166",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:167",
+   "split": "test",
+   "reasons": [
+    "reward_penalty",
+    "negation",
+    "mandate_negative",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:168",
+   "split": "train",
+   "reasons": [
+    "reward_penalty"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:169",
+   "split": "train",
+   "reasons": [
+    "reward_penalty"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:170",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation",
+    "mandate",
+    "safety"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:171",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:172",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "negation",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:173",
+   "split": "train",
+   "reasons": [
+    "reward_penalty"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:174",
+   "split": "val",
+   "reasons": [
+    "reward_penalty",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:175",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:177",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:178",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:179",
+   "split": "val",
+   "reasons": [
+    "reward_penalty",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:180",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "safety",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:181",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:182",
+   "split": "val",
+   "reasons": [
+    "reward_penalty",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:183",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "negation",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:184",
+   "split": "val",
+   "reasons": [
+    "reward_penalty",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:185",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "safety",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:186",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:187",
+   "split": "test",
+   "reasons": [
+    "reward_penalty",
+    "quantity",
+    "negation",
+    "exception",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:188",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "negation",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:189",
+   "split": "val",
+   "reasons": [
+    "reward_penalty",
+    "quantity",
+    "mandate_negative",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:190",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:191",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:192",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "negation",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:193",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:194",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:195",
+   "split": "test",
+   "reasons": [
+    "reward_penalty",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:196",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "safety",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:197",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:198",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:199",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:200",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:201",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-14:202",
+   "split": "test",
+   "reasons": [
+    "reward_penalty",
+    "quantity",
+    "deadline",
+    "negation",
+    "exception",
+    "sensitive",
+    "effect",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-15:10",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "deadline",
+    "negation",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-15:12",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "quantity",
+    "exception",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-15:13",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-15:19",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-15:20",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "deadline",
+    "negation",
+    "exception"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-15:21",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "deadline",
+    "negation",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-15:22",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-15:23",
+   "split": "train",
+   "reasons": [
+    "reward_penalty"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-15:24",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-15:33",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-15:44",
+   "split": "train",
+   "reasons": [
+    "effect",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-16:21",
+   "split": "test",
+   "reasons": [
+    "reward_penalty"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-16:25",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "announce",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-16:26",
+   "split": "train",
+   "reasons": [
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-16:27",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-16:28",
+   "split": "train",
+   "reasons": [
+    "reward_penalty"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-16:30",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "exception",
+    "safety",
+    "emergency",
+    "announce",
+    "scope_definition",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-16:46",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-16:52",
+   "split": "val",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-16:63",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "money",
+    "quantity",
+    "deadline",
+    "negation",
+    "safety",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-16:74",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "deadline",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-16:75",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-16:76",
+   "split": "train",
+   "reasons": [
+    "negation",
+    "mandate",
+    "announce"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-16:77",
+   "split": "val",
+   "reasons": [
+    "effect",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-17:3",
+   "split": "train",
+   "reasons": [
+    "mandate",
+    "safety",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-17:4",
+   "split": "train",
+   "reasons": [
+    "grading",
+    "quantity",
+    "negation",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-17:28",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-17:33",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "grading",
+    "negation",
+    "exception",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-17:34",
+   "split": "train",
+   "reasons": [
+    "grading",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-17:35",
+   "split": "train",
+   "reasons": [
+    "announce",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-18:0",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "quantity",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-18:1",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-18:2",
+   "split": "val",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-19:4",
+   "split": "test",
+   "reasons": [
+    "school_year",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-19:7",
+   "split": "train",
+   "reasons": [
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-19:9",
+   "split": "test",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "exception",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-19:19",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-19:20",
+   "split": "val",
+   "reasons": [
+    "announce",
+    "effect"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:4",
+   "split": "train",
+   "reasons": [
+    "reward_penalty"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:5",
+   "split": "train",
+   "reasons": [
+    "safety"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:8",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:9",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "negation",
+    "mandate",
+    "exception",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:15",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "mandate",
+    "safety",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:24",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "negation",
+    "safety"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:25",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:26",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "negation",
+    "safety"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:27",
+   "split": "train",
+   "reasons": [
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:28",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:29",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "safety"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:30",
+   "split": "test",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "announce"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:31",
+   "split": "train",
+   "reasons": [
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:32",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:33",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:34",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "negation",
+    "exception",
+    "safety"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:35",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "negation",
+    "safety"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:36",
+   "split": "train",
+   "reasons": [
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:37",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "safety",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:38",
+   "split": "train",
+   "reasons": [
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:39",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "negation",
+    "mandate_negative"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:40",
+   "split": "train",
+   "reasons": [
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:41",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "negation",
+    "mandate_negative"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:42",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "quantity",
+    "negation",
+    "mandate_negative"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:43",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:44",
+   "split": "train",
+   "reasons": [
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:45",
+   "split": "train",
+   "reasons": [
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:46",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "safety"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:51",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "safety"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:52",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "negation",
+    "safety",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:53",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "negation",
+    "safety"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:54",
+   "split": "train",
+   "reasons": [
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:55",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "negation",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:56",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:57",
+   "split": "test",
+   "reasons": [
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:58",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:59",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:60",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:61",
+   "split": "test",
+   "reasons": [
+    "quantity",
+    "negation",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:65",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "sensitive",
+    "safety",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:81",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:91",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "quantity",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-20:98",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-21:7",
+   "split": "train",
+   "reasons": [
+    "deadline",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-21:8",
+   "split": "val",
+   "reasons": [
+    "eligibility"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-21:10",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-21:11",
+   "split": "train",
+   "reasons": [
+    "negation",
+    "mandate_negative",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-21:12",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "sensitive",
+    "safety",
+    "emergency",
+    "effect",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-21:21",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "emergency",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-21:24",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "safety",
+    "effect",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-21:28",
+   "split": "train",
+   "reasons": [
+    "reward_penalty"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-21:29",
+   "split": "val",
+   "reasons": [
+    "effect",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-22:2",
+   "split": "train",
+   "reasons": [
+    "exception",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-22:3",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "sensitive",
+    "safety",
+    "scope_definition",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-22:12",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-22:13",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "quantity",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-22:15",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "money",
+    "quantity",
+    "sensitive",
+    "effect",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-22:26",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "grading",
+    "quantity",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-22:32",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-22:36",
+   "split": "test",
+   "reasons": [
+    "quantity",
+    "mandate",
+    "sensitive",
+    "safety",
+    "announce",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-22:41",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "exception",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-22:43",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "negation",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-22:44",
+   "split": "train",
+   "reasons": [
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-22:45",
+   "split": "val",
+   "reasons": [
+    "reward_penalty",
+    "negation",
+    "mandate_negative",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-22:49",
+   "split": "train",
+   "reasons": [
+    "effect",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-23:2",
+   "split": "train",
+   "reasons": [
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-23:3",
+   "split": "train",
+   "reasons": [
+    "mandate",
+    "sensitive",
+    "safety"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-23:4",
+   "split": "train",
+   "reasons": [
+    "mandate",
+    "sensitive",
+    "scope_definition",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-23:5",
+   "split": "val",
+   "reasons": [
+    "mandate",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-23:6",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation",
+    "mandate_negative",
+    "exception",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-23:7",
+   "split": "train",
+   "reasons": [
+    "negation",
+    "mandate",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-23:8",
+   "split": "val",
+   "reasons": [
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-23:9",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-23:10",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "negation",
+    "mandate",
+    "exception",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-23:11",
+   "split": "train",
+   "reasons": [
+    "mandate",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-23:12",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "mandate",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-23:13",
+   "split": "val",
+   "reasons": [
+    "sensitive",
+    "effect",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:3",
+   "split": "val",
+   "reasons": [
+    "reward_penalty",
+    "sensitive",
+    "scope_definition"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:4",
+   "split": "val",
+   "reasons": [
+    "deadline",
+    "negation",
+    "sensitive",
+    "scope_definition"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:9",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "negation",
+    "sensitive",
+    "scope_definition"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:16",
+   "split": "train",
+   "reasons": [
+    "sensitive",
+    "scope_definition"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:17",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "mandate",
+    "sensitive",
+    "scope_definition"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:25",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "money",
+    "mandate",
+    "sensitive",
+    "announce"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:30",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "mandate",
+    "sensitive",
+    "safety",
+    "announce",
+    "scope_definition",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:38",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "deadline",
+    "negation",
+    "mandate",
+    "exception",
+    "sensitive",
+    "scope_definition",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:44",
+   "split": "test",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:50",
+   "split": "test",
+   "reasons": [
+    "reward_penalty",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:51",
+   "split": "test",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "mandate",
+    "exception",
+    "sensitive",
+    "scope_definition",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:52",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation",
+    "mandate",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:54",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "mandate",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:56",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:57",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "mandate",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:58",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "negation",
+    "mandate",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:59",
+   "split": "val",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "exception",
+    "sensitive",
+    "safety",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:62",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "negation",
+    "mandate",
+    "sensitive",
+    "safety",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:74",
+   "split": "train",
+   "reasons": [
+    "phone",
+    "web",
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "mandate",
+    "exception",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:80",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:82",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:86",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "money",
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "sensitive",
+    "safety",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:92",
+   "split": "test",
+   "reasons": [
+    "reward_penalty",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:93",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "exception",
+    "sensitive",
+    "safety",
+    "scope_definition",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:105",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "exception",
+    "sensitive",
+    "announce",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:109",
+   "split": "val",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "grading",
+    "quantity",
+    "negation",
+    "mandate",
+    "sensitive",
+    "safety",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:117",
+   "split": "val",
+   "reasons": [
+    "reward_penalty",
+    "negation",
+    "mandate",
+    "exception",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:119",
+   "split": "test",
+   "reasons": [
+    "reward_penalty",
+    "money",
+    "quantity",
+    "negation",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:128",
+   "split": "test",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "negation",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:130",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "exception",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:136",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "money",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:153",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "deadline",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:154",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "deadline",
+    "mandate",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:155",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:156",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "deadline",
+    "mandate",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:157",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "deadline",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:158",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "deadline",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:161",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "deadline",
+    "negation",
+    "mandate",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:162",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "deadline",
+    "negation",
+    "mandate",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:163",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "deadline",
+    "negation",
+    "mandate",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:164",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "deadline",
+    "negation",
+    "mandate",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:165",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "deadline",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:166",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "deadline",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:167",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:184",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "mandate",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:185",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "negation",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:188",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-24:192",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "negation",
+    "mandate",
+    "sensitive",
+    "effect",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-25:28",
+   "split": "val",
+   "reasons": [
+    "reward_penalty",
+    "quantity",
+    "negation",
+    "mandate",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-25:38",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-25:43",
+   "split": "test",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "money",
+    "mandate",
+    "sensitive",
+    "announce"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-25:49",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "mandate",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-25:56",
+   "split": "val",
+   "reasons": [
+    "reward_penalty",
+    "mandate",
+    "exception",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-25:62",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "grading",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-25:64",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "sensitive",
+    "safety",
+    "emergency",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-25:65",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "mandate",
+    "exception",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-25:67",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "negation",
+    "mandate",
+    "sensitive",
+    "scope_definition",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-25:68",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "mandate",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-25:69",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "mandate",
+    "sensitive",
+    "scope_definition"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-25:70",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "negation",
+    "mandate",
+    "exception",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-25:72",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "exception",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-25:73",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "mandate",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-25:78",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "deadline",
+    "negation",
+    "mandate",
+    "exception",
+    "sensitive",
+    "scope_definition",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-25:84",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "mandate",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-25:85",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "mandate",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-25:86",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-25:94",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-25:95",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "mandate",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-25:96",
+   "split": "test",
+   "reasons": [
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "exception",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-25:97",
+   "split": "val",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "mandate",
+    "exception",
+    "sensitive",
+    "announce"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-25:99",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "negation",
+    "mandate_negative",
+    "sensitive",
+    "scope_definition",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-25:105",
+   "split": "val",
+   "reasons": [
+    "reward_penalty",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-25:106",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "mandate_negative",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-25:108",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "deadline",
+    "negation",
+    "mandate",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-25:109",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-25:110",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-25:111",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-25:113",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation",
+    "mandate",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-25:114",
+   "split": "val",
+   "reasons": [
+    "reward_penalty",
+    "negation",
+    "mandate",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-25:115",
+   "split": "train",
+   "reasons": [
+    "negation",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-25:116",
+   "split": "train",
+   "reasons": [
+    "negation",
+    "mandate",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-25:117",
+   "split": "train",
+   "reasons": [
+    "effect",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-27:2",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "scope_definition"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-27:3",
+   "split": "test",
+   "reasons": [
+    "quantity",
+    "exception"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-27:4",
+   "split": "train",
+   "reasons": [
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-27:5",
+   "split": "test",
+   "reasons": [
+    "quantity",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-27:6",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "mandate",
+    "exception",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-27:7",
+   "split": "val",
+   "reasons": [
+    "quantity",
+    "negation",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-27:12",
+   "split": "train",
+   "reasons": [
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-27:13",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "effect",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-28:3",
+   "split": "train",
+   "reasons": [
+    "mandate",
+    "safety"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-28:5",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-28:8",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "money",
+    "mandate",
+    "safety",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-28:18",
+   "split": "test",
+   "reasons": [
+    "quantity",
+    "effect"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-28:24",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "quantity",
+    "mandate",
+    "safety",
+    "announce",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-28:33",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "quantity",
+    "negation",
+    "mandate",
+    "safety"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-28:40",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "quantity",
+    "mandate",
+    "safety"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-28:46",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "negation",
+    "mandate",
+    "safety"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-28:53",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-28:57",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "quantity",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-28:61",
+   "split": "train",
+   "reasons": [
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-28:63",
+   "split": "test",
+   "reasons": [
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-28:65",
+   "split": "val",
+   "reasons": [
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-28:67",
+   "split": "train",
+   "reasons": [
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-28:70",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "money",
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "exception",
+    "safety",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-28:76",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "negation",
+    "announce",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-28:82",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "exception",
+    "sensitive",
+    "safety",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-28:86",
+   "split": "val",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "safety",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-28:93",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "money",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "announce",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-28:159",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "grading",
+    "quantity",
+    "mandate",
+    "safety",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-28:173",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "exception",
+    "safety"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-28:184",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-28:195",
+   "split": "val",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "exception",
+    "safety",
+    "effect",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-28:214",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "money",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "exception",
+    "safety",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-28:220",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-28:233",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation",
+    "announce"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-28:235",
+   "split": "train",
+   "reasons": [
+    "mandate",
+    "safety"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-28:236",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "mandate",
+    "safety"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-28:237",
+   "split": "test",
+   "reasons": [
+    "reward_penalty",
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "safety",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-28:238",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "deadline",
+    "mandate",
+    "safety",
+    "emergency"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-28:239",
+   "split": "train",
+   "reasons": [
+    "mandate",
+    "safety",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-28:240",
+   "split": "test",
+   "reasons": [
+    "quantity",
+    "mandate_negative",
+    "mandate",
+    "safety"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-28:241",
+   "split": "train",
+   "reasons": [
+    "mandate_negative",
+    "mandate",
+    "safety"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-28:242",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation",
+    "mandate",
+    "safety"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-28:245",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "negation",
+    "mandate",
+    "exception",
+    "sensitive",
+    "safety",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-28:247",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "money",
+    "quantity",
+    "negation",
+    "mandate",
+    "safety",
+    "emergency",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-29:1",
+   "split": "train",
+   "reasons": [
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-29:2",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-29:3",
+   "split": "train",
+   "reasons": [
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-29:4",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "deadline",
+    "exception",
+    "emergency",
+    "announce"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-29:7",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "safety",
+    "emergency",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-29:22",
+   "split": "train",
+   "reasons": [
+    "effect",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-30:26",
+   "split": "val",
+   "reasons": [
+    "reward_penalty",
+    "money",
+    "announce"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-30:27",
+   "split": "train",
+   "reasons": [
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-30:28",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "grading",
+    "negation",
+    "mandate",
+    "exception",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-30:29",
+   "split": "test",
+   "reasons": [
+    "reward_penalty",
+    "negation",
+    "mandate",
+    "announce"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-31:5",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "money",
+    "negation",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-31:17",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation",
+    "exception"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-31:19",
+   "split": "train",
+   "reasons": [
+    "deadline",
+    "negation",
+    "announce",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-31:23",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-31:27",
+   "split": "train",
+   "reasons": [
+    "effect",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-32:7",
+   "split": "test",
+   "reasons": [
+    "deadline",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-32:9",
+   "split": "val",
+   "reasons": [
+    "quantity",
+    "scope_definition"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-32:10",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "money",
+    "quantity",
+    "negation",
+    "announce",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-32:24",
+   "split": "val",
+   "reasons": [
+    "quantity",
+    "negation",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-32:25",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-32:26",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-32:33",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "negation",
+    "mandate_negative"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-32:41",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "negation",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-32:45",
+   "split": "val",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "announce",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-32:60",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "negation",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-32:66",
+   "split": "val",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-32:71",
+   "split": "test",
+   "reasons": [
+    "money",
+    "this_term",
+    "quantity",
+    "mandate",
+    "announce",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-32:78",
+   "split": "val",
+   "reasons": [
+    "quantity",
+    "scope_definition"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-32:79",
+   "split": "train",
+   "reasons": [
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-32:80",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-32:81",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "negation",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-32:84",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-32:94",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-32:98",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-32:102",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "negation",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-32:105",
+   "split": "val",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "negation",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-32:108",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-32:111",
+   "split": "val",
+   "reasons": [
+    "quantity",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-32:112",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "emergency",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-32:115",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-32:118",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "quantity",
+    "negation",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-32:123",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "mandate",
+    "announce",
+    "effect",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-33:4",
+   "split": "train",
+   "reasons": [
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-33:5",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "mandate",
+    "exception"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-33:9",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation",
+    "mandate_negative",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-33:20",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "negation",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-33:23",
+   "split": "train",
+   "reasons": [
+    "effect",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-34:6",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-34:10",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-34:13",
+   "split": "train",
+   "reasons": [
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-35:9",
+   "split": "val",
+   "reasons": [
+    "eligibility"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-35:11",
+   "split": "train",
+   "reasons": [
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-35:12",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-35:19",
+   "split": "train",
+   "reasons": [
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-36:1",
+   "split": "train",
+   "reasons": [
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-36:3",
+   "split": "test",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "exception",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-36:27",
+   "split": "train",
+   "reasons": [
+    "effect",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-37:2",
+   "split": "train",
+   "reasons": [
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-37:4",
+   "split": "test",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "grading",
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-37:5",
+   "split": "test",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-38:2",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-38:5",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "money",
+    "quantity",
+    "mandate",
+    "exception",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-38:30",
+   "split": "val",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "exception",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-38:36",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "grading",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "exception",
+    "emergency",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-38:45",
+   "split": "val",
+   "reasons": [
+    "eligibility",
+    "money",
+    "quantity",
+    "negation",
+    "mandate",
+    "announce",
+    "scope_definition",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-38:50",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "grading",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "exception",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-38:62",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "grading",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate",
+    "exception",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-38:73",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "money",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "exception",
+    "announce",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-38:81",
+   "split": "val",
+   "reasons": [
+    "reward_penalty",
+    "money",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "exception",
+    "announce",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-38:88",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "money",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "exception",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-38:97",
+   "split": "train",
+   "reasons": [
+    "negation",
+    "mandate_negative",
+    "effect",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-39:10",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "sensitive",
+    "scope_definition",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-39:28",
+   "split": "test",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate",
+    "sensitive",
+    "scope_definition",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-39:35",
+   "split": "val",
+   "reasons": [
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate",
+    "sensitive",
+    "announce",
+    "scope_definition",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-39:40",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "grading",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate",
+    "exception",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-39:50",
+   "split": "val",
+   "reasons": [
+    "mandate",
+    "exception",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-39:53",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "mandate",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-39:57",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-39:61",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-39:62",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "exception",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-39:66",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "quantity",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-39:69",
+   "split": "test",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "negation",
+    "mandate",
+    "exception",
+    "sensitive",
+    "safety",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-39:78",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "negation",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-39:82",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-39:83",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "negation",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-39:90",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-39:92",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "exception",
+    "sensitive",
+    "scope_definition",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-39:101",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-39:102",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "negation",
+    "mandate",
+    "exception",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-39:104",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "deadline",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-39:107",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-39:116",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "quantity",
+    "negation",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-39:117",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-39:118",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "sensitive",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-39:127",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "money",
+    "quantity",
+    "negation",
+    "mandate",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-39:128",
+   "split": "train",
+   "reasons": [
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-40:1",
+   "split": "train",
+   "reasons": [
+    "eligibility"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-40:2",
+   "split": "test",
+   "reasons": [
+    "eligibility"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-40:3",
+   "split": "val",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "deadline",
+    "negation",
+    "exception"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-40:8",
+   "split": "train",
+   "reasons": [
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-40:9",
+   "split": "train",
+   "reasons": [
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-40:10",
+   "split": "train",
+   "reasons": [
+    "eligibility"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-40:11",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "negation",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-40:13",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "deadline",
+    "negation",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-40:14",
+   "split": "train",
+   "reasons": [
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-40:15",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-40:16",
+   "split": "train",
+   "reasons": [
+    "deadline",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-40:17",
+   "split": "train",
+   "reasons": [
+    "negation",
+    "mandate",
+    "announce",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-40:18",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-40:19",
+   "split": "train",
+   "reasons": [
+    "effect",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-41:1",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "scope_definition"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-41:2",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-41:6",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "mandate_negative",
+    "mandate",
+    "exception"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-41:7",
+   "split": "train",
+   "reasons": [
+    "negation",
+    "mandate_negative",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-41:8",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-41:9",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "negation",
+    "mandate_negative",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-41:10",
+   "split": "val",
+   "reasons": [
+    "reward_penalty",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "exception",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-41:11",
+   "split": "train",
+   "reasons": [
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-41:14",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "negation",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-41:19",
+   "split": "train",
+   "reasons": [
+    "effect",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-42:2",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "deadline",
+    "negation",
+    "emergency",
+    "announce"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-42:13",
+   "split": "test",
+   "reasons": [
+    "eligibility",
+    "grading",
+    "mandate_negative",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-42:14",
+   "split": "test",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "exception",
+    "safety",
+    "emergency",
+    "announce",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-42:27",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "negation",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-42:30",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "quantity",
+    "mandate",
+    "emergency"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-42:34",
+   "split": "train",
+   "reasons": [
+    "effect",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-43:12",
+   "split": "train",
+   "reasons": [
+    "grading",
+    "scope_definition"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-43:35",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "grading",
+    "quantity",
+    "negation",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-43:41",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "grading",
+    "quantity",
+    "negation",
+    "mandate",
+    "exception",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-43:45",
+   "split": "train",
+   "reasons": [
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-43:46",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "grading",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-43:49",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "grading",
+    "quantity",
+    "deadline",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-43:52",
+   "split": "train",
+   "reasons": [
+    "grading",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-43:54",
+   "split": "train",
+   "reasons": [
+    "grading",
+    "negation",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-43:56",
+   "split": "train",
+   "reasons": [
+    "emergency",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-43:57",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "grading",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-43:64",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-43:65",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-43:70",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-43:73",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "grading",
+    "quantity",
+    "negation",
+    "mandate",
+    "exception",
+    "emergency",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-43:75",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "grading",
+    "quantity",
+    "mandate",
+    "exception"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-43:76",
+   "split": "test",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "grading",
+    "deadline",
+    "negation",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-43:81",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "mandate",
+    "sensitive"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-43:82",
+   "split": "train",
+   "reasons": [
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-43:83",
+   "split": "val",
+   "reasons": [
+    "eligibility"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-44:5",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "grading",
+    "quantity",
+    "mandate",
+    "exception"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-44:41",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "grading",
+    "emergency"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-44:42",
+   "split": "train",
+   "reasons": [
+    "grading",
+    "emergency"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-44:43",
+   "split": "train",
+   "reasons": [
+    "emergency"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-44:44",
+   "split": "train",
+   "reasons": [
+    "emergency"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-44:49",
+   "split": "train",
+   "reasons": [
+    "negation",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-44:50",
+   "split": "train",
+   "reasons": [
+    "effect",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-45:4",
+   "split": "train",
+   "reasons": [
+    "date",
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-45:16",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "grading",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "exception",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-45:21",
+   "split": "train",
+   "reasons": [
+    "negation",
+    "mandate",
+    "exception",
+    "announce"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-45:28",
+   "split": "train",
+   "reasons": [
+    "eligibility"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-45:30",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "deadline",
+    "negation",
+    "mandate",
+    "effect"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-45:38",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "exception",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-45:41",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-45:45",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "deadline",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-45:46",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-45:48",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "deadline"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-45:49",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "deadline",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-45:50",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "deadline",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-45:51",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "deadline",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-45:52",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "deadline"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-45:53",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "deadline",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-45:56",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "grading",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "exception",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-45:62",
+   "split": "val",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "deadline",
+    "mandate",
+    "announce",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-45:69",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "grading",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "exception",
+    "emergency",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-45:77",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "grading",
+    "money",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "exception",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-45:85",
+   "split": "train",
+   "reasons": [
+    "effect",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-46:3",
+   "split": "train",
+   "reasons": [
+    "reward_penalty"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-46:5",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-46:6",
+   "split": "val",
+   "reasons": [
+    "eligibility",
+    "reward_penalty"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-46:8",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "grading",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-46:12",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "grading",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-46:30",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-46:31",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-46:32",
+   "split": "train",
+   "reasons": [
+    "reward_penalty"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-46:34",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "quantity",
+    "deadline",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "exception",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-46:35",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-46:36",
+   "split": "test",
+   "reasons": [
+    "effect",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-47:2",
+   "split": "train",
+   "reasons": [
+    "date",
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-47:3",
+   "split": "train",
+   "reasons": [
+    "grading"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-47:4",
+   "split": "train",
+   "reasons": [
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-47:5",
+   "split": "train",
+   "reasons": [
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-47:6",
+   "split": "train",
+   "reasons": [
+    "quantity",
+    "negation",
+    "mandate_negative"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-47:7",
+   "split": "train",
+   "reasons": [
+    "negation",
+    "mandate_negative",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-47:8",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "negation",
+    "mandate_negative",
+    "mandate",
+    "exception",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-47:9",
+   "split": "train",
+   "reasons": [
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-47:10",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-47:14",
+   "split": "test",
+   "reasons": [
+    "reward_penalty",
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-47:17",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "grading",
+    "quantity",
+    "negation",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-47:26",
+   "split": "val",
+   "reasons": [
+    "reward_penalty",
+    "grading",
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-47:29",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "grading",
+    "quantity"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-47:32",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "negation",
+    "exception"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-47:36",
+   "split": "test",
+   "reasons": [
+    "reward_penalty",
+    "quantity",
+    "exception",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-47:37",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "quantity",
+    "negation",
+    "mandate_negative",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-47:38",
+   "split": "train",
+   "reasons": [
+    "eligibility",
+    "reward_penalty",
+    "negation",
+    "mandate",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-47:39",
+   "split": "val",
+   "reasons": [
+    "reward_penalty",
+    "negation",
+    "mandate"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-47:40",
+   "split": "train",
+   "reasons": [
+    "reward_penalty",
+    "negation",
+    "mandate_negative",
+    "exception",
+    "discretion"
+   ]
+  },
+  {
+   "id": "article:cysh-handbook-115-47:41",
+   "split": "train",
+   "reasons": [
+    "effect",
+    "discretion"
+   ]
+  }
+ ],
+ "note": "只有識別碼和原因代碼，沒有原文。A＝長期穩定、低風險、不影響權益；其他一律 B（不進第一批改寫或訓練）。"
+}
