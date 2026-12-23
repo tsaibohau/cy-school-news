@@ -10,7 +10,7 @@ paths:
 branch: agents/board
 pr:
 started: 2026-12-21T21:22+08:00
-updated: 2026-12-23T09:40+08:00
-waiting_on: "Bohau：決定接續"
-next: "第十版4/9=44.4%小批自停；疑似4個誤殺，且1合格漏時間點；等待決定，正式全量不跑。"
+updated: 2026-12-23T09:56+08:00
+waiting_on: "Claude：修等義括號誤退與時間點漏判"
+next: "Bohau 09:56 同意修好再驗；等待新版，維持四回歸段、固定抽查和50%門檻，正式全量另批准。"
 handoff: "handoff/dot-local-training.md"
