@@ -2,7 +2,7 @@ id: dot-local-training
 agent: dot
 session: "問校務本機訓練"
 task: "執行 A1、A2、A4 的本機盤點、開源出題、獨立盲測與小模型試驗"
-status: active
+status: waiting
 lock: soft
 paths:
   - handoff/dot-local-training.md
@@ -10,7 +10,7 @@ paths:
 branch: agents/board
 pr:
 started: 2026-12-21T21:22+08:00
-updated: 2026-12-23T11:51+08:00
-waiting_on: ""
-next: "第十二版：重考第十版9份、第十一版51份；重點過關才跑新小批，正式全量另批准。"
+updated: 2026-12-23T12:06+08:00
+waiting_on: "Claude：固定引用編號及穩定知識優先方案"
+next: "60舊樣本診斷完成，舊方案已停；等新架構，不啟動舊小批或全量。"
 handoff: "handoff/dot-local-training.md"
