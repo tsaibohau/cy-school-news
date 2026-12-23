@@ -23,7 +23,8 @@ assert.match(app, /function applyMemberContent\(it\) \{\s*if \(!it \|\| !canRead
 assert.match(app, /if \(!canReadContent\(\)\) \{[\s\S]{0,300}公告內文目前未開放/, "detail fails closed when the switch is off");
 assert.doesNotMatch(app, /if \(!hasSignedInAccount\(\)\) return "";/, "no hard sign-in gate left on snippets");
 assert.match(app, /前往校網原文/, "the official source link stays");
-assert.match(app, /\(canReadContent\(\) \? '<button type="button" class="card-action" data-detail-id="/, "guests get the read button when content is open");
+assert.match(app, /return canReadContent\(\) \? '<button type="button" class="' \+ cls \+ '" data-detail-id="/, "guests open the notice here when content is open");
+assert.match(app, /: '<a class="' \+ cls \+ '" href="' \+ esc\(it\.url\) \+ '" target="_blank" rel="noopener noreferrer"/, "when it is closed the row goes to the school's own page");
 assert.match(app, /function loadGuestContent\(\) \{[\s\S]{0,400}deferredMemberIndex\(auth\)/, "guests load the 嘉中 summaries");
 assert.match(app, /showAnonymousShell\(\);\s*loadGuestContent\(\);/, "first visit loads guest content too, not only after logging out");
 

@@ -17,8 +17,6 @@
   function finishInitialLoading() {
     var loading = document.getElementById("appLoading");
     if (loading) loading.hidden = true;
-    if (window.__cyNewsLoadingDance) window.__cyNewsLoadingDance.stop();
-    if (window.__cyNewsLoadFonts) window.__cyNewsLoadFonts();
   }
 
   function startApp() {
@@ -53,10 +51,16 @@
     var notificationState = NotificationState.load();
     var queueAccountMutation = function () {};
     var createTaskReminder = function () { return Promise.reject(new Error("account not ready")); };
+    var rememberScreen = function () {};
+    var publicCapabilities = null;
     var accountAuth = null;
     var searchTimer = null;
     // 停用或隱藏的學校一律由 school-registry.js 決定（visible: false），不在這裡寫死
     var SCHOOL_REGISTRY = window.CyNewsSchoolRegistry || null;
+    /* 2026-12-23：網站目前只做嘉義高中，畫面上不出現其他學校（管理員也一樣）。
+       共用程式和資料都留著；要讓管理員再看到其他學校時改成 true。 */
+    var OTHER_SCHOOLS_UI = false;
+    if (!OTHER_SCHOOLS_UI && SCHOOL_REGISTRY && SCHOOL_REGISTRY.setAdminViewer) SCHOOL_REGISTRY.setAdminViewer(false);
     var HIDDEN_SCHOOL_IDS = SCHOOL_REGISTRY && SCHOOL_REGISTRY.hiddenIds ? SCHOOL_REGISTRY.hiddenIds() : {};
     var HIDDEN_SCHOOL_NAMES = SCHOOL_REGISTRY && SCHOOL_REGISTRY.hiddenNames ? SCHOOL_REGISTRY.hiddenNames() : [];
     var HIDDEN_SCHOOL_PREFIX = Object.keys(HIDDEN_SCHOOL_IDS).length
@@ -77,7 +81,7 @@
        回傳 true 表示頁面即將重新載入。 */
     function syncAdminSchoolView(isAdmin) {
       if (!SCHOOL_REGISTRY || !SCHOOL_REGISTRY.setAdminViewer) return false;
-      if (!SCHOOL_REGISTRY.setAdminViewer(!!isAdmin)) return false;
+      if (!SCHOOL_REGISTRY.setAdminViewer(OTHER_SCHOOLS_UI && !!isAdmin)) return false;
       try { window.location.reload(); } catch (_) { return false; }
       return true;
     }
@@ -112,11 +116,14 @@
       calendarSchoolChoice: HIDDEN_SCHOOL_IDS[localStorage.getItem(LS_CALENDAR_SCHOOL)] ? "" : (localStorage.getItem(LS_CALENDAR_SCHOOL) || ""),
       cat: "all",
       q: "",
-      tab: "latest",
-      userPickedTab: false,   // 使用者本次開啟是否自己點過分頁；沒點過就自動進首頁
-      brief: { text: "", lines: [], played: false, timer: null },
+      tab: "home",
+      who: "guest",           // guest｜checking（有登入紀錄，還在確認）｜pending（等核准）｜member
+      provisional: false,     // true：正用上次存下來的畫面，伺服器還沒確認身分
+      homeSeed: null,         // 上次存下來的「今天」內容，新資料到之前先用
+      loaded: {},             // 行事曆、課表這次開站有沒有讀到過
+      calendarMine: (function () { try { return localStorage.getItem("cyNews.calendarMine.v1") !== "0"; } catch (_) { return true; } })(),
       calendarMonth: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
-      calendarSelected: new Date().toISOString().slice(0, 10),
+      calendarSelected: new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10),
       eventEditingId: null,
       officialEvents: [],
       calendarStatus: "partial",
@@ -168,7 +175,7 @@
       appLoading: $("appLoading"), list: $("list"), subList: $("subList"), countLine: $("countLine"),
       updatedAt: $("updatedAt"), staleBanner: $("staleBanner"), q: $("q"),
       schoolFilter: $("schoolFilter"), catChips: $("catChips"),
-      viewHome: $("viewHome"), viewToday: $("viewToday"), viewLatest: $("viewLatest"), viewAssistant: $("viewAssistant"), viewTimetable: $("viewTimetable"), viewSub: $("viewSub"), viewAdmin: $("viewAdmin"), brandHome: $("brandHome"),
+      viewHome: $("viewHome"), viewLatest: $("viewLatest"), viewAssistant: $("viewAssistant"), viewTimetable: $("viewTimetable"), viewSub: $("viewSub"), viewAdmin: $("viewAdmin"), brandHome: $("brandHome"),
       tabHome: $("tabHome"), tabToday: $("tabToday"), tabLatest: $("tabLatest"), tabAssistant: $("tabAssistant"), tabTimetable: $("tabTimetable"), tabSub: $("tabSub"), tabAdmin: $("tabAdmin"), subBadge: $("subBadge"),
       kwForm: $("kwForm"), kwInput: $("kwInput"), kwChips: $("kwChips"),
       btnNotify: $("btnNotify"), notifyState: $("notifyState"),
@@ -197,8 +204,13 @@
       eventTitle: $("eventTitle"), eventDate: $("eventDate"), eventNotes: $("eventNotes"),
       eventFormTitle: $("eventFormTitle"),
       legacyEventImport: $("legacyEventImport"), legacyEventImportStatus: $("legacyEventImportStatus"),
-      importantList: $("importantList"),
-      welcomeTitle: $("welcomeTitle"), dailyBriefText: $("dailyBriefText"), dailyBriefSr: $("dailyBriefSr"), dailyBriefSkip: $("dailyBriefSkip"), assistantForm: $("assistantForm"), assistantQuestion: $("assistantQuestion"),
+      homeTitle: $("homeTitle"), homeSync: $("homeSync"), homeHero: $("homeHero"), homeAlert: $("homeAlert"), dailyBrief: $("dailyBrief"),
+      homeDeadlines: $("homeDeadlines"), homeDeadlinesBox: $("homeDeadlinesBox"), homeDeadlinesTitle: $("homeDeadlinesTitle"), homeNews: $("homeNews"),
+      homeRelevant: $("homeRelevant"), homeRelevantBox: $("homeRelevantBox"), homeNext: $("homeNext"), homeNextBox: $("homeNextBox"), homeExam: $("homeExam"), homeExamBox: $("homeExamBox"),
+      mastSearch: $("mastSearch"), mastBell: $("mastBell"), sideAdmin: $("sideAdmin"), readAll: $("readAll"), newsPane: $("newsPane"), toast: $("toast"),
+      calendarMine: $("calendarMine"), calendarMineWrap: $("calendarMineWrap"), agendaNext: $("agendaNext"), meTitle: $("meTitle"), meSub: $("meSub"),
+      profileSection: $("profileSection"), accountSection: $("accountSection"), matchedCount: $("matchedCount"), detailActions: $("detailActions"),
+      assistantForm: $("assistantForm"), assistantQuestion: $("assistantQuestion"),
       assistantAsk: $("assistantAsk"), assistantScope: $("assistantScope"), assistantStatus: $("assistantStatus"), assistantAnswer: $("assistantAnswer"),
       profileBox: $("profileBox"), profileHint: $("profileHint"), profileForm: $("profileForm"),
       profileNickname: $("profileNickname"),
@@ -209,10 +221,7 @@
       taskPriority: $("taskPriority"), taskNotes: $("taskNotes"), taskSave: $("taskSave"), taskCancel: $("taskCancel"),
       taskStatus: $("taskStatus"), taskOpenList: $("taskOpenList"), taskDoneList: $("taskDoneList"),
       taskComposerToggle: $("taskComposerToggle"), taskOpenCount: $("taskOpenCount"), taskDoneCount: $("taskDoneCount"),
-      todayCoverage: $("todayCoverage"), todayBriefSummary: $("todayBriefSummary"), todayFocus: $("todayFocus"),
-      todayTimetable: $("todayTimetable"), standaloneTimetable: $("standaloneTimetable"),
-      todayEvents: $("todayEvents"), todayDeadlines: $("todayDeadlines"),
-      todayTasks: $("todayTasks"), todayRelevant: $("todayRelevant"), todayEmpty: $("todayEmpty"),
+      todayCoverage: $("todayCoverage"), standaloneTimetable: $("standaloneTimetable"),
       detailDialog: $("detailDialog"), detailTitle: $("detailTitle"), detailMeta: $("detailMeta"),
       detailBody: $("detailBody"), detailClose: $("detailClose"),
       nicknameDialog: $("nicknameDialog"), nicknameForm: $("nicknameForm"), nicknameInput: $("nicknameInput"),
@@ -300,8 +309,13 @@
       select.value = valid(current) ? current : mineOpen ? "preferred" : assistantOpen(state.school) ? state.school : ASSISTANT_OPEN_SCHOOLS[0];
       select.setAttribute("data-ready", "1");
     }
+    /* 只看得到一間學校時不必問，直接用那一間。存過別的學校的帳號照舊，不替人改。 */
+    function onlySchoolId() {
+      var rows = window.CyNewsSchoolRegistry && window.CyNewsSchoolRegistry.schools ? window.CyNewsSchoolRegistry.schools() : [];
+      return rows.length === 1 ? rows[0].id : "";
+    }
     function preferredSchoolId() {
-      var id = String(state.profile && state.profile.school_id || "");
+      var id = String(state.profile && state.profile.school_id || "") || onlySchoolId();
       return window.CyNewsSchoolRegistry && window.CyNewsSchoolRegistry.find(id) ? id : "";
     }
     function applyPreferredSchool(id, reload) {
@@ -319,9 +333,15 @@
       }
       return changed;
     }
+    /* 「我的」頁最上面：名字、年級班級 */
     function renderGreeting() {
-      if (!el.welcomeTitle) return;
-      el.welcomeTitle.textContent = state.nickname ? "Hi, " + state.nickname + "。今天想先看什麼？" : "今天的校務資訊，從這裡開始。";
+      if (!el.meTitle) return;
+      var profile = state.profile || {}, grade = ["", "高一", "高二", "高三"][Number(profile.grade_level)] || "";
+      el.meTitle.textContent = state.accountUser && state.nickname ? state.nickname : "我的";
+      if (el.meSub) {
+        el.meSub.textContent = state.accountUser ? [grade, profile.class_name ? profile.class_name + " 班" : ""].filter(Boolean).join(" ") : "";
+        el.meSub.hidden = !el.meSub.textContent;
+      }
     }
     /* 班級範例跟著年級走（高一 → 101），不再固定顯示 109 */
     function syncClassPlaceholder() {
@@ -342,13 +362,15 @@
       if (!el.profileForm || !window.CyNewsProfile) return;
       var profile = window.CyNewsProfile.toInputs(state.profile || {});
       if (el.profileNickname) el.profileNickname.value = state.nickname || "";
-      el.profileSchool.value = profile.school_id || "";
+      /* 只剩一所學校時欄位是藏起來的；以前選的學校已經不在清單裡，就填這一所，才存得了 */
+      el.profileSchool.value = window.CyNewsSchoolRegistry && window.CyNewsSchoolRegistry.find(profile.school_id) ? profile.school_id : onlySchoolId();
       el.profileGrade.value = profile.grade_level || "";
       el.profileClass.value = profile.class_name || "";
       syncClassPlaceholder();
       el.profileInterests.value = profile.interests_text || "";
       el.profileCategories.value = profile.tracked_categories_text || "";
       el.profileKeywords.value = profile.tracked_keywords_text || "";
+      renderGreeting();
     }
     function profileFromForm() {
       return window.CyNewsProfile.normalize({
@@ -610,31 +632,36 @@
         renderLegacyImport();
       });
       if (window.addEventListener) window.addEventListener("online", function () { drainCalendarOutbox(); });
-      var welcomeUid = null;
-      var welcomeFadeTimer = null;
-      var welcomeHideTimer = null;
-      function resetWelcome() {
-        clearTimeout(welcomeFadeTimer);
-        clearTimeout(welcomeHideTimer);
-        welcomeUid = null;
-        if (el.publicAccountEntry) el.publicAccountEntry.classList.remove("is-leaving");
+      /* 誰在用：決定「今天」和「我的」顯示哪一種 */
+      function setWho(who) {
+        state.who = who;
+        if (document.documentElement && document.documentElement.setAttribute) document.documentElement.setAttribute("data-who", who);
+        if (el.accountSection) el.accountSection.hidden = who === "guest" || who === "checking";
+        renderSideAccount();
+        renderHome();
       }
-      function showAnonymousShell() {
-        resetWelcome();
-        if (el.functionDock) el.functionDock.hidden = true;
+      function showAnonymousShell(notice) {
         if (el.publicAccountEntry) el.publicAccountEntry.hidden = false;
         if (el.publicAccountLogin) el.publicAccountLogin.hidden = false;
         if (el.publicAccountSignUp) el.publicAccountSignUp.hidden = false;
         if (el.publicAccountLogout) el.publicAccountLogout.hidden = true;
         if (el.publicAccountEntry) el.publicAccountEntry.dataset.state = "anonymous";
         refreshGuestNotice();
-        if (el.publicAccessStatus) el.publicAccessStatus.textContent = "";
+        if (el.publicAccessStatus) el.publicAccessStatus.textContent = notice || "";
+        state.guestNotice = notice || "";
         if (el.tabAdmin) el.tabAdmin.hidden = true;
         if (el.tabTimetable) el.tabTimetable.hidden = true;
         if (el.accountReapply) el.accountReapply.hidden = true;
         if (el.accountService) el.accountService.hidden = true;
-        if (state.tab !== "latest") switchTab("latest");
-        landOnAssistant();
+        setWho("guest");
+        /* 只有會員看得到的頁面不能留在畫面上 */
+        if (["home", "latest", "activities", "sub"].indexOf(state.tab) === -1) switchTab("home");
+      }
+      /* 有登入紀錄、但還沒有上次的畫面可以用：不畫成訪客，說清楚正在確認 */
+      function showCheckingShell() {
+        if (el.publicAccountEntry) el.publicAccountEntry.hidden = true;
+        setWho("checking");
+        status("正在確認登入");
       }
       function showPendingAccountShell(message) {
         showAnonymousShell();
@@ -643,31 +670,14 @@
         if (el.publicAccountLogout) el.publicAccountLogout.hidden = false;
         if (el.publicAccountEntry) el.publicAccountEntry.dataset.state = "pending";
         if (el.publicAccessTitle) el.publicAccessTitle.textContent = "帳號已建立，正在等待核准";
-        if (el.publicAccessLead) el.publicAccessLead.textContent = "你現在仍可搜尋所有公告；核准後重新整理，就能使用個人功能。";
+        if (el.publicAccessLead) el.publicAccessLead.textContent = "你現在仍可搜尋所有公告；核准後不用重新登入，下次打開就能使用個人功能。";
         if (el.publicAccessStatus) el.publicAccessStatus.textContent = message;
         if (el.accountReapply) el.accountReapply.hidden = !(state.accountAccess && state.accountAccess.can_reapply);
+        setWho("pending");
       }
       function showAccountShell() {
-        if (el.functionDock) el.functionDock.hidden = false;
-        if (!el.publicAccountEntry) return;
-        var uid = state.accountUser && state.accountUser.id;
-        if (welcomeUid === uid) return;
-        resetWelcome();
-        welcomeUid = uid;
-        el.publicAccountEntry.hidden = false;
-        el.publicAccountEntry.dataset.state = "welcome";
-        if (el.publicAccountLogin) el.publicAccountLogin.hidden = true;
-        if (el.publicAccountSignUp) el.publicAccountSignUp.hidden = true;
-        if (el.publicAccountLogout) el.publicAccountLogout.hidden = true;
-        if (el.publicAccessTitle) el.publicAccessTitle.textContent = "歡迎回來";
-        if (el.publicAccessLead) el.publicAccessLead.textContent = "";
-        if (el.publicAccessStatus) el.publicAccessStatus.textContent = "登入成功，可以使用個人功能了。";
-        welcomeFadeTimer = setTimeout(function () {
-          el.publicAccountEntry.classList.add("is-leaving");
-          welcomeHideTimer = setTimeout(function () {
-            el.publicAccountEntry.hidden = true;
-          }, 600);
-        }, 2000);
+        if (el.publicAccountEntry) el.publicAccountEntry.hidden = true;
+        setWho("member");
       }
       function setAccountUser(user) {
         state.accountUser = user || null;
@@ -684,20 +694,15 @@
       function applyServiceAccess() {
         var approved = !!(state.accountAccess && state.accountAccess.status === "approved");
         var full = approved && !isTimetableOnly();
-        [el.tabHome, el.tabToday, el.tabAssistant, el.tabCalendar].forEach(function (node) { if (node) node.hidden = !full; });
+        [el.tabAssistant, el.tabCalendar].forEach(function (node) { if (node) node.hidden = !full; });
         if (el.tabTimetable) el.tabTimetable.hidden = !approved;
         document.querySelectorAll(".full-service-only").forEach(function (node) { node.hidden = !full; });
         /* No service tiers any more: features are one policy for all members. */
         if (el.accountService) el.accountService.hidden = true;
         if (el.accountReapply) el.accountReapply.hidden = !(state.accountAccess && state.accountAccess.can_reapply);
-        if (!full && ["home", "today", "assistant", "calendar"].indexOf(state.tab) !== -1) switchTab(approved ? "timetable" : "latest");
-        // 一打開就進首頁看今日摘要。登入過程可能先短暫顯示未登入畫面（切回公告），
-        // 所以只要使用者還沒自己點過分頁，取得完整服務時都回到首頁。
-        /* 進站：有問校務權限的會員直接進問校務，其他人留在公告總庫。登入過程可能先短暫
-           顯示未登入畫面，所以只要使用者還沒自己點過分頁，取得權限時就切過去。 */
+        if (!full && ["assistant", "calendar"].indexOf(state.tab) !== -1) switchTab(approved ? "timetable" : "home");
         /* The member policy and school support decide the feature tabs; apply them last. */
         if (window.CyNewsCapabilities && window.CyNewsCapabilities.applyVisibility) window.CyNewsCapabilities.applyVisibility();
-        landOnAssistant();
       }
       function adminFilters() {
         return {
@@ -903,14 +908,13 @@
         if (!user || !el.nicknameDialog || !el.nicknameInput) return;
         var metadata = user.user_metadata || {};
         var missingNickname = !window.CyNewsAccountAuth.normalizeNickname(metadata.nickname);
-        var missingSchool = !preferredSchoolId();
+        var missingSchool = !preferredSchoolId() && !onlySchoolId();
         if (!missingNickname && !missingSchool) return;
         if (localStorage.getItem("cyNews.onboardingLater.v2:" + user.id) === "true") return;
         el.nicknameInput.value = state.nickname || "";
-        if (el.nicknameSchool) el.nicknameSchool.value = preferredSchoolId();
+        if (el.nicknameSchool) el.nicknameSchool.value = preferredSchoolId() || onlySchoolId();
         if (typeof el.nicknameDialog.showModal === "function" && !el.nicknameDialog.open) {
           el.nicknameDialog.showModal();
-          pauseBrief();
         }
       }
       function renderReminderPush() {
@@ -981,7 +985,7 @@
         renderReminderPush();
         renderLegacyImport();
         if (schoolChanged && state.data) fetchData(true);
-        if (accountId && accountId !== "anonymous" && reminderAdapter) {
+        if (accountId && accountId !== "anonymous" && reminderAdapter && accountPhase === "ACCOUNT_READY") {
           var reminderGeneration = syncGeneration;
           reminderAdapter.listRules().then(function (rows) {
             if (reminderGeneration !== syncGeneration || readyUid !== accountId) return;
@@ -995,7 +999,73 @@
         }
         return merged;
       }
+      /* ── 上次的畫面（session-shell.js）：同步完成後存一份，下次開站先畫；登出、換人、過期就丟掉 ── */
+      var Session = window.CyNewsSession || null;
+      function forgetLastScreen() {
+        if (Session) Session.clear(localStorage);
+        state.provisional = false;
+        state.homeSeed = Session ? Session.readPublic(localStorage) : null;
+        state.homeModel = null;
+      }
+      rememberScreen = function () {
+        if (!Session || !state.homeModel) return;
+        var model = state.homeModel, home = { news: model.news, deadlines: model.deadlines, deadlinesMine: model.deadlinesMine, events: model.events };
+        if (state.who === "guest" && state.data) {
+          Session.savePublic(localStorage, Object.assign({ capabilities: publicCapabilities }, home));
+          return;
+        }
+        var ready = state.who === "member" ? accountPhase === "ACCOUNT_READY" && !!readyUid : state.who === "pending";
+        if (!ready || state.provisional || !state.accountUser || !state.accountAccess) return;
+        Session.save(localStorage, {
+          uid: state.accountUser.id, nickname: state.nickname, grade: state.profile && state.profile.grade_level, class_name: state.profile && state.profile.class_name,
+          access: state.accountAccess, capabilities: state.accountAccess.capabilities, home: home, timetable: model.timetable, tasks: model.tasks,
+        });
+      };
+      /* 同一個帳號之前同步到這台裝置的那一份；沒有就是 null */
+      function cachedAccountState(uid) {
+        var key = window.CyNewsAccountSync.STATE_KEY_PREFIX;
+        if (!key || localStorage.getItem(key + uid) == null) return null;
+        return lifecycle.loadState(uid, null);
+      }
+      function showLastScreen(snapshot) {
+        var uid = snapshot.uid, approved = snapshot.access.status === "approved";
+        state.provisional = true;
+        state.homeSeed = Object.assign({}, snapshot.home, { timetable: snapshot.timetable, tasks: snapshot.tasks });
+        accountPhase = "ACCOUNT_RESOLVING";
+        state.accountAccess = Object.assign({}, snapshot.access, { capabilities: snapshot.capabilities });
+        setAccountUser({ id: uid, user_metadata: { nickname: snapshot.nickname } });
+        if (window.CyNewsCapabilities && window.CyNewsCapabilities.restore) window.CyNewsCapabilities.restore(snapshot.capabilities, approved);
+        el.accountLogin.hidden = true;
+        el.accountLogout.hidden = false;
+        if (!approved) { showPendingAccountShell("正在確認核准狀態。"); status("正在確認登入"); return; }
+        var cached = cachedAccountState(uid);
+        if (cached) publishState(cached, uid);
+        else state.profile = window.CyNewsProfile.normalize({ school_id: onlySchoolId(), grade_level: snapshot.grade, class_name: snapshot.class_name });
+        applyServiceAccess();
+        if (el.tabAdmin) el.tabAdmin.hidden = !snapshot.access.is_admin;
+        showAccountShell();
+        status("正在確認登入");
+      }
+      /* 伺服器明確說「這個登入無效」，跟連不上網路是兩回事 */
+      function loginRejected(error) {
+        var code = String(error && error.code || ""), name = String(error && error.name || ""), http = Number(error && error.status);
+        return http === 401 || http === 403 || /^PGRST30[0-3]$/.test(code) || name === "AuthSessionMissingError" ||
+          /^(?:refresh_token_not_found|refresh_token_already_used|session_not_found|session_expired|bad_jwt|user_not_found|user_banned)$/.test(code) ||
+          /identity changed/.test(String(error && error.message || ""));
+      }
+      function verificationFailed(error) {
+        if (loginRejected(error)) {
+          restoreAnonymous("登入過期了，請重新登入。");
+          setAccountUser(null);
+          status("未登入"); el.accountLogin.hidden = false; el.accountLogout.hidden = true;
+          return;
+        }
+        if (state.provisional) { state.offline = true; status("連不上網路，先看上次的內容"); renderHome(); return; }
+        if (state.who === "checking") showAnonymousShell("現在連不上登入服務，等一下再試。");
+        if (!hasSignedInAccount()) status("未登入");
+      }
       function clearAccountOwnedView() {
+        forgetLastScreen();
         notificationState.subscriptions = [];
         state.reads = {};
         saveReads();
@@ -1026,6 +1096,8 @@
       function loadGuestContent() {
         if (!auth.getPublicCapabilities) return;
         auth.getPublicCapabilities().then(function (capabilities) {
+          publicCapabilities = capabilities;
+          renderHome();
           if (!capabilities.member_content) return;
           if (state.data) renderAll();
           return deferredMemberIndex(auth).then(function (rows) {
@@ -1035,8 +1107,11 @@
           });
         }).catch(function () { state.memberContent = {}; });
       }
-      function restoreAnonymous() {
+      function restoreAnonymous(notice) {
+        var wasSignedIn = !!state.accountUser;
         syncGeneration += 1;
+        forgetLastScreen();
+        state.offline = false;
         activeSyncAdapter = null;
         var anonymousState = lifecycle.logout();
         requestedUid = null;
@@ -1047,8 +1122,16 @@
         state.archive = "none";
         state.archivePromise = null;
         state.memberContent = {};
+        state.detailCache = {};
         publishState(anonymousState, "anonymous");
-        showAnonymousShell();
+        /* 同一支手機的下一個人不能看到上一個人的東西：對話、打開的公告、填到一半的表單都清掉 */
+        if (wasSignedIn) {
+          resetAssistantChat(true);
+          if (el.detailDialog && el.detailDialog.open) closeDetailDialog();
+          resetTaskForm();
+          if (el.profileStatus) el.profileStatus.textContent = "";
+        }
+        showAnonymousShell(notice);
         loadGuestContent();
         if (state.data) fetchData(true);
       }
@@ -1058,7 +1141,12 @@
         requestedUid = uid;
         readyUid = null;
         accountPhase = "ACCOUNT_RESOLVING";
-        clearAccountOwnedView();
+        /* 畫面上已經是這個帳號上次的內容就留著，等伺服器的資料到了再換；是別人的或沒有，就清空。 */
+        if (state.activeAccountId !== uid) {
+          var cached = cachedAccountState(uid);
+          clearAccountOwnedView();
+          if (cached) publishState(cached, uid);
+        }
         function stillCurrent() {
           if (generation !== syncGeneration || requestedUid !== uid) throw new Error("account sync superseded");
         }
@@ -1101,6 +1189,8 @@
           merged = lifecycle.state();
           readyUid = uid;
           accountPhase = "ACCOUNT_READY";
+          state.provisional = false;
+          state.offline = false;
           publishState(merged, uid);
           status("已同步");
           el.accountLogin.hidden = true;
@@ -1175,12 +1265,16 @@
                 return auth.getClient().then(function (client) { return client.auth["signOut"](); }).then(function () { restoreAnonymous(); setAccountUser(null); });
               });
             }
+            /* 確認出來是另一個人：先把上一個人的畫面清掉再繼續 */
+            if (state.activeAccountId !== "anonymous" && state.activeAccountId !== uid) clearAccountOwnedView();
             setAccountUser(session.user);
             return auth.getAccountAccess().then(function (access) {
               state.accountAccess = access;
               if (syncAdminSchoolView(access.status === "approved" && !!access.is_admin)) return;
               applyServiceAccess();
               if (access.status !== "approved") {
+                if (state.activeAccountId !== "anonymous") { clearAccountOwnedView(); accountPhase = "ACCOUNT_RESOLVING"; }
+                state.provisional = false;
                 if (el.tabAdmin) el.tabAdmin.hidden = true;
                 showPendingAccountShell(access.status === "rejected" ? "本次申請未通過或存取權已移除；這不是黑名單，你可以重新送審。" : "帳號已登入，等待管理員核准後才能使用個人功能。");
                 status(access.status === "rejected" ? "未獲核准" : "等待核准");
@@ -1210,7 +1304,9 @@
               el.accountLogout.hidden = false;
               if (el.accountDeleteCloud) el.accountDeleteCloud.hidden = true;
               sync(uid);
-            }).catch(function () {
+            }).catch(function (error) {
+              /* 正在看上次的畫面，只是暫時問不到權限：畫面留著，不要變回訪客 */
+              if (state.provisional && !loginRejected(error)) { verificationFailed(error); return; }
               state.accountAccess = null;
               if (el.tabAdmin) el.tabAdmin.hidden = true;
               showPendingAccountShell("帳號權限暫時無法確認，請稍後再試。");
@@ -1218,7 +1314,7 @@
             });
           } else if (requestedUid !== null || readyUid !== null || accountPhase !== "ANONYMOUS_READY") {
             if (syncAdminSchoolView(false)) return;
-            restoreAnonymous();
+            restoreAnonymous(state.provisional ? "登入過期了，請重新登入。" : "");
             setAccountUser(null);
             if (el.accountDeleteCloud) el.accountDeleteCloud.hidden = true;
             status("未登入"); el.accountLogin.hidden = false;
@@ -1226,7 +1322,7 @@
             el.accountLogout.hidden = true;
           }
           if (!(typeof uid === "string" && uid)) {
-            showAnonymousShell();
+            if (state.who !== "guest") showAnonymousShell();
             loadGuestContent();
           }
         });
@@ -1441,6 +1537,7 @@
       if (el.publicAccountSignUp) el.publicAccountSignUp.addEventListener("click", function () { showPasswordAuth("signup"); });
       if (el.publicAccountLogout) el.publicAccountLogout.addEventListener("click", function () {
         var detach = pushManager ? pushManager.disable() : Promise.resolve();
+        forgetLastScreen();
         detach.then(function () { return auth.signOut(); }).then(function () { restoreAnonymous(); setAccountUser(null); status("未登入"); }).catch(function () { if (el.publicAccessStatus) el.publicAccessStatus.textContent = "登出失敗，請稍後再試。"; });
       });
       el.accountLogin.addEventListener("click", function () {
@@ -1536,10 +1633,21 @@
          begins exchanging the URL grant as it is constructed; registering after
          the first read can miss that one SIGNED_IN event and leave the page at
          "已登入・同步待完成" until a manual reload. */
-      showAnonymousShell();
-      auth.onAuthStateChange(function (event) { if (event === "PASSWORD_RECOVERY") { showPasswordRecovery(); return; } handleVerifiedSession().catch(function () {}); }).catch(function () {});
+      var opening = Session ? Session.start(localStorage, window.location && window.location.href) : { who: "guest", snapshot: null };
+      if (opening.snapshot) showLastScreen(opening.snapshot);
+      else {
+        state.homeSeed = Session ? Session.readPublic(localStorage) : null;
+        if (opening.who === "checking") showCheckingShell();
+        else {
+          if (state.homeSeed && window.CyNewsCapabilities && window.CyNewsCapabilities.restorePublic) window.CyNewsCapabilities.restorePublic(state.homeSeed.capabilities);
+          showAnonymousShell();
+        }
+      }
+      auth.onAuthStateChange(function (event) { if (event === "PASSWORD_RECOVERY") { showPasswordRecovery(); return; } handleVerifiedSession().catch(verificationFailed); }).catch(function () {});
       auth.getClient().then(function () { return handleVerifiedSession(); })
-        .catch(function () { status("未登入"); });
+        .catch(verificationFailed);
+      /* 開站時沒有網路：連上之後自動再確認一次 */
+      if (window.addEventListener) window.addEventListener("online", function () { if (state.provisional) handleVerifiedSession().catch(verificationFailed); });
 
       if (el.reminderPushToggle) el.reminderPushToggle.addEventListener("click", function () {
         if (!pushManager || accountPhase !== "ACCOUNT_READY") return;
@@ -2002,11 +2110,20 @@
     function eventsForDate(day) {
       return calendarEvents().filter(function (ev) {
         var start = eventStart(ev), end = eventEnd(ev);
-        return start && end && start <= day && day <= end;
+        return start && end && start <= day && day <= end && calendarForMe(ev);
       });
     }
-    function calendarColorClass(ev) {
-      return ev.school_id === "cysh" || ev.school_id === "cygsh" ? "school-" + ev.school_id : "school-personal";
+    /* 記號只分用途：考試、放假、學校活動、公告截止、我的 */
+    function calendarKind(ev) {
+      if (ev.kind === "user") return "mine";
+      if (ev.kind === "deadline") return "due";
+      return window.CyNewsTodayView ? window.CyNewsTodayView.kind(ev.title) : "act";
+    }
+    function calendarKindLabel(ev) { return window.CyNewsTodayView ? window.CyNewsTodayView.kindLabel(calendarKind(ev)) : ev.sourceLabel; }
+    /* 開關打開時，標題寫明是其他年級的學校活動先收起來；自己的事件和公告截止不受影響。 */
+    function calendarForMe(ev) {
+      var grade = state.profile && state.profile.grade_level;
+      return !state.calendarMine || !grade || ev.kind === "user" || !window.CyNewsTodayView || window.CyNewsTodayView.forGrade(ev.title, grade);
     }
     function calendarSchoolOptions() {
       return [{ id: "all", short: "所有學校" }].concat((state.data && state.data.schools || []).filter(visibleSchool));
@@ -2028,26 +2145,27 @@
         return '<option value="' + esc(s.id) + '">' + esc(label) + "</option>";
       }).join("");
       el.calendarSchoolFilter.value = state.calendarSchool;
-      if (document.querySelectorAll) Array.prototype.forEach.call(document.querySelectorAll(".calendar-legend [data-legend-school]"), function (node) {
-        var legendId = node.getAttribute("data-legend-school");
-        node.hidden = !(SCHOOL_REGISTRY && SCHOOL_REGISTRY.find(legendId)) || state.calendarSchool !== "all" && legendId !== state.calendarSchool;
-      });
     }
     function renderCalendar() {
       syncCalendarSchool();
       if (el.addEvent) el.addEvent.hidden = !canEditCalendar();
       if (!canEditCalendar() && el.eventFormWrap) el.eventFormWrap.hidden = true;
+      var grade = Number(state.profile && state.profile.grade_level) || 0;
+      if (el.calendarMineWrap) el.calendarMineWrap.hidden = !grade;
+      if (el.calendarMine) el.calendarMine.checked = !!state.calendarMine;
       var y = state.calendarMonth.getFullYear(), m = state.calendarMonth.getMonth();
-      el.calendarTitle.textContent = y + "年" + (m + 1) + "月";
-      var first = new Date(y, m, 1), start = new Date(y, m, 1 - first.getDay()), today = new Date().toISOString().slice(0, 10);
+      el.calendarTitle.textContent = y + " 年 " + (m + 1) + " 月";
+      var first = new Date(y, m, 1), start = new Date(y, m, 1 - first.getDay()), today = taipeiToday();
       var html = ["日", "一", "二", "三", "四", "五", "六"].map(function (d) { return '<div class="calendar-weekday">' + d + '</div>'; }).join("");
-      for (var i = 0; i < 42; i++) {
+      var cells = Math.ceil((first.getDay() + new Date(y, m + 1, 0).getDate()) / 7) * 7;
+      for (var i = 0; i < cells; i++) {
         var day = new Date(start); day.setDate(start.getDate() + i);
         var key = isoDate(day.getFullYear(), day.getMonth(), day.getDate()), evs = eventsForDate(key);
         var classes = "calendar-day" + (day.getMonth() !== m ? " is-outside" : "") + (key === today ? " is-today" : "") + (key === state.calendarSelected ? " is-selected" : "");
-        html += '<button type="button" class="' + classes + '" data-day="' + key + '"><span class="day-number">' + day.getDate() + '</span>';
-        if (evs.length) html += '<span class="day-dots">' + evs.slice(0, 4).map(function (ev) { return '<i class="day-dot ' + calendarColorClass(ev) + '" title="' + esc(ev.school || ev.school_id || "我的事件") + '"></i>'; }).join("") + '</span>';
-        html += '</button>';
+        var marks = evs.map(calendarKind).filter(function (k, at, all) { return all.indexOf(k) === at; }).slice(0, 4);
+        html += '<button type="button" class="' + classes + '" data-day="' + key + '" aria-pressed="' + (key === state.calendarSelected) + '" aria-label="' + (day.getMonth() + 1) + ' 月 ' + day.getDate() + ' 日，' + (evs.length ? evs.length + ' 件事' : '沒有事情') + '"><span class="day-number">' + day.getDate() + '</span>' +
+          '<span class="day-marks">' + marks.map(function (k) { return '<i class="mark is-' + k + '"></i>'; }).join("") + '</span>' +
+          evs.slice(0, 2).map(function (ev) { return '<span class="day-event is-' + calendarKind(ev) + '">' + esc(ev.title) + '</span>'; }).join("") + '</button>';
       }
       el.calendarGrid.innerHTML = html;
       renderAgenda(state.calendarSelected);
@@ -2066,12 +2184,18 @@
           removeUserEvent(id);
         },
       };
-      el.agendaTitle.textContent = day === new Date().toISOString().slice(0, 10) ? "今天" : day + " 的事件";
+      el.agendaTitle.textContent = day === taipeiToday() ? "今天" : md(day) + " 星期" + ["日", "一", "二", "三", "四", "五", "六"][new Date(day + "T00:00:00Z").getUTCDay()];
       el.agenda.innerHTML = evs.length ? evs.map(function (ev) {
         var start = eventStart(ev), end = eventEnd(ev);
-        var range = start !== end ? ' · ' + esc(start) + '–' + esc(end) : '';
-        return '<article class="agenda-item"><span class="agenda-mark ' + calendarColorClass(ev) + '"></span><div><h4>' + esc(ev.title) + '</h4><p>' + esc(ev.sourceLabel) + range + (ev.school ? ' · ' + esc(ev.school) : '') + (ev.notes ? ' · ' + esc(ev.notes) : '') + '</p>' + (ev.url ? '<a href="' + esc(ev.url) + '" target="_blank" rel="noopener">查看原始公告 ↗</a>' : '') + (ev.kind === "user" ? '<div class="event-actions"><button type="button" class="btn-ghost" data-edit-event="' + esc(ev.id) + '">編輯</button><button type="button" class="btn-ghost" data-delete-event="' + esc(ev.id) + '">刪除</button></div>' : '') + '</div></article>';
-      }).join("") : '<p class="empty">這天沒有事件。選一個日期，或新增自己的事件。</p>';
+        var range = start !== end ? '<span>' + md(start) + ' 到 ' + md(end) + '</span>' : '';
+        return '<article class="agenda-item"><i class="mark is-' + calendarKind(ev) + '"></i><div class="row-main"><h4>' + esc(ev.title) + '</h4><p class="row-meta"><span>' + esc(calendarKindLabel(ev)) + '</span>' + range + (ev.notes ? '<span>' + esc(ev.notes) + '</span>' : '') + '</p>' + (ev.url && ev.kind !== "user" ? '<a href="' + esc(ev.url) + '" target="_blank" rel="noopener">查看原始公告 ↗</a>' : '') + (ev.kind === "user" ? '<div class="event-actions"><button type="button" class="link-btn" data-edit-event="' + esc(ev.id) + '">編輯</button><button type="button" class="link-btn danger-button" data-delete-event="' + esc(ev.id) + '">刪除</button></div>' : '') + '</div></article>';
+      }).join("") : '<p class="empty">這天沒有排事情。</p>';
+      if (el.agendaNext && window.CyNewsTodayView) {
+        var later = calendarEvents().filter(function (ev) { return eventStart(ev) > day && calendarForMe(ev); })
+          .sort(function (a, b) { return eventStart(a).localeCompare(eventStart(b)); }).slice(0, 5)
+          .map(function (ev) { return { title: ev.title, start_date: eventStart(ev), end_date: eventEnd(ev), kind_id: calendarKind(ev) }; });
+        el.agendaNext.innerHTML = later.length ? window.CyNewsTodayView.nextHTML(later, taipeiToday()) : '<li class="empty">學校還沒公布更後面的行事曆。</li>';
+      }
       Array.prototype.forEach.call(el.agenda.querySelectorAll("button[data-edit-event]"), function (button) {
         button.addEventListener("click", function () {
           editUserEvent(button.dataset.editEvent);
@@ -2084,13 +2208,16 @@
       });
     }
     function loadOfficialEvents() {
-      return fetch("data/calendar-events.json?_=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) { return restrictedMerge("data/calendar-events.json", rows); }).then(function (rows) {
+      /* no-cache：沒改過時伺服器只回「沒變」，不必每次開站重新下載整份 */
+      return fetch("data/calendar-events.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) { return restrictedMerge("data/calendar-events.json", rows); }).then(function (rows) {
         state.officialEvents = Array.isArray(rows) ? rows.filter(function (ev) {
           return ev && visibleSchool(ev) && (ev.start_date || ev.date) && ev.title && ev.provenance &&
             /^\d{4}-\d{2}-\d{2}$/.test(ev.start_date || ev.date) &&
             /^\d{4}-\d{2}-\d{2}$/.test(ev.end_date || ev.start_date || ev.date);
         }) : [];
+        state.loaded.events = true;
         if (state.tab === "calendar") renderCalendar();
+        renderTodayLazy();
       }).catch(function () {});
     }
     function loadCalendarStatus() {
@@ -2101,19 +2228,18 @@
         var rows = Array.isArray(status) ? status : (Array.isArray(status && status.schools) ? status.schools : []);
         if (state.calendarSchool !== "all") rows = rows.filter(function (row) { return String(row.school_id || row.id || "") === state.calendarSchool; });
         state.calendarStatus = rows.length && rows.every(function (row) { return row.status === "official_complete" && !row.review_pending; }) ? "complete" : "partial";
-        renderToday();
-      }).catch(function () { state.calendarStatus = "partial"; renderToday(); });
+        renderHome();
+      }).catch(function () { state.calendarStatus = "partial"; renderHome(); });
     }
     function loadTimetables() {
-      return fetch("data/class-timetables.json?_=" + Date.now(), { cache: "no-store" }).then(function (response) {
-        return response.ok ? response.json() : { timetables: [] };
+      return fetch("data/class-timetables.json", { cache: "no-cache" }).then(function (response) {
+        if (!response.ok) throw new Error(String(response.status));
+        return response.json();
       }).then(function (data) { return restrictedMerge("data/class-timetables.json", data); }).then(function (data) {
         state.timetables = Array.isArray(data && data.timetables) ? data.timetables.filter(visibleSchool) : [];
-        renderToday();
-      }).catch(function () {
-        state.timetables = [];
-        renderToday();
-      });
+        state.loaded.timetables = true; state.loaded.timetablesFailed = false;
+        renderHome();
+      }).catch(function () { state.loaded.timetablesFailed = true; renderHome(); });
     }
     function officialTimetableUrl(value) {
       try {
@@ -2128,9 +2254,10 @@
     function timetableForProfile() {
       var profile = state.profile || {};
       var className = String(profile.class_name || "").trim();
-      if (!timetableSchool(profile.school_id) || !/^\d{3}$/.test(className)) return null;
+      var schoolId = preferredSchoolId();
+      if (!timetableSchool(schoolId) || !/^\d{3}$/.test(className)) return null;
       var candidates = (state.timetables || []).filter(function (row) {
-        return row && row.school_id === profile.school_id && Array.isArray(row.classes);
+        return row && row.school_id === schoolId && Array.isArray(row.classes);
       }).sort(function (left, right) {
         var leftTerm = Number(left.academic_year || 0) * 2 + Number(left.semester || 0);
         var rightTerm = Number(right.academic_year || 0) * 2 + Number(right.semester || 0);
@@ -2143,70 +2270,63 @@
       }
       return null;
     }
-    function taipeiWeekday() {
-      return new Intl.DateTimeFormat("zh-TW", { weekday: "long", timeZone: "Asia/Taipei" }).format(new Date()).replace("週", "星期");
-    }
     function timetableTime(value) {
       var raw = String(value == null ? "" : value).trim();
       return /^\d{4}$/.test(raw) ? raw.slice(0, 2) + ":" + raw.slice(2) : raw;
     }
+    /* 整週課表；現在這一節和今天那一欄標出來 */
     function timetableHTML() {
-      var profile = state.profile || {};
+      var profile = state.profile || {}, schoolId = preferredSchoolId();
       var className = String(profile.class_name || "").trim();
-      if (!profile.school_id) return '<p class="empty">先登入並在「我的」選擇學校與班級，才能顯示課表。</p>';
-      if (!timetableSchool(profile.school_id)) return '<p class="empty">目前只讀取嘉義高中、嘉義女中已公開的班級課表。</p>';
-      if (!/^\d{3}$/.test(className)) return '<p class="empty">請先到「我的」填入三位數班級，例如 ' + ((Number(state.profile && state.profile.grade_level) || 1) + "01") + '。</p>';
+      if (!schoolId) return '<p class="empty">先到「我的」填好資料，才能顯示課表。</p>';
+      if (!timetableSchool(schoolId)) return '<p class="empty">目前只讀取學校已公開的班級課表。</p>';
+      if (!/^\d{3}$/.test(className)) return '<div class="notice-card"><h3>填好班級就能看課表</h3><p>三位數班級，例如 ' + ((Number(profile.grade_level) || 1) + "01") + '。</p><div class="access-actions"><button type="button" class="btn-primary" data-home-class>填班級</button></div></div>';
       var found = timetableForProfile();
-      if (!found) return '<p class="empty">校方目前沒有這個班級可讀取的公開課表。</p>';
-      var row = found.timetable;
-      var version = row.version === "formal" ? "正式版" : "試行版";
-      var weekday = taipeiWeekday();
-      var todaySlots = found.classRow.slots.filter(function (slot) { return slot.weekday === weekday; });
+      if (!found) return '<p class="empty">' + (state.loaded.timetables ? "校方目前沒有這個班級可讀取的公開課表。" : "現在讀不到課表，等一下再試。") + '</p>';
+      var row = found.timetable, View = window.CyNewsTodayView, now = View ? View.clock() : { day: taipeiToday(), time: "" };
+      var today = "星期" + ["日", "一", "二", "三", "四", "五", "六"][new Date(now.day + "T00:00:00Z").getUTCDay()];
       var sourceUrl = officialTimetableUrl(row.source_url);
-      var source = sourceUrl ? '<a href="' + esc(sourceUrl) + '" target="_blank" rel="noopener noreferrer">查看校方課表公告 ↗</a>' : '校方公告來源';
-      var todayRows = todaySlots.length ? todaySlots.map(function (slot) {
-        return '<div class="timetable-row"><span class="timetable-period">第 ' + esc(slot.period) + ' 節<small>' + esc(timetableTime(slot.start)) + '–' + esc(timetableTime(slot.end)) + '</small></span><strong>' + esc(slot.subject || "—") + '</strong></div>';
-      }).join("") : '<p class="empty">今天沒有排定上課時段。</p>';
-      var weekdays = ["星期一", "星期二", "星期三", "星期四", "星期五"];
-      var grid = [1, 2, 3, 4, 5, 6, 7, 8].map(function (period) {
-        var cells = weekdays.map(function (day) {
+      var weekdays = ["星期一", "星期二", "星期三", "星期四", "星期五"], periods = {};
+      found.classRow.slots.forEach(function (slot) { if (!periods[slot.period]) periods[slot.period] = slot; });
+      var body = Object.keys(periods).map(Number).sort(function (a, b) { return a - b; }).map(function (period) {
+        var start = timetableTime(periods[period].start), end = timetableTime(periods[period].end), on = start <= now.time && now.time < end;
+        return '<tr><th scope="row"><span class="visually-hidden">第 ' + period + ' 節 </span>' + esc(start) + '<br>' + esc(end) + '</th>' + weekdays.map(function (day) {
           var slot = found.classRow.slots.find(function (item) { return item.weekday === day && Number(item.period) === period; });
-          return '<div class="timetable-grid-cell">' + esc(slot && slot.subject || "—") + '</div>';
-        }).join("");
-        var first = found.classRow.slots.find(function (item) { return Number(item.period) === period; });
-        return '<div class="timetable-grid-row"><div class="timetable-grid-period">' + period + '<small>' + esc(timetableTime(first && first.start || "")) + '</small></div>' + cells + '</div>';
+          return '<td' + (day === today ? ' class="' + (on ? "is-now" : "is-today") + '"' : "") + '>' + esc(slot && slot.subject || "") + '</td>';
+        }).join("") + '</tr>';
       }).join("");
-      return '<div class="timetable-note"><strong>' + esc(found.classRow.class_name) + ' 班 · ' + esc(row.academic_year) + ' 學年度第 ' + esc(row.semester) + ' 學期 · ' + version + '</strong><span>' + source + '</span></div>' +
-        '<div class="timetable-today">' + todayRows + '</div>' +
-        '<details class="timetable-week"><summary>查看整週課表</summary><div class="timetable-grid-wrap"><div class="timetable-grid timetable-grid-head"><div>節次</div>' + weekdays.map(function (day) { return '<div>' + esc(day.replace("星期", "週")) + '</div>'; }).join("") + '</div><div class="timetable-grid">' + grid + '</div></div></details>';
+      return '<div class="list-bar"><h3 class="table-title">' + esc(found.classRow.class_name) + ' 班，' + esc(row.academic_year) + ' 學年第' + (Number(row.semester) === 2 ? "二" : "一") + '學期</h3><button type="button" class="link-btn" data-home-class>換班級</button></div>' +
+        '<table class="timetable"><thead><tr><th scope="col"><span class="visually-hidden">時間</span></th>' + weekdays.map(function (day) { return '<th scope="col"' + (day === today ? ' class="is-today"' : "") + '>' + day.slice(2) + '</th>'; }).join("") + '</tr></thead><tbody>' + body + '</tbody></table>' +
+        '<p class="hint">深色格子是現在這一節。課表來自學校公布的' + (row.version === "formal" ? "正式" : "試行") + '班級課表' + (sourceUrl ? '，<a href="' + esc(sourceUrl) + '" target="_blank" rel="noopener noreferrer">看校方公告 ↗</a>' : '') + '。考試週照考試時間表。</p>';
     }
-    function cardHTML(it) {
+    /* 這則公告是不是跟自己有關：年級、班級、關注內容或追蹤的關鍵字有對到，不是只有同校 */
+    function personalReason(it) {
+      if (!window.CyNewsRelevance || !window.CyNewsProfile || !window.CyNewsSchoolRegistry) return "";
+      var result = window.CyNewsRelevance.calculate(it, state.profile, window.CyNewsSchoolRegistry);
+      if (result.not_for_me || result.school_mismatch) return "";
+      var labels = result.reasons.filter(function (row) { return /^(?:grade_explicit|class_explicit|tracked_keyword|tracked_category|interest)$/.test(row.rule); }).map(function (row) { return row.label; });
+      state.subscriptions.forEach(function (sub) { var kw = String(sub.keyword || ""); if (kw && labels.indexOf(kw) === -1 && String(it.title || "").toLowerCase().indexOf(kw.toLowerCase()) !== -1) labels.push(kw); });
+      return labels.slice(0, 3).join("・");
+    }
+    /* 截止日標籤：三天內用紅色 */
+    function duePill(it) {
+      var Sort = window.CyNewsAnnouncementSort;
+      if (!Sort) return "";
+      var u = Sort.urgency(it, taipeiToday(), window.CyNewsAssistantQA && window.CyNewsAssistantQA.titleDeadline);
+      return u.due && u.days >= 0 ? '<span class="pill' + (u.days <= 3 ? " is-hot" : "") + '" title="截止日 ' + esc(u.due) + '">' + esc(u.days === 0 ? "今天截止" : u.days === 1 ? "明天截止" : md(u.due) + " 截止") + '</span>' : "";
+    }
+    function cardHTML(it, showDate) {
       if (!visibleSchool(it)) return "";
-      var member = hasSignedInAccount();
-      var schoolClass = "tag-school tag-" + String(it.school || "").replace(/[^a-z0-9]/g, "");
-      var catClass = it.category === "榮譽榜" ? " cat-honor" : "";
-      var relevance = window.CyNewsRelevance && window.CyNewsProfile && window.CyNewsSchoolRegistry
-        ? window.CyNewsRelevance.calculate(it, state.profile, window.CyNewsSchoolRegistry) : null;
-      var relevanceLabel = relevance && relevance.reasons.length ? window.CyNewsRelevance.label(relevance) : "";
-      var unread = member && isUnread(it);
-      return '<article class="card' + catClass + (unread ? ' is-unread' : '') + '">' +
-        '<div class="card-meta">' +
-        '<span class="tag ' + schoolClass + '">' + esc(it.school_name) + '</span>' +
-        '<span class="tag tag-cat">' + esc(it.category) + '</span>' +
-        (Array.isArray(it.categories) && it.categories[1] ? '<span class="tag tag-cat tag-cat-second">' + esc(it.categories[1]) + '</span>' : '') +
-        (member && relevanceLabel ? '<span class="relevance-note">與你相關 · ' + esc(relevanceLabel) + '</span>' : '') +
-        '<span class="card-date">' + esc(displayDate(it)) + '</span>' +
-        (isUnread(it) ? '<span class="new-dot" title="未讀公告">新</span>' : "") +
-        '</div>' +
-        '<h3 class="card-title"><a href="' + esc(it.url) + '" target="_blank" rel="noopener">' +
-        esc(displayTitle(it)) + '</a></h3>' +
-        (displaySnippet(it) ? '<p class="card-snippet">' + esc(displaySnippet(it)) + '</p>' : "") +
-        (member
-          ? '<div class="card-actions"><button type="button" class="card-action" data-detail-id="' + esc(it.id) + '">看內文</button><button type="button" class="card-action" data-add-task="' + esc(it.id) + '">加入待辦</button>' + googleCalendarLink(it) +
-            (unread ? '<button type="button" class="card-action mark-read" data-read-id="' + esc(it.id) + '">標記已讀</button>' : '') + '</div>'
-          : '<div class="card-actions">' + (canReadContent() ? '<button type="button" class="card-action" data-detail-id="' + esc(it.id) + '">看內文</button>' : '') +
-            '<a class="card-action" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">前往校網原文 ↗</a></div>') +
-        '</article>';
+      var unread = hasSignedInAccount() && isUnread(it), reason = hasSignedInAccount() ? personalReason(it) : "";
+      var inner = '<span class="row-main"><strong class="card-title">' + esc(displayTitle(it)) + '</strong>' +
+        (state.q && displaySnippet(it) ? '<span class="card-snippet">' + esc(displaySnippet(it)) + '</span>' : "") +
+        '<span class="row-meta"><span>' + esc(it.category) + '</span>' + (Array.isArray(it.categories) && it.categories[1] ? '<span>' + esc(it.categories[1]) + '</span>' : '') +
+        (showDate === false ? "" : '<span class="card-date">' + esc(displayDate(it).replace(/-/g, "/")) + '</span>') +
+        (reason ? '<span class="relevance-note">跟你有關：' + esc(reason) + '</span>' : '') + '</span></span>' + duePill(it);
+      var cls = "row card " + (unread ? "is-unread" : "is-read");
+      /* 讀得到內文就在站內打開；讀不到（公開摘要關著）就直接連到校網原文 */
+      return canReadContent() ? '<button type="button" class="' + cls + '" data-detail-id="' + esc(it.id) + '">' + inner + '</button>'
+        : '<a class="' + cls + '" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer" title="前往校網原文">' + inner + '</a>';
     }
 
     /* 有還沒到的截止日：一鍵開啟 Google 日曆「新增活動」，內容已填好，使用者按儲存就寫進自己的日曆。 */
@@ -2216,17 +2336,38 @@
       var today = taipeiToday(), due = Sort.deadline(it, today, window.CyNewsAssistantQA && window.CyNewsAssistantQA.titleDeadline);
       if (!due || due < today) return "";
       var url = Cal.eventUrl({ title: "截止：" + displayTitle(it), date: due, url: it.url, details: (it.school_name || "") + "公告" });
-      return url ? '<a class="card-action" href="' + esc(url) + '" target="_blank" rel="noopener">加入 Google 日曆</a>' : "";
+      return url ? '<a class="link-btn" href="' + esc(url) + '" target="_blank" rel="noopener">加入 Google 日曆</a>' : "";
     }
     function detailItem(id) {
       var current = state.data && state.data.items.find(function (row) { return String(row.id) === String(id); });
       return current || state.assistantItems[String(id)] || (crossCache.items && crossCache.items[String(id)]) || null;
     }
+    /* 電腦寬螢幕看公告清單時，內容開在右邊那一欄；其他時候是彈出視窗 */
+    function paneOpen() {
+      try { return state.tab === "latest" && !!el.newsPane && window.matchMedia("(min-width: 1180px)").matches; } catch (_) { return false; }
+    }
     function showDetailDialog() {
       if (!el.detailDialog) return;
-      if (typeof el.detailDialog.showModal === "function") {
+      if (typeof el.detailDialog.showModal !== "function") { el.detailDialog.setAttribute("open", ""); return; }
+      var docked = paneOpen();
+      if (el.detailDialog.open && el.detailDialog.classList.contains("is-docked") !== docked) el.detailDialog.close();
+      el.detailDialog.classList.toggle("is-docked", docked);
+      if (docked) {
+        if (el.detailDialog.parentNode !== el.newsPane) el.newsPane.appendChild(el.detailDialog);
+        if (!el.detailDialog.open) el.detailDialog.show();
+      } else {
+        if (el.detailDialog.parentNode !== document.body) document.body.appendChild(el.detailDialog);
         if (!el.detailDialog.open) el.detailDialog.showModal();
-      } else el.detailDialog.setAttribute("open", "");
+      }
+    }
+    function detailActionsHTML(item) {
+      var member = hasSignedInAccount(), url = /^https?:\/\//i.test(String(item.url || "")) ? item.url : "";
+      var has = (state.tasks || []).some(function (task) { return String(task.source_announcement_id) === String(item.id); });
+      var due = duePill(item);
+      return (due ? '<p>' + due + '</p>' : "") + '<div class="access-actions">' +
+        (member && canEditCalendar() ? '<button type="button" class="btn-primary" data-add-task="' + esc(item.id) + '"' + (has ? " disabled" : "") + '>' + (has ? "已加入待辦" : "加入待辦") + '</button>' : "") +
+        (url ? '<a class="btn-ghost" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">前往校網原文 ↗</a>' : "") + '</div>' +
+        '<div class="detail-more">' + googleCalendarLink(item) + '</div>';
     }
     function closeDetailDialog() {
       if (!el.detailDialog) return;
@@ -2247,14 +2388,18 @@
       if (!canReadContent()) {
         el.detailTitle.textContent = displayTitle(item);
         el.detailMeta.textContent = (item.school_name || "官方公告") + " · " + displayDate(item);
+        if (el.detailActions) el.detailActions.innerHTML = "";
         showDetailDialog();
         detailFallback(item, "公告內文目前未開放；你仍可前往校網查看原始公告。");
         return;
       }
+      if (hasSignedInAccount() && isUnread(item)) markRead(item.id);
       el.detailTitle.textContent = displayTitle(item);
       el.detailMeta.textContent = (item.school_name || "官方公告") + " · " + displayDate(item);
+      if (el.detailActions) el.detailActions.innerHTML = detailActionsHTML(item);
       el.detailBody.innerHTML = '<p class="detail-state">正在載入公告內文…</p>';
       showDetailDialog();
+      if (el.list.querySelectorAll) Array.prototype.forEach.call(el.list.querySelectorAll("[data-detail-id]"), function (node) { node.classList.toggle("is-open", node.dataset.detailId === String(id)); });
       var generation = ++state.detailRequestGeneration;
       if (!accountAuth || typeof accountAuth.getMemberAnnouncementDetail !== "function") {
         detailFallback(item, "公告內文服務暫時無法使用，請改看官方來源。");
@@ -2276,22 +2421,9 @@
         })
         .catch(function () { if (generation === state.detailRequestGeneration) detailFallback(item, "摘要如下；完整原文請前往官方來源。"); });
     }
-    function renderImportant() {
-      if (!el.importantList) return;
-      // 有來源明確標記的重要公告就優先顯示；沒有時改列最新三則，首頁不留空白。
-      var important = state.data ? state.data.items.filter(isExplicitlyImportant).slice(0, 3) : [];
-      var items = important.length ? important : (state.data ? state.data.items.filter(visibleSchool).slice(0, 3) : []);
-      var title = document.getElementById("importantTitle");
-      if (title) title.textContent = important.length ? "重要公告" : "最新公告";
-      el.importantList.innerHTML = items.map(function (it) {
-        return '<article class="important-card">' + (important.length ? '<span class="important-mark" aria-hidden="true">!</span>' : '') + '<div><strong><a href="' + esc(it.url) + '" target="_blank" rel="noopener">' + esc(displayTitle(it)) + '</a></strong><p>' + esc(it.school_name) + ' · ' + esc(displayDate(it)) + '</p></div></article>';
-      }).join("") + (important.length || !items.length ? "" : '<button type="button" class="card-action important-more" data-home-tab="latest">看全部公告 ›</button>');
-      var section = document.getElementById("importantSection");
-      if (section) section.hidden = !items.length;
-    }
     function renderList(container, items, emptyMsg) {
       container.innerHTML = items.length
-        ? items.map(cardHTML).join("")
+        ? items.map(function (it) { return cardHTML(it); }).join("")
         : '<p class="empty">' + emptyMsg + '</p>';
     }
     /* 排序：最新／最早／依處室（分組標題）／依急迫性（快截止的在前，卡片標「剩 N 天」）。
@@ -2304,8 +2436,18 @@
     }
     function latestCardsHTML(items, all) {
       var Sort = window.CyNewsAnnouncementSort;
-      if (!Sort || (state.sort !== "office" && state.sort !== "urgent")) return items.map(function (it) { return cardHTML(it); }).join("");
-      var counts = {}, last = null, today = taipeiToday(), titleDeadline = window.CyNewsAssistantQA && window.CyNewsAssistantQA.titleDeadline;
+      if (!Sort || (state.sort !== "office" && state.sort !== "urgent")) {
+        if (state.q) return items.map(function (it) { return cardHTML(it); }).join("");
+        /* 照日期排時，同一天的放在一起 */
+        var lastDay = "", now = taipeiToday();
+        return items.map(function (it) {
+          var card = cardHTML(it, false), day = displayDate(it);
+          if (!card || day === lastDay) return card;
+          lastDay = day;
+          return '<h3 class="day-head">' + (day === now ? "今天" : /^\d{4}-\d{2}-\d{2}$/.test(day) ? (day.slice(0, 4) === now.slice(0, 4) ? md(day) : day.replace(/-/g, "/")) + " 星期" + ["日", "一", "二", "三", "四", "五", "六"][new Date(day + "T00:00:00Z").getUTCDay()] : "沒有寫日期") + '</h3>' + card;
+        }).join("");
+      }
+      var counts = {};
       if (state.sort === "office") all.forEach(function (it) { var o = Sort.office(it); counts[o] = (counts[o] || 0) + 1; });
       /* 依處室：每個處室先列最新 10 則，按「看全部」只看那個處室。 */
       if (state.sort === "office" && state.office) {
@@ -2321,17 +2463,7 @@
             (rows.length > 10 ? '<div class="more-wrap"><button type="button" class="btn-ghost" data-office="' + esc(o) + '">看' + esc(o) + '全部 ' + rows.length + ' 則</button></div>' : "");
         }).join("");
       }
-      return items.map(function (it) {
-        var card = cardHTML(it);
-        if (state.sort === "office") {
-          var office = Sort.office(it), head = office !== last ? '<h3 class="list-group">' + esc(office) + '<small>' + counts[office] + ' 則</small></h3>' : "";
-          last = office;
-          return head + card;
-        }
-        var u = Sort.urgency(it, today, titleDeadline);
-        if (!u.label) return card;
-        return card.replace('<div class="card-meta">', '<div class="card-meta"><span class="urgency-tag" data-level="' + u.level + '" title="截止日 ' + esc(u.due) + '">' + esc(u.label) + '</span>');
-      }).join("");
+      return items.map(function (it) { return cardHTML(it); }).join("");
     }
     /* ── 活動系列：選了分類後，列出歷屆同名活動（簡章／報名／延期／得獎），點開看時間軸 ──
        data/series.json 由 Actions 產生，只有 id、名稱、成員 id；第一次需要時才載入。 */
@@ -2384,10 +2516,11 @@
       var shown = Math.min(state.shown, items.length);
       var rest = items.length - shown;
       var partialNow = needsFullData();
-      el.countLine.textContent = partialNow ? "最新 " + items.length + " 則 · 完整資料載入中…" : "共 " + items.length + " 則"
+      if (el.readAll) el.readAll.hidden = !hasSignedInAccount() || !items.some(isUnread);
+      el.countLine.textContent = partialNow ? "最新 " + items.length + " 則，完整資料載入中" : "共 " + items.length + " 則"
         + (state.archive === "loading" ? " · 搜尋歷史資料中…" : "");
       if (partialNow && items.length <= state.shown) loadFullData();
-      el.list.innerHTML = seriesBlockHTML() + (shown ? latestCardsHTML(items.slice(0, shown), items) : '<p class="empty">找不到符合條件的公告,換個關鍵字或篩選試試。</p>');
+      el.list.innerHTML = seriesBlockHTML() + (shown ? latestCardsHTML(items.slice(0, shown), items) : '<p class="empty">找不到符合的公告。換一個短一點的詞，或把分類改回「全部」。</p>');
       if (state.sort === "office" && !state.office) rest = 0;  // every office is already listed
       if (rest > 0) {
         el.list.insertAdjacentHTML("beforeend",
@@ -2401,30 +2534,31 @@
       var msg = state.subscriptions.length
         ? "目前沒有符合訂閱關鍵字的公告。"
         : "先在上方新增關鍵字,開始追蹤你在意的消息。";
-      renderList(el.subList, subItems(), msg);
+      var hits = subItems();
+      if (el.matchedCount) el.matchedCount.textContent = state.subscriptions.length ? hits.length + " 則" : "依關鍵字篩選";
+      renderList(el.subList, hits, msg);
       renderKwChips();
     }
     function taskDateLabel(due) {
-      if (!due) return "未設定截止日期";
+      if (!due) return "沒有設定期限";
       var today = window.CyNewsToday ? window.CyNewsToday.build({ today: new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10) }).today : new Date().toISOString().slice(0, 10);
-      return (window.CyNewsToday ? window.CyNewsToday.dueLabel(today, due) : due) + " · " + due;
+      return md(due) + "，" + (window.CyNewsToday ? window.CyNewsToday.dueLabel(today, due) : due);
     }
     function taskHTML(task, completed) {
       var dueTarget = task.due_date ? new Date(task.due_date + "T00:00:00+08:00") : null;
       var canRemind = !completed && dueTarget && !isNaN(dueTarget.getTime()) && dueTarget > new Date();
-      var reminderMeta = !task.due_date ? '<div class="task-item-meta">沒有可驗證的提醒日期</div>' :
-        (canRemind ? '' : '<div class="task-item-meta">提醒日期已過</div>');
-      var primary = completed ? '<button type="button" class="btn-ghost" data-task-reopen="' + esc(task.id) + '">復原</button>' : '<button type="button" class="task-complete-button" data-task-complete="' + esc(task.id) + '"><span aria-hidden="true">✓</span>完成</button>';
-      var more = '<details class="task-more"><summary aria-label="更多待辦操作">•••</summary><div>' +
+      var primary = completed ? '<button type="button" class="link-btn" data-task-reopen="' + esc(task.id) + '">復原</button>' :
+        '<button type="button" class="task-check" data-task-complete="' + esc(task.id) + '" aria-label="完成：' + esc(task.title) + '" title="標成完成"></button>';
+      var more = '<details class="task-more"><summary aria-label="更多待辦操作">更多</summary><div>' +
         (canRemind ? '<button type="button" class="btn-ghost" data-task-reminder="' + esc(task.id) + '">設定提醒</button>' : '') +
         (!completed ? '<button type="button" class="btn-ghost" data-task-edit="' + esc(task.id) + '">編輯</button>' : '') +
         (!completed && task.due_date && window.CyNewsGoogleCalendar ? '<a class="btn-ghost" href="' + esc(window.CyNewsGoogleCalendar.eventUrl({ title: task.title, date: task.due_date, details: task.notes || "" })) + '" target="_blank" rel="noopener">加入 Google 日曆</a>' : '') +
         '<button type="button" class="btn-ghost danger-button" data-task-delete="' + esc(task.id) + '">刪除</button></div></details>';
-      return '<article class="task-item' + (completed ? ' is-completed' : '') + '">' +
+      return '<article class="task-item' + (completed ? ' is-completed' : '') + '">' + (completed ? "" : primary) +
         '<div class="task-item-main"><div class="task-item-title">' + esc(task.title) + '</div>' +
-        '<div class="task-item-meta">' + esc(taskDateLabel(task.due_date)) + (task.priority != null ? ' · 優先 ' + esc(task.priority) : '') + '</div>' +
-        (task.notes ? '<div class="task-item-meta">' + esc(task.notes) + '</div>' : '') + reminderMeta + '</div>' +
-        '<div class="task-item-actions">' + primary + more + '</div></article>';
+        '<div class="task-item-meta">' + esc(taskDateLabel(task.due_date)) + (Number(task.priority) >= 4 ? '，高優先' : '') + '</div>' +
+        (task.notes ? '<div class="task-item-meta">' + esc(task.notes) + '</div>' : '') + '</div>' +
+        '<div class="task-item-actions">' + (completed ? primary : "") + more + '</div></article>';
     }
     function renderTasks() {
       if (!el.taskOpenList || !window.CyNewsTaskState) return;
@@ -2432,119 +2566,140 @@
       var open = window.CyNewsTaskState.sortOpen(all), done = all.filter(function (task) { return task.status === "completed"; }).sort(function (a, b) { return a.updated_at < b.updated_at ? 1 : -1; });
       if (el.taskOpenCount) el.taskOpenCount.textContent = open.length ? open.length + " 件" : "";
       if (el.taskDoneCount) el.taskDoneCount.textContent = done.length ? "（" + done.length + "）" : "";
-      el.taskOpenList.innerHTML = open.length ? open.map(function (task) { return taskHTML(task, false); }).join("") : '<p class="empty">還沒有待辦。先新增一件小事。</p>';
+      if (el.tasksBox) el.tasksBox.classList.toggle("has-done", !!done.length);
+      el.taskOpenList.innerHTML = open.length ? open.map(function (task) { return taskHTML(task, false); }).join("") : '<p class="empty">沒有待辦。打開公告按「加入待辦」也會出現在這裡。</p>';
       el.taskDoneList.innerHTML = done.length ? done.map(function (task) { return taskHTML(task, true); }).join("") : '<p class="empty">完成的待辦會放在這裡。</p>';
     }
-    /* ── 今日摘要（打字機樣式）── */
     function prefersReducedMotion() {
       try { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (_) { return false; }
     }
-    function paintBrief(lines, typedChars) {
-      if (!el.dailyBriefText) return;
-      var remaining = typedChars == null ? Infinity : typedChars;
-      var html = "";
-      for (var i = 0; i < lines.length && remaining > 0; i += 1) {
-        var part = lines[i].slice(0, remaining);
-        remaining -= lines[i].length;
-        html += "<p>" + esc(part) + (remaining <= 0 && typedChars != null ? '<span class="daily-brief-caret" aria-hidden="true"></span>' : "") + "</p>";
-      }
-      el.dailyBriefText.innerHTML = html;
-    }
-    function finishBrief() {
-      if (state.brief.timer) clearTimeout(state.brief.timer);
-      state.brief.timer = null;
-      state.brief.played = true;
-      paintBrief(state.brief.lines, null);
-      if (el.dailyBriefSkip) el.dailyBriefSkip.hidden = true;
-    }
-    // 快速設定視窗蓋住首頁時：停下打字、清空，等視窗關掉再從頭寫
-    function pauseBrief() {
-      if (!state.brief.timer || state.brief.played) return;
-      clearTimeout(state.brief.timer);
-      state.brief.timer = null;
-      paintBrief([], 0);
-      if (el.dailyBriefSkip) el.dailyBriefSkip.hidden = true;
-    }
-    function playBrief() {
-      var lines = state.brief.lines;
-      if (!lines.length || state.brief.played || state.brief.timer) return;
-      // 第一次登入的「快速設定」視窗開著時先不打字，關掉後才開始，避免摘要在視窗後面播完
-      if (el.nicknameDialog && el.nicknameDialog.open) return;
-      if (prefersReducedMotion()) { finishBrief(); return; }
-      var total = lines.join("").length, typed = 0;
-      if (el.dailyBriefSkip) el.dailyBriefSkip.hidden = false;
-      (function step() {
-        typed += 1;
-        paintBrief(lines, typed);
-        if (typed >= total) { state.brief.timer = setTimeout(finishBrief, 400); return; }
-        // 句尾稍停，讀起來像一句一句寫出來
-        var boundary = 0, pause = 16;
-        for (var i = 0; i < lines.length; i += 1) { boundary += lines[i].length; if (typed === boundary) pause = 150; }
-        state.brief.timer = setTimeout(step, pause);
-      })();
-    }
-    function renderDailyBrief(projection) {
-      if (!el.dailyBriefText || !window.CyNewsDailyBrief) return;
-      var schoolId = String(state.profile && state.profile.school_id || "");
-      var school = schoolId && window.CyNewsSchoolRegistry ? window.CyNewsSchoolRegistry.find(schoolId) : null;
+    /* ── 今天 ──
+       renderToday：算出今天要看的東西（對每則公告算相關度，比較花時間）。
+       renderHome：只把算好的東西畫出來，登入狀態、課表或行事曆一變就重畫。
+       新資料還沒到之前，用上次存下來的（state.homeSeed），畫面才不會先空白再跳。 */
+    function briefLines(projection) {
+      if (!window.CyNewsDailyBrief) return { alert: "", text: "" };
       var brief = window.CyNewsDailyBrief.compose({
-        today: projection.today, nickname: state.nickname, projection: projection,
-        announcementItems: state.data ? state.data.items : [], isVisible: visibleSchool,
-        schoolShort: school ? school.short : "",
+        today: projection.today, nickname: "", projection: projection,
+        announcementItems: state.data ? state.data.items : [], isVisible: visibleSchool, schoolShort: "",
       });
-      if (el.dailyBriefSr) el.dailyBriefSr.textContent = brief.text;
-      if (brief.text === state.brief.text) return;
-      var wasPlaying = !!state.brief.timer;
-      state.brief.text = brief.text;
-      state.brief.lines = brief.lines;
-      // 已播過（或正在播）就直接顯示新內容，不重新打字；首頁看得到時才開始打字
-      if (state.brief.played || wasPlaying) { finishBrief(); return; }
-      paintBrief([], 0);
-      if (state.tab === "home") playBrief();
+      var lines = brief.lines.slice(1);
+      /* 期限、待辦、相關公告下面各有自己的區塊，這裡不重複 */
+      return { alert: lines.filter(function (line) { return /^停課/.test(line); }).join(""),
+        text: lines.filter(function (line) { return !/^(?:停課|快到期|你的待辦|與你最相關)/.test(line); }).join("") };
+    }
+    function homeRow(it, due) {
+      return { id: String(it.id), title: displayTitle(it), category: it.category || "", date: displayDate(it), due: due || "", url: it.url, unread: hasSignedInAccount() && isUnread(it) };
+    }
+    function homeDeadlines(today) {
+      var Sort = window.CyNewsAnnouncementSort, titleDeadline = window.CyNewsAssistantQA && window.CyNewsAssistantQA.titleDeadline;
+      if (!Sort || !state.data) return { rows: [], mine: false };
+      var oldest = window.CyNewsTodayView ? window.CyNewsTodayView.addDays(today, -120) : "";
+      var rows = state.data.items.filter(function (it) { return visibleSchool(it) && it.category !== "教職員" && displayDate(it) >= oldest; }).map(function (it) {
+        return { item: it, due: Sort.deadline(it, today, titleDeadline) };
+      }).filter(function (row) { return row.due >= today && daysFromToday(row.due) <= 21; })
+        .sort(function (a, b) { return a.due.localeCompare(b.due) || String(b.item.date || "").localeCompare(String(a.item.date || "")); });
+      var mine = hasSignedInAccount() ? rows.filter(function (row) { return !!personalReason(row.item) && !focusDismissed(row.item.id); }) : [];
+      return { rows: (mine.length ? mine : rows).slice(0, 5).map(function (row) { return homeRow(row.item, row.due); }), mine: mine.length > 0 };
+    }
+    function focusDismissed(id) {
+      return !!(window.CyNewsAssistantFeedback && window.CyNewsAssistantFeedback.signal(state.assistantFeedback, "announcement:" + id).score <= -10);
     }
     function renderToday() {
-      if (!el.viewToday || !window.CyNewsToday) return;
+      if (!el.viewHome || !window.CyNewsToday || !window.CyNewsTodayView) return;
       var projection = window.CyNewsToday.build({
-        // 「今天」只放自己學校的校曆；沒設定學校時才全部列出。
-        officialEvents: state.officialEvents.filter(function (ev) {
-          var school = String(state.profile && state.profile.school_id || "");
-          return !school || ev.school_id === school;
-        }),
+        officialEvents: state.officialEvents.filter(function (ev) { var school = preferredSchoolId(); return !school || ev.school_id === school; }),
         announcementItems: state.data ? state.data.items : [],
         tasks: state.tasks,
         reminderRules: state.reminderRules,
         profile: state.profile,
         relevance: function (item, profile) { return window.CyNewsRelevance && window.CyNewsSchoolRegistry ? window.CyNewsRelevance.calculate(item, profile, window.CyNewsSchoolRegistry) : null; },
-        feedbackScore: function (key) {
-          if (!window.CyNewsAssistantFeedback) return { score: 0, label: "" };
-          var signal = window.CyNewsAssistantFeedback.signal(state.assistantFeedback, key);
-          var labels = { view: "你曾查看依據", add_task: "你曾加入待辦", complete: "你曾完成相關待辦" };
-          return { score: signal.score, label: labels[signal.last_action] || "" };
-        },
       });
-      if (el.todayCoverage) {
-        el.todayCoverage.hidden = state.calendarStatus === "complete";
-        el.todayCoverage.textContent = state.calendarStatus === "complete" ? "" : "官方學期行事曆尚未完整公布，先顯示目前已確認的資料。";
-      }
-      function eventRow(row) { return '<div class="today-item"><div class="today-item-main"><div class="today-item-title">' + esc(row.title) + '</div><div class="today-item-meta">' + esc(row.provenance === "user_event" ? "自己的事件" : (row.sourceLabel || "學校行事曆")) + '</div></div></div>'; }
-      function deadlineRow(row) { return '<div class="today-item"><div class="today-item-main"><div class="today-item-title">' + esc(row.title) + '</div><div class="today-item-meta">' + esc(projection.dueLabel(row.date)) + ' · ' + esc(row.date) + '</div></div></div>'; }
-      renderDailyBrief(projection);
-      if (el.todayBriefSummary) el.todayBriefSummary.textContent = projection.briefLabel;
-      if (el.todayFocus) el.todayFocus.innerHTML = projection.focusItems.length ? projection.focusItems.map(function (row, index) {
-        var sourceId = row.source && row.source.id;
-        var actions = row.kind === "task" ? '<button type="button" class="btn-ghost" data-task-complete="' + esc(row.id) + '">完成</button>' :
-          (sourceId ? '<button type="button" class="btn-ghost" data-detail-id="' + esc(sourceId) + '">查看依據</button><button type="button" class="btn-ghost" data-add-task="' + esc(sourceId) + '">加入待辦</button><button type="button" class="btn-ghost" data-focus-dismiss="' + esc(sourceId) + '">略過</button>' : '');
-        return '<article class="today-focus-item"><span class="today-focus-rank" aria-hidden="true">' + (index + 1) + '</span><div class="today-item-main"><div class="today-item-title">' + esc(row.title) + '</div><div class="today-item-meta">' + esc(row.reason) + (row.date ? ' · ' + esc(row.date) : '') + '</div></div><div class="today-focus-actions">' + actions + '</div></article>';
-      }).join("") : '<p class="empty">目前沒有足夠證據排出優先事項。</p>';
-      if (el.todayTimetable) el.todayTimetable.innerHTML = timetableHTML();
-      el.todayEvents.innerHTML = projection.todayEvents.length ? projection.todayEvents.map(eventRow).join("") : '<p class="empty">今天沒有已知正式行程。</p>';
-      var upcoming = projection.upcoming.concat(projection.deadlines).concat(projection.upcomingReminders);
-      el.todayDeadlines.innerHTML = upcoming.length ? upcoming.map(deadlineRow).join("") : '<p class="empty">接下來 7 天沒有已知截止事項。</p>';
-      el.todayTasks.innerHTML = projection.openTasks.length ? projection.openTasks.slice(0, 8).map(function (task) { return '<div class="today-item"><div class="today-item-main"><div class="today-item-title">' + esc(task.title) + '</div><div class="today-item-meta">' + esc(taskDateLabel(task.due_date)) + '</div></div></div>'; }).join("") : '<p class="empty">還沒有待辦。</p>';
-      el.todayRelevant.innerHTML = projection.relevantAnnouncements.length ? projection.relevantAnnouncements.map(function (item) { return '<div class="today-item"><div class="today-item-main"><div class="today-item-title">' + esc(displayTitle(item)) + '</div><div class="today-item-meta">' + esc(item.school_name || "公告") + '</div></div></div>'; }).join("") : '<p class="empty">設定我的資料後，這裡會顯示相關公告。</p>';
-      var hasUseful = projection.todayEvents.length || upcoming.length || projection.openTasks.length || projection.relevantAnnouncements.length || !!timetableForProfile();
-      el.todayEmpty.hidden = !!hasUseful;
+      var today = projection.today, due = homeDeadlines(today), Sort = window.CyNewsAnnouncementSort;
+      var newest = state.data ? state.data.items.filter(function (it) { return visibleSchool(it) && it.category !== "教職員"; }) : [];
+      if (Sort) newest = Sort.sort(newest, "newest", { today: today });
+      var taken = {};
+      due.rows.forEach(function (row) { taken[row.id] = true; });
+      state.homeBuilt = {
+        news: newest.slice(0, 5).map(function (it) { return homeRow(it); }),
+        deadlines: due.rows, deadlinesMine: due.mine,
+        relevant: hasSignedInAccount() ? projection.relevantAnnouncements.filter(function (it) { return !taken[String(it.id)] && !focusDismissed(it.id) && !!personalReason(it); }).slice(0, 4)
+          .map(function (it) { return Object.assign(homeRow(it), { reason: personalReason(it) }); }) : [],
+        reminders: projection.upcomingReminders,
+        brief: briefLines(projection),
+      };
+      renderHome();
     }
+    /* 內容沒變就不動畫面：每分鐘重看一次時間時，不會打斷正在點的人 */
+    function paintHTML(node, html) {
+      if (!node || node.__painted === html) return;
+      node.innerHTML = html;
+      node.__painted = html;
+    }
+    function renderHome() {
+      var View = window.CyNewsTodayView;
+      if (!View || !el.viewHome || !el.homeHero) return;
+      var now = View.clock(), seed = state.homeSeed || {}, built = state.data && state.homeBuilt || {}, caps = window.CyNewsCapabilities;
+      var member = state.who === "member", profile = state.profile || {}, grade = member ? profile.grade_level : "";
+      var schoolId = preferredSchoolId(), found = member ? timetableForProfile() : null;
+      var events = state.loaded.events ? state.officialEvents.filter(function (ev) { return !schoolId || ev.school_id === schoolId; }).filter(function (ev) {
+        /* 存一份在裝置上：從最近的結業式往後就夠判斷寒暑假 */
+        return View.eventEnd(ev) >= View.addDays(now.day, -75);
+      }).sort(function (a, b) { return View.eventStart(a).localeCompare(View.eventStart(b)); }) : seed.events || [];
+      var timetable = found ? { academic_year: found.timetable.academic_year, semester: found.timetable.semester, slots: found.classRow.slots }
+        : member && !state.loaded.timetables ? seed.timetable || null : null;
+      var model = state.homeModel = {
+        news: built.news || seed.news || [], deadlines: built.deadlines || seed.deadlines || [], deadlinesMine: built.deadlines ? !!built.deadlinesMine : !!seed.deadlinesMine,
+        events: events, timetable: timetable,
+        tasks: window.CyNewsTaskState ? window.CyNewsTaskState.sortOpen(window.CyNewsTaskState.visible(state.tasks || [])) : [],
+      };
+      var canOpen = canReadContent(), showLesson = member && !!(caps && caps.has("timetable"));
+      if (el.homeTitle) el.homeTitle.textContent = View.dateTitle(now.day);
+      if (el.homeSync) el.homeSync.textContent = state.offline ? "連不上網路，先看上次存下來的內容" : state.provisional ? "先給你看上次的內容，正在更新" : "";
+      paintHTML(el.homeHero, View.heroHTML({ who: state.who, day: now.day, time: now.time, showLesson: showLesson, hasClass: /^\d{3}$/.test(String(profile.class_name || "")), grade: grade,
+        timetable: timetable, tableState: state.loaded.timetables ? "" : state.loaded.timetablesFailed ? "failed" : "loading", events: events, greeting: member && state.nickname ? "嗨，" + state.nickname + "。" : "", notice: state.guestNotice }));
+      var brief = built.brief || { alert: "", text: "" };
+      if (el.homeAlert) { el.homeAlert.textContent = brief.alert; el.homeAlert.hidden = !brief.alert; }
+      if (el.dailyBrief) el.dailyBrief.textContent = brief.text;
+      paintHTML(el.homeNews, View.newsHTML(model.news, canOpen));
+      var dueHTML = View.deadlinesHTML(model.deadlines, now.day, canOpen);
+      paintHTML(el.homeDeadlines, dueHTML);
+      if (el.homeDeadlinesBox) el.homeDeadlinesBox.hidden = !dueHTML;
+      if (el.homeDeadlinesTitle) el.homeDeadlinesTitle.textContent = model.deadlinesMine ? "跟你有關的期限" : "快截止";
+      var relevant = built.relevant || [];
+      if (el.homeRelevantBox) el.homeRelevantBox.hidden = !relevant.length;
+      paintHTML(el.homeRelevant, relevant.map(function (row) {
+        return '<li class="' + (row.unread ? "is-unread" : "is-read") + ' with-action">' + '<button type="button" class="row" data-detail-id="' + esc(row.id) + '"><span class="row-main"><strong>' + esc(row.title) + '</strong><span class="row-meta"><span>跟你有關：' + esc(row.reason) + '</span></span></span></button>' +
+          '<button type="button" class="link-btn" data-focus-dismiss="' + esc(row.id) + '" aria-label="不再推薦：' + esc(row.title) + '">略過</button></li>';
+      }).join(""));
+      var next = View.upcoming(events, now.day, grade).slice(0, 4).concat((built.reminders || []).slice(0, 3).map(function (row) { return { title: "提醒：" + row.title, start_date: row.date, kind_id: "mine" }; }))
+        .sort(function (a, b) { return View.eventStart(a).localeCompare(View.eventStart(b)); });
+      paintHTML(el.homeNext, View.nextHTML(next, now.day));
+      if (el.homeNextBox) el.homeNextBox.hidden = !next.length;
+      var exam = View.nextExam(events, now.day, grade);
+      paintHTML(el.homeExam, View.examHTML(exam, now.day));
+      if (el.homeExamBox) el.homeExamBox.hidden = !exam;
+      if (el.todayCoverage) {
+        el.todayCoverage.hidden = state.calendarStatus === "complete" || !state.loaded.events;
+        el.todayCoverage.textContent = "官方學期行事曆還沒完整公布，先顯示已確認的。";
+      }
+      if (el.tasksBox) el.tasksBox.hidden = !(member && caps && caps.has("calendar"));
+      rememberScreen();
+      /* 登入、換班級之後，這個人需要的資料不一樣了，補讀一次 */
+      if (state.tab === "home" && homeDataFor && homeDataFor !== homeDataKey()) loadHomeData();
+    }
+    /* 「今天」需要的行事曆和課表：開站、登入後、切回這一頁時讀（很小，沒變過就不重新下載） */
+    var homeDataAt = 0, homeDataFor = "";
+    function homeDataKey() { return state.who + ":" + String(state.who === "member" && state.profile && state.profile.class_name || ""); }
+    function loadHomeData() {
+      var who = homeDataKey();
+      if (homeDataFor === who && Date.now() - homeDataAt < 10 * 60000) return;
+      homeDataFor = who; homeDataAt = Date.now();
+      loadOfficialEvents(); loadCalendarStatus();
+      if (state.who === "member" && state.profile && state.profile.class_name) loadTimetables();
+    }
+    /* 每分鐘看一次時間：上課、下課、換日時畫面跟著換 */
+    if (typeof setInterval === "function") setInterval(function () { if (state.tab === "home" && !(document.hidden)) renderHome(); }, 60000);
     function renderKwChips() {
       syncSubscriptions();
       var next = null;
@@ -2701,14 +2856,14 @@
     }
     /* One answer = a few plain sentences. Sources, quoted evidence and data notes for every
        answer go to one shared 依據與來源 panel under the conversation. */
-    /* 「看公告原文」: one tap from the answer to the school's own page (up to 3 announcements), instead of
+    /* 「看公告原文」: one tap from the answer to the school's own page (up to 3 sources), instead of
        opening 參考資料 first. An ended notice is kept here without its dates, so it says where the dates are. */
     function assistantOriginalLinks(result) {
       if (!result || result.status !== "answered" || result.mode === "browse") return "";
       var seen = {};
       var rows = (result.sources || []).filter(function (item) {
         var url = String(item && item.url || "");
-        if (!item || item.kind === "service" || item.kind === "calendar" || !/^https:\/\//.test(url) || seen[url]) return false;
+        if (!item || item.kind === "calendar" || !/^https:\/\//.test(url) || seen[url]) return false;
         seen[url] = true;
         return true;
       }).slice(0, 3);
@@ -2716,7 +2871,8 @@
       var ended = rows.some(function (item) { return item.condensed || item.body_condensed; });
       return '<div class="chat-original">' + rows.map(function (item) {
         var title = displayTitle(item), short = title.length > 16 ? title.slice(0, 16) + "…" : title;
-        var label = rows.length === 1 ? "看公告原文" : "原文：" + short;
+        /* 手冊、法規、官方系統不是公告，寫出是哪一份 */
+        var label = item.kind === "service" ? "出處：" + title : rows.length === 1 ? "看公告原文" : "原文：" + short;
         return '<a class="chat-original-link" href="' + esc(item.url) + '" target="_blank" rel="noopener" title="' + esc(title) + '">' +
           esc(label) + ' <span aria-hidden="true">↗</span></a>';
       }).join("") + (ended ? '<p class="chat-original-note">這則活動已結束，站內整理版不列日期；原本的日期請看公告原文。</p>' : "") + '</div>';
@@ -2960,7 +3116,7 @@
     }
     /* 推薦問題依使用者而變：快到的截止日、關注的主題與關鍵字、與年級班級相關的最新公告、最近問過的問題 */
     function renderAssistantExamples() {
-      try { setupMascot(); if (!cameoCount && !cameoTimer) scheduleMascotCameo(true); } catch (_) {}
+      try { setupMascot(); } catch (_) {}
       /* 推薦問題只是加分功能，任何錯誤都不能影響通知或其他畫面 */
       try { buildAssistantExamples(); } catch (_) {}
     }
@@ -3030,7 +3186,7 @@
       if (turn.scrollIntoView) turn.scrollIntoView({ block: "start", behavior: "smooth" });
     }
     /* 開啟新問校務: forget this conversation (turns, saved question history, follow-up context, 參考資料) but keep 範圍 and 深度判斷. */
-    function resetAssistantChat() {
+    function resetAssistantChat(quiet) {
       try { finishAnswerTyping(); } catch (_) {}
       state.assistantTurns = [];
       state.assistantAnswer = null;
@@ -3047,13 +3203,14 @@
       if (toggle) { toggle.hidden = true; toggle.classList.remove("is-new"); }
       toggleAssistantSources(false);
       if (el.assistantQuestion) { el.assistantQuestion.value = ""; resizeAssistantInput(); }
-      if (el.assistantStatus) el.assistantStatus.textContent = "已開啟新的問校務。";
+      if (el.assistantStatus) el.assistantStatus.textContent = quiet ? "" : "已開啟新的問校務。";
+      if (quiet) hideAssistantToast();
       if (el.viewAssistant) el.viewAssistant.classList.remove("has-turns");
       syncAssistantNewChat();
       mascotMood("idle", false);
       renderAssistantGreeting();
       renderAssistantExamples();
-      if (el.assistantQuestion && typeof el.assistantQuestion.focus === "function") el.assistantQuestion.focus();
+      if (!quiet && el.assistantQuestion && typeof el.assistantQuestion.focus === "function") el.assistantQuestion.focus();
     }
     /* 開啟新問校務會清掉對話：先把舊的對話節點收起來，約 6 秒內可以按「復原」放回去。 */
     var assistantUndo = null;
@@ -3124,84 +3281,8 @@
       /* 輸入框那一排的小訊：坐著做自己的事，點了才說話，不擋回答。 */
       if (!mascot) mascot = window.CyNewsMascot.mount($("mascotStage"), { perch: true, pixel: 1.5 });
     }
-    /* 刊頭的小訊：問校務以外的頁面都坐在右上角，自己看書、寫字、畫畫、打手遊。
-       問校務有自己那隻，客串時也先躲起來，畫面上永遠只有一隻。 */
-    var perch = null;
-    function updatePerch() {
-      var slot = $("mascotPerch");
-      if (!slot || !window.CyNewsMascot) return;
-      var show = state.tab !== "assistant";
-      if (show && !perch) perch = window.CyNewsMascot.mount(slot, { perch: true, pixel: window.innerWidth < 400 ? 1.5 : 2 });
-      slot.hidden = !show;
-    }
-    /* 小訊客串：偶爾從畫面旁邊衝出來或從左上角冒出來。
-       有快到期的事（3 天內的公告期限或待辦）就舉牌提醒，段考快到就搬書叫你讀書，否則隨口唸兩句。 */
-    var CAMEO_FIRST_MS = 25000, CAMEO_GAP_MS = [240000, 420000], CAMEO_MAX = 4;
-    var cameoTimer = null, cameoCount = 0;
     function taipeiToday() { return new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10); }
     function daysFromToday(day) { return Math.round((Date.parse(day + "T00:00:00Z") - Date.parse(taipeiToday() + "T00:00:00Z")) / 86400000); }
-    function shortTitle(title, max) { title = String(title || "").replace(/^\s*(?:【[^】]{1,10}】|\[[^\]]{1,10}\])\s*/, "").trim(); return title.length > max ? title.slice(0, max - 1) + "…" : title; }
-    function whenWord(days) { return days <= 0 ? "今天" : days === 1 ? "明天" : days + " 天後"; }
-    function planMascotCameo() {
-      var school = preferredSchoolId() || (state.school !== "all" ? state.school : "");
-      var deadlines = [];
-      (state.tasks || []).forEach(function (task) {
-        if (!task || task.status === "done" || !/^\d{4}-\d{2}-\d{2}$/.test(String(task.due_date || ""))) return;
-        var days = daysFromToday(task.due_date);
-        if (days >= 0 && days <= 2) deadlines.push({ days: days, title: task.title, task: true });
-      });
-      ((state.data && state.data.items) || []).forEach(function (item) {
-        if (!item || linkGone(item) || (school && item.school !== school)) return;
-        var dates = (item.calendar_events || []).filter(function (ev) { return ev && ev.kind === "deadline" && ev.date; }).map(function (ev) { return String(ev.date).slice(0, 10); });
-        var fromTitle = window.CyNewsAssistantQA && window.CyNewsAssistantQA.titleDeadline ? window.CyNewsAssistantQA.titleDeadline(item) : "";
-        if (fromTitle) dates.push(fromTitle);
-        dates.forEach(function (day) { var days = daysFromToday(day); if (days >= 0 && days <= 3) deadlines.push({ days: days, title: item.title, id: item.id }); });
-      });
-      deadlines.sort(function (a, b) { return a.days - b.days; });
-      var entries = ["left", "right", "corner"], entry = entries[Math.floor(Math.random() * entries.length)];
-      if (deadlines.length && Math.random() < 0.7) {
-        var d = deadlines[Math.floor(Math.random() * Math.min(3, deadlines.length))];
-        return { entry: entry, prop: "sign", text: "「" + shortTitle(d.title, 18) + "」" + whenWord(d.days) + (d.task ? "要完成，別拖了！" : "截止，你弄了沒？"),
-          onClick: function () { if (d.id) openDetail(d.id); else pickTab("today"); } };
-      }
-      var exam = (state.officialEvents || []).filter(function (ev) {
-        if (school && ev.school_id && ev.school_id !== school) return false;
-        var days = daysFromToday(String(ev.start_date || ev.date));
-        return /段考|期中考|期末考|模擬考|學測|統測/.test(ev.title || "") && days >= 1 && days <= 21;
-      }).sort(function (a, b) { return String(a.start_date || a.date).localeCompare(String(b.start_date || b.date)); })[0];
-      if (exam) {
-        var left = daysFromToday(String(exam.start_date || exam.date));
-        return { entry: entry, prop: "books", text: "離「" + shortTitle(exam.title, 12) + "」剩 " + left + " 天，書我都搬來了，去讀📚" };
-      }
-      var lines = ["滑手機滑夠了沒？書都搬來了，去讀書📚", "我搬了一疊書，你至少翻一本吧。", "這些書在等你，不要讓它們失望。"];
-      var hello = ["路過一下，有問題記得問我😏", "我只是出來透透氣，你繼續。", "偷看你在幹嘛……是在讀書吧？"];
-      return Math.random() < 0.6 ? { entry: entry, prop: "books", text: lines[Math.floor(Math.random() * lines.length)] }
-        : { entry: entry, prop: "", text: hello[Math.floor(Math.random() * hello.length)] };
-    }
-    function cameoBlocked() {
-      if (typeof document === "undefined" || document.hidden) return true;
-      if (document.body && document.body.classList && document.body.classList.contains("menu-open")) return true;
-      if (el.nicknameDialog && el.nicknameDialog.open) return true;
-      if (el.detailDialog && el.detailDialog.open) return true;
-      var active = document.activeElement;
-      return !!(active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName || ""));
-    }
-    function runMascotCameo() {
-      cameoTimer = null;
-      if (!window.CyNewsMascot || !window.CyNewsMascot.cameo || !state.data || cameoCount >= CAMEO_MAX) return;
-      if (cameoBlocked()) { cameoTimer = setTimeout(runMascotCameo, 30000); return; }
-      var plan = planMascotCameo(), stage = mascot && mascot.el, perched = perch && perch.el;
-      if (stage) stage.style.visibility = "hidden";
-      if (perched) perched.style.visibility = "hidden";
-      plan.onDone = function () { if (stage) stage.style.visibility = ""; if (perched) perched.style.visibility = ""; scheduleMascotCameo(); };
-      if (window.CyNewsMascot.cameo(plan)) cameoCount++;
-      else plan.onDone();
-    }
-    function scheduleMascotCameo(first) {
-      if (cameoTimer || cameoCount >= CAMEO_MAX || typeof setTimeout !== "function" || !window.CyNewsMascot || !window.CyNewsMascot.cameo) return;
-      var wait = first ? CAMEO_FIRST_MS : CAMEO_GAP_MS[0] + Math.random() * (CAMEO_GAP_MS[1] - CAMEO_GAP_MS[0]);
-      cameoTimer = setTimeout(runMascotCameo, wait);
-    }
     /* Moods change its pose only; it speaks only with a real message (「網路好像怪怪的…」). */
     function mascotMood(mood, text) { try { if (mascot) mascot.setMood(mood, text === undefined ? false : text); } catch (_) {} }
     function renderAssistantGreeting() {
@@ -3323,18 +3404,23 @@
       }).join("");
       var calendar = entry.deadline && window.CyNewsGoogleCalendar ? window.CyNewsGoogleCalendar.eventUrl({ title: "報名截止：" + entry.name, date: entry.deadline,
         details: (entry.organizer ? "主辦：" + entry.organizer + "\n" : "") + entry.schools.map(function (s) { return s.school_name; }).join("、") + " 公告", url: entry.schools[0].url }) : "";
+      var calendarLink = calendar ? '<p class="activity-actions"><a class="card-action" href="' + esc(calendar) + '" target="_blank" rel="noopener">把截止日加入 Google 日曆</a></p>' : '';
+      /* 只有一所學校公告：跟公告清單一樣，整列點開 */
+      if (entry.schools.length === 1) return '<article class="cross-card activity-card">' +
+        '<button type="button" class="row" data-cross-open="' + esc(entry.schools[0].id) + '"><span class="row-main"><strong>' + esc(entry.name) + '</strong><span class="row-meta">' +
+        (entry.organizer ? '<span>' + esc(entry.organizer) + '</span>' : '') + '<span>' + md(entry.schools[0].date) + ' 公告</span></span></span>' +
+        '<span class="pill' + (entry.deadline && left <= 3 ? " is-hot" : "") + '">' + esc(Overview.deadlineLabel(entry)) + '</span></button>' + calendarLink + '</article>';
       return '<article class="card cross-card activity-card">' +
         '<h3 class="cross-name">' + esc(entry.name) + '</h3>' +
         '<p class="cross-meta">' + (entry.organizer ? esc(entry.organizer) + " " : "") + due + '</p>' +
         '<p class="cross-sum">' + (entry.schools.length > 1 ? '<b>' + entry.schools.length + ' 校公告</b>，點學校看公告：' : '點開看公告：') + '</p>' +
         '<ol class="cross-timeline">' + schools + '</ol>' +
-        (calendar ? '<p class="activity-actions"><a class="card-action" href="' + esc(calendar) + '" target="_blank" rel="noopener">把截止日加入 Google 日曆</a></p>' : '') +
-        '</article>';
+        calendarLink + '</article>';
     }
     function renderActivities() {
       var Overview = window.CyNewsActivityOverview;
       if (!el.activityList || !Overview) return;
-      if (!activityView.cache) el.activityList.innerHTML = '<p class="empty">正在整理各校的活動…</p>';
+      if (!activityView.cache) el.activityList.innerHTML = '<p class="empty">正在整理可以報名的活動…</p>';
       activityEntries().then(function (entries) {
         var CrossSchool = window.CyNewsCrossSchool, q = String(el.activityQ && el.activityQ.value || "").trim();
         var qKey = q && CrossSchool ? CrossSchool.normalize(q, []) : q;
@@ -3889,8 +3975,8 @@
       state.data.items.forEach(function (it) { used[it.category] = true; });
       var cats = ["all"].concat(state.data.categories.filter(function (c) { return used[c]; }));
       el.catChips.innerHTML = cats.map(function (c) {
-        var label = c === "all" ? "全部分類" : c;
-        return '<button class="chip' + (state.cat === c ? " is-active" : "") +
+        var label = c === "all" ? "全部" : c;
+        return '<button type="button" class="chip' + (state.cat === c ? " is-active" : "") + '" aria-pressed="' + (state.cat === c) +
           '" data-cat="' + esc(c) + '">' + esc(label) + "</button>";
       }).join("");
     }
@@ -3905,7 +3991,7 @@
       var t = state.data.generated_at.replace("T", " ").slice(5, 16);
       var hours = (Date.now() - Date.parse(state.data.generated_at)) / 3600000;
       var stale = isFinite(hours) && hours > STALE_HOURS;
-      el.updatedAt.textContent = "更新於 " + t;
+      el.updatedAt.textContent = "公告 " + t.replace(/^0?(\d+)-0?(\d+)/, "$1/$2") + " 更新";
       if (el.staleBanner) {
         el.staleBanner.hidden = !stale;
         el.staleBanner.textContent = stale ? "公告資料已超過 " + Math.floor(hours) + " 小時沒有更新（最後更新 " + t + "），最新消息請以校網為準。" : "";
@@ -3917,7 +4003,7 @@
     function renderAllChunked() {
       if (!state.data) return;
       var token = ++renderToken;
-      var steps = [renderControls, renderImportant, renderLatest, renderSub, renderTasks, renderTodayLazy, renderBadge, renderUpdatedAt, renderAssistantExamples];
+      var steps = [renderControls, renderLatest, renderSub, renderTasks, renderTodayLazy, renderBadge, renderUpdatedAt, renderAssistantExamples];
       if (state.tab === "assistant") steps.unshift(steps.pop());
       var index = 0;
       (function next() {
@@ -3931,7 +4017,6 @@
       if (!state.data) return;
       renderToken += 1;
       renderControls();
-      renderImportant();
       renderLatest();
       renderSub();
       renderTasks();
@@ -3942,7 +4027,7 @@
     }
     /* 「我的今日」要對每則公告算相關度（8 千則約 0.5 秒）：沒在看首頁／今天時先不算，切過去時才補畫。 */
     function renderTodayLazy() {
-      if (state.tab === "home" || state.tab === "today") { state.todayStale = false; renderToday(); }
+      if (state.tab === "home") { state.todayStale = false; renderToday(); }
       else state.todayStale = true;
     }
 
@@ -4104,9 +4189,15 @@
       queueAccountMutation("read.upsert", { announcement_id: id, read_at: readAt });
       renderLatest(); renderSub();
     }
+    function toast(text) {
+      if (!el.toast) return;
+      el.toast.textContent = text; el.toast.hidden = false;
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(function () { el.toast.hidden = true; }, 3200);
+    }
     function applyTask(type, payload) {
       var result = queueAccountMutation(type, payload);
-      if (!result) { if (el.taskStatus) el.taskStatus.textContent = "請先完成登入同步"; return null; }
+      if (!result) { var wait = state.provisional ? "正在確認登入，等一下再按一次" : "請先完成登入同步"; if (el.taskStatus) el.taskStatus.textContent = wait; toast(wait); return null; }
       state.tasks = window.CyNewsTaskState ? window.CyNewsTaskState.visible(result.tasks || []) : [];
       renderTasks(); renderToday();
       return result;
@@ -4140,8 +4231,8 @@
       if (!ok) return;
       if (applyTask("task.create", task)) {
         recordAssistantFeedback(item.id, "add_task");
-        if (el.taskStatus) el.taskStatus.textContent = task.due_date ? "已加入待辦，已帶入驗證截止日" : "已加入待辦";
-        switchTab("sub");
+        toast(task.due_date ? "已加入今天的待辦，截止日也帶進去了" : "已加入今天的待辦");
+        if (el.detailActions && el.detailDialog && el.detailDialog.open) el.detailActions.innerHTML = detailActionsHTML(item);
       }
     }
     el.list.addEventListener("click", function (e) {
@@ -4227,7 +4318,19 @@
     }
     if (el.taskOpenList) el.taskOpenList.addEventListener("click", taskButtonHandler);
     if (el.taskDoneList) el.taskDoneList.addEventListener("click", taskButtonHandler);
-    if (el.viewToday) el.viewToday.addEventListener("click", function (e) {
+    if (el.detailActions) el.detailActions.addEventListener("click", function (e) {
+      var add = e.target.closest("button[data-add-task]");
+      if (add) addAnnouncementTask(add.dataset.addTask);
+    });
+    if (el.readAll) el.readAll.addEventListener("click", function () {
+      /* 把「新」的基準點往前推到現在，不必一則一則送到雲端 */
+      state.lastSeen = new Date().toISOString();
+      localStorage.setItem(LS_SEEN, state.lastSeen);
+      renderLatest(); renderSub(); renderBadge(); renderTodayLazy();
+      toast("都標成已讀了");
+    });
+    if (el.viewHome) el.viewHome.addEventListener("click", function (e) {
+      if (e.target.closest("#tasksBox")) return; /* 待辦有自己的處理 */
       var detailButton = e.target.closest("button[data-detail-id]");
       if (detailButton) { recordAssistantFeedback(detailButton.dataset.detailId, "view"); openDetail(detailButton.dataset.detailId); return; }
       var addTaskButton = e.target.closest("button[data-add-task]");
@@ -4332,59 +4435,21 @@
     function isTimetableOnly() {
       return !!(state.accountAccess && state.accountAccess.status === "approved" && state.accountAccess.service_level === "timetable_only");
     }
-    /* 進站頁面是問校務：會員和訪客都一樣，只要問校務有開放、使用者這次還沒自己點過分頁。
-       權限常在畫面出現後才載入（登入、訪客設定），所以每次權限更新都再檢查一次。 */
-    function landOnAssistant() {
-      if (state.userPickedTab || (state.tab !== "latest" && state.tab !== "home")) return;
-      if (!window.CyNewsCapabilities || !window.CyNewsCapabilities.has("assistant")) return;
-      if (isTimetableOnly()) return;
-      switchTab("assistant");
-      showSidebarHint();
-    }
-    if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("cy-capabilities-applied", function () { try { refreshGuestNotice(); landOnAssistant(); } catch (_) {} });
-    /* 第一次進到問校務時提醒一次：公告總庫和其他功能在左上角的側欄。 */
-    var LS_SIDEBAR_HINT = "cy-news-sidebar-hint";
-    function showSidebarHint() {
-      var hint = $("sidebarHint");
-      if (!hint) return;
-      try { if (localStorage.getItem(LS_SIDEBAR_HINT)) return; } catch (_) {}
-      hint.hidden = false;
-    }
-    function dismissSidebarHint() {
-      var hint = $("sidebarHint");
-      if (hint) hint.hidden = true;
-      try { localStorage.setItem(LS_SIDEBAR_HINT, "1"); } catch (_) {}
-    }
-    (function () {
-      var hint = $("sidebarHint");
-      if (!hint) return;
-      hint.addEventListener("click", function (e) {
-        if (e.target.closest("[data-hint-open]")) { dismissSidebarHint(); setSideMenu(true); }
-        else if (e.target.closest("[data-hint-close]")) dismissSidebarHint();
-      });
-    })();
-    function pickTab(tab) { state.userPickedTab = true; setSideMenu(false); switchTab(tab); }
-    /* 其他功能收在左側抽屜，左上角一個按鈕開關。 */
-    function setSideMenu(open) {
-      if (!document.body || !document.body.classList) return;
-      document.body.classList.toggle("menu-open", !!open);
-      var toggle = $("sideMenuToggle");
-      if (toggle) { toggle.setAttribute("aria-expanded", open ? "true" : "false"); toggle.setAttribute("aria-label", open ? "關閉功能選單" : "開啟功能選單"); }
-      if (open) renderSideAccount();
-    }
-    /* 側欄最下方的帳號列，跟「我的」頁的帳號區同步（登入狀態由那裡的按鈕決定）。 */
+    /* 訪客能不能讀內文、有哪些功能，要等公開開關載到才知道：載到時把說明和「今天」重畫一次。 */
+    if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("cy-capabilities-applied", function () { try { refreshGuestNotice(); if (state.tab === "home") renderHome(); } catch (_) {} });
+    function pickTab(tab) { state.userPickedTab = true; switchTab(tab); }
+    /* 電腦左側欄最下方的帳號列，跟「我的」頁的帳號區同步（登入狀態由那裡的按鈕決定）。 */
     function renderSideAccount() {
-      var name = $("sideAccountName"), role = $("sideAccountRole"), avatar = $("sideAvatar");
+      var name = $("sideAccountName"), role = $("sideAccountRole");
       if (!name || !role) return;
       var logout = $("accountLogout"), signedIn = !!(logout && !logout.hidden);
       var access = state.accountAccess || {};
       var email = signedIn && window.CyNewsAccountAuth && state.accountUser ? window.CyNewsAccountAuth.displayEmail(state.accountUser) : "";
-      var label = signedIn ? (state.nickname || email || "已登入") : "訪客";
+      var label = signedIn ? (state.nickname || email || "已登入") : state.who === "checking" ? "正在確認" : "訪客";
       var roleText = !signedIn ? "未登入" : access.admin_role === "owner" ? "主要管理員" : access.admin_role === "co_admin" ? "聯席管理員" :
         access.status === "pending" ? "等待審核" : access.status === "approved" ? "一般使用者" : "已登入";
       if (name.textContent !== label) name.textContent = label;
       if (role.textContent !== roleText) role.textContent = roleText;
-      if (avatar) { var first = String(label).trim().charAt(0) || "訪"; if (avatar.textContent !== first) avatar.textContent = first; }
       var login = $("sideLogin"), out = $("sideLogout");
       if (login && login.hidden !== signedIn) login.hidden = signedIn;
       if (out && out.hidden !== !signedIn) out.hidden = !signedIn;
@@ -4393,13 +4458,9 @@
       var box = $("accountBox");
       if (box && typeof MutationObserver === "function") new MutationObserver(renderSideAccount).observe(box, { attributes: true, childList: true, subtree: true, characterData: true });
       var info = $("sideAccountInfo"), login = $("sideLogin"), out = $("sideLogout");
-      if (info) info.addEventListener("click", function () {
-        var settings = $("tabSub");
-        if (settings && !settings.hidden) pickTab("sub");
-        else { setSideMenu(false); var signIn = $("publicAccountLogin") || $("accountLogin"); if (signIn) signIn.click(); }
-      });
-      if (login) login.addEventListener("click", function () { setSideMenu(false); var signIn = $("publicAccountLogin") || $("accountLogin"); if (signIn) signIn.click(); });
-      if (out) out.addEventListener("click", function () { setSideMenu(false); var real = $("accountLogout"); if (real) real.click(); });
+      if (info) info.addEventListener("click", function () { pickTab("sub"); });
+      if (login) login.addEventListener("click", function () { var signIn = $("publicAccountLogin") || $("accountLogin"); if (signIn) signIn.click(); });
+      if (out) out.addEventListener("click", function () { var real = $("accountLogout"); if (real) real.click(); });
       renderSideAccount();
     }
     function switchTab(tab) {
@@ -4414,27 +4475,20 @@
         publicOrAccountAllowed = hasSignedInAccount();
       }
       if (tab !== "latest" && tab !== "cross" && tab !== "activities" && tab !== "admin" && !publicOrAccountAllowed) {
-        tab = "latest";
-        if (el.publicAccessStatus) el.publicAccessStatus.textContent = "此功能目前未開放。";
+        tab = "home";
+        toast("此功能目前未開放。");
       }
-      if (tab === "admin" && !isAdminAccount()) tab = "latest";
-      if (tab === "cross" && SCHOOL_REGISTRY && SCHOOL_REGISTRY.schools().length < 2) tab = "latest";
-      if (isTimetableOnly() && ["home", "today", "assistant", "calendar"].indexOf(tab) !== -1) {
+      if (tab === "admin" && !isAdminAccount()) tab = "home";
+      if (tab === "cross" && (!el.viewCross || SCHOOL_REGISTRY && SCHOOL_REGISTRY.schools().length < 2)) tab = "latest";
+      if (isTimetableOnly() && ["assistant", "calendar"].indexOf(tab) !== -1) {
         tab = "timetable";
-        if (el.publicAccessStatus) el.publicAccessStatus.textContent = "此帳號目前只有課表服務。";
+        toast("此帳號目前只有課表服務。");
       }
       state.tab = tab;
-      try { updatePerch(); } catch (_) {}
       if (tab !== "latest" && tab !== "assistant" && needsFullData()) loadFullData();
-      var home = tab === "home";
-      var latest = tab === "latest";
-      var today = tab === "today";
-      var assistant = tab === "assistant";
-      var timetable = tab === "timetable";
+      var home = tab === "home", latest = tab === "latest", assistant = tab === "assistant", timetable = tab === "timetable";
       if (el.viewHome) el.viewHome.hidden = !home;
-      if ((home || today) && state.todayStale) { state.todayStale = false; renderToday(); }
-      if (home) playBrief();
-      if (el.viewToday) el.viewToday.hidden = !today;
+      if (home) { loadHomeData(); if (state.todayStale) { state.todayStale = false; renderToday(); } else renderHome(); }
       el.viewLatest.hidden = !latest;
       if (el.viewAssistant) el.viewAssistant.hidden = !assistant;
       if (document.body && document.body.classList) document.body.classList.toggle("is-chat", assistant);
@@ -4442,41 +4496,31 @@
       if (el.viewCalendar) el.viewCalendar.hidden = tab !== "calendar";
       if (el.viewCross) el.viewCross.hidden = tab !== "cross";
       if (el.viewActivities) el.viewActivities.hidden = tab !== "activities";
-      if (el.tabActivities) { el.tabActivities.classList.toggle("is-active", tab === "activities"); el.tabActivities.setAttribute("aria-current", tab === "activities" ? "page" : "false"); }
       if (tab === "activities") renderActivities();
-      if (el.tabCross) { el.tabCross.classList.toggle("is-active", tab === "cross"); el.tabCross.setAttribute("aria-current", tab === "cross" ? "page" : "false"); }
       if (tab === "cross") renderCrossSchool();
       el.viewSub.hidden = tab !== "sub";
       if (el.viewAdmin) el.viewAdmin.hidden = tab !== "admin";
-      // 「今天」由首頁進入，分頁列仍標示在首頁。
-      if (el.tabHome) el.tabHome.classList.toggle("is-active", home || today);
-      el.tabLatest.classList.toggle("is-active", latest);
-      if (el.tabToday) el.tabToday.classList.toggle("is-active", today);
-      if (el.tabAssistant) el.tabAssistant.classList.toggle("is-active", assistant);
-      if (el.tabTimetable) el.tabTimetable.classList.toggle("is-active", timetable);
-      // 課表從行事曆頁切換進入：看得到行事曆時，分頁列仍標示在行事曆。
-      var calendarAvailable = !!(el.tabCalendar && !el.tabCalendar.hidden);
-      var timetableAvailable = !!(el.tabTimetable && !el.tabTimetable.hidden);
-      if (el.tabCalendar) el.tabCalendar.classList.toggle("is-active", tab === "calendar" || timetable && calendarAvailable);
-      if (document.querySelectorAll) Array.prototype.forEach.call(document.querySelectorAll(".view-switch"), function (node) {
-        node.hidden = !(calendarAvailable && timetableAvailable);
-        Array.prototype.forEach.call(node.querySelectorAll("button[data-view-switch]"), function (button) {
-          var active = button.dataset.viewSwitch === tab;
-          button.classList.toggle("is-active", active);
-          button.setAttribute("aria-pressed", active ? "true" : "false");
+      /* 導覽列標出目前在哪：活動算在公告裡，課表算在行事曆裡（看得到行事曆的話），管理員從「我的」進去 */
+      var calendarAvailable = !!(el.tabCalendar && !el.tabCalendar.hidden), timetableAvailable = !!(window.CyNewsCapabilities ? window.CyNewsCapabilities.has("timetable") : el.tabTimetable && !el.tabTimetable.hidden);
+      function mark(node, on) {
+        if (!node) return;
+        node.classList.toggle("is-active", !!on);
+        if (on) node.setAttribute("aria-current", "page"); else if (node.removeAttribute) node.removeAttribute("aria-current");
+      }
+      mark(el.tabHome, home);
+      mark(el.tabLatest, latest || tab === "activities" || tab === "cross");
+      mark(el.tabAssistant, assistant);
+      mark(el.tabCalendar, tab === "calendar" || timetable && calendarAvailable);
+      mark(el.tabTimetable, timetable);
+      mark(el.tabSub, tab === "sub" || tab === "admin" && !(el.sideAdmin && el.sideAdmin.offsetParent));
+      mark(el.sideAdmin, tab === "admin");
+      if (document.querySelectorAll) {
+        Array.prototype.forEach.call(document.querySelectorAll(".view-switch"), function (node) { node.hidden = !(calendarAvailable && timetableAvailable); });
+        Array.prototype.forEach.call(document.querySelectorAll("button[data-view-switch], button[data-news-switch]"), function (button) {
+          button.setAttribute("aria-pressed", (button.dataset.viewSwitch || button.dataset.newsSwitch) === tab ? "true" : "false");
         });
-      });
-      el.tabSub.classList.toggle("is-active", tab === "sub");
-      if (el.tabAdmin) el.tabAdmin.classList.toggle("is-active", tab === "admin");
-      if (el.tabHome) el.tabHome.setAttribute("aria-current", home ? "page" : "false");
-      el.tabLatest.setAttribute("aria-current", latest ? "page" : "false");
-      if (el.tabToday) el.tabToday.setAttribute("aria-current", today ? "page" : "false");
-      if (el.tabAssistant) el.tabAssistant.setAttribute("aria-current", assistant ? "page" : "false");
-      if (el.tabTimetable) el.tabTimetable.setAttribute("aria-current", timetable ? "page" : "false");
-      if (el.tabCalendar) el.tabCalendar.setAttribute("aria-current", tab === "calendar" ? "page" : "false");
-      el.tabSub.setAttribute("aria-current", tab === "sub" ? "page" : "false");
-      if (el.tabAdmin) el.tabAdmin.setAttribute("aria-current", tab === "admin" ? "page" : "false");
-      if (today) { loadOfficialEvents(); loadCalendarStatus(); loadTimetables(); renderToday(); }
+      }
+      if (el.detailDialog && el.detailDialog.open && el.detailDialog.classList.contains("is-docked") && !latest) closeDetailDialog();
       if (assistant) { startSemantic(); renderAssistantGreeting(); if (window.CyNewsJudge) window.CyNewsJudge.wake(); if (el.assistantQuestion && !("ontouchstart" in window)) el.assistantQuestion.focus(); }
       if (timetable && el.standaloneTimetable) {
         el.standaloneTimetable.innerHTML = '<p class="empty">正在讀取課表…</p>';
@@ -4507,18 +4551,24 @@
       });
     });
     if (el.tabHome) el.tabHome.addEventListener("click", function () { pickTab("home"); });
-    if (el.dailyBriefSkip) el.dailyBriefSkip.addEventListener("click", finishBrief);
-    if (el.nicknameDialog) el.nicknameDialog.addEventListener("close", function () { if (state.tab === "home") playBrief(); });
-    if (el.dailyBriefText) el.dailyBriefText.addEventListener("click", function () { if (state.brief.timer) finishBrief(); });
     if (el.brandHome) el.brandHome.addEventListener("click", function () {
-      pickTab(window.CyNewsCapabilities && window.CyNewsCapabilities.has("assistant") ? "assistant" : "home");
+      pickTab("home");
     });
-    var sideMenuToggle = $("sideMenuToggle"), sideBackdrop = $("sideBackdrop");
-    if (sideMenuToggle) sideMenuToggle.addEventListener("click", function () { dismissSidebarHint(); setSideMenu(!document.body.classList.contains("menu-open")); });
-    if (sideBackdrop) sideBackdrop.addEventListener("click", function () { setSideMenu(false); });
+    if (el.mastSearch) el.mastSearch.addEventListener("click", function () { pickTab("latest"); el.q.focus(); });
+    /* 鈴鐺：追蹤的關鍵字有哪些公告；訪客帶到「我的」登入 */
+    if (el.mastBell) el.mastBell.addEventListener("click", function () {
+      pickTab("sub");
+      var box = document.querySelector(".matched-card");
+      if (box && hasSignedInAccount()) { box.open = true; if (box.scrollIntoView) box.scrollIntoView({ block: "center" }); }
+    });
+    if (el.sideAdmin) el.sideAdmin.addEventListener("click", function () { pickTab("admin"); });
+    /* 左側欄的管理員入口跟「我的」裡那一列同進退 */
+    if (el.sideAdmin && el.tabAdmin && typeof MutationObserver === "function") {
+      var syncSideAdmin = function () { el.sideAdmin.hidden = el.tabAdmin.hidden; };
+      new MutationObserver(syncSideAdmin).observe(el.tabAdmin, { attributes: true, attributeFilter: ["hidden"] });
+      syncSideAdmin();
+    }
     try { setupSideAccount(); } catch (_) {}
-    try { updatePerch(); } catch (_) {}
-    if (typeof document.addEventListener === "function") document.addEventListener("keydown", function (e) { if (e.key === "Escape") setSideMenu(false); });
     el.tabLatest.addEventListener("click", function () { pickTab("latest"); });
     /* 只看得到一間學校（一般使用者只有嘉中）時，跨校比對沒有意義：不顯示。 */
     var CROSS_SCHOOL_OFF = !!(SCHOOL_REGISTRY && SCHOOL_REGISTRY.schools().length < 2);
@@ -4546,13 +4596,27 @@
       var stop = e.target.closest("[data-cross-open]");
       if (stop) openDetail(stop.getAttribute("data-cross-open"));
     });
-    if (el.tabToday) el.tabToday.addEventListener("click", function () { pickTab("today"); });
     if (el.tabAssistant) el.tabAssistant.addEventListener("click", function () { pickTab("assistant"); });
     if (el.tabTimetable) el.tabTimetable.addEventListener("click", function () { pickTab("timetable"); });
     el.tabSub.addEventListener("click", function () { pickTab("sub"); });
     if (el.tabAdmin) el.tabAdmin.addEventListener("click", function () { pickTab("admin"); });
     if (document.querySelectorAll) Array.prototype.forEach.call(document.querySelectorAll("button[data-view-switch]"), function (button) {
-      button.addEventListener("click", function () { switchTab(button.dataset.viewSwitch); });
+      button.addEventListener("click", function () { pickTab(button.dataset.viewSwitch); });
+    });
+    if (document.querySelectorAll) Array.prototype.forEach.call(document.querySelectorAll("button[data-news-switch]"), function (button) {
+      button.addEventListener("click", function () { pickTab(button.dataset.newsSwitch); });
+    });
+    if (el.calendarMine) el.calendarMine.addEventListener("change", function () {
+      state.calendarMine = !!el.calendarMine.checked;
+      try { localStorage.setItem("cyNews.calendarMine.v1", state.calendarMine ? "1" : "0"); } catch (_) {}
+      renderCalendar();
+    });
+    /* 「填班級」「換班級」：打開個人設定並把游標放在班級欄 */
+    if (document.addEventListener) document.addEventListener("click", function (event) {
+      if (!event.target.closest || !event.target.closest("[data-home-class]")) return;
+      pickTab("sub");
+      if (el.profileBox) el.profileBox.open = true;
+      if (el.profileClass) { el.profileClass.focus(); if (el.profileClass.scrollIntoView) el.profileClass.scrollIntoView({ block: "center" }); }
     });
     if (el.tabCalendar) {
       el.tabCalendar.addEventListener("click", function () { pickTab("calendar"); });
@@ -4562,7 +4626,7 @@
       });
       el.prevMonth.addEventListener("click", function () { state.calendarMonth.setMonth(state.calendarMonth.getMonth() - 1); renderCalendar(); });
       el.nextMonth.addEventListener("click", function () { state.calendarMonth.setMonth(state.calendarMonth.getMonth() + 1); renderCalendar(); });
-      el.todayCalendar.addEventListener("click", function () { var now = new Date(); state.calendarMonth = new Date(now.getFullYear(), now.getMonth(), 1); state.calendarSelected = now.toISOString().slice(0, 10); renderCalendar(); });
+      el.todayCalendar.addEventListener("click", function () { var now = new Date(); state.calendarMonth = new Date(now.getFullYear(), now.getMonth(), 1); state.calendarSelected = taipeiToday(); renderCalendar(); });
     el.addEvent.addEventListener("click", function () { if (!canEditCalendar()) return; state.eventEditingId = null; el.eventFormTitle.textContent = "新增自己的事件"; el.eventDate.value = state.calendarSelected; el.eventFormWrap.hidden = false; el.eventTitle.focus(); });
       el.cancelEvent.addEventListener("click", function () { el.eventFormWrap.hidden = true; });
       el.eventFormWrap.addEventListener("click", function (e) { if (e.target === el.eventFormWrap) el.eventFormWrap.hidden = true; });
@@ -4585,16 +4649,14 @@
       });
     }
     if (el.viewHome) el.viewHome.addEventListener("click", function (event) {
+      if (event.target.closest("[data-home-login]")) { var signIn = $("publicAccountLogin") || el.accountLogin; if (signIn) signIn.click(); return; }
       var target = event.target.closest("button[data-home-tab]");
-      if (target) switchTab(target.dataset.homeTab);
-    });
-    if (el.viewToday) el.viewToday.addEventListener("click", function (event) {
-      var target = event.target.closest("button[data-today-action]");
       if (!target) return;
-      switchTab("sub");
-      if (target.dataset.todayAction === "task") setTaskComposer(true);
-      else if (target.dataset.todayAction === "profile" && el.profileBox) el.profileBox.open = true;
-      else if (target.dataset.todayAction === "keyword" && el.kwInput) el.kwInput.focus();
+      if (target.dataset.homeTab !== "deadlines") { pickTab(target.dataset.homeTab); return; }
+      /* 「全部期限」：公告照急迫性排 */
+      state.sort = "urgent"; state.cat = "all"; state.q = ""; el.q.value = "";
+      if ($("sortSelect")) $("sortSelect").value = "urgent";
+      resetPaging(); if (state.data) renderControls(); pickTab("latest"); renderLatest();
     });
 
     populateProfileSchools();
@@ -4765,6 +4827,7 @@
     setupAccountSync();
     fetchData(false, { revalidate: true }).then(finishInitialLoading).then(function () {
       window.__cyNewsFirstPaintDone = true;
+      if (state.tab === "home") loadHomeData();
       if (window.CyNewsCategoryLabels) window.CyNewsCategoryLabels.load().then(function () { if (state.data) renderAll(); });
       if (window.__cyNewsRegisterSW) window.__cyNewsRegisterSW();
       /* 問校務引擎先載（它比完整資料小很多，且先到才能回答），完成後在背景補齊完整公告。 */

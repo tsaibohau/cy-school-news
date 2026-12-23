@@ -27,13 +27,16 @@ assert.match(layer,/owner_set_public_capabilities/);
 assert.match(layer,/owner_auth_cutover_readiness/);
 assert.match(layer,/PUBLIC_KEYS = \["member_content", "assistant", "timetable", "calendar"\]/);
 assert.doesNotMatch(layer,/PUBLIC_KEYS = \[[^\]]*notifications/);
-assert.match(layer,/functionDock: approved \|\| publicEntry/);
-// 首頁入口預設顯示並以停用說明原因；只有課表入口在無課表權限時直接隱藏。
-assert.match(layer,/setHidden\(button, tab === "timetable" && !allowed\)/);
-assert.match(layer,/button\.disabled = !allowed/);
-assert.match(layer,/tab === "latest" \|\| tab === "sub"/);
+// 2026-12-23 改版：今天、公告、我的人人都有；問校務、課表、行事曆照權限出現，沒開放就不顯示。
+assert.match(layer,/tabAssistant: has\("assistant"\)/);
+assert.match(layer,/tabTimetable: has\("timetable"\)/);
+assert.match(layer,/tabCalendar: has\("calendar"\)/);
+assert.match(layer,/setHidden\(button, \(tab === "calendar" \|\| tab === "timetable" \|\| tab === "assistant"\) && !has\(tab\)\)/);
+assert.match(layer,/setHidden\(document\.getElementById\("profileSection"\), !authenticated && !anyPersonal\(\)\)/);
+// 上次的權限只用來先畫分頁：主要管理員的編輯權不還原，登入後不能再套用訪客那份
+assert.match(layer,/restore: function \(map, isApproved\) \{[^}]*owner = false;/);
+assert.match(layer,/restorePublic: function \(map\) \{ if \(!authenticated && map\)/);
 assert.match(layer,/if \(!owner\) \{\s*if \(existing\) existing\.remove\(\)/);
-assert.match(layer,/if \(requirement === "personal"\) return anyPersonal\(\)/);
 assert.doesNotMatch(layer,/if \(!approved\) return true/);
 assert.match(app,/tab === "assistant" && capabilities\.has\("assistant"\)/);
 assert.match(app,/tab === "timetable" && capabilities\.has\("timetable"\)/);

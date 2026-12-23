@@ -92,25 +92,22 @@ const today = "2026-10-27";  // 星期二
   assert.strictEqual(n.total, 1);
 }
 
-// 前端接線：首頁有摘要區、螢幕閱讀器有全文、尊重減少動態設定、不呼叫 AI
+// 前端接線：「今天」有摘要區、不呼叫 AI
 {
   const root = path.join(__dirname, "..");
   const index = fs.readFileSync(path.join(root, "docs/index.html"), "utf8");
   const app = fs.readFileSync(path.join(root, "docs/app.js"), "utf8");
   const sw = fs.readFileSync(path.join(root, "docs/sw.js"), "utf8");
   const brief = fs.readFileSync(path.join(root, "docs/daily-brief.js"), "utf8");
-  assert.match(index, /id="dailyBrief"[\s\S]*id="dailyBriefText"[^>]*aria-hidden="true"[\s\S]*id="dailyBriefSr"/);
+  assert.match(index, /<p id="dailyBrief"/, "今天 has a place for the summary");
   assert(index.indexOf('src="daily-brief.js?v=3"') > index.indexOf('src="today.js'), "brief loads after today.js");
   assert(index.indexOf('src="daily-brief.js?v=3"') < index.indexOf('src="app.js'), "brief loads before app.js");
   assert(sw.includes("./daily-brief.js?v=3"), "service worker caches the brief module");
-  assert.match(app, /prefers-reduced-motion: reduce/, "typewriter respects reduced motion");
-  assert.match(app, /el\.dailyBriefSr\.textContent = brief\.text/, "screen readers get the full text at once");
-  /* 2026-10-31: members with 問校務 now land on 問校務 (chat); others stay on 公告總庫. */
-  assert.match(app, /if \(state\.userPickedTab \|\| \(state\.tab !== "latest" && state\.tab !== "home"\)\) return;[\s\S]{0,200}switchTab\("assistant"\)/, "people with 問校務 land on it until they pick a tab themselves");
+  /* 2026-12-23 改版：摘要直接顯示，不再一個字一個字打，螢幕閱讀器和眼睛看到的是同一份 */
+  assert.match(app, /el\.dailyBrief\.textContent = brief\.text/, "the summary is plain text, shown at once");
+  assert.match(app, /el\.homeAlert\.textContent = brief\.alert/, "urgent lines have their own place");
+  assert.doesNotMatch(app, /playBrief|pauseBrief/, "no typing animation left behind on 今天");
   assert.match(app, /el\.tabLatest\.addEventListener\("click", function \(\) \{ pickTab\("latest"\); \}\)/, "tapping a tab marks it as the user's own choice");
-  assert.match(app, /if \(el\.nicknameDialog && el\.nicknameDialog\.open\) return;/, "typing waits while the first-run setup dialog is open");
-  assert.match(app, /el\.nicknameDialog\.showModal\(\);\s*pauseBrief\(\);/, "opening the setup dialog mid-typing pauses and resets the brief");
-  assert.match(app, /el\.nicknameDialog\.addEventListener\("close", function \(\) \{ if \(state\.tab === "home"\) playBrief\(\); \}\)/, "typing starts when the setup dialog closes");
   assert.doesNotMatch(brief + app, /anthropic|openai|claude-|\/v1\/messages/i, "no AI model calls");
 }
 

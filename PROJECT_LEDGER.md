@@ -3244,3 +3244,21 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
   - 回歸：dev 529 題只有 5 題決策改變（嘉義客運交通車 → 交通車卡、能不能叫外送 → 外送卡、好無聊有什麼活動 → 活動卡、在學證明弄髒 → 危機回應後接文件卡、點名表打壞 → 點名更正卡），沒有變差；第六批 69/71、Dot 的 51 題 41/51 不變。
   - holdout 第二次量（這一版）：只有 3 題決策改變，688、689 兩邊都錯，323（被當掉想退學）從原引擎改成重修卡，算不算對看評分，約 264–265/353（74.8%–75.1%）；危機觸發 66 → 66。沒拿 holdout 調整。
   - 合併後要重新確認的卡：和 main 相比改過問法的 92 張（共多 161 句）：fac_repair、rule_dress、disc_removal、exam_rules、rule_phone、rule_misc、rule_smoking、rule_student_id、att_late_absent、disc_weekend、act_venue、act_weekend_campus、admin_documents、admin_lost_found、course_elective、exam_appeal、exam_pass_makeup、exam_term_makeup_date、act_study_late、admin_scholarship、att_early_leave、att_leave_cancel、course_portfolio、course_selfstudy、exam_fail_retake、fac_ac_card、trans_bike、act_events、act_fair_fire、att_menstrual、att_official、care_gender、course_track、course_transfer、dorm_noise、fac_email、fac_wifi、food_delivery、food_lunch_complaint、lib_food_phone、pe_swim_period、trans_bus、trans_motor、act_ceremony_dress、admin_military、att_mental、att_sick、cal_winter、care_proposal、care_teacher_report、care_whistle、info_staff_role、rule_appliance、act_science_fair、course_club、disc_warning_count、dorm_appliance、exam_retake_fee、info_location、info_motto_history、rule_hair、rule_romance、act_relay、att_record_fix、care_bullying、fac_toilet_paper、food_lunch_quit、food_menu、rule_photo、act_exchange、act_yearbook、dorm_leave、info_services、info_teacher_review、health_injury、campus_find_room、grad_requirements、disc_appeal、care_counsel_book、safety_stranger、admin_fee_waiver、exam_grade_calc、univ_admission、course_track_choose、ann_contests、ann_camps、ann_univ_events、ann_scholarships、ann_honors、ann_school_admission、ann_textbook_progress、ann_volunteer。
+
+## 2026-12-23 網站換新介面、開站先畫上次的畫面（分支 `claude/ui-redesign`）
+
+- 起因：Bohau 說「登錄進去的時候，我沒有辦法直接進到使用者登錄的樣子」「看起來不夠專業」，看過私人預覽後說「照這樣做草稿」（17:17），之後說「你可以先上線新介面」（17:36）。
+- 開站修法：
+  - 新檔 `docs/session-shell.js`：登入並同步完成後，把「今天」頁要用的東西存一份在這台裝置（`cyNews.session.v1`）；下次開站在主程式之前就先畫出來，背後照樣向伺服器確認身分。
+  - 只給同一個帳號看：登出、換帳號、刪除同步資料、登入過期、資料壞掉或超過 45 天都整份刪掉。不存 Email、密碼、登入代碼、公告內文、問校務問題。能不能讀寫資料仍由資料庫的權限規則決定，這份只決定先畫什麼。
+  - 登出或過期時，問校務對話、打開中的公告、填到一半的表單也一起清掉。連不上網路時留著上次的畫面並寫明。
+  - 模擬（jsdom，每趟網路 0.4 秒，不是真手機）：看到自己名字的時間，main 約 1.4 秒；新版在主程式之前就畫好。
+- 新介面：五個分頁「今天、公告（含可以報名的活動）、問校務、行事曆（含課表）、我的」；手機在下方，電腦在左邊。嘉中藍和白，朱紅只給快截止和考試，用手機自己的字型（不再下載 Google 字型）。新檔 `docs/today-view.js`（現在第幾節、放假、考試、寒暑假、換學期的判斷）。
+- 收掉的（都寫在 Bohau 看過的預覽裡）：跨校比對的頁面、選學校的欄位（管理員也一樣）、小訊跑到其他頁、五種風格收成「跟著手機／淺色／深色」加「大字」。共用程式（`cross-school.js`、`school-registry.js` 等）沒有刪；`docs/app.js` 的 `OTHER_SCHOOLS_UI = false` 是開關。
+- 管理員「權限」：訪客和一般使用者兩張表合成一張，只送有改的開關。
+- 校徽：不在這個公開 repo。現在放一般圖示 `docs/icons/brand.png`（192×192），之後學校同意，換這一個檔並把版本號加一就好。頂列、頁尾、登入頁都寫「非學校官方網站」。
+- 學生端問校務開關沒有動（`students` 仍是 `false`；公開與一般使用者權限也沒有動）。
+- 版本號：app.js v176、style.css v129、themes.css v2、theme-picker.js v2、capability-layer.js v15、account-config.js v48、圖示 v4、cache cy-news-v234。
+- 驗證：新增 tests/test_session_shell.js、tests/test_today_view.js；10 支檢查舊外觀的測試照新設計更新（安全、權限、登入的檢查沒有拿掉）。JS 測試 128 支：122 支通過，6 支沒過，跟改版前的 main 是同樣 6 支（test_load_performance、test_pksh_staging_overlay、test_production_announcement_export、test_reviewed_validity_cases、test_rls_behavioral、test_rls_deployed，缺的是測試環境或早就過期的期待值）。Python 測試 36 支：34 支通過，沒過的 test_local_ocr（缺中文字型）、test_school_registry_sync 也跟 main 一樣。
+- 還沒做：沒有在真的 iPhone 上看過（用模擬圖檢查手機、電腦、淺色、深色）。
+- 怎麼退回舊版：在 main 上 `git revert -m 1 <合併的 commit>`，再把 `docs/sw.js` 的 `cy-news-v234` 改成下一號（例如 v235，不能重用舊號），推上去等 GitHub Pages 更新。資料庫沒有動，不用還原。手機裡留下的 `cyNews.session.v1` 舊版不會讀。

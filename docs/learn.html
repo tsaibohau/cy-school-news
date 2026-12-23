@@ -3,41 +3,47 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#F3ECDD">
   <title>教學：這個網站怎麼寫出來的｜嘉義校訊</title>
-  <link rel="stylesheet" href="style.css?v=121">
+  <meta name="theme-color" content="#174A7C">
+  <script>/* 外觀跟「我的」裡選的一樣，畫面出來前就套上 */
+  (function (d) { try { var t = localStorage.getItem("cyNews.theme.v1"), b = localStorage.getItem("cyNews.big.v1");
+    if (t && t !== "auto") d.setAttribute("data-theme", t === "dark" || t === "ink" ? "dark" : "light");
+    if (b === "1" || b === null && t === "contrast") d.setAttribute("data-size", "big"); } catch (_) {} })(document.documentElement);</script>
+  <link rel="stylesheet" href="style.css?v=129">
+  <link rel="stylesheet" href="themes.css?v=2">
   <style>
     .learn { max-width: 760px; margin: 0 auto; padding: 20px 16px 72px; line-height: 1.8; }
-    .learn h1 { font-size: 26px; letter-spacing: .08em; margin: 4px 0 8px; }
-    .learn h2 { font-size: 19px; letter-spacing: .06em; margin: 0 0 6px; }
+    .learn h1 { font-size: 26px; margin: 4px 0 8px; }
+    .learn h2 { font-size: 19px; margin: 0 0 6px; }
     .learn .lead { color: var(--muted); margin: 0 0 16px; }
     .learn .toc { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0 0 20px; list-style: none; }
-    .learn .toc a { display: inline-block; min-height: 40px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); text-decoration: none; font-size: 14px; }
-    .learn .chapter { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 18px; margin: 0 0 16px; scroll-margin-top: 12px; }
-    .learn .step { display: inline-block; min-width: 28px; margin-right: 6px; padding: 0 8px; border-radius: 6px; background: var(--seal-soft); color: var(--seal); font-size: 14px; text-align: center; }
-    .learn pre { overflow-x: auto; padding: 12px; border-radius: 8px; background: #2A2420; color: #F3ECDD; font: 13px/1.6 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+    .learn .toc a { display: inline-block; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); text-decoration: none; font-size: 14px; }
+    .learn .chapter { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin: 0 0 16px; scroll-margin-top: 120px; }
+    .learn .step { display: inline-block; min-width: 28px; margin-right: 6px; padding: 0 8px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-size: 14px; text-align: center; }
+    .learn pre { overflow-x: auto; padding: 12px; border-radius: 8px; background: #15202C; color: #E8EDF2; font: 13px/1.6 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
     .learn code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: .92em; }
     .learn :not(pre) > code { padding: 1px 5px; border-radius: 4px; background: var(--chip-bg); }
     .learn .flow { display: grid; gap: 6px; padding: 0; margin: 8px 0; list-style: none; counter-reset: flow; }
-    .learn .flow li { padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; }
-    .learn .tip { padding: 10px 12px; border-radius: 8px; background: var(--seal-soft); }
+    .learn .flow li { padding: 8px 12px; background: var(--accent-soft); border-radius: 8px; }
+    .learn .tip { padding: 10px 12px; border-radius: 8px; background: var(--paper-deep); }
     .learn details { margin: 8px 0; }
     .learn summary { cursor: pointer; min-height: 40px; padding: 8px 0; color: var(--accent); }
     .learn .lab { display: grid; gap: 8px; }
     .learn .lab input { min-height: 44px; padding: 8px 12px; border: 1px solid var(--control-line); border-radius: 8px; background: var(--paper); color: var(--ink); font: inherit; }
     .learn .lab ul { margin: 0; padding-left: 20px; }
-    .learn .lab mark { background: #F2D58A; color: inherit; }
+    .learn .chapter > ul { padding-left: 20px; list-style: disc; }
+    .learn .lab mark { background: var(--sun-soft); color: var(--sun-ink); }
     .learn .done { display: flex; align-items: center; gap: 8px; margin-top: 10px; color: var(--muted); font-size: 14px; }
     .learn .done input { width: 20px; height: 20px; }
-    .learn .progress { position: sticky; top: 0; z-index: 2; padding: 8px 0; background: var(--paper); font-size: 14px; color: var(--muted); }
+    .learn .progress { position: sticky; top: 52px; z-index: 2; padding: 8px 0; background: var(--paper); font-size: 14px; color: var(--muted); }
     .learn .bar { height: 6px; border-radius: 3px; background: var(--line-soft); overflow: hidden; }
     .learn .bar span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
     @media (prefers-reduced-motion: reduce) { .learn .bar span { transition: none; } }
   </style>
 </head>
-<body>
+<body class="doc-page">
+<header class="mast"><div class="mast-row"><a class="brand brand-button" href="./"><img class="brand-mark" src="icons/brand.png?v=1" alt="" width="40" height="40"><span class="brand-text"><b class="brand-name">校訊</b><span class="mast-sub">回到首頁</span></span></a></div></header>
 <main class="learn">
-  <p class="eyebrow">LEARN TO BUILD</p>
   <h1>教學：這個網站怎麼寫出來的</h1>
   <p class="lead">從零開始，一步一步看嘉義校訊是怎麼架起來的：網頁、爬蟲、自動排程、離線 App、問答、帳號與資料庫。每一章都有可以照著做的程式碼，不需要先會寫程式。</p>
 

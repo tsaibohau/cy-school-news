@@ -51,19 +51,6 @@
     var node = document.getElementById("publicAccessStatus");
     if (node) node.textContent = text;
   }
-  function setButtonAvailability(button, allowed, reason) {
-    if (!button) return;
-    button.disabled = !allowed;
-    button.setAttribute("aria-disabled", allowed ? "false" : "true");
-    button.classList.toggle("is-capability-disabled", !allowed);
-    var detail = button.querySelector("small");
-    if (detail) {
-      if (!detail.hasAttribute("data-available-copy")) detail.setAttribute("data-available-copy", detail.textContent);
-      var copy = allowed ? detail.getAttribute("data-available-copy") : reason;
-      if (detail.textContent !== copy) detail.textContent = copy;
-    }
-  }
-
   /* 這個功能是被管理員關掉的（不是還沒登入、帳號還在審核或學校沒有）。 */
   function closedByPolicy(key) {
     if (schoolSupport[key] === false) return false;
@@ -89,35 +76,28 @@
   function applyVisibility() {
     if (typeof document === "undefined") return;
     applyNotice();
-    var publicEntry = !authenticated && any(["assistant", "timetable", "calendar"]);
+    /* 今天、公告、我的三個分頁人人都有（訪客在「我的」登入）；其他分頁跟著權限出現。 */
     var map = {
       tabAssistant: has("assistant"),
       tabTimetable: has("timetable"),
       tabCalendar: has("calendar"),
-      tabSub: anyPersonal(),
-      tabHome: true,
-      tabToday: anyPersonal(),
-      functionDock: approved || publicEntry,
     };
     Object.keys(map).forEach(function (id) { setHidden(document.getElementById(id), !map[id]); });
+    /* 看得到行事曆時，課表從行事曆頁切換；只有課表的人才在導覽列看到課表 */
+    if (map.tabCalendar) setHidden(document.getElementById("tabTimetable"), true);
+    setHidden(document.getElementById("profileSection"), !authenticated && !anyPersonal());
     setHidden(document.getElementById("addEvent"), !(authenticated && approved && current.calendar));
 
     document.querySelectorAll("[data-home-tab]").forEach(function (button) {
       var tab = button.getAttribute("data-home-tab");
-      var allowed = tab === "latest" || tab === "sub" || tab === "today" && anyPersonal() || tab === "assistant" && has("assistant") || tab === "calendar" && has("calendar") || tab === "timetable" && has("timetable");
-      var reason = authenticated ? "此功能目前未開放" : "此功能目前未對訪客開放";
-      // 課表入口只在有課表權限時出現；其他入口以停用狀態說明原因。
-      setHidden(button, tab === "timetable" && !allowed);
-      setButtonAvailability(button, allowed, reason);
+      setHidden(button, (tab === "calendar" || tab === "timetable" || tab === "assistant") && !has(tab));
     });
-    document.querySelectorAll("[data-today-action='task']").forEach(function (node) { setHidden(node, !has("calendar")); });
-    document.querySelectorAll("[data-today-action='keyword']").forEach(function (node) { setHidden(node, !has("notifications")); });
 
     var kwForm = document.getElementById("kwForm");
     setHidden(closest(kwForm, "section"), !has("notifications"));
     var reminder = document.getElementById("reminderPushToggle");
     setHidden(closest(reminder, "details"), !has("notifications"));
-    setHidden(document.getElementById("tasksBox"), !has("calendar"));
+    setHidden(document.getElementById("tasksBox"), !(authenticated && approved && current.calendar));
     document.querySelectorAll(".matched-card").forEach(function (node) { setHidden(node, !has("notifications")); });
     var personalized = document.getElementById("personalizedToggle");
     setHidden(closest(personalized, "label"), !has("notifications"));
@@ -134,32 +114,34 @@
     if (typeof CustomEvent === "function" && document.dispatchEvent) document.dispatchEvent(new CustomEvent("cy-capabilities-applied"));
   }
 
-  /* 一般使用者功能: one policy for every regular member, set by a primary administrator.
-     Administrators always keep every feature. Co-admins see the policy read-only. */
+  function editorHost() {
+    var admin = document.getElementById("viewAdmin"), heading = admin && admin.querySelector(".admin-subheading");
+    return admin ? { insert: function (box) { admin.insertBefore(box, heading ? heading.nextSibling : admin.firstChild); } } : null;
+  }
+  /* 權限表：一列一個功能，左邊是訪客、右邊是一般使用者。主要管理員可以改；聯席管理員只看得到一般使用者那一欄。 */
+  function permissionTable(columns) {
+    return '<table class="permission-table"><thead><tr><th scope="col">功能</th>' + columns.map(function (column) { return '<th scope="col">' + column.name + '</th>'; }).join("") + '</tr></thead><tbody>' + KEYS.map(function (key) {
+      return '<tr><th scope="row">' + LABELS[key] + '</th>' + columns.map(function (column) {
+        if (column.keys.indexOf(key) === -1) return '<td><span class="hint">要登入</span></td>';
+        return '<td><input type="checkbox" role="switch" ' + column.attribute + '="' + key + '" aria-label="' + LABELS[key] + '，' + column.name + '"' + (column.map[key] ? " checked" : "") + (column.readOnly ? " disabled" : "") + '></td>';
+      }).join("") + '</tr>';
+    }).join("") + '</tbody></table>';
+  }
+  var MEMBER_HINT = "所有已核准的一般使用者都用同一組功能；管理員永遠擁有全部功能。使用者的學校沒有的功能（例如沒有班級課表）會自動隱藏。";
+  function memberColumn(readOnly) { return { name: "一般使用者", keys: KEYS, map: memberPolicy, attribute: "data-member-capability", readOnly: readOnly }; }
+
+  /* 聯席管理員：只能看，不能改 */
   function renderMemberPolicy() {
     if (typeof document === "undefined") return;
     var existing = document.getElementById("memberCapabilityEditor");
-    var admin = document.getElementById("viewAdmin");
-    if (!memberPolicy || !admin) { if (existing && !memberPolicy) existing.remove(); return; }
+    var host = editorHost();
+    if (!memberPolicy || !host || owner) { if (existing) existing.remove(); return; }
     if (existing) return;
     var box = document.createElement("fieldset");
     box.id = "memberCapabilityEditor";
     box.className = "capability-editor";
-    box.innerHTML = '<legend>一般使用者功能</legend><p class="hint">所有已核准的一般使用者都使用同一組功能；管理員永遠擁有全部功能。使用者設定的學校不支援的功能（例如該校沒有班級課表）會自動隱藏。' +
-      (owner ? '' : '只有主要管理員可以修改。') + '</p><div class="capability-grid">' + KEYS.map(function (key) {
-      return '<label class="capability-option"><input type="checkbox" data-member-capability="' + key + '"' + (memberPolicy[key] ? " checked" : "") + (owner ? "" : " disabled") + '> <span>' + LABELS[key] + '</span></label>';
-    }).join("") + '</div>' + (owner ? '<button type="button" class="btn-primary">儲存一般使用者功能</button>' : '') + '<span class="capability-save-state" aria-live="polite"></span>';
-    var save = box.querySelector("button");
-    if (save) save.addEventListener("click", function () {
-      var next = emptyMap(), state = box.querySelector(".capability-save-state");
-      KEYS.forEach(function (key) { next[key] = box.querySelector('[data-member-capability="' + key + '"]').checked; });
-      box.disabled = true; state.textContent = "儲存中";
-      root.__CYNEWS_SET_MEMBER_CAPABILITIES(next).then(function () {
-        memberPolicy = normalize(next); state.textContent = "已儲存，所有一般使用者下次開啟網站時生效";
-      }).catch(function () { state.textContent = "儲存失敗：僅主要管理員可修改"; }).finally(function () { box.disabled = false; });
-    });
-    var heading = admin.querySelector(".admin-subheading");
-    admin.insertBefore(box, heading ? heading.nextSibling : admin.firstChild);
+    box.innerHTML = '<legend>功能開關</legend><p class="hint">' + MEMBER_HINT + '只有主要管理員可以修改。</p>' + permissionTable([memberColumn(true)]);
+    host.insert(box);
   }
 
   var publicVersion = 0;
@@ -170,41 +152,48 @@
       if (existing) existing.remove();
       return;
     }
-    var admin = document.getElementById("viewAdmin");
-    if (!admin) return;
+    var host = editorHost();
+    if (!host) return;
     /* Rebuild only when newer values came from the server (the old editor kept its first values).
        The DOM observer calls this on every change, so an unchanged editor is left alone. */
     if (existing && existing.getAttribute("data-version") === String(publicVersion)) return;
     if (existing) existing.remove();
-    var box = document.createElement("fieldset");
+    var box = document.createElement("fieldset"), withMembers = !!memberPolicy;
     box.id = "publicCapabilityEditor";
     box.setAttribute("data-version", String(publicVersion));
     box.className = "capability-editor";
-    box.innerHTML = '<legend>PUBLIC／未登入權限</legend><p class="hint">這些開關影響所有未登入訪客，並由資料庫 RPC 同步強制執行。個人化通知必須登入，不屬於 PUBLIC 權限。</p><div class="capability-grid">' + PUBLIC_KEYS.map(function (key) {
-      return '<label class="capability-option"><input type="checkbox" data-public-capability="' + key + '"' + (publicCurrent[key] ? " checked" : "") + '> <span>' + LABELS[key] + '</span></label>';
-    }).join("") + '</div>' + NOTICE_KEYS.map(function (key) {
+    var columns = [{ name: "訪客", keys: PUBLIC_KEYS, map: publicCurrent, attribute: "data-public-capability" }];
+    if (withMembers) columns.push(memberColumn(false));
+    box.innerHTML = '<legend>功能開關</legend><p class="hint">訪客是還沒登入的人。' + (withMembers ? MEMBER_HINT : "") + '通知要登入才能用。</p>' + permissionTable(columns) + NOTICE_KEYS.map(function (key) {
       return '<label class="feature-notice-field">' + LABELS[key] + '關閉時顯示的說明<textarea data-feature-notice="' + key + '" rows="2" maxlength="' + NOTICE_MAX + '" placeholder="例：正在更新資料，預計週五恢復。留空就不顯示。"></textarea>' +
-        '<small class="hint">訪客和一般使用者用不到' + LABELS[key] + '時（不論是這裡關的，還是「一般使用者功能」關的），畫面最上方會顯示「' + LABELS[key] + '暫時關閉：」加上這句話。</small></label>';
-    }).join("") + '<button type="button" class="btn-primary">儲存 PUBLIC 權限</button><span class="capability-save-state" aria-live="polite"></span>';
+        '<small class="hint">訪客或一般使用者的' + LABELS[key] + '被關掉時，畫面最上方會顯示「' + LABELS[key] + '暫時關閉：」加上這句話。</small></label>';
+    }).join("") + '<button type="button" class="btn-primary">儲存功能開關</button><span class="capability-save-state" aria-live="polite"></span>';
     /* 說明用 value 填入（不經過 innerHTML），管理員寫的字不會被當成 HTML。 */
     NOTICE_KEYS.forEach(function (key) { box.querySelector('[data-feature-notice="' + key + '"]').value = notices[key] || ""; });
     box.querySelector("button").addEventListener("click", function () {
-      var next = emptyMap(), state = box.querySelector(".capability-save-state"), nextNotices = {};
-      PUBLIC_KEYS.forEach(function (key) { next[key] = box.querySelector('[data-public-capability="' + key + '"]').checked; });
+      var state = box.querySelector(".capability-save-state"), nextPublic = emptyMap(), nextMember = emptyMap(), nextNotices = {};
+      PUBLIC_KEYS.forEach(function (key) { nextPublic[key] = box.querySelector('[data-public-capability="' + key + '"]').checked; });
+      if (withMembers) KEYS.forEach(function (key) { nextMember[key] = box.querySelector('[data-member-capability="' + key + '"]').checked; });
       NOTICE_KEYS.forEach(function (key) { nextNotices[key] = box.querySelector('[data-feature-notice="' + key + '"]').value.replace(/\s+/g, " ").trim(); });
+      function differs(next, now, keys) { return keys.some(function (key) { return next[key] !== now[key]; }); }
+      /* 三種設定各存各的，只送有改的；哪一種沒存到就照實說 */
+      var jobs = [], failed = [];
+      function job(name, promise, done) { jobs.push(promise.then(done, function () { failed.push(name); })); }
+      if (differs(nextPublic, publicCurrent, PUBLIC_KEYS)) job("訪客的開關", root.__CYNEWS_SET_PUBLIC_CAPABILITIES(nextPublic), function () { publicCurrent = normalizePublic(nextPublic); });
+      if (withMembers && differs(nextMember, memberPolicy, KEYS)) job("一般使用者的開關", root.__CYNEWS_SET_MEMBER_CAPABILITIES(nextMember), function () { memberPolicy = normalize(nextMember); });
+      NOTICE_KEYS.forEach(function (key) {
+        if ((notices[key] || "") === nextNotices[key]) return;
+        job(LABELS[key] + "的關閉說明", root.__CYNEWS_SET_FEATURE_NOTICE(key, nextNotices[key]), function () { if (nextNotices[key]) notices[key] = nextNotices[key]; else delete notices[key]; });
+      });
+      if (!jobs.length) { state.textContent = "沒有要存的變更"; return; }
       box.disabled = true; state.textContent = "儲存中";
-      root.__CYNEWS_SET_PUBLIC_CAPABILITIES(next).then(function () {
-        publicCurrent = normalizePublic(next);
-        /* 只送有改的說明；資料庫還沒有說明功能時，權限照樣存好，只回報說明沒存到。 */
-        var changed = NOTICE_KEYS.filter(function (key) { return (notices[key] || "") !== nextNotices[key]; });
-        return Promise.all(changed.map(function (key) { return root.__CYNEWS_SET_FEATURE_NOTICE(key, nextNotices[key]); })).then(function () {
-          changed.forEach(function (key) { if (nextNotices[key]) notices[key] = nextNotices[key]; else delete notices[key]; });
-          state.textContent = "已儲存";
-        }, function () { state.textContent = "權限已儲存，但關閉說明沒存到（資料庫可能還沒套用 migration 20261209120000）"; });
-      }).catch(function () { state.textContent = "儲存失敗：僅主要管理員可修改"; }).finally(function () { box.disabled = false; applyVisibility(); });
+      Promise.all(jobs).then(function () {
+        state.textContent = failed.length ? "沒存到：" + failed.join("、") + "。只有主要管理員可以修改，請再試一次。" : "已儲存，大家下次打開網站時生效";
+        box.disabled = false;
+        applyVisibility();
+      });
     });
-    var heading = admin.querySelector(".admin-subheading");
-    admin.insertBefore(box, heading ? heading.nextSibling : admin.firstChild);
+    host.insert(box);
   }
 
   function requiredForTarget(target) {
@@ -213,15 +202,11 @@
     if (target.closest("#tabTimetable")) return "timetable";
     if (target.closest("#tabCalendar,[data-home-tab='calendar']")) return "calendar";
     if (target.closest("#addEvent,#eventForm,[data-edit-event],[data-delete-event]")) return "member_calendar";
-    if (target.closest("#tabSub,[data-home-tab='sub'],#tabHome")) return null;
-    if (target.closest("#tabToday,[data-home-tab='today']")) return "personal";
-    if (target.closest("[data-today-action='task'],button[data-add-task]")) return "calendar";
-    if (target.closest("[data-today-action='keyword']")) return "notifications";
+    if (target.closest("button[data-add-task]")) return "calendar";
     if (target.closest("button[data-detail-id],button[data-read-id],.mark-read")) return "member_content";
     return null;
   }
   function allowedRequirement(requirement) {
-    if (requirement === "personal") return anyPersonal();
     if (requirement === "member_calendar") return authenticated && approved && current.calendar;
     return !requirement || has(requirement);
   }
@@ -323,6 +308,8 @@
         return controller.getClient().then(function (client) { return client.rpc("current_member_capabilities"); }).then(function (result) {
           if (result.error) throw result.error;
           memberPolicy = normalize(result.data);
+          publicVersion += 1;
+          setTimeout(renderPublicCapabilities, 0);
           var stale = typeof document !== "undefined" && document.getElementById("memberCapabilityEditor");
           if (stale) stale.remove();
           setTimeout(renderMemberPolicy, 0);
@@ -355,6 +342,10 @@
     has: has,
     anyPersonal: anyPersonal,
     applyVisibility: applyVisibility,
+    /* 開站先畫上次的畫面（session-shell.js）：先照上次的權限顯示分頁，伺服器回答後以伺服器為準。
+       只影響畫面；資料讀寫一律由資料庫判斷。主要管理員的編輯權不還原。 */
+    restore: function (map, isApproved) { current = isApproved ? normalize(map) : emptyMap(); approved = !!isApproved; authenticated = true; owner = false; applyVisibility(); },
+    restorePublic: function (map) { if (!authenticated && map) { publicCurrent = normalizePublic(map); applyVisibility(); } },
     /* { timetable: false } hides features the user's school does not have. */
     setSchoolSupport: function (map) {
       var next = {};
