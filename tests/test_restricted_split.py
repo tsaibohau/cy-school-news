@@ -543,7 +543,7 @@ def test_real_tree_round_trip():
 # ------------------------------------------------------------------------------------ (c) workflows
 
 WRITERS = ["scrape-hourly", "announcement-prune", "school-info-backfill", "token-backfill",
-           "calendar-daily", "pksh-windows-production"]
+           "calendar-daily"]
 
 
 def load_yaml(path):

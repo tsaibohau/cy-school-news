@@ -3245,9 +3245,22 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
   - holdout 第二次量（這一版）：只有 3 題決策改變，688、689 兩邊都錯，323（被當掉想退學）從原引擎改成重修卡，算不算對看評分，約 264–265/353（74.8%–75.1%）；危機觸發 66 → 66。沒拿 holdout 調整。
   - 合併後要重新確認的卡：和 main 相比改過問法的 92 張（共多 161 句）：fac_repair、rule_dress、disc_removal、exam_rules、rule_phone、rule_misc、rule_smoking、rule_student_id、att_late_absent、disc_weekend、act_venue、act_weekend_campus、admin_documents、admin_lost_found、course_elective、exam_appeal、exam_pass_makeup、exam_term_makeup_date、act_study_late、admin_scholarship、att_early_leave、att_leave_cancel、course_portfolio、course_selfstudy、exam_fail_retake、fac_ac_card、trans_bike、act_events、act_fair_fire、att_menstrual、att_official、care_gender、course_track、course_transfer、dorm_noise、fac_email、fac_wifi、food_delivery、food_lunch_complaint、lib_food_phone、pe_swim_period、trans_bus、trans_motor、act_ceremony_dress、admin_military、att_mental、att_sick、cal_winter、care_proposal、care_teacher_report、care_whistle、info_staff_role、rule_appliance、act_science_fair、course_club、disc_warning_count、dorm_appliance、exam_retake_fee、info_location、info_motto_history、rule_hair、rule_romance、act_relay、att_record_fix、care_bullying、fac_toilet_paper、food_lunch_quit、food_menu、rule_photo、act_exchange、act_yearbook、dorm_leave、info_services、info_teacher_review、health_injury、campus_find_room、grad_requirements、disc_appeal、care_counsel_book、safety_stranger、admin_fee_waiver、exam_grade_calc、univ_admission、course_track_choose、ann_contests、ann_camps、ann_univ_events、ann_scholarships、ann_honors、ann_school_admission、ann_textbook_progress、ann_volunteer。
 
+## 2026-12-23 清掉和嘉中無關的程式：第一批（分支 `claude/cysh-cleanup-1`，草稿 PR）
+
+- 起因：Bohau 說要「移除本案和嘉義高中無關程式碼」。動手前已做整個 repo 的 git 備份檔（全部分支與歷史，還原後逐一比對相同），放在專案檔；備份用的私人儲存庫還沒開。
+- 刪除 27 個檔案，都只給其他學校用：
+  - 北港高中：`pksh-windows-production.yml`（工作本來就寫 `if: false`，不會跑）、`scraper/pksh_windows_fetch.ps1`、`tools/pksh_*`、`tools/pksh-staging-overlay.js`、4 個測試、3 個 fixture、研究紀錄。
+  - 嘉女：`scraper/timetable_cygsh.py`、測試、fixture、`docs/school-info-cygsh.md`。
+  - 台南、高雄普查：`reports/census/`、`tools/census/`、`tools/school_census.py`（只有普查在用）。
+- 同步改三處引用：`scrape-hourly.yml` 拿掉嘉女課表那一步（排程時間沒動）、`staging-validation.yml` 拿掉 4 行北港測試、`tests/test_restricted_split.py` 的工作流程名單。
+- 刻意保留：`tests/fixtures/pksh_list.html`（`tests/scrape_harness.py` 還在用）；`school-registry.js`、`cross-school.js`、`adapters/`、其他學校資料的切分機制。
+- 影響：網站檔案、嘉中資料、公告抓取都沒動。管理員看到的嘉女課表會停在最後一次的內容，不再更新。
+- 驗證：main 與分支用同一個環境各跑一次全部測試（不含會連正式資料庫的 test_rls_deployed.js），沒有新增失敗；test_parser.py、test_restricted_split.py 通過。main 上原本就失敗的 8 個不變：test_load_performance、test_local_ocr（缺 Tesseract）、test_production_announcement_export、test_qwen_label_check、test_reviewed_validity_cases、test_rls_behavioral、test_school_registry_sync，以及斷網環境才失敗的 test_restricted_split。
+- 下一步：第二批（學校名單、爬蟲設定、別校 adapter）等新介面上線後再做，做法與已知陷阱在 `agents/board` 的 `handoff/claude-cysh-cleanup.md`。第三批（切分機制）最後才拆。
+
 ## 2026-12-23 網站換新介面、開站先畫上次的畫面（分支 `claude/ui-redesign`）
 
-- 起因：Bohau 說「登錄進去的時候，我沒有辦法直接進到使用者登錄的樣子」「看起來不夠專業」，看過私人預覽後說「照這樣做草稿」（17:17），之後說「你可以先上線新介面」（17:36）。
+- 起因：Bohau 說「登錄進去的時候，我沒有辦法直接進到使用者登錄的樣子」「看起來不夠專業」，看過私人預覽後說「照這樣做草稿」（17:17），之後說「你可以先上線新介面」（17:36）；知道遠端的 Vercel 檢查因為今天額度用完沒有跑之後，再選「現在上線」（19:37）。
 - 開站修法：
   - 新檔 `docs/session-shell.js`：登入並同步完成後，把「今天」頁要用的東西存一份在這台裝置（`cyNews.session.v1`）；下次開站在主程式之前就先畫出來，背後照樣向伺服器確認身分。
   - 只給同一個帳號看：登出、換帳號、刪除同步資料、登入過期、資料壞掉或超過 45 天都整份刪掉。不存 Email、密碼、登入代碼、公告內文、問校務問題。能不能讀寫資料仍由資料庫的權限規則決定，這份只決定先畫什麼。
@@ -3259,6 +3272,6 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
 - 校徽：不在這個公開 repo。現在放一般圖示 `docs/icons/brand.png`（192×192），之後學校同意，換這一個檔並把版本號加一就好。頂列、頁尾、登入頁都寫「非學校官方網站」。
 - 學生端問校務開關沒有動（`students` 仍是 `false`；公開與一般使用者權限也沒有動）。
 - 版本號：app.js v176、style.css v129、themes.css v2、theme-picker.js v2、capability-layer.js v15、account-config.js v48、圖示 v4、cache cy-news-v234。
-- 驗證：新增 tests/test_session_shell.js、tests/test_today_view.js；10 支檢查舊外觀的測試照新設計更新（安全、權限、登入的檢查沒有拿掉）。JS 測試 128 支：122 支通過，6 支沒過，跟改版前的 main 是同樣 6 支（test_load_performance、test_pksh_staging_overlay、test_production_announcement_export、test_reviewed_validity_cases、test_rls_behavioral、test_rls_deployed，缺的是測試環境或早就過期的期待值）。Python 測試 36 支：34 支通過，沒過的 test_local_ocr（缺中文字型）、test_school_registry_sync 也跟 main 一樣。
+- 驗證：新增 tests/test_session_shell.js、tests/test_today_view.js；10 支檢查舊外觀的測試照新設計更新（安全、權限、登入的檢查沒有拿掉）。跟上 #214 之後重跑：JS 測試 127 支，122 支通過，5 支沒過，跟當時的 main 是同樣 5 支（test_load_performance、test_production_announcement_export、test_reviewed_validity_cases、test_rls_behavioral、test_rls_deployed，缺的是測試環境或早就過期的期待值）。Python 測試 32 支，30 支通過，沒過的 test_local_ocr（缺中文字型）、test_school_registry_sync 也跟 main 一樣。
 - 還沒做：沒有在真的 iPhone 上看過（用模擬圖檢查手機、電腦、淺色、深色）。
-- 怎麼退回舊版：在 main 上 `git revert -m 1 <合併的 commit>`，再把 `docs/sw.js` 的 `cy-news-v234` 改成下一號（例如 v235，不能重用舊號），推上去等 GitHub Pages 更新。資料庫沒有動，不用還原。手機裡留下的 `cyNews.session.v1` 舊版不會讀。
+- 怎麼退回舊版：在 main 上 `git revert <#215 的 commit>`，再把 `docs/sw.js` 的 `cy-news-v234` 改成下一號（例如 v235，不能重用舊號），推上去等 GitHub Pages 更新。資料庫沒有動，不用還原。手機裡留下的 `cyNews.session.v1` 舊版不會讀。
