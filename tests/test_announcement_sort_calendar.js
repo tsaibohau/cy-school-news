@@ -46,4 +46,26 @@ assert.match(ics, /DTSTART;VALUE=DATE:20261105\r\nDTEND;VALUE=DATE:20261106/);
 assert.match(ics, /SUMMARY:繳住宿資料\\, 記得\\；?帶章|SUMMARY:繳住宿資料\\, 記得；帶章/);
 assert.ok(ics.split("\r\n").every(line => Buffer.byteLength(line) <= 75), "long lines are folded");
 console.log("✓ 加入 Google 日曆與 .ics");
+// Non-BMP characters must stay whole across both UTF-8 folding and text clipping.
+const emoji = "\u{1F4DA}";
+const emojiTitle = "x".repeat(64) + emoji + "報名" + "\u{20000}";
+const emojiDetails = "字".repeat(22) + emoji + "\n說明";
+const emojiEvent = { id: "unicode", date: "2026-11-05", title: emojiTitle, details: emojiDetails };
+const unicodeIcs = Cal.ics([emojiEvent, { id: "other", date: "2026-11-06", title: "另一件事" }]);
+assert.ok(unicodeIcs.split("\r\n").every(line => Buffer.byteLength(line, "utf8") <= 75), "each folded line obeys the octet limit");
+assert.equal((unicodeIcs.match(/BEGIN:VEVENT/g) || []).length, 2);
+const unfolded = unicodeIcs.replace(/\r\n /g, "");
+assert.ok(unfolded.includes("SUMMARY:" + emojiTitle + "\r\n"), "unfolding preserves supplementary characters exactly");
+assert.ok(unfolded.includes("DESCRIPTION:" + emojiDetails.replace("\n", " ") + "\r\n"));
+const cutEvent = { id: "clip", date: "2026-11-05", title: "a".repeat(118) + emoji + "yz", details: "b".repeat(598) + emoji + "yz" };
+const cutParams = new URL(Cal.eventUrl(cutEvent)).searchParams;
+assert.equal(cutParams.get("text"), "a".repeat(118) + emoji + "\u2026");
+assert.ok(cutParams.get("details").startsWith("b".repeat(598) + emoji + "\u2026"));
+const cutIcs = Cal.ics([cutEvent]).replace(/\r\n /g, "");
+assert.ok(cutIcs.includes("SUMMARY:" + cutParams.get("text") + "\r\n"));
+assert.ok(cutIcs.includes("DESCRIPTION:" + "b".repeat(598) + emoji + "\u2026\r\n"));
+const malformed = { id: "bad", date: "2026-11-05", title: "x" + String.fromCharCode(0xD800), details: String.fromCharCode(0xDC00) };
+assert.equal(new URL(Cal.eventUrl(malformed)).searchParams.get("text"), "x\uFFFD");
+assert.ok(Cal.ics([malformed]).includes("SUMMARY:x\uFFFD\r\n"));
+
 console.log("Announcement sort and calendar export tests passed");

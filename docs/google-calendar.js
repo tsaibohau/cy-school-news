@@ -16,8 +16,18 @@
     var t = new Date(Date.parse(d + "T00:00:00Z") + 86400000);
     return t.toISOString().slice(0, 10);
   }
-  function safeUrl(value) { return /^https:\/\//.test(String(value || "")) ? String(value) : ""; }
-  function clip(text, max) { text = String(text || "").replace(/\s+/g, " ").trim(); return text.length > max ? text.slice(0, max - 1) + "…" : text; }
+  // JavaScript stores UTF-16; replace malformed lone surrogates before URI encoding.
+  function scalarText(value) {
+    return Array.from(String(value || ""), function (ch) {
+      var cp = ch.codePointAt(0);
+      return cp >= 0xD800 && cp <= 0xDFFF ? "\uFFFD" : ch;
+    }).join("");
+  }
+  function safeUrl(value) { return /^https:\/\//.test(String(value || "")) ? scalarText(value) : ""; }
+  function clip(text, max) {
+    var chars = Array.from(scalarText(text).replace(/\s+/g, " ").trim());
+    return chars.length > max ? chars.slice(0, max - 1).join("") + "…" : chars.join("");
+  }
 
   /* event: { title, date, endDate?, details?, url? } → Google Calendar link, or "" without a date. */
   function eventUrl(event) {
@@ -36,9 +46,10 @@
   /* RFC 5545: lines longer than 75 octets continue on the next line after a space. */
   function fold(line) {
     var out = "", count = 0;
-    for (var i = 0; i < line.length; i++) {
-      var ch = line[i], size = unescape(encodeURIComponent(ch)).length;
-      if (count + size > 74) { out += "\r\n "; count = 1; }
+    for (var ch of scalarText(line)) {
+      var cp = ch.codePointAt(0);
+      var size = cp <= 0x7F ? 1 : cp <= 0x7FF ? 2 : cp <= 0xFFFF ? 3 : 4;
+      if (count + size > 75) { out += "\r\n "; count = 1; }
       out += ch; count += size;
     }
     return out;
