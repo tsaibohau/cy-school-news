@@ -23,6 +23,7 @@ python "$HERE/test_locator.py" --syn "$OUT/syn" --official "$OUT/official"
 python "$HERE/test_rewrite_check.py"
 python "$HERE/test_source_fields.py"
 python "$HERE/test_stable_first.py"
+python "$HERE/test_retrieval.py"
 python "$HERE/06_locate_report.py" --db "$OUT/syn/cards.json" --official-dir "$OUT/official" --sample 5 --out "$OUT/locate"
 python "$HERE/01_gen_questions.py" --db "$OUT/syn/cards.json" --backend mock --model mock --out "$OUT/questions.jsonl"
 python "$HERE/07_check_coverage.py" --db "$OUT/syn/cards.json" --official-dir "$OUT/official" --backend mock --model mock \
@@ -69,6 +70,29 @@ with open(sys.argv[3], "w", encoding="utf-8") as f:
 PY
 python "$HERE/08_stable_first.py" baseline --official-dir "$OUT/official" --questions "$OUT/stable_first/questions.jsonl" \
   --out "$OUT/stable_first/baseline.jsonl" > /dev/null
+# 2026-12-23.17 原文查找第二版：只用字詞、加網站的語意模型各跑一次（假資料，只測流程）
+node "$HERE/announcement_status.js" "$REPO" "$OUT/stable_first/announce_status.json" > /dev/null
+python "$HERE/08_stable_first.py" baseline --hybrid --official-dir "$OUT/official" --questions "$OUT/stable_first/questions.jsonl" \
+  --announcements "$REPO/docs/data/announcements.json" --announce-status "$OUT/stable_first/announce_status.json" \
+  --out "$OUT/stable_first/hybrid_lex.jsonl" > /dev/null
+if [ -f "$REPO/docs/models/Xenova/bge-small-zh-v1.5/onnx/model_int8.onnx" ]; then
+  python "$HERE/08_stable_first.py" baseline --hybrid --official-dir "$OUT/official" --questions "$OUT/stable_first/questions.jsonl" \
+    --model-dir "$REPO/docs/models/Xenova/bge-small-zh-v1.5" \
+    --announcements "$REPO/docs/data/announcements.json" --announce-status "$OUT/stable_first/announce_status.json" \
+    --out "$OUT/stable_first/hybrid.jsonl" > /dev/null
+fi
+python - "$OUT/stable_first" <<'PY'
+import json, os, sys
+d = sys.argv[1]
+for name in ("hybrid_lex", "hybrid"):
+    p = f"{d}/{name}.jsonl.metrics.json"
+    if not os.path.exists(p):
+        continue
+    m = json.load(open(p, encoding="utf-8"))
+    if m["no_answer"]["wrong_answer"] or (m["faithful_auto_answered"] not in (None, 1.0)):
+        sys.exit(f"失敗：查找第二版（{name}）沒答案的題亂答，或回答不是原文：{m}")
+    print(f"查找第二版（{name}）：有答案 {m['with_answer']}、沒答案 {m['no_answer']}；名次 {m.get('rank_hits')}")
+PY
 python - "$OUT/stable_first" <<'PY'
 import json, sys
 d = sys.argv[1]

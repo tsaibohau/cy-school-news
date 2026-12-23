@@ -4,7 +4,8 @@
 三個子指令：
   classify  從嚴 A/B 分類。報表只有識別碼、分組和原因代碼，沒有原文，可以公開。
             python 08_stable_first.py classify --official-dir official --out out/stable_first/classify.json
-  baseline  基準：問題 → 找原文段落 → 直接給原文加程式附的出處（B 多一行「以最新公告為準」）。不用模型。
+  baseline  基準：問題 → 找原文段落 → 直接給原文加程式附的出處（B 多一行「以最新公告為準」）。不用生成模型。
+            加 --hybrid 用第二版查找（2026-12-23.17，retrieval.py）；--model-dir 給網站的 bge-small-zh 才會用語意候選。
             問題檔每行 {"id": ..., "question": ..., "expected_id": "article:..."(可省略)}。
             python 08_stable_first.py baseline --official-dir official --questions q.jsonl --out out/stable_first/baseline.jsonl
   glue      鎖完整語意單位：模型只寫引導詞和排版，用〔規1〕記號擺位置，程式換回原文原句；不合規就回退成基準。
@@ -25,6 +26,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import lt_common as C  # noqa: E402
 import stable_first as S  # noqa: E402
+import retrieval as RT  # noqa: E402
 
 
 def passages(args) -> tuple:
@@ -67,24 +69,55 @@ def cmd_classify(args):
     print(f"從嚴分類：{len(rows)} 段，A {cls['A']}、B {cls['B']}（舊的 stable 裡有 {rep['old_stable_but_B']} 段改列 B）")
 
 
+def _rank_of(ids, want):
+    return (ids.index(want) + 1) if (ids and want in ids) else None
+
+
 def cmd_baseline(args):
     official, rows = passages(args)
-    ret = S.Retriever(rows, official, args.min_score, args.min_margin)
     qs = [json.loads(l) for l in open(args.questions, encoding="utf-8") if l.strip()]
+    if args.hybrid:
+        emb = RT.OnnxEmbedder(args.model_dir, None if args.no_query_instruction else RT.QUERY_INSTRUCTION) \
+            if args.model_dir else None
+        anns, stat = None, {}
+        if args.announcements:
+            anns = json.load(open(args.announcements, encoding="utf-8")).get("items", [])
+        if args.announce_status:
+            stat = json.load(open(args.announce_status, encoding="utf-8")).get("status", {})
+        ret = RT.HybridRetriever(rows, official, emb, min_score=args.min_score, min_margin=args.min_margin,
+                                 agree=not args.no_agree, announcements=anns, announce_status=stat, today=args.today)
+        mode = "hybrid" + ("" if emb else "_lexical_only")
+    else:
+        ret = S.Retriever(rows, official, args.min_score, args.min_margin)
+        mode = "baseline"
+    byid = {r["id"]: r for r in rows}
     out = []
     for q in qs:
         a = ret.answer(q["question"])
-        r = next((x for x in rows if x["id"] == a.get("id")), None)
         row_ = {"qid": q.get("id"), "question": q["question"]}
         if "expected_id" in q:
             row_["expected_id"] = q["expected_id"]   # null＝手冊沒有答案（要拒答）；沒寫＝不知道標準答案
-        out.append({**row_,
-                    "id": a.get("id"), "answerable": a["answerable"], "score": a["score"],
-                    "risk": list(a.get("risk") or ()), "source_ref": r["source_ref"] if r else None,
+        gids = a.get("group_ids") or ([a["id"]] if a.get("id") else [])
+        grows = [byid[i] for i in gids if i in byid]
+        hit = a.get("id")
+        if q.get("expected_id") and q["expected_id"] in gids:
+            hit = q["expected_id"]            # 成組回答裡有標準答案那段，算找對
+        top = a.get("top") or {}
+        out.append({**row_, "id": hit, "group_ids": gids, "answerable": a["answerable"], "score": a.get("score"),
+                    "risk": list(a.get("risk") or ()), "source_ref": [r["source_ref"] for r in grows],
                     "final": a["final"], "fallback": a.get("fallback"), "reasons": a.get("reasons", []),
-                    "faithful": S.faithful_auto(r, a["final"]) if r else None,
-                    "mode": "baseline", "version": S.VERSION})
-    write(args.out, out, {"mode": "baseline", **S.metrics(out)})
+                    "faithful": (RT.faithful_group(grows, a["final"]) if grows else None) if a["answerable"] else None,
+                    "rank": {k: _rank_of(v, q.get("expected_id")) for k, v in top.items() if v is not None}
+                    if q.get("expected_id") else {},
+                    "mode": mode, "version": RT.VERSION})
+    met = {"mode": mode, **S.metrics(out)}
+    gold = [o for o in out if o.get("expected_id")]
+    if gold and args.hybrid:
+        met["rank_hits"] = {ch: {f"top{k}": sum(1 for o in gold if o["rank"].get(ch) and o["rank"][ch] <= k)
+                                 for k in (1, 3, 10)} for ch in ("lex", "sem", "fused")
+                             if any(ch in o["rank"] for o in gold)}
+        met["rank_hits"]["n"] = len(gold)
+    write(args.out, out, met)
 
 
 def cmd_glue(args):
@@ -129,6 +162,13 @@ def main():
         p.add_argument("--out", required=True)
         if name == "baseline":
             p.add_argument("--questions", required=True)
+            p.add_argument("--hybrid", action="store_true", help="用第二版查找（章名上下文、字詞＋語意、成組、覆核、時效）")
+            p.add_argument("--model-dir", help="語意模型資料夾，例如 <repo>/docs/models/Xenova/bge-small-zh-v1.5；不給就只用字詞")
+            p.add_argument("--no-query-instruction", action="store_true")
+            p.add_argument("--no-agree", action="store_true", help="關掉「字詞和語意都排第一」這條路，只看差距")
+            p.add_argument("--announcements", help="<repo>/docs/data/announcements.json（時效資料要查有效公告）")
+            p.add_argument("--announce-status", help="announcement_status.js 算好的公告狀態")
+            p.add_argument("--today", help="YYYY-MM-DD，預設今天")
             p.add_argument("--min-score", type=float, default=0.18)
             p.add_argument("--min-margin", type=float, default=0.03)
         if name == "glue":
