@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-23T19:28:41+08:00",
+ "generated_at": "2026-12-23T19:53:55+08:00",
  "schools": [
   {
    "id": "cysh",
@@ -48,7 +48,7 @@
    "school_name": "嘉中",
    "url": "https://www.cysh.cy.edu.tw/p/406-1008-137480,r12.php",
    "category": "競賽",
-   "first_seen": "2026-12-23T19:28:41+08:00",
+   "first_seen": "2026-12-23T19:53:55+08:00",
    "detail_status": "parsed",
    "detail_attempts": 1,
    "summary_version": "extractive-v4",
@@ -388,7 +388,7 @@
    "school_name": "嘉中",
    "url": "https://www.cysh.cy.edu.tw/p/406-1008-137471,r12.php",
    "category": "選課",
-   "first_seen": "2026-12-23T19:28:41+08:00",
+   "first_seen": "2026-12-23T19:53:55+08:00",
    "detail_status": "parsed",
    "detail_attempts": 1,
    "summary_version": "extractive-v4",
@@ -680,7 +680,7 @@
    "school_name": "嘉中",
    "url": "https://www.cysh.cy.edu.tw/p/406-1008-137477,r13.php",
    "category": "研習活動",
-   "first_seen": "2026-12-23T19:28:41+08:00",
+   "first_seen": "2026-12-23T19:53:55+08:00",
    "detail_status": "parsed",
    "detail_attempts": 1,
    "summary_version": "extractive-v4",
@@ -800,7 +800,7 @@
    "school_name": "嘉中",
    "url": "https://www.cysh.cy.edu.tw/p/406-1008-137476,r13.php",
    "category": "研習活動",
-   "first_seen": "2026-12-23T19:28:41+08:00",
+   "first_seen": "2026-12-23T19:53:55+08:00",
    "detail_status": "parsed",
    "detail_attempts": 1,
    "summary_version": "extractive-v4",
@@ -898,7 +898,7 @@
    "school_name": "嘉中",
    "url": "https://www.cysh.cy.edu.tw/p/406-1008-137475,r13.php",
    "category": "研習活動",
-   "first_seen": "2026-12-23T19:28:41+08:00",
+   "first_seen": "2026-12-23T19:53:55+08:00",
    "detail_status": "parsed",
    "detail_attempts": 1,
    "summary_version": "extractive-v4",
@@ -1023,7 +1023,7 @@
    "school_name": "嘉中",
    "url": "https://www.cysh.cy.edu.tw/p/406-1008-137474,r13.php",
    "category": "研習活動",
-   "first_seen": "2026-12-23T19:28:41+08:00",
+   "first_seen": "2026-12-23T19:53:55+08:00",
    "detail_status": "parsed",
    "detail_attempts": 1,
    "summary_version": "extractive-v4",
@@ -1117,7 +1117,7 @@
    "school_name": "嘉中",
    "url": "https://www.cysh.cy.edu.tw/p/406-1008-137473,r13.php",
    "category": "研習活動",
-   "first_seen": "2026-12-23T19:28:41+08:00",
+   "first_seen": "2026-12-23T19:53:55+08:00",
    "detail_status": "parsed",
    "detail_attempts": 1,
    "summary_version": "extractive-v4",
@@ -1186,7 +1186,7 @@
    "school_name": "嘉中",
    "url": "https://www.cysh.cy.edu.tw/p/406-1008-137472,r13.php",
    "category": "研習活動",
-   "first_seen": "2026-12-23T19:28:41+08:00",
+   "first_seen": "2026-12-23T19:53:55+08:00",
    "detail_status": "parsed",
    "detail_attempts": 1,
    "summary_version": "extractive-v4",
@@ -1298,9 +1298,9 @@
    "school_name": "嘉中",
    "url": "https://www.cysh.cy.edu.tw/p/406-1008-137479,r386.php",
    "category": "升學",
-   "first_seen": "2026-12-23T19:28:41+08:00",
+   "first_seen": "2026-12-23T19:53:55+08:00",
    "detail_status": "parsed",
-   "detail_attempts": 1,
+   "detail_attempts": 2,
    "summary_version": "extractive-v4",
    "snippet_tried": true,
    "calendar_events": [
@@ -1308,7 +1308,7 @@
      "kind": "deadline",
      "date": "2026-12-28",
      "provenance": "verified_announcement_deadline",
-     "source_revision": "64bf9fe10e7a05cffb3802819067741a98c564506b5566f90009805a39e1cb08"
+     "source_revision": "ecf6ddbe3d888eb81ea4b2567e62681c31e4aaaf64d9a709a5df2e6c17ef4081"
     }
    ],
    "tokens": {
@@ -1409,6 +1409,539 @@
        "#enrollment"
       ],
       "k": []
+     },
+     {
+      "s": 11,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "deadline",
+       "time"
+      ],
+      "d": [
+       "2026-12-28",
+       "2027-01-26"
+      ]
+     },
+     {
+      "s": 12,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 13,
+      "t": [
+       "#campus_map"
+      ],
+      "k": []
+     },
+     {
+      "s": 14,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 15,
+      "t": [
+       "#enrollment",
+       "#contact"
+      ],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 16,
+      "t": [
+       "#contact"
+      ],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 17,
+      "t": [
+       "#enrollment"
+      ],
+      "k": [
+       "fee"
+      ]
+     },
+     {
+      "s": 18,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 19,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 22,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 23,
+      "t": [
+       "網路",
+       "報名"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 25,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 26,
+      "t": [
+       "報名"
+      ],
+      "k": []
+     },
+     {
+      "s": 27,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 29,
+      "t": [
+       "報名",
+       "繳交"
+      ],
+      "k": []
+     },
+     {
+      "s": 30,
+      "t": [
+       "報名"
+      ],
+      "k": []
+     },
+     {
+      "s": 31,
+      "t": [
+       "報名"
+      ],
+      "k": []
+     },
+     {
+      "s": 32,
+      "t": [
+       "網路",
+       "#exam"
+      ],
+      "k": []
+     },
+     {
+      "s": 33,
+      "t": [
+       "考試",
+       "#exam"
+      ],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 34,
+      "t": [
+       "考試",
+       "#exam"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 37,
+      "t": [
+       "成績單"
+      ],
+      "k": []
+     },
+     {
+      "s": 38,
+      "t": [
+       "#enrollment"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 40,
+      "t": [
+       "申訴",
+       "#appeal"
+      ],
+      "k": []
+     },
+     {
+      "s": 41,
+      "t": [
+       "註冊組",
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 46,
+      "t": [
+       "學雜費",
+       "費用",
+       "考試",
+       "#exam",
+       "#enrollment",
+       "#fee",
+       "#campus_map"
+      ],
+      "k": [
+       "audience",
+       "required",
+       "fee"
+      ]
+     },
+     {
+      "s": 48,
+      "t": [
+       "考試",
+       "#exam",
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 49,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 51,
+      "t": [
+       "學雜費",
+       "報名",
+       "繳交",
+       "截止",
+       "#fee"
+      ],
+      "k": [
+       "deadline",
+       "time",
+       "fee",
+       "method"
+      ],
+      "d": [
+       "2026-12-28",
+       "2027-01-26"
+      ]
+     },
+     {
+      "s": 52,
+      "t": [],
+      "k": [
+       "deadline",
+       "time"
+      ],
+      "d": [
+       "2026-12-28",
+       "2027-01-26"
+      ]
+     },
+     {
+      "s": 53,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 54,
+      "t": [
+       "截止"
+      ],
+      "k": [
+       "deadline",
+       "time"
+      ],
+      "d": [
+       "2027-01-26"
+      ]
+     },
+     {
+      "s": 55,
+      "t": [
+       "學雜費",
+       "報名",
+       "截止",
+       "#fee"
+      ],
+      "k": [
+       "deadline",
+       "time",
+       "required"
+      ],
+      "d": [
+       "2026-12-28",
+       "2027-01-26"
+      ]
+     },
+     {
+      "s": 56,
+      "t": [
+       "教務處",
+       "註冊組",
+       "報名",
+       "截止",
+       "#enrollment"
+      ],
+      "k": [
+       "deadline",
+       "time",
+       "required",
+       "method"
+      ],
+      "d": [
+       "2027-01-26"
+      ]
+     },
+     {
+      "s": 57,
+      "t": [
+       "#exam"
+      ],
+      "k": [
+       "penalty",
+       "deadline",
+       "time",
+       "allow"
+      ],
+      "d": [
+       "2027-02-26",
+       "2027-03-06"
+      ]
+     },
+     {
+      "s": 58,
+      "t": [
+       "報名",
+       "#exam"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 59,
+      "t": [
+       "進場",
+       "考試",
+       "#exam"
+      ],
+      "k": []
+     },
+     {
+      "s": 60,
+      "t": [],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2027-02-26"
+      ]
+     },
+     {
+      "s": 61,
+      "t": [
+       "教務處",
+       "段考",
+       "#exam",
+       "#enrollment"
+      ],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2027-03-06"
+      ]
+     },
+     {
+      "s": 62,
+      "t": [
+       "成績單",
+       "截止",
+       "#enrollment"
+      ],
+      "k": [
+       "deadline",
+       "time"
+      ],
+      "d": [
+       "2027-03-16",
+       "2027-03-23"
+      ]
+     },
+     {
+      "s": 63,
+      "t": [
+       "截止",
+       "#enrollment"
+      ],
+      "k": [
+       "deadline",
+       "time"
+      ],
+      "d": [
+       "2027-04-02"
+      ]
+     },
+     {
+      "s": 64,
+      "t": [
+       "截止"
+      ],
+      "k": [
+       "deadline"
+      ]
+     },
+     {
+      "s": 65,
+      "t": [
+       "網路",
+       "報名"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 66,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 67,
+      "t": [
+       "學雜費",
+       "截止",
+       "#fee"
+      ],
+      "k": [
+       "deadline",
+       "method"
+      ]
+     },
+     {
+      "s": 68,
+      "t": [],
+      "k": [
+       "deadline",
+       "time"
+      ],
+      "d": [
+       "2026-12-28",
+       "2027-01-26"
+      ]
+     },
+     {
+      "s": 69,
+      "t": [
+       "報名",
+       "截止"
+      ],
+      "k": [
+       "deadline",
+       "time"
+      ],
+      "d": [
+       "2026-12-28",
+       "2027-01-26"
+      ]
+     },
+     {
+      "s": 70,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "required",
+       "method"
+      ]
+     },
+     {
+      "s": 71,
+      "t": [
+       "網路",
+       "報名"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 72,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 74,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 76,
+      "t": [
+       "考試",
+       "#exam",
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 77,
+      "t": [
+       "學雜費",
+       "#fee"
+      ],
+      "k": []
      }
     ]
    }
@@ -1422,7 +1955,7 @@
    "school_name": "嘉中",
    "url": "https://www.cysh.cy.edu.tw/p/406-1008-137478,r386.php",
    "category": "升學",
-   "first_seen": "2026-12-23T19:28:41+08:00",
+   "first_seen": "2026-12-23T19:53:55+08:00",
    "detail_status": "parsed",
    "detail_attempts": 1,
    "summary_version": "extractive-v4",
@@ -1432,7 +1965,7 @@
      "kind": "event",
      "date": "2027-03-03",
      "provenance": "verified_announcement_event",
-     "source_revision": "a0a8b3ae6a37cedac90fd2fa2bf5e7b20918fb1e223bff768a242d01fbfb29e9"
+     "source_revision": "efd50b8bc87176565c0463627e18fcfc013fb174354ecc0c0dfc9802bde95058"
     }
    ],
    "tokens": {
