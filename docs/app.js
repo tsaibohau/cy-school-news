@@ -3025,6 +3025,7 @@
       var links = assistantServiceLinks(result);
       if (office) links = links ? links.replace('</div>', ' ' + office + '</div>') : '<div class="assistant-office">' + office + '</div>';
       html += links;
+      html += coachButton(turn && turn.question, result);
       html += deepReportHTML(result && result.deep);
 
       finishAnswerTyping();
@@ -3033,6 +3034,23 @@
       if (turn && turn.ragHtml) ragTrialSlot(el.assistantAnswer, turn.ragHtml);
       if (turn && turn.intentHtml) intentTrialSlot(el.assistantAnswer, turn.intentHtml);
       recordAssistantSources(index);
+    }
+    /* 校規軍師（rule-coach.js）：回答告訴他規定，軍師教他怎麼跟老師說。求助的回答不放這個按鈕。 */
+    function coachButton(question, result) {
+      var Coach = window.CyNewsRuleCoach, topic = Coach ? Coach.match(question, result) : "";
+      return topic ? '<div class="assistant-office"><button type="button" class="btn-ghost" data-coach-open="' + esc(topic) + '">怎麼跟老師說？問校規軍師</button></div>' : "";
+    }
+    function openRuleCoach(topic) {
+      var node = $("ruleCoach");
+      if (!node || !el.viewAssistant) return Promise.resolve(false);
+      return ensureAssistant().then(function () {
+        if (!window.CyNewsRuleCoach) throw new Error("LOAD");
+        return window.CyNewsRuleCoach.open(node, topic, function (wantsToType) {
+          el.viewAssistant.classList.remove("is-coach");
+          if (wantsToType && el.assistantQuestion) el.assistantQuestion.focus();
+        });
+      }).then(function () { toggleAssistantSources(false); el.viewAssistant.classList.add("is-coach"); return true; })
+        .catch(function () { toast("校規軍師暫時打不開，請再按一次。"); return false; });
     }
     function assistantOptions(scope) {
       var label = String(scope && scope.label || "").replace(/（.*?）/g, "");
@@ -3196,7 +3214,7 @@
       toggleAssistantSources(false);
       if (el.assistantQuestion) { el.assistantQuestion.value = ""; resizeAssistantInput(); }
       if (el.assistantStatus) el.assistantStatus.textContent = quiet ? "" : "已開啟新的問校務。";
-      if (quiet) hideAssistantToast();
+      if (quiet) { hideAssistantToast(); if (window.CyNewsRuleCoach) window.CyNewsRuleCoach.reset(); }
       if (el.viewAssistant) el.viewAssistant.classList.remove("has-turns");
       syncAssistantNewChat();
       mascotMood("idle", false);
@@ -4301,6 +4319,8 @@
     if (el.viewAssistant) el.viewAssistant.addEventListener("click", function (e) {
       var example = e.target.closest("button[data-assistant-example]");
       if (example) { sendAssistant(example.dataset.assistantExample); return; }
+      var coach = e.target.closest("button[data-coach-open]");
+      if (coach) { openRuleCoach(coach.dataset.coachOpen); return; }
       if (e.target.closest("#assistantNewChat")) { resetAssistantChatWithUndo(); return; }
       if (e.target.closest("#assistantToastUndo")) { undoAssistantReset(); return; }
       if (e.target.closest("#assistantSourcesToggle")) { toggleAssistantSources(); return; }

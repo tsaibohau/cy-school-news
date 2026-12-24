@@ -1,0 +1,352 @@
+/* 校規軍師：教學生遇到事情怎麼跟老師開口。住在「問校務」裡面，不是新的分頁。
+   這個檔只有畫面和「哪些問題下面要放按鈕」；內容在 rule-coach-content.js，第一次打開才下載。
+   不用生成式 AI，也沒有打字問問題的地方。學生選的、填的只留在記憶體，不存、不送出，登出就清掉。 */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory(root);
+  else root.CyNewsRuleCoach = factory(root);
+})(typeof self !== "undefined" ? self : this, function (root) {
+  "use strict";
+  const CONTENT_SRC = "rule-coach-content.js?v=1";
+  const STYLE_SRC = "rule-coach.css?v=1";
+  const STEPS = ["想清楚", "看規定", "怎麼說", "練一練", "找誰"];
+  const APPEAL_LAW = "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=H0000135";
+
+  /* ── 哪些問題的回答下面要放「怎麼跟老師說」 ──
+     求助、霸凌、性平、受傷的問題一律不放：那些事不該教學生自己去談。 */
+  const NEVER = /霸凌|欺負|排擠|騷擾|性侵|性平|猥褻|偷拍|體罰|威脅|勒索|打我|打人|摸我|自殺|自殘|想死|受傷|毒品/;
+  const TOPICS = [
+    { id: "helmet", test: (q) => /安全帽/.test(q) && !/買|遺失|不見|弄丟|掉了|被偷|撿到/.test(q) },
+    {
+      id: "penalty",
+      test: (q) =>
+        !/銷過/.test(q) &&
+        (/被記(?:警告|小過|大過|過)|(?:亂|誤)記/.test(q) ||
+          (/處分|懲處|獎懲|警告|小過|大過|記過/.test(q) && /申訴|不服|不公平|冤枉|不是我|太重|不合理/.test(q))),
+    },
+    {
+      id: "grade",
+      test: (q) =>
+        /成績|分數|考卷/.test(q) &&
+        !/學測|分科|統測|會考|英聽|模擬考|比賽|競賽/.test(q) &&
+        /算錯|登錯|登記錯|打錯|改錯|加錯|有錯|少算|少給|不對|更正|複查|扣分|被扣/.test(q),
+    },
+  ];
+  function match(question, result) {
+    const q = String(question || "").replace(/\s+/g, "");
+    if (!q || NEVER.test(q) || (result && result.crisis)) return "";
+    const topic = TOPICS.find((row) => row.test(q));
+    return topic ? topic.id : "";
+  }
+
+  /* ── 狀態 ── */
+  let C = null; // 內容
+  let host = null;
+  let onClose = null;
+  let opener = null;
+  let bound = null;
+  let loading = null;
+  let state = fresh();
+  function fresh() {
+    return { view: "list", step: 0, branch: {}, tone: "f", medium: "talk", place: "road", choice: {}, paper: 78, system: 68, date: "", turn: 0, log: [], wrong: [] };
+  }
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+  const icon = (path) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
+  const ICON = {
+    next: icon('<path d="M9 5l7 7-7 7"/>'),
+    back: icon('<path d="M15 5l-7 7 7 7"/>'),
+    care: icon('<path d="M12 20s-7.500-4.600-7.500-10A4.200 4.200 0 0 1 12 7.300 4.200 4.200 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z"/>'),
+    helmet: icon('<path d="M3.500 15a8.500 8.500 0 0 1 17 0v2h-17z"/><path d="M12 6.500V17M20.500 15H12"/>'),
+    penalty: icon('<path d="M6 3.500h8l4 4v13H6z"/><path d="M9 12h6M9 16h4"/>'),
+    grade: icon('<path d="M5 19l1-4L16.500 4.500l3 3L9 18z"/>'),
+  };
+  const act = (name, value) => `data-coach="${name}" data-value="${esc(value === undefined ? "" : value)}"`;
+  const source = (text, url) => `<span class="coach-src">出處：${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${text}</a>` : text}</span>`;
+  const points = (rows) => `<ul class="coach-points">${rows.map((r) => (Array.isArray(r) ? `<li>${r[0]}${source(r[1], r[2])}</li>` : `<li>${r}</li>`)).join("")}</ul>`;
+  const segment = (name, options, current) =>
+    `<div class="coach-seg" role="group">${options.map(([k, label]) => `<button type="button" ${act(name, k)} aria-pressed="${k === current}">${label}</button>`).join("")}</div>`;
+  const speech = (rows) => rows.map(([label, text]) => `<p>${label ? `<small>${label}</small>` : ""}${esc(text)}</p>`).join("");
+  const people = (rows) => `<ol class="coach-who">${rows.map(([name, text], n) => `<li><b>${n + 1}</b><div><strong>${name}</strong><span>${text}</span></div></li>`).join("")}</ol>`;
+  const teacherSays = (line, reply, note) =>
+    `<h3 class="coach-gap">老師說「${line}」</h3><p class="coach-teacher is-wide">「${reply}」</p><p class="coach-note">${note}</p>`;
+
+  /* ── 從內容算出這個學生要看的那一份 ── */
+  const scenario = () => C.scenarios[state.view];
+  const branch = () => state.branch[state.view] || "a";
+  function values(s) {
+    const v = { x: Number(state.paper) || 0, y: Number(state.system) || 0, m: state.medium };
+    s.choices.forEach((c) => (v[c.k] = state.choice[c.k] || c.o[0]));
+    if (v.車) v.名 = C.unsure(v) ? "電動車" : v.車;
+    return v;
+  }
+  /* 練習的場地：路上被攔下、被叫去生輔組；選「在校門口」就用原本那一份。不是第一次的人用 .c。 */
+  function placeStory(s) {
+    const b = branch(), place = b !== "b" && (state.place === "road" ? s.road : state.place === "meet" ? s.meeting : null);
+    return place ? place[b] || place : null;
+  }
+  /* 腳踏車、電動輔助自行車不太套得上警告那一條，要請教的話不一樣。 */
+  function askWhichRule(s) {
+    return `想請問警告是照哪一條？我看手冊把沒戴安全帽列在週末輔導，我騎的是${values(s).車}。可以請老師考慮用週末輔導處理${branch() === "c" ? "" : "，或先口頭提醒"}嗎？`;
+  }
+  function practice(s) {
+    const place = placeStory(s);
+    if (!place) return (s.practiceFor || {})[branch()] || s.practice;
+    return place.play.map((turn) => {
+      if (turn[1] !== "我打算記你警告。" || !C.bike(values(s))) return turn;
+      const good = ["我是真的想改，不想再讓大家擔心。" + askWhichRule(s), 1, "情在前，條文在後，而且像在請教。最後由學校認定，但是該問的你都問到了！"];
+      return [turn[0], turn[1], [good].concat(turn[2].slice(1))];
+    });
+  }
+  function script(s) {
+    if (state.medium === "form") return s.appealForm[branch()].map((text) => ["", text]);
+    const rows = s.say[branch()][state.tone](values(s)).map((row) => row.slice());
+    if (state.medium === "talk") rows[0][1] = "老師，" + rows[0][1];
+    else rows.unshift(["先說你是誰", "老師好，我是＿年＿班＿＿＿。"]);
+    return rows;
+  }
+  function correction(s) {
+    const v = values(s), b = branch();
+    return [
+      ["先更正", "老師，那天我很緊張，話沒有講清楚。安全帽我有帶，是我沒有戴上，這是我的錯。"],
+      ["補上沒答的", "您問以前有沒有戴，我那時候也沒有好好回答。" + s.correct[b]],
+      ["說出真的感受", C.feel[v.情]],
+      ["我的請求", (b === "c" ? "我現在換了做法：" + v.換 + "。" : "") + "可以請老師再給我一次機會嗎？"],
+    ];
+  }
+  /* 收到通知書的隔天起算 30 天。只用日期算，不受時區影響。 */
+  function deadline(date) {
+    const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(date || "");
+    if (!m) return "";
+    const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3] + 30));
+    return `${d.getUTCMonth() + 1} 月 ${d.getUTCDate()} 日（${"日一二三四五六"[d.getUTCDay()]}）`;
+  }
+  const deadlineHtml = () => {
+    const last = deadline(state.date);
+    return last ? `<p class="coach-due">最晚要讓學校收到的日子<b>${last}</b>從收到的隔天開始算 30 天。遇到放假先問輔導室，早一個星期交最安心。</p>` : "";
+  };
+
+  /* ── 畫面 ── */
+  const helpRow = (title, small) =>
+    `<button class="coach-row is-help" type="button" ${act("go", "help")}>${ICON.care}<span><strong>${title}</strong><small>${small}</small></span>${ICON.next}</button>`;
+  const backTo = (view, label) => `<button class="coach-back" type="button" ${act("go", view)}>${ICON.back}${label}</button>`;
+  function listView() {
+    const rows = Object.keys(C.scenarios).map((id) => {
+      const s = C.scenarios[id];
+      return `<button class="coach-row" type="button" ${act("go", id)}>${ICON[id]}<span><strong>${s.title}</strong><small>${s.small}</small></span>${ICON.next}</button>`;
+    });
+    return `<button class="coach-back" type="button" ${act("close")}>${ICON.back}回問校務</button><h2>校規軍師</h2>
+      <p class="coach-sub">發生什麼事了？我幫你查規定、想怎麼說，再告訴你找誰、什麼時候以前。說真話，也不用吃虧。</p>
+      <div class="coach-list">${rows.join("")}${helpRow("被欺負、被亂碰、受傷，或很難過", "這些事不用自己去談，直接找人幫忙")}</div>
+      <p class="coach-note">你選的和填的只留在這個畫面，不會送出去，也不會存起來。我教的是說話方法，不能保證結果，也不能代替律師。真的碰到法律糾紛，請找家長、學校或法律扶助基金會。這裡不是學校的官方網站。</p>`;
+  }
+  function helpView() {
+    return `${backTo("list", "選別的情況")}<h2>這件事，不用你自己去談</h2><p class="coach-sub">不是你的錯。找一個大人幫你，現在就可以。</p>
+      ${C.help.map(([title, rows]) => `<h3 class="coach-gap">${title}</h3>${points(rows)}`).join("")}
+      <button class="coach-btn" type="button" ${act("close", "ask")}>回問校務，把事情打給我看</button>`;
+  }
+  function vehiclePicker(s) {
+    const c = s.choices.find((row) => row.k === "車");
+    if (!c) return "";
+    const v = values(s);
+    return `<h3>你騎什麼？</h3>${choiceChips(c, v)}<div class="coach-vehicle">${points(C.vehicles[v.車])}</div>`;
+  }
+  const choiceChips = (c, v) =>
+    `<div class="coach-chips">${c.o.map((o) => `<button type="button" ${act("choice-" + c.k, o)} aria-pressed="${v[c.k] === o}">${o}</button>`).join("")}</div>`;
+  const STEP_VIEWS = [thinkStep, rulesStep, sayStep, practiceStep, whoStep];
+  function thinkStep(s, b) {
+    const options = Object.keys(s.branches).map(
+      (k) => `<button class="coach-pick" type="button" ${act("branch", k)} aria-pressed="${k === b}"><i></i><span>${s.branches[k]}</span></button>`
+    );
+    return `${vehiclePicker(s)}<h3>哪一個比較像你？</h3>${options.join("")}<p class="coach-label">開口以前</p>${points(s.before[b])}`;
+  }
+  function rulesStep(s, b) {
+    const v = values(s);
+    /* 腳踏車沒有罰單的問題，「警察能不能只勸導」就不用列。 */
+    const missing = ((s.notFoundFor || {})[b] || []).concat(s.notFound.filter((t) => !(/警察/.test(t) && C.bike(v))));
+    return `${vehiclePicker(s)}<span class="coach-kind">規定寫的</span>${points(s.rules)}
+      <span class="coach-kind is-warn">要小心</span>${points(s.warnFor ? s.warnFor(b, v) : s.warn)}
+      <span class="coach-kind is-none">我沒有找到</span>${points(missing)}
+      <p class="coach-note">手冊用的是 115 學年度學生手冊。這裡是用白話改寫，正式的字以原文為準。</p>`;
+  }
+  function sayStep(s, b) {
+    const v = values(s), form = state.medium === "form";
+    const choices = form ? [] : s.choices.filter((c) => c.k !== "車" && (!c.in || c.in === b) && (b !== "b" || !/做|情/.test(c.k)));
+    let replies = "";
+    if (s.ifTeacherSays && s.ifTeacherSays[b]) {
+      const bike = C.bike(v);
+      const warning = [
+        "我要記你警告。",
+        bike ? askWhichRule(s) : "我知道沒戴很危險，我真的會改。手冊把沒戴安全帽列在週末輔導，可以請老師考慮用週末輔導處理嗎？",
+        (bike ? "警告那一條寫的是違反道路交通安全規則，騎" + v.車 + "不太套得上。" : "") + "先說感受，再問這一句，語氣像請教。最後由學校認定。",
+      ];
+      replies = C.vehicleQuestions(v).concat([s.ifTeacherSays[b][0], warning], s.ifTeacherSays[b].slice(1)).map((row) => teacherSays(row[0], row[1], row[2])).join("");
+    }
+    return `<span class="coach-kind is-say">軍師建議的說法，不是規定</span>
+      ${state.view === "helmet" && b !== "b" ? "<p>先說真的感受，再說你怎麼改。條文先收著，等老師說「規定就是這樣」再拿出來。</p>" : ""}
+      ${form ? "" : `<p class="coach-label">口氣</p>${segment("tone", [["f", "有禮貌但不吃虧"], ["s", "好好拜託"]], state.tone)}`}
+      <p class="coach-label">用在哪裡</p>${segment("medium", [["talk", "當面說"], ["msg", "傳訊息"]].concat(s.appealForm ? [["form", "寫申訴書"]] : []), state.medium)}
+      <div class="coach-say" id="coachSay">${speech(script(s))}</div>
+      ${choices.map((c) => `<p class="coach-label">${c.l}</p>${choiceChips(c, v)}`).join("")}
+      ${s.askScores && b === "a" ? `<div class="coach-numbers"><label>考卷加起來<input id="coachPaper" type="number" inputmode="numeric" value="${esc(state.paper)}"></label><label>系統上的分數<input id="coachSystem" type="number" inputmode="numeric" value="${esc(state.system)}"></label></div>` : ""}
+      <button class="coach-btn" type="button" ${act("copy")}>複製這段話</button>
+      <p class="coach-note" id="coachCopied" role="status">${form ? "正式的申訴書還要寫姓名、生日、證件號碼、地址和電話，並且簽名。這些請自己寫在紙上，不要打進網站。" : "＿ 的地方換成你自己的。沒發生的事不要照抄，感受也要是你真的有的。"}</p>
+      ${form ? source("《學生申訴實施要點》第6條，教育部的辦法也是第6條", APPEAL_LAW) : ""}
+      ${replies}
+      <h3 class="coach-gap">對方說「不行」，這樣接</h3><p class="coach-teacher is-wide">「${s.ifRefused[b]}」</p>
+      <h3 class="coach-gap">這些話先不要說</h3>${points(s.avoid[b])}`;
+  }
+  function practiceStep(s, b) {
+    const turn = practice(s)[state.turn], place = placeStory(s);
+    const story = (place ? place.story : (s.storyFor || {})[b] || s.story).replace("{車}", values(s).名 || "");
+    const done = state.log.map((row) => `<p class="coach-teacher"><small>${row[0]}</small>${row[1]}</p><p class="coach-me">${row[2]}</p><p class="coach-feedback">${row[3]}</p>`).join("");
+    const last = state.wrong[state.wrong.length - 1];
+    const current = turn
+      ? `<p class="coach-teacher" id="coachNow"><small>${turn[0]}</small>${turn[1]}</p>
+         ${state.wrong.length ? `<p class="coach-feedback is-no" role="status">${turn[2][last][2]} 再選一次。</p>` : ""}
+         <p class="coach-label">你會怎麼說？</p>
+         ${turn[2].map((o, n) => `<button class="coach-option" type="button" ${act("answer", n)}${state.wrong.indexOf(n) !== -1 ? " disabled" : ""}>${o[0]}</button>`).join("")}`
+      : `<div class="coach-done" id="coachNow"><b>練完了！</b>${s.praise}</div><button class="coach-btn" type="button" ${act("again")}>再練一次</button>`;
+    return `${s.road && b !== "b" ? segment("place", [["road", "路上被攔下"], ["meet", "被叫去生輔組"], ["gate", "在校門口"]], state.place) : ""}
+      <p class="coach-story"><b>練習的故事：</b>${story}</p>${done}${current}
+      <p class="coach-note">對話是事先寫好的，不是 AI 現場編的。真的老師可能會說別的話。</p>`;
+  }
+  function whoStep(s, b) {
+    const v = values(s);
+    let meeting = "";
+    if (s.prepare && b !== "b") {
+      const repeat = b === "c" ? "不是第一次，「一時疏忽」比較難說服老師，重點要放在你換了什麼做法。" + (C.bike(v) ? "" : (C.unsure(v) ? "如果算微型電動二輪車，" : "") + "經過勸導還是不改，可以記小過。") : "";
+      meeting = `<h3 class="coach-gap">老師說「下星期一到生輔組」？這樣準備</h3>${people(s.prepare)}
+        ${source("《學生獎懲規定》第九、二十點，《學生週末生活輔導實施要點》貳、參之五")}
+        <p class="coach-note">第九點寫的是「視情況」給你說明的機會，不是每次一定有。所以輪到你說的時候，要好好用。${repeat}</p>
+        <h3 class="coach-gap">當下慌了、話講錯了？這樣補</h3><p class="coach-sub">慌張很正常。約談一開始就自己更正，比等老師問好。</p>
+        ${points(s.correct.holes)}<div class="coach-say">${speech(correction(s))}</div>
+        <p class="coach-note">${b === "c" ? s.correct.nc : s.correct.na}</p>
+        <button class="coach-btn" type="button" ${act("meeting")}>練一次約談</button>`;
+    }
+    const due = s.deadlineCalculator
+      ? `<p class="coach-sub">選你收到獎懲通知書的日子，幫你算最後一天。</p>
+         <input id="coachDate" type="date" value="${esc(state.date)}" aria-label="收到獎懲通知書的日子"><div id="coachDue" role="status">${deadlineHtml()}</div>
+         ${source("《學生獎懲規定》第二十點、《學生申訴實施要點》第5條")}`
+      : points([s.deadline]);
+    return `<h3>照這個順序找人</h3>${people(s.who)}${meeting}
+      <h3 class="coach-gap">什麼時候以前</h3>${due}<h3 class="coach-gap">還可以這樣</h3>${points([s.also])}
+      ${helpRow("其實更嚴重？", "有人欺負你、亂碰你，或你很難過")}`;
+  }
+  function scenarioView() {
+    const s = scenario(), i = state.step;
+    const steps = STEPS.map((name, n) => `<button type="button" ${act("step", n)} class="${n < i ? "is-past" : ""}"${n === i ? ' aria-current="step"' : ""}>${name}</button>`);
+    return `${backTo("list", "選別的情況")}<h2>${s.title}</h2><div class="coach-steps" role="group" aria-label="五個步驟">${steps.join("")}</div>
+      ${STEP_VIEWS[i](s, branch())}
+      ${i < 4 ? `<button class="coach-btn is-primary" type="button" ${act("step", i + 1)}>下一步：${STEPS[i + 1]}</button>` : `<button class="coach-btn is-primary" type="button" ${act("go", "list")}>看別的情況</button>`}`;
+  }
+  function draw() {
+    if (host && C) host.innerHTML = state.view === "list" ? listView() : state.view === "help" ? helpView() : scenarioView();
+  }
+
+  /* ── 操作 ── */
+  const top = () => { try { root.scrollTo(0, 0); } catch (_) {} };
+  function focusTitle() {
+    const title = host && host.querySelector("h2");
+    if (title) { title.tabIndex = -1; title.focus({ preventScroll: true }); }
+  }
+  function restartPractice() { state.turn = 0; state.log = []; state.wrong = []; }
+  function show(view, step) {
+    if (view !== state.view || !step) restartPractice();
+    if (view !== state.view && state.medium === "form") state.medium = "talk";
+    state.view = view === "help" || C.scenarios[view] ? view : "list";
+    state.step = step || 0;
+    draw(); top(); focusTitle();
+  }
+  /* 重畫以後把焦點放回剛剛按的那一顆，鍵盤和報讀才不會跳掉。 */
+  function redrawKeeping(name, value) {
+    draw();
+    const again = Array.prototype.find.call(host.querySelectorAll('[data-coach="' + name + '"]'), (node) => node.dataset.value === value);
+    if (again) again.focus({ preventScroll: true });
+  }
+  function answer(index) {
+    const turn = practice(scenario())[state.turn], option = turn && turn[2][index];
+    if (!option) return;
+    if (!option[1]) { state.wrong.push(index); draw(); return; }
+    state.log.push([turn[0], turn[1], option[0], option[2]]);
+    state.turn += 1; state.wrong = [];
+    draw();
+    const now = host.querySelector("#coachNow");
+    if (now && now.scrollIntoView) now.scrollIntoView({ block: "center" });
+  }
+  function copy() {
+    const text = script(scenario()).map((row) => row[1]).join(state.medium === "talk" ? "" : "\n"), note = host.querySelector("#coachCopied");
+    const clipboard = root.navigator && root.navigator.clipboard;
+    (clipboard ? clipboard.writeText(text) : Promise.reject(new Error("NO_CLIPBOARD"))).then(
+      () => { note.textContent = "複製好了，貼上以後記得改成你自己的情況。"; },
+      () => { note.textContent = "這裡不能自動複製，請按住上面的字自己選。"; }
+    );
+  }
+  function click(event) {
+    const button = event.target.closest && event.target.closest("[data-coach]");
+    if (!button || !C) return;
+    const name = button.dataset.coach, value = button.dataset.value;
+    if (name === "close") return close(value === "ask");
+    if (name === "go") return show(value);
+    if (name === "step") return show(state.view, Number(value));
+    if (name === "meeting") { state.place = "meet"; restartPractice(); return show(state.view, 3); }
+    if (name === "answer") return answer(Number(value));
+    if (name === "again") { restartPractice(); draw(); top(); return; }
+    if (name === "copy") return copy();
+    if (name === "branch") { state.branch[state.view] = value; restartPractice(); }
+    else if (name === "tone") state.tone = value;
+    else if (name === "medium") state.medium = value;
+    else if (name === "place") { state.place = value; restartPractice(); }
+    else if (name.indexOf("choice-") === 0) {
+      state.choice[name.slice(7)] = value;
+      /* 還不知道是哪一種車，就先不要教他騎走。 */
+      if (/不確定/.test(value) && !state.choice.做) state.choice.做 = "先用牽的";
+      if (name === "choice-車") restartPractice();
+    }
+    redrawKeeping(name, value);
+  }
+  function input(event) {
+    const id = event.target.id;
+    if (id === "coachDate") { state.date = event.target.value; host.querySelector("#coachDue").innerHTML = deadlineHtml(); return; }
+    if (id === "coachPaper") state.paper = event.target.value;
+    else if (id === "coachSystem") state.system = event.target.value;
+    else return;
+    host.querySelector("#coachSay").innerHTML = speech(script(scenario()));
+  }
+
+  /* ── 打開、關掉 ── */
+  function load(doc) {
+    if (C) return Promise.resolve();
+    if (root.CyNewsRuleCoachContent) { C = root.CyNewsRuleCoachContent; return Promise.resolve(); }
+    if (loading) return loading;
+    const wait = (node, attach) => new Promise((resolve, reject) => { node.onload = resolve; node.onerror = () => reject(new Error("LOAD")); attach(node); });
+    const style = Object.assign(doc.createElement("link"), { rel: "stylesheet", href: STYLE_SRC });
+    const script = Object.assign(doc.createElement("script"), { src: CONTENT_SRC });
+    const add = (node) => doc.head.appendChild(node);
+    loading = Promise.all([wait(style, add), wait(script, add)]).then(
+      () => { C = root.CyNewsRuleCoachContent; loading = null; if (!C) throw new Error("LOAD"); },
+      (error) => { loading = null; [style, script].forEach((node) => node.parentNode && node.parentNode.removeChild(node)); throw error; }
+    );
+    return loading;
+  }
+  /* node：放畫面的盒子。topic：直接打開哪個情況，空的就是選單。closed(想打字問)：關掉後由 app.js 換回對話。 */
+  function open(node, topic, closed) {
+    const doc = node.ownerDocument;
+    opener = doc.activeElement;
+    return load(doc).then(() => {
+      host = node; onClose = closed || null;
+      if (bound !== node) { node.addEventListener("click", click); node.addEventListener("input", input); bound = node; }
+      node.hidden = false;
+      show(topic || "list");
+    });
+  }
+  function close(wantsToType) {
+    if (!host || host.hidden) return;
+    host.hidden = true; host.innerHTML = "";
+    if (onClose) onClose(!!wantsToType);
+    if (!wantsToType && opener && opener.isConnected && opener.focus) opener.focus({ preventScroll: true });
+  }
+  function reset() { state = fresh(); close(false); }
+  const isOpen = () => !!host && !host.hidden;
+
+  return { match, open, close, reset, isOpen, deadline, CONTENT_SRC, STYLE_SRC, _use: (content) => { C = content; } };
+});
