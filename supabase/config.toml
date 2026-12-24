@@ -83,3 +83,9 @@ enabled = true
 verify_jwt = true
 import_map = "./functions/restricted-data-sync/deno.json"
 entrypoint = "./functions/restricted-data-sync/index.ts"
+
+[functions.keyword-push]
+enabled = true
+verify_jwt = false
+import_map = "./functions/keyword-push/deno.json"
+entrypoint = "./functions/keyword-push/index.ts"

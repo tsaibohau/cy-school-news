@@ -10,7 +10,7 @@
   (function (d) { try { var t = localStorage.getItem("cyNews.theme.v1"), b = localStorage.getItem("cyNews.big.v1");
     if (t && t !== "auto") d.setAttribute("data-theme", t === "dark" || t === "ink" ? "dark" : "light");
     if (b === "1" || b === null && t === "contrast") d.setAttribute("data-size", "big"); } catch (_) {} })(document.documentElement);</script>
-  <link rel="stylesheet" href="style.css?v=130">
+  <link rel="stylesheet" href="style.css?v=131">
   <link rel="stylesheet" href="themes.css?v=2">
 </head>
 <body class="doc-page">
@@ -18,7 +18,7 @@
 <main class="wrap">
   <section class="doc-head">
     <h1>資料、隱私與權利說明</h1>
-    <p>最後更新：2026-12-23。本頁是技術與使用說明，不是法律意見。</p>
+    <p>最後更新：2026-12-24。本頁是技術與使用說明，不是法律意見。</p>
   </section>
   <section class="panel">
     <h2>服務性質與資料來源</h2>
@@ -33,6 +33,7 @@
     <h2>個人資料與帳號功能</h2>
     <p>公告可能含公開聯絡方式或名單。問校務遇到姓名、學號、健康、成績、獎懲等可識別個人資料時，不整理或重述內容，只提供必要的官方入口。</p>
     <p>若使用帳號與個人化功能，系統可能處理登入識別碼、所選學校與年級、選填班級、關注關鍵字、閱讀狀態、待辦及推播裝置資料，用於同步與提醒。班級與關注內容可不填；不要輸入身分證號、健康資料、成績、獎懲或他人的資料。雲端處理由專案已設定的 GitHub、Vercel 與 Supabase 基礎設施提供，實際儲存區域與契約仍須在正式啟用前核對。</p>
+    <p>「關鍵字通知」要自己按「開啟通知」才會用到。開啟後，系統會存這台裝置的推播地址，以及這台裝置收過哪些公告的編號（避免重複寄，30 天後在下次寄送時刪除）。有新公告符合關鍵字時，公告標題和對到的關鍵字會加密後，經過 Apple、Google、Mozilla 或 Microsoft 的推播服務送到你的手機或電腦。按「關閉通知」或登出就停止。</p>
     <p>帳號頁提供「刪除已同步資料」，可刪除偏好、追蹤、閱讀紀錄與待辦並清除該帳號的本機同步狀態；這不會刪除 Google 帳號或 Supabase Auth 登入識別。保存期限與刪除規則詳見<a href="privacy-retention-policy.md">個人資料保存與刪除規格</a>。</p>
     <p>為了讓登入後的畫面一打開就出現，網站會把上次的「今天」頁存一份在你這台裝置的瀏覽器裡：暱稱、年級、班級、課表、待辦標題、公告標題、活動日期，以及帳號編號和帳號開了哪些功能。裡面沒有 Email、密碼、登入代碼、公告內文，也沒有你問過問校務的問題，而且不會傳到別的地方。登出、換帳號、刪除已同步資料或登入過期時會整份刪掉，45 天沒開網站也不再使用。如果是大家共用的電腦，用完請記得登出。沒有登入的人只會存公開的公告標題和活動日期。</p>
   </section>

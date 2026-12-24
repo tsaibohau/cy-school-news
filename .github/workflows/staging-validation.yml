@@ -39,6 +39,8 @@ jobs:
           tests/test_account_security.js
           tests/test_rls_deployed_contract.js
           tests/test_pwa_notification.js
+          tests/test_keyword_tracking.js
+          tests/test_keyword_push.js
           tests/test_profile.js
           tests/test_relevance.js
           tests/test_assistant_qa.js
@@ -90,6 +92,11 @@ jobs:
           deno check
           --config supabase/functions/reminder-worker/deno.json
           supabase/functions/reminder-worker/index.ts
+      - name: Type-check keyword push function
+        run: >-
+          deno check
+          --config supabase/functions/keyword-push/deno.json
+          supabase/functions/keyword-push/index.ts
       - name: Type-check reminder target sync function
         run: >-
           deno check

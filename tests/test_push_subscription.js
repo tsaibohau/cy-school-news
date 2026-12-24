@@ -23,6 +23,7 @@ async function run() {
   const client = { from(table) {
     assert.equal(table, "user_push_subscriptions");
     return {
+      select() { return queryResult({ error: null, data: capture.server || [] }, { filters: [] }); },
       upsert(row, options) { capture.rows.push({ row, options }); return Promise.resolve({ error: null }); },
       update(row) { capture.update = row; return queryResult({ error: null }, capture); },
     };
@@ -38,6 +39,7 @@ async function run() {
   };
   const manager = Push.createManager({ env, auth, config: { vapidPublicKey: "AQID" } });
   assert.equal(manager.supported(), true);
+  capture.server = [{ active: true, invalidated_at: null }];
   assert.deepEqual(await manager.current(), { supported: true, active: true, permission: "default" });
   await manager.enable();
   assert.equal(capture.rows[0].row.user_id, "verified-user-a", "verified session UID must own the row");
