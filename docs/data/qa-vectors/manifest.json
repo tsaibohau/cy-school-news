@@ -5,33 +5,33 @@
  "dim": 512,
  "chunking": "c1",
  "s2t": "opencc-js@1.4.2 t2cn tw-cn",
- "docs": 2950,
- "passages": 10480,
- "corpus_hash": "34f6d9cdc00cb422152c568a6428ad76",
+ "docs": 2955,
+ "passages": 10512,
+ "corpus_hash": "e4d9f62794e680f76d6b27bd0b523f54",
  "shards": [
   {
    "name": "s0",
-   "docs": 399,
-   "passages": 1366,
-   "bytes": 704856
+   "docs": 400,
+   "passages": 1376,
+   "bytes": 710016
   },
   {
    "name": "s1",
-   "docs": 359,
-   "passages": 1350,
-   "bytes": 696600
+   "docs": 360,
+   "passages": 1357,
+   "bytes": 700212
   },
   {
    "name": "s2",
-   "docs": 377,
-   "passages": 1512,
-   "bytes": 780192
+   "docs": 378,
+   "passages": 1514,
+   "bytes": 781224
   },
   {
    "name": "s3",
-   "docs": 358,
-   "passages": 1178,
-   "bytes": 607848
+   "docs": 359,
+   "passages": 1190,
+   "bytes": 614040
   },
   {
    "name": "s4",
@@ -41,9 +41,9 @@
   },
   {
    "name": "s5",
-   "docs": 372,
-   "passages": 1312,
-   "bytes": 676992
+   "docs": 373,
+   "passages": 1314,
+   "bytes": 678024
   },
   {
    "name": "s6",
@@ -54,8 +54,8 @@
   {
    "name": "s7",
    "docs": 372,
-   "passages": 1283,
-   "bytes": 662028
+   "passages": 1282,
+   "bytes": 661512
   }
  ]
 }
