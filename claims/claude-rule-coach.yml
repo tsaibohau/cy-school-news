@@ -2,7 +2,7 @@ id: claude-rule-coach
 agent: claude
 session: "Claude Duet 頻道「問校務模型訓練自動化助理」：校規軍師（教學生怎麼跟老師開口）"
 task: "問校務新增「校規軍師」：選情況 → 想清楚、看規定、怎麼說、練一練、找誰。文字都是事先寫好的，不用生成式 AI，不送出也不存"
-status: active
+status: review
 lock: exclusive
 paths:
   - docs/rule-coach.js
@@ -13,9 +13,9 @@ paths:
   - docs/index.html                    # 同上
   - docs/sw.js                         # 用 cy-news-v239；Dot 的 #213 請用 v240 以後
 branch: claude/rule-coach
-pr:
+pr: 221
 started: 2026-12-24T20:15+08:00
-updated: 2026-12-24T20:15+08:00
-waiting_on:
-next: "寫進網站、跑測試、開草稿 PR（底是 claude/qa-bike-helmet）"
+updated: 2026-12-24T20:14+08:00
+waiting_on: "Bohau 看草稿、說「合併」（先 #219，再 #221）"
+next: "#219 合併後，把 #221 的底改成 main"
 handoff: "PR 說明"
