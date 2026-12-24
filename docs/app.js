@@ -161,6 +161,7 @@
       reminderPreset: "single",
       reminderCustomOffsets: "1",
       reminderRules: [],
+      reminderPushReady: false,
       activeAccountId: "anonymous",
       lastSeen: localStorage.getItem(LS_SEEN) || "",
       detailCache: {},
@@ -176,7 +177,7 @@
       tabHome: $("tabHome"), tabToday: $("tabToday"), tabLatest: $("tabLatest"), tabAssistant: $("tabAssistant"), tabTimetable: $("tabTimetable"), tabSub: $("tabSub"), tabAdmin: $("tabAdmin"), subBadge: $("subBadge"),
       kwForm: $("kwForm"), kwInput: $("kwInput"), kwChips: $("kwChips"),
       btnNotify: $("btnNotify"), notifyState: $("notifyState"),
-      reminderPushToggle: $("reminderPushToggle"), reminderPushState: $("reminderPushState"),
+      reminderPushSection: $("reminderPushSection"), reminderPushToggle: $("reminderPushToggle"), reminderPushState: $("reminderPushState"),
       reminderPreset: $("reminderPreset"), nextReminder: $("nextReminder"),
       reminderCustomWrap: $("reminderCustomWrap"), reminderCustomOffsets: $("reminderCustomOffsets"),
       btnRefresh: $("btnRefresh"), refreshState: $("refreshState"),
@@ -903,11 +904,10 @@
       }
       function renderReminderPush() {
         if (!el.reminderPushToggle || !el.reminderPushState) return;
-        if (!pushManager || !pushManager.supported()) {
-          el.reminderPushToggle.hidden = true;
-          el.reminderPushState.textContent = "尚未設定此環境的背景推播";
-          return;
-        }
+        /* 後台沒有設定推播金鑰，或這台裝置不支援時，提醒根本送不出去：整塊不顯示，待辦的「設定提醒」也不顯示。 */
+        state.reminderPushReady = !!(pushManager && pushManager.supported());
+        if (el.reminderPushSection) el.reminderPushSection.classList.toggle("is-ready", state.reminderPushReady);
+        if (!state.reminderPushReady) return;
         el.reminderPushToggle.hidden = false;
         el.reminderPushToggle.disabled = accountPhase !== "ACCOUNT_READY";
         if (accountPhase !== "ACCOUNT_READY") {
@@ -2529,7 +2529,7 @@
     }
     function taskHTML(task, completed) {
       var dueTarget = task.due_date ? new Date(task.due_date + "T00:00:00+08:00") : null;
-      var canRemind = !completed && dueTarget && !isNaN(dueTarget.getTime()) && dueTarget > new Date();
+      var canRemind = state.reminderPushReady && !completed && dueTarget && !isNaN(dueTarget.getTime()) && dueTarget > new Date();
       var primary = completed ? '<button type="button" class="link-btn" data-task-reopen="' + esc(task.id) + '">復原</button>' :
         '<button type="button" class="task-check" data-task-complete="' + esc(task.id) + '" aria-label="完成：' + esc(task.title) + '" title="標成完成"></button>';
       var more = '<details class="task-more"><summary aria-label="更多待辦操作">更多</summary><div>' +

@@ -91,6 +91,15 @@ const shown = (run) => ITEMS.filter((it) => run.elements.subList.innerHTML.inclu
   account.applyMutation(sent[0][0], sent[0][1]);
   assert.deepEqual(account.state().subscriptions.filter((row) => !row.deleted_at), [], "the keyword stays deleted after the next sync");
 
+  /* 提醒推播：公開設定沒有推播金鑰時送不出去，整塊不顯示，待辦也沒有「設定提醒」 */
+  const Push = require("../docs/push-subscription.js");
+  const device = { navigator: { serviceWorker: {} }, Notification: {}, PushManager: {} };
+  assert.equal(Push.supported(device, { vapidPublicKey: "" }), false);
+  assert.match(read("index.html"), /id="reminderPushSection" class="[^"]*needs-push"/);
+  assert.match(read("style.css"), /\.needs-push:not\(\.is-ready\) \{ display: none !important; \}/);
+  assert.match(app, /classList\.toggle\("is-ready", state\.reminderPushReady\)/);
+  assert.match(app, /canRemind = state\.reminderPushReady && /);
+
   /* 通知說明照實說：網站關著時不會通知 */
   for (const permission of ["default", "granted"]) assert.match((await openApp(["活動"], permission)).elements.notifyState.textContent, /網站關著時不會通知你/);
   console.log("keyword tracking tests passed");

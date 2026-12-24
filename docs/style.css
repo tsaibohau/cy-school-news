@@ -373,6 +373,7 @@ summary.set-row::-webkit-details-marker { display: none; }
 .account-identity { flex: 1 1 100%; display: grid; }
 .account-email { color: var(--muted); font-size: .875rem; overflow-wrap: anywhere; }
 .full-service-only[hidden] { display: none !important; }
+.needs-push:not(.is-ready) { display: none !important; } /* 推播還沒設定好就不顯示；hidden 屬性由權限那邊控制，兩個分開 */
 
 /* ── 頁尾 ── */
 .foot { display: flex; align-items: center; gap: 14px; max-width: 720px; margin: 12px auto 0; padding: 16px; color: var(--muted); font-size: .875rem; line-height: 1.6; }
