@@ -513,6 +513,16 @@ body.doc-page { padding: 0; }
 .chat-view[hidden] { display: none; }
 .chat-welcome { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 48px 8px 24px; }
 .chat-view.has-turns .chat-welcome { display: none; }
+/* 校規軍師的入口；打開後的畫面在 rule-coach.css。 */
+.coach-entry {
+  display: flex; flex: none; align-items: center; gap: 14px; width: 100%; margin-top: 20px; padding: 14px;
+  border: 1.5px solid var(--accent); border-radius: 12px; background: var(--accent-soft); text-align: left;
+}
+.coach-entry svg { color: var(--accent); }
+.coach-entry span { flex: 1; min-width: 0; }
+.coach-entry strong { display: block; font-size: 1.0625rem; line-height: 1.4; }
+.coach-entry small { display: block; margin-top: 2px; color: var(--muted); font-size: .875rem; }
+.chat-view.is-coach > :not(#ruleCoach) { display: none; }
 .chat-mark {
   display: inline-grid; place-items: center; width: 44px; height: 44px; margin-bottom: 14px;
   border-radius: 12px; background: var(--seal-fill); color: var(--on-seal); font-weight: 700; font-size: 1.25rem;

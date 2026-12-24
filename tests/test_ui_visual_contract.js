@@ -66,7 +66,7 @@ assert.match(style, /#btnRefresh\.is-refreshing svg/);
 assert.match(style, /@media \(prefers-reduced-motion: reduce\)/, "motion preference remains respected");
 assert.match(fs.readFileSync(path.join(root, "docs", "themes.css"), "utf8"), /@media \(prefers-color-scheme: dark\)/, "the dark variant follows the phone (contrast is checked in test_themes.js)");
 assert.doesNotMatch(index, /fonts\.googleapis/, "no web font to wait for");
-assert.match(index, /style\.css\?v=131/);
+assert.match(index, /style\.css\?v=132/);
 assert.match(index, /search-taxonomy\.js\?v=56/, "search taxonomy loads before the query parser");
 assert.match(index, /search-query\.js\?v=65/, "semantic search terms load before the application");
 assert.match(index, /search-query\.js\?v=65[\s\S]*announcement-validity-reviewed\.js\?v=52[\s\S]*announcement-validity\.js\?v=53[\s\S]*assistant-qa\.js\?v=118/, "reviewed validity loads before answers");

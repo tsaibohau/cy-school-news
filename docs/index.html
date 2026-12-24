@@ -45,7 +45,7 @@
   } catch (_) {}
 })();
 </script>
-<link rel="stylesheet" href="style.css?v=131">
+<link rel="stylesheet" href="style.css?v=132">
 <link rel="stylesheet" href="themes.css?v=2">
 <link rel="stylesheet" href="admin-announcement-export.css?v=1">
 </head>
@@ -159,7 +159,10 @@
       <span id="mascotHero" class="chat-mark mascot-hero" aria-hidden="true"></span>
       <h2 id="assistantTitle" class="chat-greeting">想問學校什麼？</h2>
       <p class="chat-subtitle">規定、行事曆、課表、公告，都可以直接問。答案會附上學校的出處。這裡是非學校官方網站，重要的事請再看原文。</p>
+      <button type="button" class="coach-entry" data-coach-open=""><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4z"/><path d="M8.500 9h7M8.500 12.200h4"/></svg><span><strong>校規軍師</strong><small>可能被處分？先爭取不處分，不行就爭取最輕。</small></span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
+    <!-- 校規軍師打開時，歡迎畫面、對話和輸入框先收起來；內容由 rule-coach.js 畫。 -->
+    <div id="ruleCoach" class="coach" hidden></div>
     <div id="assistantThread" class="chat-thread" aria-live="polite">
       <div id="assistantAnswer" class="assistant-answer"></div>
     </div>
@@ -469,6 +472,7 @@
 <script type="text/lazy-assistant" data-lazy-src="qa-judge.js?v=1"></script>
 <script type="text/lazy-assistant" data-lazy-src="qa-rag-trial.js?v=1"></script>
 <script type="text/lazy-assistant" data-lazy-src="qa-intent-answer.js?v=13"></script>
+<script type="text/lazy-assistant" data-lazy-src="rule-coach.js?v=1"></script>
 <script src="weather.js?v=1"></script>
 <script src="qa-knowledge.js?v=1"></script>
 <script src="announcement-sort.js?v=1"></script>
@@ -480,7 +484,7 @@
 <script src="detail-ui.js?v=43"></script>
 <script src="notification-state.js?v=2"></script>
 <script src="category-labels.js?v=1"></script>
-<script src="app.js?v=180"></script>
+<script src="app.js?v=181"></script>
 <script src="announcement-csv.js?v=1" defer></script>
 <script src="admin-announcement-export-source.js?v=1" defer></script>
 <script src="admin-announcement-csv-ui.js?v=1" defer></script>
