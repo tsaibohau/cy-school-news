@@ -3291,3 +3291,25 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
 - 驗證：公開資料的 70,253 筆物件用新舊兩版 `visibleSchool()` 各看一次，結果完全相同。main（de3e2c70）與分支用同一個環境各跑一次全部測試（不含會連正式資料庫的 test_rls_deployed.js），新增失敗 0，還修好原本就失敗的 test_school_registry_sync；剩 7 個沒過的跟 main 一樣。test_parser.py 通過。沒有用真的 iPhone 看過。
 - 怎麼退回：revert 這個 PR 的 commit，再把 `docs/sw.js` 的快取號改成下一號（不能重用舊號）。
 - 下一步：第三批（拆掉切分機制、決定別校私有資料的去留）只有方案，要 Bohau 另外點頭。
+
+## 2026-12-24 「我的」頁：追蹤關鍵字修好、Email 通知從畫面移除（分支 `claude/keyword-tracking`，草稿 PR）
+
+- 起因：Bohau 傳「我的」頁的手機截圖，說「我們來處理一下這兩個垃圾功能」（11:28），之後說「Email 先拿掉」（11:30）。
+- 查到的（正式資料庫只讀，只看數量）：
+  - **Email 通知：** 沒有套用 migration、沒有部署寄信程式、沒有排程，從來沒寄過信。
+  - **提醒推播（行事曆提醒）：** `reminder-worker`、`reminder-target-sync` 有部署，但沒有啟用 pg_cron、pg_net，公開設定的 `vapidPublicKey` 是空的，提醒目標、規則、寄送紀錄、訂閱裝置都是 0 筆。也從來沒動過。
+  - **關鍵字：** 對全部歷史公告的標題、分類、內文比對，「活動」加「新生」共約 670 則。
+  - **按 × 刪不掉：** 同步刪除時拿的是畫面上的整段字（「活動 · 提醒推播：未開啟 · 單次」），伺服器找不到那一筆，下次同步關鍵字又跑回來。2026-08-25 起就這樣。
+  - **帳號通知信：** `private.account_email_outbox` 排了 40 封，0 封寄出（寄信程式一樣沒部署）。這次沒有處理。
+- 修法：
+  - 比對規則只有一份：`notification-state.js` 的 `keywordMatches()`。標題有這個字，或分類名稱用這個字開頭（「段考」對到「段考考試」）；不看內文。開站通知用同一份。
+  - 列表和鈴鐺數字只算近期：有截止日的看還沒過期，沒有截止日的看最近 30 天。
+  - 關鍵字標籤只剩名字和 ×；刪除改用存著的關鍵字。
+  - Email：選單、說明、程式都從網頁拿掉；存設定時不再帶 `email` 這一格（以前開過的，下次存設定就清掉），個人化通知、提醒頻率照舊。後端的程式和 migration 檔留著，註明沒有部署。
+  - 提醒推播：公開設定沒有推播金鑰時，整塊和待辦的「設定提醒」都不顯示。
+  - 通知說明照實寫：只有打開網站時才會檢查。
+- 效果（用今天的公告檔算「新生」「活動」）：約 670 則變 27 則。
+- 版本號：app.js v178、style.css v130、notification-state.js v2、cache cy-news-v236。PR #213 要用再下一號。
+- 驗證：新增 tests/test_keyword_tracking.js（把刪除改回舊寫法會失敗）；main 和分支用同一個環境各跑全部 JS、Python 測試（不含會連正式資料庫的 test_rls_deployed.js），沒過的 5 支跟 main 一樣：test_load_performance、test_local_ocr、test_production_announcement_export、test_reviewed_validity_cases、test_rls_behavioral。沒有用真的手機登入看過。
+- 沒有動：正式資料庫、Edge Function、工作流程、問校務、使用者存的關鍵字。
+- 怎麼退回：revert 這個 PR 的 commit，再把 `docs/sw.js` 的快取號改成下一號。

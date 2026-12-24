@@ -55,7 +55,7 @@ assert.match(digest, /schools: \["cysh"\]/);
 // 網頁是白名單：不在名單上的學校一律不顯示；以前存過別校的裝置退回「全部」，設定不刪
 const vm = require("vm");
 const block = app.slice(app.indexOf("    var HIDDEN_SCHOOL_IDS ="), app.indexOf("    function linkGone(item)")) +
-  app.slice(app.indexOf("    function visibleSchool(row)"), app.indexOf("    function normalizeEmailDigest("));
+  app.slice(app.indexOf("    function visibleSchool(row)"), app.indexOf("    var state = {\n      data: null,"));
 const box = vm.runInNewContext("(function (SCHOOL_REGISTRY) {" + block + "return { visibleSchool, knownSchool }; })", {})(Registry);
 const visible = (row) => box.visibleSchool(row);
 assert.ok(visible({ id: "cysh-1", school: "cysh", school_name: "嘉中" }));

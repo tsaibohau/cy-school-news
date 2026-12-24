@@ -4010,13 +4010,13 @@
       }
       if (window.Notification.permission === "granted") {
         el.btnNotify.hidden = true;
-        el.notifyState.textContent = "跳出通知已開啟：打開這個網站時才會檢查，網站關著時不會通知你。";
+        el.notifyState.textContent = "通知已開啟，但只有打開網站時才會檢查。";
       } else if (window.Notification.permission === "denied") {
         el.btnNotify.hidden = true;
         el.notifyState.textContent = "通知被瀏覽器擋住了，要到瀏覽器設定裡打開。";
       } else {
         el.btnNotify.hidden = false;
-        el.notifyState.textContent = "打開這個網站時才會檢查，網站關著時不會通知你。";
+        el.notifyState.textContent = "只有打開網站時才會檢查，關著時不會通知。";
       }
     }
     function processFreshRecentNotifications(recentItems) {

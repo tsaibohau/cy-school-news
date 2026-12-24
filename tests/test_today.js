@@ -42,7 +42,7 @@ assert.match(app, /reminderRules:\s*state\.reminderRules/, "Today receives the a
 assert.match(app, /data-add-task/, "daily brief announcements can become tasks");
 assert.match(app, /data-task-complete/, "daily brief tasks can be completed in place");
 assert.match(app, /data-focus-dismiss/, "daily brief lets the user explicitly dismiss a suggestion");
-assert.match(app, /notificationEnabled:\s*typeof Notification !== "undefined" && Notification\.permission === "granted"/,
+assert.match(app, /if \(window\.Notification\.permission === "granted"\) \{\s*el\.btnNotify\.hidden = true;/,
   "subscription notification status reflects this browser's actual permission");
 
 // Freshness: expired or stale announcements stay out of 與我相關.

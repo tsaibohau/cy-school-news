@@ -100,7 +100,7 @@ const shown = (run) => ITEMS.filter((it) => run.elements.subList.innerHTML.inclu
   assert.match(app, /classList\.toggle\("is-ready", state\.reminderPushReady\)/);
   assert.match(app, /canRemind = state\.reminderPushReady && /);
 
-  /* 通知說明照實說：網站關著時不會通知 */
-  for (const permission of ["default", "granted"]) assert.match((await openApp(["活動"], permission)).elements.notifyState.textContent, /網站關著時不會通知你/);
+  /* 通知說明照實說：打開網站時才會檢查 */
+  for (const permission of ["default", "granted"]) assert.match((await openApp(["活動"], permission)).elements.notifyState.textContent, /只有打開網站時才會檢查/);
   console.log("keyword tracking tests passed");
 })().catch((error) => { console.error(error); process.exitCode = 1; });
