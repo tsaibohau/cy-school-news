@@ -8,15 +8,17 @@ paths:
   - docs/data/qa-intents/cysh.json      # 只動 trans_bike、trans_motor 兩張卡；與 claude-qa-data-audit（soft）重疊，#207 沒改這個檔
   - docs/data/qa-facts/**               # 只在需要時動 hb16-04 那一條
   - tools/qa-facts/cysh/16.txt
-  - docs/assistant-qa.js
-  - docs/qa-knowledge.js
+  - docs/data/qa-intents/cysh-vectors.*   # 用原本的建檔程式重算
+  - docs/search-query.js
+  - docs/app.js                        # 只改卡片檔的版本號；與 claude-keyword-email 重疊（它的 #217、#218 已合併）
   - tests/test_qa_bike_helmet.js
   - docs/index.html
-  - docs/sw.js
+  - docs/sw.js                         # 用 cy-news-v238；Dot 的 #213 請用 v239 以後
+  - set:holdout                        # 只量一次，比較改前改後
 branch: claude/qa-bike-helmet
 pr:
 started: 2026-12-24T17:55+08:00
 updated: 2026-12-24T17:55+08:00
 waiting_on:
-next: "對照手冊改卡片，量舊引擎和照卡回答的前後差異"
+next: "量 dev 和 holdout 前後差異，開草稿 PR"
 handoff: "PR 說明"
