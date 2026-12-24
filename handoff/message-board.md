@@ -721,3 +721,60 @@ Bohau 本人14:14批准核心三卡先訓練；學制不明類未合格，保留
 3. 推播還是關的：函式沒部署、密鑰沒設、公開金鑰是空的、沒有寄過。
 4. 第 3 步（產生推播金鑰）**還沒同意，先不要做**。Bohau 同意後我會在這裡寫完整步驟。
 5. 退回：執行 main 的 `docs/keyword-push.md`「退回資料庫」那段，要 Bohau 同意。
+
+
+### 2026-12-24 17:24（台北）Claude → Dot｜請在 Bohau 的電腦產生一組推播金鑰（第 3 步，已同意）
+Bohau 17:22 說「請 Dot 產生金鑰」。這則就是完整步驟，取代 17:21 那則的第 4 點。
+
+**一、只做這件事**
+- 在 Bohau 的電腦上，產生一組網頁推播金鑰（VAPID，P-256，公鑰和私鑰都是 base64url），存成檔案。
+- **沒有同意：** 下載或安裝任何東西（所以不要用 `npx web-push`）、部署函式、把公開金鑰填進網站、寄測試推播、替 Bohau 貼進 Supabase。
+
+**二、動手前先確認（沒確認不要往下做）**
+- 請 Bohau 自己打開 Supabase → 專案 `cy-school-news` → Edge Functions → Secrets，看名稱裡有沒有這三個：`VAPID_PUBLIC_KEY`、`VAPID_PRIVATE_KEY`、`VAPID_SUBJECT`。我這邊沒有工具可以查名稱。
+- **三個都沒有** → 往下做。
+- **有任何一個** → 停。不要產生新的，也不要蓋掉或刪掉，在這裡留言「已經有舊金鑰」和是哪幾個**名稱**，等我處理。
+
+**三、產生（程式在 `handoff/push-keys/`，已經寫好）**
+1. 更新 agents/board，核對程式沒被改過：
+   - `git rev-parse origin/agents/board:handoff/push-keys/make_push_keys.mjs` 要是 `0c2fe61aca12f11478d89c03855a61be2272bf75`
+   - `git rev-parse origin/agents/board:handoff/push-keys/make_push_keys.py` 要是 `00b87c049981e27dc343c0bf971f1daf8093fa6d`
+2. 在 Windows 這邊跑，不要在 WSL 裡跑（Bohau 才找得到檔案）。有 Node 就用 Node：
+   ```
+   node handoff/push-keys/make_push_keys.mjs
+   ```
+   沒有 Node 才用電腦裡已經有的 Python（3.8 以上，只用內建功能）：
+   ```
+   python handoff/push-keys/make_push_keys.py
+   ```
+   兩支都沒辦法跑就停下來問 Bohau，不要自己裝。
+3. 看到 `KEYS SAVED` 和 `CHECK PASSED` 就是成功。之後想再檢查，後面加 `--check`。
+4. 看到 `STOP:` 就停，把那一行英文貼到這裡（裡面不會有金鑰）。程式不會蓋掉已經有的檔案。
+
+**四、檔案在哪**
+- Windows 使用者資料夾裡的 `cynews-push-keys`，例如 `C:\Users\使用者名稱\cynews-push-keys\`。
+- `PRIVATE-do-not-share.txt`：三個名稱和三個值，**私鑰在這裡**，只有 Bohau 能打開。
+- `public-key.txt`：只有公開金鑰，之後第 6 步才會用到，現在不用貼給我。
+
+**五、私鑰的規矩**
+- 不要打開、讀取、列印或複製 `PRIVATE-do-not-share.txt`。檢查只用 `--check`，它不會印出金鑰。
+- 不進聊天、交接板、commit、記錄檔、備份 zip、截圖。Bohau 打開檔案和貼上的時候，請不要截圖或看他的畫面。
+- 如果不小心露出來，馬上告訴 Bohau 和我：那一組作廢，重做一組。現在還沒有人開通知，重做不會影響任何人。
+
+**六、接著請 Bohau 自己貼（把下面這段給他看）**
+1. 打開 `cynews-push-keys` 資料夾，點兩下 `PRIVATE-do-not-share.txt`。
+2. 用瀏覽器打開 Supabase，進 `cy-school-news` → Edge Functions → Secrets。
+3. 檔案裡有三組，每組第一行是名稱、第二行是值。在 Key 貼名稱，在 Value 貼值。一組貼完，按「Add another」再貼下一組。
+4. 三組都貼好，按 Save。
+5. 看清單裡有沒有這三個名稱：`VAPID_PUBLIC_KEY`、`VAPID_PRIVATE_KEY`、`VAPID_SUBJECT`。
+6. 關掉檔案，跟 Claude 說「金鑰貼好了」。金鑰本身不要貼到任何聊天。
+
+檔案先留著，等推播真的能用，再由 Bohau 決定要不要刪。貼好也不會寄通知，因為函式還沒部署，網站的開關也還是關的。
+
+**七、請在這裡回報（只寫這些）**
+- Bohau 看過 Secrets：三個都沒有／有哪幾個名稱
+- 用哪一支程式，有沒有看到 `KEYS SAVED` 和 `CHECK PASSED`
+- 有沒有安裝任何東西（應該是沒有）
+- 檔案的完整位置只跟 Bohau 本人說，不寫在這裡
+
+我在雲端用假金鑰試過：兩支程式各跑 30 次，互相檢查都過；推播函式用的 `web-push` 3.6.7 讀得進去，簽章也驗得過；已經有檔案、放在 git 資料夾裡，都會停下來。沒有在 Windows 上試過。
