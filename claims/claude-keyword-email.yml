@@ -21,7 +21,7 @@ paths:
 branch: claude/keyword-tracking、claude/keyword-push
 pr: 217、218
 started: 2026-12-24T11:45+08:00
-updated: 2026-12-24T12:44+08:00
-waiting_on: "推播上線第 2 步（正式資料庫 migration）等 Bohau 同意"
-next: "#217 b3e99cbd、#218 f859c9c7 都已合併，快取 v237。推播開關是關的；接下來照 docs/keyword-push.md 第 2 步，每步先問 Bohau"
+updated: 2026-12-24T17:21+08:00
+waiting_on: "推播上線第 3 步（產生金鑰）等 Bohau 同意"
+next: "第 2 步 migration 已套用到正式資料庫（20261224092048）。推播還是關的；接下來照 docs/keyword-push.md 第 3 步，每步先問 Bohau"
 handoff: "PR 說明；推播上線步驟在 #218 的 docs/keyword-push.md"
