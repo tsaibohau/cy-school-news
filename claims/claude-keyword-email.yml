@@ -21,7 +21,7 @@ paths:
 branch: claude/keyword-tracking、claude/keyword-push
 pr: 217、218
 started: 2026-12-24T11:45+08:00
-updated: 2026-12-24T11:56+08:00
-waiting_on: "#217 已合併；#218 等 Bohau 決定要不要上線"
-next: "#217 已合併 b3e99cbd（快取 v236，正式網站已核對）。#218 是草稿，快取號 v237 保留給它；#213 請用更後面的號"
+updated: 2026-12-24T12:44+08:00
+waiting_on: "推播上線第 2 步（正式資料庫 migration）等 Bohau 同意"
+next: "#217 b3e99cbd、#218 f859c9c7 都已合併，快取 v237。推播開關是關的；接下來照 docs/keyword-push.md 第 2 步，每步先問 Bohau"
 handoff: "PR 說明；推播上線步驟在 #218 的 docs/keyword-push.md"
