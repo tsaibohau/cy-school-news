@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-24T03:36:22+08:00",
+ "generated_at": "2026-12-24T11:19:31+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -15696,7 +15696,7 @@
   "1067": {
    "page_id": 1067,
    "status": "ok",
-   "checked_at": "2026-10-31T20:17:30+08:00",
+   "checked_at": "2026-12-24T11:19:11+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -15704,8 +15704,8 @@
     "語文競賽",
     "區域/全國賽"
    ],
-   "changed_at": "2026-10-31T20:17:30+08:00",
-   "content_hash": "4792ed329c5ca5fcb9f77479b6f5ef86da3d83582eb118f7579d364a09a85245",
+   "changed_at": "2026-12-24T11:19:11+08:00",
+   "content_hash": "96af6db6175607b55b64d25ce5715104cd3760dced3b59f97a09790d7d1d6ce9",
    "doc_links": [],
    "keywords": [
     "競賽",
@@ -15715,9 +15715,62 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-1067.json",
-   "detail_revision": "99c9d5955b9ff5bc31d4d644ae6b68b045885e6616d5b29ecd007c18ee422abf",
+   "detail_revision": "d6061c6d5a0880ea8c86fe9bb1777445f7a25d27832fa3aa3bce3a4f3af9617c",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "比賽",
+     "#contest"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "教務處",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "教務處",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 8,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "1068": {
    "page_id": 1068,
@@ -17152,7 +17205,7 @@
   "1088": {
    "page_id": 1088,
    "status": "ok",
-   "checked_at": "2026-10-31T20:17:34+08:00",
+   "checked_at": "2026-12-24T11:19:13+08:00",
    "path": [
     "行政單位",
     "學務處",
@@ -17164,14 +17217,22 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-1088.json",
-   "detail_revision": "2e90888283a5645cecf36222a0fd00bb0fd2381ec378df7807d5a0604336e2fe",
+   "detail_revision": "dfbe353a2624397266087870c7f6a21cca8b750bf103bcfc442e60a9aa1870c4",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "性平",
+     "學務處"
+    ],
+    "segments": []
+   }
   },
   "1089": {
    "page_id": 1089,
    "status": "excluded_section",
-   "checked_at": "2026-10-31T20:17:36+08:00",
+   "checked_at": "2026-12-24T11:19:15+08:00",
    "path": [
     "行政單位",
     "人事室",
@@ -17287,7 +17348,7 @@
   "1112": {
    "page_id": 1112,
    "status": "ok",
-   "checked_at": "2026-10-31T20:17:38+08:00",
+   "checked_at": "2026-12-24T11:19:17+08:00",
    "path": [
     "行政單位",
     "學務處",
@@ -17300,9 +17361,17 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-1112.json",
-   "detail_revision": "a014cef4b6bec9dbd27cbe2e82e3f1ac9668b4bd54b9ffb92cd55021194e9e35",
+   "detail_revision": "604da82d4c68df86db3804f82fd26eb449fa43936771cd662d8d44438a47fe37",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處",
+     "教官室"
+    ],
+    "segments": []
+   }
   },
   "1115": {
    "page_id": 1115,
@@ -18500,7 +18569,7 @@
   "1143": {
    "page_id": 1143,
    "status": "ok",
-   "checked_at": "2026-10-31T20:17:40+08:00",
+   "checked_at": "2026-12-24T11:19:19+08:00",
    "path": [
     "行政單位",
     "學務處",
@@ -18513,9 +18582,18 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-1143.json",
-   "detail_revision": "92bf1cdbc11fdb6817396bc1be544319ab730162bb8463a647fd9201fb690c6a",
+   "detail_revision": "b933ec3a61a35dc6f83fb60dbe605253f498de244e65b25d4d6ca86b252a0a30",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處",
+     "教官室",
+     "#enrollment"
+    ],
+    "segments": []
+   }
   },
   "1144": {
    "page_id": 1144,
@@ -18765,7 +18843,7 @@
   "1148": {
    "page_id": 1148,
    "status": "staff_profile",
-   "checked_at": "2026-10-31T20:17:44+08:00",
+   "checked_at": "2026-12-24T11:19:21+08:00",
    "path": [
     "行政單位",
     "總務處",
@@ -18775,7 +18853,7 @@
   "1150": {
    "page_id": 1150,
    "status": "ok",
-   "checked_at": "2026-10-31T20:17:46+08:00",
+   "checked_at": "2026-12-24T11:19:24+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -18793,9 +18871,104 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-1150.json",
-   "detail_revision": "1ddd528143684deead5b45ecb1738e1aa3320465a336351d505a0e15325242c4",
+   "detail_revision": "c07298d05e1163b09a163d3f98ba9436ff6914669fa5f097cb29c85264b9e889",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "課表",
+     "#course"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "教務處",
+       "課表",
+       "#course"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "教務處",
+       "課表",
+       "#course"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "課表",
+       "#course"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "課表",
+       "#course"
+      ],
+      "k": []
+     },
+     {
+      "s": 7,
+      "t": [
+       "暑輔",
+       "課表",
+       "#course",
+       "#tutoring"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "課表",
+       "#course"
+      ],
+      "k": []
+     },
+     {
+      "s": 11,
+      "t": [
+       "課表",
+       "#course"
+      ],
+      "k": []
+     },
+     {
+      "s": 13,
+      "t": [
+       "課表",
+       "#course"
+      ],
+      "k": []
+     },
+     {
+      "s": 15,
+      "t": [
+       "課表",
+       "#course"
+      ],
+      "k": []
+     },
+     {
+      "s": 17,
+      "t": [
+       "暑輔",
+       "課表",
+       "#course",
+       "#tutoring"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "1154": {
    "page_id": 1154,
@@ -18839,7 +19012,7 @@
   "1165": {
    "page_id": 1165,
    "status": "ok",
-   "checked_at": "2026-10-31T20:17:48+08:00",
+   "checked_at": "2026-12-24T11:19:26+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -18847,24 +19020,28 @@
     "能力競賽",
     "本年度能力競賽相關資訊"
    ],
-   "changed_at": "2026-10-31T20:17:48+08:00",
-   "content_hash": "1991bb302871afcf784e279b3bc975563b4168e3f7d004457708cf008e5de5fa",
+   "changed_at": "2026-12-24T11:19:26+08:00",
+   "content_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "doc_links": [],
-   "keywords": [
-    "競賽",
-    "複賽",
-    "颱風"
-   ],
+   "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-1165.json",
-   "detail_revision": "882cb3d0299853da082aa8d260f6b083017a767ce913335658aa1fcfbd2036ab",
-   "detail_status": "parsed",
-   "attachments": []
+   "detail_revision": "a17f361a0d95dce923f58dfbe073bf1ac6cb02b0023510d14900b12604a9e75d",
+   "detail_status": "empty",
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "比賽",
+     "#contest"
+    ],
+    "segments": []
+   }
   },
   "1193": {
    "page_id": 1193,
    "status": "ok",
-   "checked_at": "2026-10-31T20:17:51+08:00",
+   "checked_at": "2026-12-24T11:19:28+08:00",
    "path": [
     "行政單位",
     "學務處",
@@ -18879,9 +19056,27 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-1193.json",
-   "detail_revision": "5505ca40115c0ff7fecdd2f691b89a8dcf067a42a4da80bccb1eccfaa04a5b71",
+   "detail_revision": "92b6fda67014898dd9aa354e55100f4315855fe6d17717c1fa61748e0799d63e",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處",
+     "比賽",
+     "#contest",
+     "#health"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#contest"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "1195": {
    "page_id": 1195,
@@ -19051,7 +19246,7 @@
   "1234": {
    "page_id": 1234,
    "status": "ok",
-   "checked_at": "2026-10-31T20:17:53+08:00",
+   "checked_at": "2026-12-24T11:19:30+08:00",
    "path": [
     "協同單位",
     "校友會",
@@ -19064,7 +19259,7 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-1234.json",
-   "detail_revision": "09eba43ef2e23604c78d0c8f9d4da19d11fa79b7da30a9d5f83ffc100750d563",
+   "detail_revision": "7a67e87493034c465df09ddc874e4f484fbac34cf8d1c7def13c0c52a453f08f",
    "detail_status": "parsed",
    "attachments": []
   },
@@ -62532,7 +62727,7 @@
    "url": "https://www.cysh.cy.edu.tw/p/412-1008-1067.php",
    "category": "校園資訊",
    "date": "",
-   "updated_at": "2026-10-31",
+   "updated_at": "2026-12-24",
    "attachment_names": [],
    "keywords": [
     "競賽",
@@ -62542,8 +62737,61 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-1067.json",
-   "detail_revision": "99c9d5955b9ff5bc31d4d644ae6b68b045885e6616d5b29ecd007c18ee422abf",
-   "detail_status": "parsed"
+   "detail_revision": "d6061c6d5a0880ea8c86fe9bb1777445f7a25d27832fa3aa3bce3a4f3af9617c",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "比賽",
+     "#contest"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "教務處",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "教務處",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 8,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-1068",
@@ -63980,8 +64228,16 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-1088.json",
-   "detail_revision": "2e90888283a5645cecf36222a0fd00bb0fd2381ec378df7807d5a0604336e2fe",
-   "detail_status": "empty"
+   "detail_revision": "dfbe353a2624397266087870c7f6a21cca8b750bf103bcfc442e60a9aa1870c4",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "性平",
+     "學務處"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-1111",
@@ -64100,8 +64356,16 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-1112.json",
-   "detail_revision": "a014cef4b6bec9dbd27cbe2e82e3f1ac9668b4bd54b9ffb92cd55021194e9e35",
-   "detail_status": "empty"
+   "detail_revision": "604da82d4c68df86db3804f82fd26eb449fa43936771cd662d8d44438a47fe37",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處",
+     "教官室"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-1115",
@@ -65280,8 +65544,17 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-1143.json",
-   "detail_revision": "92bf1cdbc11fdb6817396bc1be544319ab730162bb8463a647fd9201fb690c6a",
-   "detail_status": "empty"
+   "detail_revision": "b933ec3a61a35dc6f83fb60dbe605253f498de244e65b25d4d6ca86b252a0a30",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處",
+     "教官室",
+     "#enrollment"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-1144",
@@ -65537,8 +65810,103 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-1150.json",
-   "detail_revision": "1ddd528143684deead5b45ecb1738e1aa3320465a336351d505a0e15325242c4",
-   "detail_status": "parsed"
+   "detail_revision": "c07298d05e1163b09a163d3f98ba9436ff6914669fa5f097cb29c85264b9e889",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "課表",
+     "#course"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "教務處",
+       "課表",
+       "#course"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "教務處",
+       "課表",
+       "#course"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "課表",
+       "#course"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "課表",
+       "#course"
+      ],
+      "k": []
+     },
+     {
+      "s": 7,
+      "t": [
+       "暑輔",
+       "課表",
+       "#course",
+       "#tutoring"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "課表",
+       "#course"
+      ],
+      "k": []
+     },
+     {
+      "s": 11,
+      "t": [
+       "課表",
+       "#course"
+      ],
+      "k": []
+     },
+     {
+      "s": 13,
+      "t": [
+       "課表",
+       "#course"
+      ],
+      "k": []
+     },
+     {
+      "s": 15,
+      "t": [
+       "課表",
+       "#course"
+      ],
+      "k": []
+     },
+     {
+      "s": 17,
+      "t": [
+       "暑輔",
+       "課表",
+       "#course",
+       "#tutoring"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-1156",
@@ -65566,17 +65934,21 @@
    "url": "https://www.cysh.cy.edu.tw/p/412-1008-1165.php",
    "category": "校園資訊",
    "date": "",
-   "updated_at": "2026-10-31",
+   "updated_at": "2026-12-24",
    "attachment_names": [],
-   "keywords": [
-    "競賽",
-    "複賽",
-    "颱風"
-   ],
+   "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-1165.json",
-   "detail_revision": "882cb3d0299853da082aa8d260f6b083017a767ce913335658aa1fcfbd2036ab",
-   "detail_status": "parsed"
+   "detail_revision": "a17f361a0d95dce923f58dfbe073bf1ac6cb02b0023510d14900b12604a9e75d",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "比賽",
+     "#contest"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-1193",
@@ -65594,8 +65966,26 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-1193.json",
-   "detail_revision": "5505ca40115c0ff7fecdd2f691b89a8dcf067a42a4da80bccb1eccfaa04a5b71",
-   "detail_status": "parsed"
+   "detail_revision": "92b6fda67014898dd9aa354e55100f4315855fe6d17717c1fa61748e0799d63e",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處",
+     "比賽",
+     "#contest",
+     "#health"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#contest"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-1228",
@@ -65730,7 +66120,7 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-1234.json",
-   "detail_revision": "09eba43ef2e23604c78d0c8f9d4da19d11fa79b7da30a9d5f83ffc100750d563",
+   "detail_revision": "7a67e87493034c465df09ddc874e4f484fbac34cf8d1c7def13c0c52a453f08f",
    "detail_status": "parsed"
   },
   {
@@ -93712,5 +94102,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-24T03:36:22+08:00"
+ "last_run_at": "2026-12-24T11:19:31+08:00"
 }
