@@ -363,9 +363,9 @@ summary.set-row::-webkit-details-marker { display: none; }
 .set-lead small { display: block; color: var(--muted); }
 .kw-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0; }
 .kw-chips:empty { display: none; }
-.kw-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding-left: 15px; border: 1.5px solid var(--line); border-radius: 22px; }
-.kw-chip small { color: var(--muted); }
-.kw-chip button { width: 44px; height: 41px; padding: 0; border: 0; border-radius: 22px; background: none; color: var(--muted); font-size: 1.25rem; line-height: 1; }
+.kw-chip { display: inline-flex; max-width: 100%; align-items: center; gap: 4px; min-height: 44px; padding-left: 15px; border: 1.5px solid var(--line); border-radius: 22px; }
+.kw-name { overflow: hidden; min-width: 0; text-overflow: ellipsis; white-space: nowrap; }
+.kw-chip button { flex: none; width: 44px; height: 41px; padding: 0; border: 0; border-radius: 22px; background: none; color: var(--muted); font-size: 1.25rem; line-height: 1; }
 .kw-form { display: flex; gap: 8px; margin-top: 10px; }
 .kw-form button { flex: none; }
 .notify-row { margin-top: 14px; }

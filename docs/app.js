@@ -8,7 +8,7 @@
       return;
     }
     var script = document.createElement("script");
-    script.src = "notification-state.js";
+    script.src = "notification-state.js?v=2";
     script.onload = done;
     script.onerror = done;
     document.head.appendChild(script);
@@ -171,7 +171,6 @@
       reminderPreset: "single",
       reminderCustomOffsets: "1",
       reminderRules: [],
-      reminderDeviceActive: false,
       activeAccountId: "anonymous",
       lastSeen: localStorage.getItem(LS_SEEN) || "",
       detailCache: {},
@@ -939,12 +938,10 @@
           return;
         }
         pushManager.current().then(function (result) {
-          state.reminderDeviceActive = !!result.active;
           el.reminderPushToggle.textContent = result.active ? "在此裝置關閉" : "在此裝置開啟";
           el.reminderPushState.textContent = result.active ? "背景推播已開啟" : "背景推播未開啟";
           el.reminderPushToggle.dataset.active = result.active ? "true" : "false";
-          renderKwChips();
-        }).catch(function () { state.reminderDeviceActive = false; el.reminderPushState.textContent = "無法讀取此裝置推播狀態"; renderKwChips(); });
+        }).catch(function () { el.reminderPushState.textContent = "無法讀取此裝置推播狀態"; });
       }
       function projectSubscriptions(rows) {
         var now = new Date().toISOString();
@@ -997,7 +994,7 @@
           reminderAdapter.listRules().then(function (rows) {
             if (reminderGeneration !== syncGeneration || readyUid !== accountId) return;
             state.reminderRules = rows;
-            renderToday(); renderKwChips();
+            renderToday();
           }).catch(function () {
             if (reminderGeneration !== syncGeneration) return;
             state.reminderRules = [];
@@ -1086,7 +1083,6 @@
         state.reminderPreset = "single";
         state.reminderCustomOffsets = "1";
         state.reminderRules = [];
-        state.reminderDeviceActive = false;
         state.school = knownSchool(state.profile.school_id);
         state.archive = "none";
         state.archivePromise = null;
@@ -1980,7 +1976,6 @@
 
     /* ── 篩選與比對 ── */
     function itemText(it) {
-      /* 含自動分類名稱:訂「段考」也能命中整個「段考考試」分類 */
       return (it.title + " " + (canReadContent() ? (it.summary || "") + " " + (it.snippet || "") : "") + " " +
         (it.category || "") + " " + (Array.isArray(it.categories) ? it.categories.join(" ") : "") + " " + (it.source_category || "")).toLowerCase();
     }
@@ -2013,12 +2008,16 @@
     }
     function matchKeywords(it) {
       syncSubscriptions();
-      if (!state.subscriptions.length) return false;
-      var text = itemText(it);
-      return state.subscriptions.some(function (sub) {
-        var keyword = String(sub.keyword || "").trim().toLowerCase();
-        return !!keyword && text.indexOf(keyword) !== -1;
-      });
+      return state.subscriptions.some(function (sub) { return NotificationState.keywordMatches(it, sub.keyword); });
+    }
+    /* 「近期」：有截止日的看有沒有過期，沒有截止日的看是不是最近 30 天發布的。 */
+    var TRACK_DAYS = 30;
+    function isCurrentNotice(it, today) {
+      var Sort = window.CyNewsAnnouncementSort;
+      var due = Sort ? Sort.deadline(it, today, window.CyNewsAssistantQA && window.CyNewsAssistantQA.titleDeadline) : "";
+      if (due) return due >= today;
+      var published = String(it.date || it.first_seen || "").slice(0, 10);
+      return !!published && Date.parse(today) - Date.parse(published) <= TRACK_DAYS * 86400000;
     }
     function isNew(it) {
       return !!it.first_seen && (!state.lastSeen || it.first_seen > state.lastSeen);
@@ -2064,7 +2063,8 @@
     }
     function subItems() {
       if (!state.data) return [];
-      return state.data.items.filter(matchKeywords);
+      var today = taipeiToday();
+      return state.data.items.filter(function (it) { return visibleSchool(it) && matchKeywords(it) && isCurrentNotice(it, today); });
     }
     function newSubCount() {
       return subItems().filter(isNew).length;
@@ -2539,10 +2539,10 @@
     function renderSub() {
       syncSubscriptions();
       var msg = state.subscriptions.length
-        ? "目前沒有符合訂閱關鍵字的公告。"
-        : "先在上方新增關鍵字,開始追蹤你在意的消息。";
+        ? "最近沒有符合的公告。有新的會出現在這裡。"
+        : "先在上面新增關鍵字。";
       var hits = subItems();
-      if (el.matchedCount) el.matchedCount.textContent = state.subscriptions.length ? hits.length + " 則" : "依關鍵字篩選";
+      if (el.matchedCount) el.matchedCount.textContent = state.subscriptions.length ? hits.length + " 則，近 " + TRACK_DAYS + " 天或還沒截止" : "還沒有關鍵字";
       renderList(el.subList, hits, msg);
       renderKwChips();
     }
@@ -2709,21 +2709,8 @@
     if (typeof setInterval === "function") setInterval(function () { if (state.tab === "home" && !(document.hidden)) renderHome(); }, 60000);
     function renderKwChips() {
       syncSubscriptions();
-      var next = null;
-      (state.reminderRules || []).forEach(function (rule) {
-        var row = window.CyNewsReminderRules && window.CyNewsReminderRules.nextReminder(rule, new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10));
-        if (row && (!next || row.date < next.date)) next = row;
-      });
-      var reminderStatus = window.CyNewsReminderRules ? window.CyNewsReminderRules.subscriptionStatus({
-        notificationEnabled: typeof Notification !== "undefined" && Notification.permission === "granted",
-        reminderEnabled: state.reminderDeviceActive,
-        preset: state.reminderPreset,
-        next: next ? new Date(next.date + "T00:00:00+08:00") : null,
-      }) : null;
       el.kwChips.innerHTML = state.subscriptions.map(function (sub) {
-        return '<span class="kw-chip">' + esc(sub.keyword) +
-          (reminderStatus ? '<small> · ' + esc(reminderStatus.reminder) + ' · ' + esc(reminderStatus.preset) +
-            (reminderStatus.next ? ' · 下次 ' + esc(reminderStatus.next.toLocaleDateString("zh-TW", { timeZone: "Asia/Taipei" })) : '') + '</small>' : '') +
+        return '<span class="kw-chip"><span class="kw-name">' + esc(sub.keyword) + '</span>' +
           '<button type="button" data-id="' + esc(sub.id) + '" aria-label="移除 ' + esc(sub.keyword) + '">×</button></span>';
       }).join("");
     }
@@ -4042,23 +4029,23 @@
     function refreshNotifyState() {
       if (!("Notification" in window)) {
         el.btnNotify.hidden = true;
-        el.notifyState.textContent = "此瀏覽器不支援通知";
+        el.notifyState.textContent = "這個瀏覽器不能跳出通知；新公告一樣會列在上面。";
         return;
       }
       if (window.Notification.permission === "granted") {
         el.btnNotify.hidden = true;
-        el.notifyState.textContent = "通知已開啟:開啟本站時若有訂閱新訊會提醒你";
+        el.notifyState.textContent = "跳出通知已開啟：打開這個網站時才會檢查，網站關著時不會通知你。";
       } else if (window.Notification.permission === "denied") {
         el.btnNotify.hidden = true;
-        el.notifyState.textContent = "通知已被封鎖,可到瀏覽器設定重新允許";
+        el.notifyState.textContent = "通知被瀏覽器擋住了，要到瀏覽器設定裡打開。";
       } else {
         el.btnNotify.hidden = false;
-        el.notifyState.textContent = "";
+        el.notifyState.textContent = "打開這個網站時才會檢查，網站關著時不會通知你。";
       }
     }
     function processFreshRecentNotifications(recentItems) {
       if (!("Notification" in window) || window.Notification.permission !== "granted") return;
-      var keywordCandidates = NotificationState.findCandidates(recentItems, notificationState, itemText);
+      var keywordCandidates = NotificationState.findCandidates(recentItems, notificationState);
       var personalizedCandidates = [];
       if (state.personalizedNotifications && hasProfileContext(state.profile) &&
           window.CyNewsRelevance && window.CyNewsSchoolRegistry &&
@@ -4373,9 +4360,11 @@
     el.kwChips.addEventListener("click", function (e) {
       var b = e.target.closest("button[data-id]");
       if (!b) return;
-      if (NotificationState.removeSubscription(notificationState, b.dataset.id)) {
+      /* 刪除是用關鍵字本身同步的，所以要用存著的字，不能拿畫面上的文字（以前夾了別的說明，伺服器刪不到，按 × 之後又跑回來）。 */
+      var removed = notificationState.subscriptions.filter(function (sub) { return sub.id === b.dataset.id; })[0];
+      if (removed && NotificationState.removeSubscription(notificationState, removed.id)) {
         NotificationState.save(notificationState);
-        queueAccountMutation("subscription.delete", { id: b.dataset.id, keyword: b.closest(".kw-chip").textContent.replace("×", "").trim(), deleted_at: new Date().toISOString(), updated_at: new Date().toISOString() });
+        queueAccountMutation("subscription.delete", { id: b.dataset.id, keyword: removed.keyword, deleted_at: new Date().toISOString(), updated_at: new Date().toISOString() });
       }
       syncSubscriptions();
       renderSub(); renderBadge();
