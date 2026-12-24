@@ -14,7 +14,7 @@ paths:
   - tests/test_qa_bike_helmet.js
   - docs/index.html
   - docs/sw.js                         # 用 cy-news-v238；Dot 的 #213 請用 v239 以後
-  - set:holdout                        # 只量一次，比較改前改後
+  - set:holdout                        # 只比對改前改後有沒有變；換過資訊條位置，跑了兩次
 branch: claude/qa-bike-helmet
 pr: 219
 started: 2026-12-24T17:55+08:00
