@@ -2,7 +2,7 @@ id: dot-local-training
 agent: dot
 session: "問校務本機訓練"
 task: "執行 A1、A2、A4 的本機盤點、開源出題、獨立盲測與小模型試驗"
-status: waiting
+status: active
 lock: exclusive
 paths:
   - handoff/dot-local-training.md
@@ -11,7 +11,7 @@ paths:
 branch: agents/board
 pr:
 started: 2026-12-21T21:22+08:00
-updated: 2026-12-25T00:30+08:00
-waiting_on: "Bohau：是否同意用新單題小批核實原文查找及證據判斷"
-next: "現有開發題已找出原因；保留兩版及封存驗收，等本人決定原文查找下一輪。 "
+updated: 2026-12-25T00:50+08:00
+waiting_on:
+next: "新單題小試：先鎖官方事實組及獨立核對，再固定方法比較。 "
 handoff: "handoff/dot-local-training.md"
