@@ -2,7 +2,7 @@ id: dot-local-training
 agent: dot
 session: "問校務本機訓練"
 task: "執行 A1、A2、A4 的本機盤點、開源出題、獨立盲測與小模型試驗"
-status: active
+status: waiting
 lock: exclusive
 paths:
   - handoff/dot-local-training.md
@@ -11,7 +11,7 @@ paths:
 branch: agents/board
 pr:
 started: 2026-12-21T21:22+08:00
-updated: 2026-12-24T07:53+08:00
-waiting_on: ""
-next: "第三版首段格式成功，原30段（全部精確ID）執行中，真內容未評；待輸出後113要點全人工核對。"
+updated: 2026-12-24T08:06+08:00
+waiting_on: "Bohau：決定下一步設計"
+next: "第三版30格式全過；10張重大缺漏/錯，21/113要點漏或不全，5欄不逐字。停止，建議多語意關係與完整原文基準。"
 handoff: "handoff/dot-local-training.md"
