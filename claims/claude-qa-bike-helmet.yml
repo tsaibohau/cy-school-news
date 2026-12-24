@@ -2,12 +2,12 @@ id: claude-qa-bike-helmet
 agent: claude
 session: "Claude Duet 頻道「問校務模型訓練自動化助理」：腳踏車卡片補上安全帽規定"
 task: "問校務：腳踏車卡補上「沒戴安全帽」的規定和問法，語氣對齊手冊（老師可以斟酌），舊引擎也要答對"
-status: active
+status: review
 lock: exclusive
 paths:
   - docs/data/qa-intents/cysh.json      # 只動 trans_bike、trans_motor 兩張卡；與 claude-qa-data-audit（soft）重疊，#207 沒改這個檔
-  - docs/data/qa-facts/**               # 只在需要時動 hb16-04 那一條
-  - tools/qa-facts/cysh/16.txt
+  - docs/data/qa-facts/**
+  - tools/qa-facts/cysh/office.txt
   - docs/data/qa-intents/cysh-vectors.*   # 用原本的建檔程式重算
   - docs/search-query.js
   - docs/app.js                        # 只改卡片檔的版本號；與 claude-keyword-email 重疊（它的 #217、#218 已合併）
@@ -16,9 +16,9 @@ paths:
   - docs/sw.js                         # 用 cy-news-v238；Dot 的 #213 請用 v239 以後
   - set:holdout                        # 只量一次，比較改前改後
 branch: claude/qa-bike-helmet
-pr:
+pr: 219
 started: 2026-12-24T17:55+08:00
-updated: 2026-12-24T17:55+08:00
-waiting_on:
-next: "量 dev 和 holdout 前後差異，開草稿 PR"
+updated: 2026-12-24T18:09+08:00
+waiting_on: "Bohau 看草稿、說「合併」"
+next: "合併後在正式資料庫重新確認 trans_bike、trans_motor 兩張卡（要 Bohau 知道）"
 handoff: "PR 說明"
