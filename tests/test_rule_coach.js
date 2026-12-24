@@ -154,15 +154,38 @@ function check(where) {
   }
   for (const row of Content.remedy.concat(Content.appeal)) assert(row[1], row[0]);
 
-  /* 期限：收到的隔天起 30 天。 */
-  assert.equal(Coach.deadline("2026-12-24"), "1 月 23 日（六）");
-  assert.equal(Coach.deadline("2027-02-01"), "3 月 3 日（三）");
-  assert.equal(Coach.deadline(""), "");
+  /* 申訴期限：收到「或知道」的隔天起 30 天，兩個日子取早的。以下都是編的情況。 */
+  const due = (known, received, today) => Coach.deadline(known, received, today || "2026-12-24");
+  assert.equal(due("", "2026-12-24").text, "1 月 23 日（六）", "只有收到通知書的日子");
+  assert.equal(due("2026-12-10", "").text, "1 月 9 日（六）", "老師口頭說了，還沒拿到紙本：從知道那天算，不等紙本");
+  assert.equal(due("2026-12-10", "2026-12-18").text, "1 月 9 日（六）", "先知道、後來才收到：照早的那一天");
+  assert.equal(due("2026-12-18", "2026-12-10").text, "1 月 9 日（六）", "填反了也照早的");
+  assert.equal(due("2027-02-01", "", "2027-02-02").text, "3 月 3 日（三）", "跨月");
+  assert(due("2026-12-10", "").weekend && !due("2026-12-08", "").weekend);
+  assert(due("2026-11-23", "", "2026-12-24").passed && !due("2026-11-24", "", "2026-12-24").passed, "最後一天當天還沒過");
+  assert(due("2027-01-01", "").future);
+  assert.equal(due("", ""), null);
   press("go", "penalty"); press("step", 4);
-  const due = { innerHTML: "" };
-  node.querySelector = (q) => (q === "#coachDue" ? due : null);
-  listeners.input({ target: { id: "coachDate", value: "2026-12-24" } });
-  assert(/1 月 23 日/.test(due.innerHTML));
+  assert(/不用等紙本/.test(node.innerHTML) && /性別事件和霸凌有另外的期限/.test(node.innerHTML));
+  const out = { innerHTML: "" };
+  node.querySelector = (q) => (q === "#coachDue" ? out : null);
+  const realNow = Date.now;
+  Date.now = () => Date.parse("2026-12-24T04:00:00Z");
+  listeners.input({ target: { id: "coachReceived", value: "2026-12-18" } });
+  assert(/1 月 17 日/.test(out.innerHTML));
+  listeners.input({ target: { id: "coachKnown", value: "2026-12-10" } });
+  assert(/1 月 9 日/.test(out.innerHTML) && /這是估算，不是保證/.test(out.innerHTML) && /收件日期/.test(out.innerHTML) && /週末/.test(out.innerHTML));
+  listeners.input({ target: { id: "coachKnown", value: "2026-11-01" } });
+  assert(/問輔導室/.test(out.innerHTML) && !/最晚/.test(out.innerHTML), "過期不給日期，叫他馬上去問");
+  Date.now = realNow;
+  /* 表格和交件處：指到輔導室官網，交給輔導組長；每一處的期限說法都一樣。 */
+  const appealTexts = JSON.stringify(Content.appeal), all = read("rule-coach-content.js").replace(/\/\*[\s\S]*?\*\//g, "");
+  assert(appealTexts.includes("https://www.cysh.cy.edu.tw/p/412-1008-1760.php") && /輔導組長/.test(appealTexts) && /不要等紙本/.test(appealTexts));
+  assert(!/沒有固定的申訴書表格/.test(all) && !/收到(?:通知書)?的隔天起(?:，還有)? 30 天/.test(all), "不能只寫收到通知書才開始算");
+  const deck = JSON.parse(read("data/qa-intents/cysh.json")), card = deck.intents.find((x) => x.id === "disc_appeal");
+  assert(/收到或知道處分的隔天起 30 天內/.test(card.conditions.join("")) && /輔導組長/.test(card.conditions.join("")) && !/申訴期限/.test(card.not_covered.join("")));
+  assert(card.fact_refs.every((id) => deck.facts.some((f) => f.id === id)));
+
   /* 分數是學生自己打的字：不能變成網頁程式。 */
   press("go", "list"); press("go", "grade"); press("step", 2);
   node.querySelector = () => ({ innerHTML: "" });

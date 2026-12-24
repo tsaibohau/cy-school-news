@@ -48,7 +48,7 @@
   let loading = null;
   let state = fresh();
   function fresh() {
-    return { view: "list", step: 0, level: 1, branch: {}, picked: {}, tone: "f", medium: "talk", place: {}, choice: {}, paper: 78, system: 68, date: "", turn: 0, log: [], wrong: [] };
+    return { view: "list", step: 0, level: 1, branch: {}, picked: {}, tone: "f", medium: "talk", place: {}, choice: {}, paper: 78, system: 68, known: "", received: "", turn: 0, log: [], wrong: [] };
   }
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
@@ -126,17 +126,31 @@
       ["我的請求", (b === "c" ? "我現在換了做法：" + v.換 + "。" : "") + "可以請老師再給我一次機會嗎？"],
     ];
   }
-  /* 收到通知書的隔天起算 30 天。只用日期算，不受時區影響。 */
-  function deadline(date) {
-    const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(date || "");
-    if (!m) return "";
-    const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3] + 30));
-    return `${d.getUTCMonth() + 1} 月 ${d.getUTCDate()} 日（${"日一二三四五六"[d.getUTCDay()]}）`;
-  }
-  const deadlineHtml = () => {
-    const last = deadline(state.date);
-    return last ? `<p class="coach-due">最晚要讓學校收到的日子<b>${last}</b>從收到的隔天開始算 30 天。遇到放假先問輔導室，早一個星期交最安心。</p>` : "";
+  /* 申訴期限的估算：法律寫「收受或知悉」的隔天起 30 天，所以兩個日子取早的那一個，不等紙本。
+     只用日期算，不受時區影響。today 是台北的今天，測試可以換。 */
+  const toDay = (text) => {
+    const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(text || "");
+    return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : NaN;
   };
+  const dayName = (time) => {
+    const d = new Date(time);
+    return `${d.getUTCMonth() + 1} 月 ${d.getUTCDate()} 日（${"日一二三四五六"[d.getUTCDay()]}）`;
+  };
+  function deadline(known, received, today) {
+    const days = [toDay(known), toDay(received)].filter((t) => !isNaN(t));
+    if (!days.length) return null;
+    const start = Math.min.apply(null, days), last = start + 30 * 86400000, now = toDay(today);
+    const weekday = new Date(last).getUTCDay();
+    return { text: dayName(last), start: dayName(start), weekend: weekday === 0 || weekday === 6, future: start > now, passed: last < now };
+  }
+  const taipeiToday = () => new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+  function deadlineHtml() {
+    const d = deadline(state.known, state.received, taipeiToday());
+    if (!d) return `<p class="coach-note">填一個就可以算。兩個都有，會用早的那一天。</p>`;
+    if (d.future) return `<p class="coach-note">你選的日子還沒到，請再看一次。</p>`;
+    if (d.passed) return `<p class="coach-due">照這樣算，30 天可能已經過了<b>今天就去問輔導室</b>不要自己放棄。如果是天災這類不是你造成的原因，規定有例外：原因結束後 20 天內，拿證明用書面申請。${source("《學生申訴實施要點》第19條")}</p>`;
+    return `<p class="coach-due">估算：最晚要讓學校收到的日子<b>${d.text}</b>從${d.start}的隔天開始算 30 天，假日也算進去。${d.weekend ? "最後一天剛好是週末。申訴手冊寫可以延到下一個上班日下班前，但是不要賭，提早交。" : ""}這是估算，不是保證。請早一個星期交，並請學校告訴你收件日期。${d.weekend ? source("《113學生申訴手冊》常見問題", C.APPEAL_GUIDE) : ""}</p>`;
+  }
 
   /* ── 畫面 ── */
   const helpRow = (title, small) =>
@@ -232,8 +246,8 @@
       ${choices.map((c) => `<p class="coach-label">${c.l}</p>${choiceChips(c, v)}`).join("")}
       ${s.askScores && b === "a" ? `<div class="coach-numbers"><label>考卷加起來<input id="coachPaper" type="number" inputmode="numeric" value="${esc(state.paper)}"></label><label>系統上的分數<input id="coachSystem" type="number" inputmode="numeric" value="${esc(state.system)}"></label></div>` : ""}
       <button class="coach-btn" type="button" ${act("copy")}>複製這段話</button>
-      <p class="coach-note" id="coachCopied" role="status">${form ? "正式的申訴書還要寫姓名、生日、證件號碼、地址和電話，並且簽名。這些請自己寫在紙上，不要打進網站。" : "＿ 的地方換成你自己的。沒發生的事不要照抄，感受也要是你真的有的。"}</p>
-      ${form ? source("《學生申訴實施要點》第6條，教育部的辦法也是第6條", APPEAL_LAW) : ""}
+      <p class="coach-note" id="coachCopied" role="status">${form ? "這是草稿。正式的請用學校的申訴書表格，填好交給輔導室的輔導組長。姓名、生日、證件號碼、地址和電話，請寫在表格上，不要打進網站。" : "＿ 的地方換成你自己的。沒發生的事不要照抄，感受也要是你真的有的。"}</p>
+      ${form ? source("申訴書表格在嘉中輔導室「學生申訴評議委員會」網頁", C.SCHOOL_APPEAL) + source("要寫哪些內容：《學生申訴實施要點》第6條，教育部的辦法也是第6條", APPEAL_LAW) : ""}
       ${back.map((row) => teacherSays(row[0], row[1], row[2] || "")).join("")}
       ${next && !plain ? `<h3 class="coach-gap">這一級談不成？</h3><p class="coach-sub">先不要生氣。退一步，還有下一級可以爭取。</p><button class="coach-btn" type="button" ${act("level", next)}>改成爭取「${C.levels[next]}」</button>` : ""}
       ${plain ? "" : `<h3 class="coach-gap">都談不成，這樣收尾</h3><p class="coach-teacher is-wide">「${s.ifRefused[b]}」</p>
@@ -268,9 +282,11 @@
         <button class="coach-btn" type="button" ${act("meeting")}>練一次約談</button>`;
     }
     const due = s.deadlineCalculator
-      ? `<p class="coach-sub">選你收到獎懲通知書的日子，幫你算最後一天。</p>
-         <input id="coachDate" type="date" value="${esc(state.date)}" aria-label="收到獎懲通知書的日子"><div id="coachDue" role="status">${deadlineHtml()}</div>
-         ${source("《學生獎懲規定》第二十點、《學生申訴實施要點》第5條")}`
+      ? `<p class="coach-sub">幫你估算申訴的最後一天。還沒拿到通知書也可以算，不用等紙本。</p>
+         <div class="coach-dates"><label>哪一天知道的（老師口頭說的也先算）<input id="coachKnown" type="date" value="${esc(state.known)}"></label><label>哪一天收到通知書（還沒收到就空著）<input id="coachReceived" type="date" value="${esc(state.received)}"></label></div>
+         <div id="coachDue" role="status">${deadlineHtml()}</div>
+         ${source("《高級中等教育法》第54條、《學生申訴實施要點》第5條", C.SCHOOL_APPEAL)}
+         <p class="coach-note">性別事件和霸凌有另外的期限，不能用這個算。不確定從哪一天開始，今天就問輔導室：05-2762613，分機 243。</p>`
       : points([s.deadline]);
     const later = s.reasons
       ? `${levels(s).indexOf(3) !== -1 ? `<h3 class="coach-gap">第 3 級：真的被記了，怎麼補救</h3>${points(C.remedy)}<button class="coach-btn" type="button" ${act("say", 3)}>看怎麼跟老師說要銷過</button>` : ""}
@@ -361,7 +377,7 @@
   }
   function input(event) {
     const id = event.target.id;
-    if (id === "coachDate") { state.date = event.target.value; host.querySelector("#coachDue").innerHTML = deadlineHtml(); return; }
+    if (id === "coachKnown" || id === "coachReceived") { state[id === "coachKnown" ? "known" : "received"] = event.target.value; host.querySelector("#coachDue").innerHTML = deadlineHtml(); return; }
     if (id === "coachPaper") state.paper = event.target.value;
     else if (id === "coachSystem") state.system = event.target.value;
     else return;

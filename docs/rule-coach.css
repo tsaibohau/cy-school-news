@@ -74,7 +74,7 @@
 .coach-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; padding: 8px 16px; margin-top: 12px; border: 1.5px solid var(--accent); border-radius: 10px; background: none; color: var(--accent); font-weight: 700; }
 .coach-btn.is-primary { background: var(--accent); color: var(--on-accent); margin-top: 26px; }
 .coach-numbers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
-.coach-numbers label { font-size: .875rem; color: var(--muted); }
+.coach-numbers label, .coach-dates label { display: block; margin-top: 10px; font-size: .875rem; color: var(--muted); }
 .coach-numbers input, .coach input[type="date"] { display: block; width: 100%; min-height: 46px; margin-top: 6px; }
 .coach-due, .coach-done { margin-top: 12px; padding: 14px; border-radius: 12px; background: var(--seal-soft); color: var(--seal); }
 .coach-done { background: var(--off-soft); color: var(--off); }
