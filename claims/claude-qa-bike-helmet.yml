@@ -1,0 +1,22 @@
+id: claude-qa-bike-helmet
+agent: claude
+session: "Claude Duet 頻道「問校務模型訓練自動化助理」：腳踏車卡片補上安全帽規定"
+task: "問校務：腳踏車卡補上「沒戴安全帽」的規定和問法，語氣對齊手冊（老師可以斟酌），舊引擎也要答對"
+status: active
+lock: exclusive
+paths:
+  - docs/data/qa-intents/cysh.json      # 只動 trans_bike、trans_motor 兩張卡；與 claude-qa-data-audit（soft）重疊，#207 沒改這個檔
+  - docs/data/qa-facts/**               # 只在需要時動 hb16-04 那一條
+  - tools/qa-facts/cysh/16.txt
+  - docs/assistant-qa.js
+  - docs/qa-knowledge.js
+  - tests/test_qa_bike_helmet.js
+  - docs/index.html
+  - docs/sw.js
+branch: claude/qa-bike-helmet
+pr:
+started: 2026-12-24T17:55+08:00
+updated: 2026-12-24T17:55+08:00
+waiting_on:
+next: "對照手冊改卡片，量舊引擎和照卡回答的前後差異"
+handoff: "PR 說明"
