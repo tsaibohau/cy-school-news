@@ -1,8 +1,8 @@
 id: claude-keyword-email
 agent: claude
 session: "Claude Duet 頻道「問校務模型訓練自動化助理」：修好關鍵字追蹤，處理 Email 通知"
-task: "「我的」頁：追蹤關鍵字只看近期公告的標題與分類、標籤變乾淨；Email 通知從畫面移除"
-status: active
+task: "「我的」頁：追蹤關鍵字只看近期公告的標題與分類、標籤變乾淨；Email 通知從畫面移除；另一份草稿：網頁關著也能收關鍵字推播"
+status: review
 lock: exclusive
 paths:
   - docs/app.js
@@ -10,13 +10,18 @@ paths:
   - docs/index.html
   - docs/style.css
   - docs/sw.js
+  - docs/push-subscription.js
+  - docs/account-config.js
+  - .github/workflows/scrape-hourly.yml
+  - supabase/functions/keyword-push/**
+  - supabase/migrations/20261224130000_keyword_push.sql
   - tests/test_keyword_tracking.js
   - tests/test_pwa_notification.js
   - tests/test_announcement_email_digest.js
-branch: claude/keyword-tracking
-pr:
+branch: claude/keyword-tracking、claude/keyword-push
+pr: 217、218
 started: 2026-12-24T11:45+08:00
-updated: 2026-12-24T11:45+08:00
-waiting_on:
-next: "改關鍵字比對與畫面、移除 Email 選單、補測試、開草稿 PR；不合併"
-handoff: "PR 說明"
+updated: 2026-12-24T12:40+08:00
+waiting_on: "Bohau 說「合併」；#218 上線步驟另外同意"
+next: "等 Bohau 決定。先合併 #217，再把 #218 接到 main。快取號 #217 用 v236、#218 用 v237，#213 請用更後面的號"
+handoff: "PR 說明；推播上線步驟在 #218 的 docs/keyword-push.md"
