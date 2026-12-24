@@ -2,7 +2,7 @@ id: dot-local-training
 agent: dot
 session: "問校務本機訓練"
 task: "執行 A1、A2、A4 的本機盤點、開源出題、獨立盲測與小模型試驗"
-status: waiting
+status: active
 lock: exclusive
 paths:
   - handoff/dot-local-training.md
@@ -11,7 +11,7 @@ paths:
 branch: agents/board
 pr:
 started: 2026-12-21T21:22+08:00
-updated: 2026-12-24T16:22+08:00
-waiting_on: "Bohau：是否只補範圍外控制題"
-next: "人工核112退16，暫留96，範圍外8/23退，先停，等待批准只補此類。"
+updated: 2026-12-24T17:19+08:00
+waiting_on: ""
+next: "Bohau已准只補外部控制；四群每群3題，先3題試核。"
 handoff: "handoff/dot-local-training.md"
