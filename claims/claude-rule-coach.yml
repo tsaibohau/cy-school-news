@@ -12,10 +12,11 @@ paths:
   - docs/app.js                        # 只加入口、答案下面的按鈕、登出時清掉；與 claude-qa-bike-helmet 重疊（只有版本號），疊在 #219 上面做
   - docs/index.html                    # 同上
   - docs/sw.js                         # 用 cy-news-v239；Dot 的 #213 請用 v240 以後
+  - docs/data/qa-intents/cysh.json     # 只改 disc_appeal 和新資訊條 of1760-1；與 claude-qa-bike-helmet 重疊，疊在 #219 上面做
 branch: claude/rule-coach
 pr: 221
 started: 2026-12-24T20:15+08:00
-updated: 2026-12-24T20:14+08:00
+updated: 2026-12-25T00:28+08:00
 waiting_on: "Bohau 看草稿、說「合併」（先 #219，再 #221）"
 next: "#219 合併後，把 #221 的底改成 main"
 handoff: "PR 說明"
