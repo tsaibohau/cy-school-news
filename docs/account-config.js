@@ -3,7 +3,10 @@ window.CYNEWS_ACCOUNT_CONFIG = {
   supabaseUrl: "https://oppdhtnepjagdwovndra.supabase.co",
   supabaseAnonKey: "sb_publishable_Pgq4FNPvMwnKCWdm4rSWnw_BL9r1CHt",
   /* Public VAPID key only. The matching private key is a server secret. */
+  /* 關鍵字推播的總開關：空的就完全不出現、也不寄。填上去之前要先照 docs/keyword-push.md 的步驟做完。 */
   vapidPublicKey: "",
+  /* 行事曆的日期提醒是另一個功能，後台排程還沒啟用；啟用前保持 false，畫面就不會出現。 */
+  reminderPush: false,
   productionRedirectUrl: "https://tsaibohau.github.io/cy-school-news/",
   localhostRedirectUrl: "http://127.0.0.1:8266/",
   stagingRedirectUrl: "",

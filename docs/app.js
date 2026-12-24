@@ -52,6 +52,7 @@
     var queueAccountMutation = function () {};
     var createTaskReminder = function () { return Promise.reject(new Error("account not ready")); };
     var rememberScreen = function () {};
+    var toggleKeywordPush = function () {};
     var publicCapabilities = null;
     var accountAuth = null;
     var searchTimer = null;
@@ -162,6 +163,7 @@
       reminderCustomOffsets: "1",
       reminderRules: [],
       reminderPushReady: false,
+      keywordPush: { ready: false, active: false, busy: false, error: "" },  // 這台裝置的關鍵字推播
       activeAccountId: "anonymous",
       lastSeen: localStorage.getItem(LS_SEEN) || "",
       detailCache: {},
@@ -176,7 +178,7 @@
       viewHome: $("viewHome"), viewLatest: $("viewLatest"), viewAssistant: $("viewAssistant"), viewTimetable: $("viewTimetable"), viewSub: $("viewSub"), viewAdmin: $("viewAdmin"), brandHome: $("brandHome"),
       tabHome: $("tabHome"), tabToday: $("tabToday"), tabLatest: $("tabLatest"), tabAssistant: $("tabAssistant"), tabTimetable: $("tabTimetable"), tabSub: $("tabSub"), tabAdmin: $("tabAdmin"), subBadge: $("subBadge"),
       kwForm: $("kwForm"), kwInput: $("kwInput"), kwChips: $("kwChips"),
-      btnNotify: $("btnNotify"), notifyState: $("notifyState"),
+      btnNotify: $("btnNotify"), notifyState: $("notifyState"), notifySteps: $("notifySteps"),
       reminderPushSection: $("reminderPushSection"), reminderPushToggle: $("reminderPushToggle"), reminderPushState: $("reminderPushState"),
       reminderPreset: $("reminderPreset"), nextReminder: $("nextReminder"),
       reminderCustomWrap: $("reminderCustomWrap"), reminderCustomOffsets: $("reminderCustomOffsets"),
@@ -902,10 +904,30 @@
           el.nicknameDialog.showModal();
         }
       }
+      /* 關鍵字推播：問伺服器這台裝置是不是真的開著，再畫開關。 */
+      function refreshKeywordPush(afterToggle) {
+        var push = state.keywordPush;
+        if (push.busy && afterToggle !== true) return Promise.resolve();  // 正在開或關，做完會自己再查一次
+        push.ready = accountPhase === "ACCOUNT_READY";
+        if (pushSetup() !== "ready" || !push.ready) { push.active = false; refreshNotifyState(); return Promise.resolve(); }
+        return pushManager.current().then(function (result) { push.active = !!result.active; push.error = ""; })
+          .catch(function () { push.active = false; push.error = "現在查不到這台有沒有開通知，請稍後再試。"; })
+          .then(refreshNotifyState);
+      }
+      toggleKeywordPush = function () {
+        var push = state.keywordPush;
+        if (push.busy || accountPhase !== "ACCOUNT_READY") return;
+        push.busy = true; push.error = ""; refreshNotifyState();
+        var failed = "";
+        (push.active ? pushManager.disable() : pushManager.enable()).catch(function (error) {
+          failed = /permission/.test(String(error && error.message)) ? "" : "沒有設定成功，請稍後再試。";
+        }).then(function () { return refreshKeywordPush(true); }).then(function () { push.busy = false; push.error = push.error || failed; refreshNotifyState(); });
+      };
       function renderReminderPush() {
+        refreshKeywordPush();
         if (!el.reminderPushToggle || !el.reminderPushState) return;
-        /* 後台沒有設定推播金鑰，或這台裝置不支援時，提醒根本送不出去：整塊不顯示，待辦的「設定提醒」也不顯示。 */
-        state.reminderPushReady = !!(pushManager && pushManager.supported());
+        /* 後台排程還沒啟用，或這台裝置不支援時，提醒根本送不出去：整塊不顯示，待辦的「設定提醒」也不顯示。 */
+        state.reminderPushReady = !!(pushManager && pushManager.supported() && window.CYNEWS_ACCOUNT_CONFIG && window.CYNEWS_ACCOUNT_CONFIG.reminderPush === true);
         if (el.reminderPushSection) el.reminderPushSection.classList.toggle("is-ready", state.reminderPushReady);
         if (!state.reminderPushReady) return;
         el.reminderPushToggle.hidden = false;
@@ -4002,7 +4024,29 @@
     }
 
     /* ── 通知 ── */
+    function pushSetup() {
+      return window.CyNewsPushSubscription ? window.CyNewsPushSubscription.setupStep(window, window.CYNEWS_ACCOUNT_CONFIG || {}) : "off";
+    }
+    /* 推播設定好之後，這一塊只管推播：網站關著也收得到。文字只寫這台裝置現在真的會怎樣。 */
+    function renderPushState(step) {
+      var push = state.keywordPush, denied = step === "ready" && window.Notification.permission === "denied";
+      el.btnNotify.hidden = step !== "ready" || denied || !push.ready;
+      el.btnNotify.disabled = push.busy;
+      el.btnNotify.textContent = push.active ? "關閉通知" : "開啟通知";
+      if (el.notifySteps) el.notifySteps.hidden = step !== "home";
+      el.notifyState.textContent = push.error ||
+        (step === "home" ? "iPhone、iPad 要先把網站放到主畫面，才收得到通知：" :
+        step === "old" ? "這台的系統太舊，要更新到 iOS 16.4 以上才收得到通知。" :
+        step === "none" ? "這個瀏覽器收不到通知；新公告一樣會列在上面。" :
+        denied ? "通知被擋住了，要到手機或瀏覽器的設定裡，允許「校訊」傳通知。" :
+        !push.ready ? "登入後才能開通知。" :
+        push.busy ? "設定中…" :
+        push.active ? "已開啟。學校有新公告符合關鍵字，這台裝置就會跳通知，網站關著也會。晚上 10 點後的，早上 7 點多再傳。" :
+        "還沒開啟。開啟後，網站關著也會收到。");
+    }
     function refreshNotifyState() {
+      var step = pushSetup();
+      if (step !== "off") { renderPushState(step); return; }
       if (!("Notification" in window)) {
         el.btnNotify.hidden = true;
         el.notifyState.textContent = "這個瀏覽器不能跳出通知；新公告一樣會列在上面。";
@@ -4022,6 +4066,8 @@
     function processFreshRecentNotifications(recentItems) {
       if (!("Notification" in window) || window.Notification.permission !== "granted") return;
       var keywordCandidates = NotificationState.findCandidates(recentItems, notificationState);
+      /* 關鍵字改由推播負責時，開站就不再跳一次；一樣記成通知過，之後才不會補跳。 */
+      if (keywordCandidates.length && pushSetup() !== "off") { NotificationState.markNotified(notificationState, keywordCandidates); keywordCandidates = []; }
       var personalizedCandidates = [];
       if (state.personalizedNotifications && hasProfileContext(state.profile) &&
           window.CyNewsRelevance && window.CyNewsSchoolRegistry &&
@@ -4346,6 +4392,7 @@
       renderSub(); renderBadge();
     });
     el.btnNotify.addEventListener("click", function () {
+      if (pushSetup() !== "off") { toggleKeywordPush(); return; }
       if (!("Notification" in window)) return;
       var permission = window.Notification.requestPermission();
       Promise.resolve(permission).then(function () {
@@ -4527,12 +4574,15 @@
       pickTab("home");
     });
     if (el.mastSearch) el.mastSearch.addEventListener("click", function () { pickTab("latest"); el.q.focus(); });
-    /* 鈴鐺：追蹤的關鍵字有哪些公告；訪客帶到「我的」登入 */
-    if (el.mastBell) el.mastBell.addEventListener("click", function () {
+    /* 追蹤的關鍵字有哪些公告：鈴鐺和推播通知都來這裡；訪客帶到「我的」登入 */
+    function openTracked() {
       pickTab("sub");
       var box = document.querySelector(".matched-card");
-      if (box && hasSignedInAccount()) { box.open = true; if (box.scrollIntoView) box.scrollIntoView({ block: "center" }); }
-    });
+      if (!box) return;
+      box.open = true;
+      if (hasSignedInAccount() && box.scrollIntoView) box.scrollIntoView({ block: "center" });
+    }
+    if (el.mastBell) el.mastBell.addEventListener("click", openTracked);
     if (el.sideAdmin) el.sideAdmin.addEventListener("click", function () { pickTab("admin"); });
     /* 左側欄的管理員入口跟「我的」裡那一列同進退 */
     if (el.sideAdmin && el.tabAdmin && typeof MutationObserver === "function") {
@@ -4779,11 +4829,26 @@
       };
     }
 
+    /* 從推播通知點進來：#notice=編號 打開那則公告，#tracked 打開符合追蹤的列表。
+       手機上開著的可能是舊資料，找不到就重抓一次；還是沒有就給列表。 */
+    function openFromNotification(retried) {
+      var hash = String(window.location && window.location.hash || ""), match = /^#notice=([^&]+)$/.exec(hash);
+      if (!match && hash !== "#tracked") return;
+      var id = "";
+      try { id = match ? decodeURIComponent(match[1]) : ""; } catch (_) {}
+      if (id && !detailItem(id) && !retried) { fetchData(true).then(function () { openFromNotification(true); }); return; }
+      try { window.history.replaceState(null, "", window.location.pathname + window.location.search); } catch (_) {}
+      if (id && detailItem(id)) { openDetail(id); return; }
+      openTracked();
+    }
+    if (window.addEventListener) window.addEventListener("hashchange", function () { openFromNotification(false); });
+
     refreshNotifyState();
     setupAccountSync();
     fetchData(false, { revalidate: true }).then(finishInitialLoading).then(function () {
       window.__cyNewsFirstPaintDone = true;
       if (state.tab === "home") loadHomeData();
+      openFromNotification(false);
       if (window.CyNewsCategoryLabels) window.CyNewsCategoryLabels.load().then(function () { if (state.data) renderAll(); });
       if (window.__cyNewsRegisterSW) window.__cyNewsRegisterSW();
       /* 問校務引擎先載（它比完整資料小很多，且先到才能回答），完成後在背景補齊完整公告。 */

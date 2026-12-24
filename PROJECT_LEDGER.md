@@ -3313,3 +3313,15 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
 - 驗證：新增 tests/test_keyword_tracking.js（把刪除改回舊寫法會失敗）；main 和分支用同一個環境各跑全部 JS、Python 測試（不含會連正式資料庫的 test_rls_deployed.js），沒過的 5 支跟 main 一樣：test_load_performance、test_local_ocr、test_production_announcement_export、test_reviewed_validity_cases、test_rls_behavioral。沒有用真的手機登入看過。
 - 沒有動：正式資料庫、Edge Function、工作流程、問校務、使用者存的關鍵字。
 - 怎麼退回：revert 這個 PR 的 commit，再把 `docs/sw.js` 的快取號改成下一號。
+
+## 2026-12-24 關鍵字推播：網頁關著也收得到（分支 `claude/keyword-push`，草稿 PR，疊在 `claude/keyword-tracking` 上）
+
+- 起因：Bohau 問「通知沒辦法在網頁關閉時寄送，這該怎麼做」（11:36），聽完說明後說「好，做下去」（11:37）。這是做草稿的同意，不包含部署、改正式資料庫、設密鑰、真的寄、合併。
+- 做法：抓完公告後由工作流程呼叫 Edge Function `keyword-push`，比對關鍵字後寄 Web Push。不用 pg_cron，排程時間沒動。細節、上線步驟和退回方法都在 `docs/keyword-push.md`。
+- 總開關：`docs/account-config.js` 的 `vapidPublicKey`。現在是空的，合併後畫面和寄送都不會有變化。
+- 新增：migration `20261224130000_keyword_push.sql`（裝置的 `activated_at`、寄送紀錄表、三支 service_role 函式）、`supabase/functions/keyword-push/`、`tools/keyword-push.js`、工作流程一個步驟（失敗不影響抓公告）。工作流程用既有的 `ANNOUNCEMENT_CONTENT_SYNC_TOKEN`，不用多設 GitHub 密鑰。
+- 網頁：`push-subscription.js` 改成向伺服器確認這台裝置真的開著；別人留下或失效的訂閱會取消；登出時就算沒網路也會在這台裝置取消，不會卡住登出。iPhone 沒加入主畫面時顯示步驟，不給按了沒用的按鈕。點通知用 `#notice=編號`、`#tracked` 打開對應畫面。
+- 日期提醒分開：`reminderPush: false`，填了推播金鑰也不會跟著出現。`reminder-worker` 的網址放錯位置（`data.url`），點通知只會回首頁；沒有改，寫在 `docs/keyword-push.md`。
+- 版本號：app.js v179、style.css v131、push-subscription.js v42、account-config.js v49、cache cy-news-v237。
+- 驗證：`tests/test_keyword_push.js`；本機 Postgres 16 跑 `tests/pg/keyword_push.sql`；`tests/local/keyword_push_e2e.mjs` 用 deno 真的執行函式、真的加密，資料庫和推播服務是假的，三次執行的結果是「寄出 2、停用 1、重試 1」→「只補寄 1」→「不再寄」。沒有在真的 iPhone 上試過，也沒有寄出任何真的推播。
+- 下一個唯一動作：等 Bohau 決定合併和上線步驟。

@@ -217,6 +217,17 @@ jobs:
             exit 1
           fi
 
+      - name: 關鍵字推播（網站設定檔有推播金鑰時才會寄）
+        # 寄不出去不影響公告更新；下一次執行會補寄三天內的。
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        timeout-minutes: 7
+        env:
+          ANNOUNCEMENT_CONTENT_SYNC_TOKEN: ${{ secrets.ANNOUNCEMENT_CONTENT_SYNC_TOKEN }}
+          ANNOUNCEMENT_CONTENT_SYNC_URL: ${{ vars.ANNOUNCEMENT_CONTENT_SYNC_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY || secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: node tools/keyword-push.js
+
       - name: 抓取失敗時開 issue 通知
         if: failure() && github.ref == 'refs/heads/main'
         env:

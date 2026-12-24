@@ -369,6 +369,7 @@ summary.set-row::-webkit-details-marker { display: none; }
 .kw-form { display: flex; gap: 8px; margin-top: 10px; }
 .kw-form button { flex: none; }
 .notify-row { margin-top: 14px; }
+.notify-steps { display: grid; gap: 6px; flex: 1 1 100%; margin: 0; padding-left: 1.4em; }
 .account-actions { padding-top: 12px; }
 .account-identity { flex: 1 1 100%; display: grid; }
 .account-email { color: var(--muted); font-size: .875rem; overflow-wrap: anywhere; }
