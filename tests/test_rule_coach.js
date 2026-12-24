@@ -54,54 +54,105 @@ function check(where) {
     press("again");
   }
 
+  /* 每一種情況 × 車種或事情 × 自己的狀況：勾每一個理由、走每一級、每種口氣，再把每段練習做完。 */
   for (const id of Object.keys(Content.scenarios)) {
     const s = Content.scenarios[id];
     press("go", id);
-    const vehicles = (s.choices.find((c) => c.k === "車") || { o: [null] }).o;
-    for (const b of Object.keys(s.branches)) for (const car of vehicles) {
+    const main = s.choices.find((c) => c.k === "車" || c.k === "事") || { k: "", o: [null] };
+    for (const b of Object.keys(s.branches)) for (const kind of main.o) {
+      if (kind === Content.SERIOUS) continue;
       press("step", 0);
-      if (car) press("choice-車", car);
+      if (kind) press("choice-" + main.k, kind);
       press("branch", b);
+      if (s.reasons) assert(/先記住這三句/.test(node.innerHTML) && /不能說謊/.test(node.innerHTML));
       press("step", 1);
       const rules = node.innerHTML;
-      if (car && b !== "b") {
-        const bike = /自行車|腳踏車/.test(car);
+      if (main.k === "車" && b !== "b") {
+        const bike = /自行車|腳踏車/.test(kind);
         /* 腳踏車和電動輔助自行車：不能說騎它沒戴會因此記小過；和問校務的腳踏車卡一樣，說老師可以看情況。 */
-        assert.equal(/經過勸導還是不改，可以記小過/.test(rules), !bike && !/不確定/.test(car) && b === "c", `${car} ${b}`);
-        assert.equal(/老師可以看情況安排週末輔導，不是一定會被罰/.test(rules), bike, car);
+        assert.equal(/經過勸導還是不改，可以記小過/.test(rules), !bike && !/不確定/.test(kind) && b === "c", `${kind} ${b}`);
+        assert.equal(/老師可以看情況安排週末輔導，不是一定會被罰/.test(rules), bike, kind);
+        assert.equal(rules.includes("我騎的是" + kind), bike, "套不上警告那一條的理由只給腳踏車和電動輔助自行車");
       }
-      press("step", 2);
-      for (const tone of ["f", "s"]) for (const medium of ["talk", "msg"]) {
-        press("tone", tone); press("medium", medium);
-        for (const c of buttons().filter((x) => /^choice-/.test(x.coach))) press(c.coach, c.value);
-      }
-      if (s.appealForm) {
-        press("medium", "form");
-        assert(/不要打進網站/.test(node.innerHTML));
-        press("medium", "talk");
+      const ids = buttons().filter((x) => x.coach === "reason").map((x) => x.value);
+      if (s.reasons) {
+        assert(ids.length >= 3 && new Set(ids).size === ids.length, `${id} ${b} ${kind}`);
+        const mine = b === s.notMine;
+        const say = () => node.innerHTML.match(/id="coachSay">([\s\S]*?)<\/div>/)[1];
+        press("step", 2);
+        const levels = buttons().filter((x) => x.coach === "level").map((x) => x.value);
+        assert.deepEqual([...new Set(levels)], mine ? ["1", "4"] : ["1", "2", "3", "4"], "沒做的事不求輕判，只有不處分和申訴");
+        const list = s.reasons(b, { 車: kind, 名: kind, 事: kind });
+        assert(!/我的理由/.test(say()), "沒有勾，就不會冒出理由");
+        for (const r of list) {
+          /* 只勾這一個：說法裡只有這個理由，申訴書也寫得出來。 */
+          press("step", 1); press("reason", r.id);
+          assert(r.src[0] && r.f && r.s && r.label, r.id);
+          press("step", 2); press("level", r.level);
+          for (const tone of ["f", "s"]) { press("tone", tone); assert(say().includes(r[tone].slice(0, 12)), `${id} ${b} ${kind} ${r.id} ${tone}`); }
+          if (r.back) assert(node.innerHTML.includes(r.back[1]), "老師的反駁要有回答 " + r.id);
+          press("level", 4); assert(/依據：《|依據：教育部/.test(say()) && !/請老師|跟老師|嗎？|undefined/.test(say()) && (!r.w || say().includes(r.w)), "申訴書是寫給學校的 " + r.id);
+          press("step", 1); press("reason", r.id);
+        }
+        for (const r of list) press("reason", r.id);
+        press("step", 2);
+        for (const n of new Set(levels)) {
+          press("level", n);
+          if (n === "4") { assert(/不要打進網站/.test(node.innerHTML)); continue; }
+          assert((say().match(/我的理由|再補一個理由/g) || []).length <= 2, "一次最多兩個理由");
+          for (const tone of ["f", "s"]) for (const medium of ["talk", "msg"]) {
+            press("tone", tone); press("medium", medium);
+            for (const c of buttons().filter((x) => /^choice-/.test(x.coach))) press(c.coach, c.value);
+          }
+        }
+        press("step", 1); for (const r of list) press("reason", r.id);
+        if (!mine) {
+          /* 有做的，不能教他說沒做。 */
+          press("step", 2); press("level", 1); press("tone", "f");
+          assert(/是我不對|我有做/.test(say()) && !/不是我做的|不能認/.test(say()));
+        }
+      } else {
+        press("step", 2);
+        for (const tone of ["f", "s"]) for (const medium of ["talk", "msg"]) { press("tone", tone); press("medium", medium); }
       }
       press("step", 3);
       const places = buttons().filter((x) => x.coach === "place").map((x) => x.value);
       for (const place of places.length ? places : [null]) {
         if (place) press("place", place);
-        finishPractice(`${id} ${b} ${car} ${place}`);
+        finishPractice(`${id} ${b} ${kind} ${place}`);
       }
       press("step", 4);
-      if (id === "helmet" && b !== "b") press("meeting");
-      press("step", 4);
+      if (id === "helmet" && b !== "b") { press("meeting"); press("step", 4); }
+      if (s.reasons) { press("say", 4); press("step", 4); }
     }
     press("go", "help"); press("go", "list");
   }
 
-  /* 每一條規定都有出處；每一輪練習剛好至少一個好答案、一個不好的答案。 */
+  /* 傷到人、霸凌、偷拍、毒品：不給理由、不給說法，只給求助和該有的程序。 */
+  press("go", "penalty"); press("choice-事", Content.SERIOUS);
+  assert(/我不幫你找理由/.test(node.innerHTML) && !buttons().some((x) => ["reason", "level", "copy", "step"].includes(x.coach)));
+  press("go", "help"); press("go", "list");
+
+  /* 勸導：手冊那一條有寫「經勸導」的才給這個理由（第十四點(二)(十五)(十八)(二十一)）。 */
+  const has = (kind, r) => Content.scenarios.penalty.reasons("b", { 事: kind }).some((x) => x.id === r);
+  assert.deepEqual(["上課秩序", "用手機", "請假太晚", "帶牌或桌遊", "打掃或幹部工作", "弄壞東西", "說錯話或留言", "沒去週末輔導", "其他"].filter((k) => has(k, "nowarn")), ["上課秩序", "用手機", "打掃或幹部工作", "沒去週末輔導"]);
+  assert(has("弄壞東西", "accident") && !has("用手機", "accident"), "不是故意只用在寫了蓄意或惡意的那一條");
+  /* 身心狀況：只能說會被考慮，不能說不罰，也要提醒不可以假裝。 */
+  const health = Content.scenarios.penalty.reasons("b", { 事: "其他" }).find((x) => x.id === "health");
+  assert(/沒有寫「生病就不罰」/.test(health.note) && /不可以假裝/.test(health.note) && /私下/.test(health.f));
+
+  /* 每一條規定都有出處；每一輪練習至少一個好答案、一個不好的答案。 */
   for (const [id, s] of Object.entries(Content.scenarios)) {
     for (const row of s.rules) assert(Array.isArray(row) && row[1], `${id} 有規定沒寫出處`);
-    const talks = [s.practice].concat(Object.values(s.practiceFor || {}), [s.road, s.meeting].filter(Boolean).flatMap((p) => [p.play, p.c.play]));
+    const places = Object.values(s.places || {}).filter((p) => p[1]).map((p) => s[p[1]]);
+    const talks = [s.practice].concat(Object.values(s.practiceFor || {}), places.flatMap((p) => [p.play, p.a && p.a.play, p.b && p.b.play, p.c && p.c.play]).filter(Boolean));
+    assert(talks.length >= 2);
     for (const talk of talks) for (const turn of talk) {
       assert(turn[2].some((o) => o[1]) && turn[2].some((o) => !o[1]), `${id}：${turn[1]}`);
       for (const option of turn[2]) assert(option[2], "每個選項都要有回饋");
     }
   }
+  for (const row of Content.remedy.concat(Content.appeal)) assert(row[1], row[0]);
 
   /* 期限：收到的隔天起 30 天。 */
   assert.equal(Coach.deadline("2026-12-24"), "1 月 23 日（六）");
@@ -125,13 +176,14 @@ function check(where) {
   assert(!Coach.isOpen() && node.innerHTML === "");
   await Coach.open(node, "helmet", (typing) => closed.push(typing));
   assert(/data-value="a" aria-pressed="true"/.test(node.innerHTML), "清掉以後回到預設");
+  press("step", 1); assert(!/data-coach="reason"[^>]*aria-pressed="true"/.test(node.innerHTML), "勾過的理由也清掉");
   press("step", 4); press("go", "help"); listeners.click({ target: { closest: () => ({ dataset: { coach: "close", value: "ask" } }) } });
   assert.deepEqual(closed, [false, true]);
 
   /* 哪些問題下面有按鈕。 */
-  const yes = { helmet: ["沒戴安全帽被老師抓到怎麼辦", "騎腳踏車要戴安全帽嗎"], penalty: ["被記警告覺得不公平可以申訴嗎", "被記小過怎麼辦", "老師亂記我警告", "對處分不服要找誰"], grade: ["老師把分數算錯了要找誰", "成績單上的分數和考卷加起來不對", "成績更正要準備什麼"] };
+  const yes = { helmet: ["沒戴安全帽被老師抓到怎麼辦", "騎腳踏車要戴安全帽嗎"], penalty: ["被記警告覺得不公平可以申訴嗎", "被記小過怎麼辦", "老師亂記我警告", "對處分不服要找誰", "上課用手機會被記過嗎", "被叫去生輔組怎麼辦"], grade: ["老師把分數算錯了要找誰", "成績單上的分數和考卷加起來不對", "成績更正要準備什麼"] };
   for (const [id, list] of Object.entries(yes)) for (const q of list) assert.equal(Coach.match(q, {}), id, q);
-  const no = ["請假要怎麼請", "第二次段考是哪幾天", "安全帽不見了", "警告可以銷過嗎", "對霸凌調查結果不服要怎麼申訴", "老師性騷擾我還亂記我警告", "學測成績複查", "被同學威脅說要讓我被記過", "分數不夠會留級嗎", ""];
+  const no = ["請假要怎麼請", "第二次段考是哪幾天", "安全帽不見了", "警告可以銷過嗎", "對霸凌調查結果不服要怎麼申訴", "老師性騷擾我還亂記我警告", "學測成績複查", "被同學威脅說要讓我被記過", "分數不夠會留級嗎", "打架會被記過嗎", ""];
   for (const q of no) assert.equal(Coach.match(q, {}), "", q);
   assert.equal(Coach.match("沒戴安全帽", { crisis: "harmed" }), "", "求助的回答不放按鈕");
   for (const q of ["老師打我還亂記我警告", "我被霸凌還被記過"]) assert(QA.crisis(q) || Coach.match(q, {}) === "", q);
@@ -144,7 +196,7 @@ function check(where) {
   /* 不教說謊、不自稱律師、沒有存東西也沒有送東西。 */
   const code = read("rule-coach.js"), text = read("rule-coach-content.js");
   assert(!/localStorage|sessionStorage|indexedDB|fetch\(|XMLHttpRequest|sendBeacon|supabase/i.test(code + text));
-  assert(!/律師/.test(text) && !/—|–/.test(text));
+  assert(!/律師|保證不罰|一定不會被罰/.test(text.replace(/\/\*[\s\S]*?\*\//g, "")) && !/—|–/.test(text));
 
   /* 網站有接上，離線也打得開。 */
   const index = read("index.html"), sw = read("sw.js"), app = read("app.js");

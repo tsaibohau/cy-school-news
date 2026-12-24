@@ -3038,7 +3038,7 @@
     /* 校規軍師（rule-coach.js）：回答告訴他規定，軍師教他怎麼跟老師說。求助的回答不放這個按鈕。 */
     function coachButton(question, result) {
       var Coach = window.CyNewsRuleCoach, topic = Coach ? Coach.match(question, result) : "";
-      return topic ? '<div class="assistant-office"><button type="button" class="btn-ghost" data-coach-open="' + esc(topic) + '">怎麼跟老師說？問校規軍師</button></div>' : "";
+      return topic ? '<div class="assistant-office"><button type="button" class="btn-ghost" data-coach-open="' + esc(topic) + '">' + (topic === "grade" ? "怎麼跟老師說？" : "可能被處分？") + '問校規軍師</button></div>' : "";
     }
     function openRuleCoach(topic) {
       var node = $("ruleCoach");

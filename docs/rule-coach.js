@@ -1,4 +1,4 @@
-/* 校規軍師：教學生遇到事情怎麼跟老師開口。住在「問校務」裡面，不是新的分頁。
+/* 校規軍師：學生可能被處分時，幫他一級一級爭取：不處分 → 最輕 → 補救 → 申訴。住在「問校務」裡面，不是新的分頁。
    這個檔只有畫面和「哪些問題下面要放按鈕」；內容在 rule-coach-content.js，第一次打開才下載。
    不用生成式 AI，也沒有打字問問題的地方。學生選的、填的只留在記憶體，不存、不送出，登出就清掉。 */
 (function (root, factory) {
@@ -9,18 +9,19 @@
   const CONTENT_SRC = "rule-coach-content.js?v=1";
   const STYLE_SRC = "rule-coach.css?v=1";
   const STEPS = ["想清楚", "看規定", "怎麼說", "練一練", "找誰"];
+  const DEFENCE_STEPS = ["想清楚", "找理由", "怎麼說", "練一練", "找誰"];
   const APPEAL_LAW = "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=H0000135";
 
   /* ── 哪些問題的回答下面要放「怎麼跟老師說」 ──
      求助、霸凌、性平、受傷的問題一律不放：那些事不該教學生自己去談。 */
-  const NEVER = /霸凌|欺負|排擠|騷擾|性侵|性平|猥褻|偷拍|體罰|威脅|勒索|打我|打人|摸我|自殺|自殘|想死|受傷|毒品/;
+  const NEVER = /霸凌|欺負|排擠|騷擾|性侵|性平|猥褻|偷拍|體罰|威脅|勒索|打我|打人|打架|鬥毆|摸我|自殺|自殘|想死|受傷|毒品/;
   const TOPICS = [
     { id: "helmet", test: (q) => /安全帽/.test(q) && !/買|遺失|不見|弄丟|掉了|被偷|撿到/.test(q) },
     {
       id: "penalty",
       test: (q) =>
         !/銷過/.test(q) &&
-        (/被記(?:警告|小過|大過|過)|(?:亂|誤)記/.test(q) ||
+        (/被記(?:警告|小過|大過|過)|(?:亂|誤)記|被叫去(?:生輔組|學務處|教官室)|減輕處分|不要被記/.test(q) ||
           (/處分|懲處|獎懲|警告|小過|大過|記過/.test(q) && /申訴|不服|不公平|冤枉|不是我|太重|不合理/.test(q))),
     },
     {
@@ -47,7 +48,7 @@
   let loading = null;
   let state = fresh();
   function fresh() {
-    return { view: "list", step: 0, branch: {}, tone: "f", medium: "talk", place: "road", choice: {}, paper: 78, system: 68, date: "", turn: 0, log: [], wrong: [] };
+    return { view: "list", step: 0, level: 1, branch: {}, picked: {}, tone: "f", medium: "talk", place: {}, choice: {}, paper: 78, system: 68, date: "", turn: 0, log: [], wrong: [] };
   }
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
@@ -79,10 +80,21 @@
     if (v.車) v.名 = C.unsure(v) ? "電動車" : v.車;
     return v;
   }
-  /* 練習的場地：路上被攔下、被叫去生輔組；選「在校門口」就用原本那一份。不是第一次的人用 .c。 */
+  /* 辯護：這個學生有哪幾級、每一級有哪些理由、他勾了哪些。 */
+  const levels = (s) => Object.keys(s.goals(branch())).map(Number);
+  const level = (s) => (levels(s).indexOf(state.level) !== -1 ? state.level : 1);
+  const nextLevel = (s) => levels(s).find((n) => n > level(s));
+  const reasons = (s) => s.reasons(branch(), values(s));
+  const isPicked = (r) => !!(state.picked[state.view] || {})[r.id];
+  const chosen = (s, n) => reasons(s).filter((r) => isPicked(r) && (!n || r.level === n));
+  /* 練習的場地。不是第一次的人用 .c；沒有另外寫的場地就用原本那一份。 */
+  function currentPlace(s) {
+    if (!s.places || s.placesFor.indexOf(branch()) === -1) return "";
+    return s.places[state.place[state.view]] ? state.place[state.view] : Object.keys(s.places)[0];
+  }
   function placeStory(s) {
-    const b = branch(), place = b !== "b" && (state.place === "road" ? s.road : state.place === "meet" ? s.meeting : null);
-    return place ? place[b] || place : null;
+    const key = currentPlace(s), place = key && s[s.places[key][1]];
+    return place ? place[branch()] || place : null;
   }
   /* 腳踏車、電動輔助自行車不太套得上警告那一條，要請教的話不一樣。 */
   function askWhichRule(s) {
@@ -94,12 +106,13 @@
     return place.play.map((turn) => {
       if (turn[1] !== "我打算記你警告。" || !C.bike(values(s))) return turn;
       const good = ["我是真的想改，不想再讓大家擔心。" + askWhichRule(s), 1, "情在前，條文在後，而且像在請教。最後由學校認定，但是該問的你都問到了！"];
-      return [turn[0], turn[1], [good].concat(turn[2].slice(1))];
+      return [turn[0], turn[1], [good].concat(turn[2].slice(1)), turn[3]];
     });
   }
   function script(s) {
-    if (state.medium === "form") return s.appealForm[branch()].map((text) => ["", text]);
-    const rows = s.say[branch()][state.tone](values(s)).map((row) => row.slice());
+    const n = s.reasons ? level(s) : 0;
+    if (n === 4) return C.appealText({ b: branch(), notMine: s.notMine, denial: s.denial, reasons: chosen(s), thing: s.appealThing(values(s)) }).map((text) => ["", text]);
+    const rows = (n ? s.speech({ level: n, b: branch(), v: values(s), tone: state.tone, reasons: chosen(s, n) }) : s.say[branch()][state.tone](values(s))).map((row) => row.slice());
     if (state.medium === "talk") rows[0][1] = "老師，" + rows[0][1];
     else rows.unshift(["先說你是誰", "老師好，我是＿年＿班＿＿＿。"]);
     return rows;
@@ -135,7 +148,7 @@
       return `<button class="coach-row" type="button" ${act("go", id)}>${ICON[id]}<span><strong>${s.title}</strong><small>${s.small}</small></span>${ICON.next}</button>`;
     });
     return `<button class="coach-back" type="button" ${act("close")}>${ICON.back}回問校務</button><h2>校規軍師</h2>
-      <p class="coach-sub">發生什麼事了？我幫你查規定、想怎麼說，再告訴你找誰、什麼時候以前。說真話，也不用吃虧。</p>
+      <p class="coach-sub">可能被處分？我幫你一級一級爭取：先爭取不處分，不行就爭取最輕，再不行還有補救和申訴。說真話，也不用吃虧。</p>
       <div class="coach-list">${rows.join("")}${helpRow("被欺負、被亂碰、受傷，或很難過", "這些事不用自己去談，直接找人幫忙")}</div>
       <p class="coach-note">你選的和填的只留在這個畫面，不會送出去，也不會存起來。我教的是說話方法，不能保證結果，也不能代替律師。真的碰到法律糾紛，請找家長、學校或法律扶助基金會。這裡不是學校的官方網站。</p>`;
   }
@@ -143,6 +156,32 @@
     return `${backTo("list", "選別的情況")}<h2>這件事，不用你自己去談</h2><p class="coach-sub">不是你的錯。找一個大人幫你，現在就可以。</p>
       ${C.help.map(([title, rows]) => `<h3 class="coach-gap">${title}</h3>${points(rows)}`).join("")}
       <button class="coach-btn" type="button" ${act("close", "ask")}>回問校務，把事情打給我看</button>`;
+  }
+  function seriousView() {
+    return `${backTo("penalty", "選別的事")}<h2>這種事，我不幫你找理由</h2><p class="coach-sub">有人受傷或受害，先把人顧好。但是你該有的程序，一樣都有。</p>
+      ${points(C.serious)}${helpRow("其實你是受害的人？", "被欺負、被亂碰、受傷，或很難過")}`;
+  }
+  /* 四級的梯子：現在在爭取哪一級，一眼就看得到。 */
+  function ladder(s, pressable) {
+    const goals = s.goals(branch()), now = level(s);
+    const rungs = levels(s).map((n, i) => {
+      const text = `<b>${i + 1}</b><span><strong>${C.levels[n]}</strong><small>${goals[n]}</small></span>`;
+      return pressable ? `<button type="button" class="coach-rung" ${act("level", n)} aria-pressed="${n === now}">${text}</button>` : `<div class="coach-rung">${text}</div>`;
+    });
+    return `<div class="coach-ladder"${pressable ? ' role="group" aria-label="現在爭取哪一級"' : ""}>${rungs.join("")}</div>`;
+  }
+  function reasonList(s, n) {
+    return reasons(s)
+      .filter((r) => r.level === n)
+      .map(
+        (r) =>
+          `<button class="coach-pick is-check" type="button" ${act("reason", r.id)} aria-pressed="${isPicked(r)}"><i></i><span>${r.label}</span></button><div class="coach-why">${source(r.src[0], r.src[1])}${r.note ? `<p class="coach-note">${r.note}</p>` : ""}</div>`
+      )
+      .join("");
+  }
+  function matterPicker(s) {
+    const c = s.choices.find((row) => row.k === "事");
+    return c ? `<h3>${c.l}？</h3>${choiceChips(c, values(s))}<div class="coach-vehicle"></div>` : "";
   }
   function vehiclePicker(s) {
     const c = s.choices.find((row) => row.k === "車");
@@ -157,56 +196,61 @@
     const options = Object.keys(s.branches).map(
       (k) => `<button class="coach-pick" type="button" ${act("branch", k)} aria-pressed="${k === b}"><i></i><span>${s.branches[k]}</span></button>`
     );
-    return `${vehiclePicker(s)}<h3>哪一個比較像你？</h3>${options.join("")}<p class="coach-label">開口以前</p>${points(s.before[b])}`;
+    const defence = s.reasons ? `<h3 class="coach-gap">我們要爭取什麼</h3>${ladder(s, false)}<h3 class="coach-gap">被問話時，先記住這三句</h3>${points(C.shield)}` : "";
+    return `${vehiclePicker(s)}${matterPicker(s)}<h3>哪一個比較像你？</h3>${options.join("")}${defence}<h3 class="coach-gap">開口以前</h3>${points(s.before[b])}`;
   }
   function rulesStep(s, b) {
     const v = values(s);
     /* 腳踏車沒有罰單的問題，「警察能不能只勸導」就不用列。 */
     const missing = ((s.notFoundFor || {})[b] || []).concat(s.notFound.filter((t) => !(/警察/.test(t) && C.bike(v))));
-    return `${vehiclePicker(s)}<span class="coach-kind">規定寫的</span>${points(s.rules)}
+    const goals = s.reasons ? s.goals(b) : {};
+    const pick = s.reasons
+      ? `<h3>你有沒有這些理由？</h3><p class="coach-sub">像法院會看動機和事後的態度一樣，學校決定輕重也要看。只勾真的有的，下一步幫你變成一段話。</p>
+         <h3 class="coach-gap">第 1 級：${C.levels[1]}</h3><p class="coach-sub">${goals[1]}</p>${reasonList(s, 1)}
+         ${goals[2] ? `<h3 class="coach-gap">第 2 級：${C.levels[2]}</h3><p class="coach-sub">${goals[2]}</p>${reasonList(s, 2)}` : `<p class="coach-note">你沒有做，就不用求輕一點。直接守住「不處分」，真的被處理了就走申訴。</p>`}`
+      : "";
+    return `${pick}<span class="coach-kind">規定寫的</span>${points(s.rules)}
       <span class="coach-kind is-warn">要小心</span>${points(s.warnFor ? s.warnFor(b, v) : s.warn)}
-      <span class="coach-kind is-none">我沒有找到</span>${points(missing)}
+      ${missing.length ? `<span class="coach-kind is-none">我沒有找到</span>${points(missing)}` : ""}
       <p class="coach-note">手冊用的是 115 學年度學生手冊。這裡是用白話改寫，正式的字以原文為準。</p>`;
   }
   function sayStep(s, b) {
-    const v = values(s), form = state.medium === "form";
-    const choices = form ? [] : s.choices.filter((c) => c.k !== "車" && (!c.in || c.in === b) && (b !== "b" || !/做|情/.test(c.k)));
-    let replies = "";
-    if (s.ifTeacherSays && s.ifTeacherSays[b]) {
-      const bike = C.bike(v);
-      const warning = [
-        "我要記你警告。",
-        bike ? askWhichRule(s) : "我知道沒戴很危險，我真的會改。手冊把沒戴安全帽列在週末輔導，可以請老師考慮用週末輔導處理嗎？",
-        (bike ? "警告那一條寫的是違反道路交通安全規則，騎" + v.車 + "不太套得上。" : "") + "先說感受，再問這一句，語氣像請教。最後由學校認定。",
-      ];
-      replies = C.vehicleQuestions(v).concat([s.ifTeacherSays[b][0], warning], s.ifTeacherSays[b].slice(1)).map((row) => teacherSays(row[0], row[1], row[2])).join("");
-    }
-    return `<span class="coach-kind is-say">軍師建議的說法，不是規定</span>
-      ${state.view === "helmet" && b !== "b" ? "<p>先說真的感受，再說你怎麼改。條文先收著，等老師說「規定就是這樣」再拿出來。</p>" : ""}
-      ${form ? "" : `<p class="coach-label">口氣</p>${segment("tone", [["f", "有禮貌但不吃虧"], ["s", "好好拜託"]], state.tone)}`}
-      <p class="coach-label">用在哪裡</p>${segment("medium", [["talk", "當面說"], ["msg", "傳訊息"]].concat(s.appealForm ? [["form", "寫申訴書"]] : []), state.medium)}
-      <div class="coach-say" id="coachSay">${speech(script(s))}</div>
+    const v = values(s), n = s.reasons ? level(s) : 0, form = n === 4, plain = n >= 3;
+    const choices = plain ? [] : s.choices.filter((c) => !/車|事/.test(c.k) && (!c.in || c.in === b) && (b !== "b" || !/做|情/.test(c.k)));
+    const picked = n && !plain ? chosen(s, n) : [];
+    /* 老師的反駁：先是這一級一定會遇到的，再來是他勾的理由會被問的。 */
+    const back = !n || form ? [] : n === 3 ? C.remedyBack : s.back(n, b, v).concat(picked.filter((r) => r.back).map((r) => r.back), n === 1 ? C.anyBack : []);
+    const next = n && nextLevel(s);
+    const hint = !n || plain ? "" : !picked.length
+      ? `<p class="coach-note">這一級你還沒有勾理由。有的話，回「找理由」勾起來，這段話會更有力。沒有也不要編。</p>`
+      : picked.length > 2 ? `<p class="coach-note">一次最多說兩個理由，說太多會變弱。你還有 ${picked.length - 2} 個，留著老師反駁的時候用：${picked.slice(2).map((r) => r.label).join("、")}。</p>` : "";
+    return `${n ? `<h3>現在爭取哪一級？</h3>${ladder(s, true)}` : ""}<span class="coach-kind is-say">軍師建議的說法，不是規定</span>
+      ${state.view === "helmet" && b !== "b" && !plain ? "<p>先說真的感受，再說理由和你怎麼改。「得」是可以斟酌這一句先收著，等老師說「規定就是這樣」再拿出來。</p>" : ""}
+      ${form ? "" : `<p class="coach-label">口氣</p>${segment("tone", [["f", "有禮貌但不吃虧"], ["s", "好好拜託"]], state.tone)}
+      <p class="coach-label">用在哪裡</p>${segment("medium", [["talk", "當面說"], ["msg", "傳訊息"]], state.medium)}`}
+      <div class="coach-say" id="coachSay">${speech(script(s))}</div>${hint}
       ${choices.map((c) => `<p class="coach-label">${c.l}</p>${choiceChips(c, v)}`).join("")}
       ${s.askScores && b === "a" ? `<div class="coach-numbers"><label>考卷加起來<input id="coachPaper" type="number" inputmode="numeric" value="${esc(state.paper)}"></label><label>系統上的分數<input id="coachSystem" type="number" inputmode="numeric" value="${esc(state.system)}"></label></div>` : ""}
       <button class="coach-btn" type="button" ${act("copy")}>複製這段話</button>
       <p class="coach-note" id="coachCopied" role="status">${form ? "正式的申訴書還要寫姓名、生日、證件號碼、地址和電話，並且簽名。這些請自己寫在紙上，不要打進網站。" : "＿ 的地方換成你自己的。沒發生的事不要照抄，感受也要是你真的有的。"}</p>
       ${form ? source("《學生申訴實施要點》第6條，教育部的辦法也是第6條", APPEAL_LAW) : ""}
-      ${replies}
-      <h3 class="coach-gap">對方說「不行」，這樣接</h3><p class="coach-teacher is-wide">「${s.ifRefused[b]}」</p>
-      <h3 class="coach-gap">這些話先不要說</h3>${points(s.avoid[b])}`;
+      ${back.map((row) => teacherSays(row[0], row[1], row[2] || "")).join("")}
+      ${next && !plain ? `<h3 class="coach-gap">這一級談不成？</h3><p class="coach-sub">先不要生氣。退一步，還有下一級可以爭取。</p><button class="coach-btn" type="button" ${act("level", next)}>改成爭取「${C.levels[next]}」</button>` : ""}
+      ${plain ? "" : `<h3 class="coach-gap">都談不成，這樣收尾</h3><p class="coach-teacher is-wide">「${s.ifRefused[b]}」</p>
+      <h3 class="coach-gap">這些話先不要說</h3>${points(s.avoid[b])}`}`;
   }
   function practiceStep(s, b) {
-    const turn = practice(s)[state.turn], place = placeStory(s);
+    const turn = practice(s)[state.turn], place = placeStory(s), here = currentPlace(s);
     const story = (place ? place.story : (s.storyFor || {})[b] || s.story).replace("{車}", values(s).名 || "");
     const done = state.log.map((row) => `<p class="coach-teacher"><small>${row[0]}</small>${row[1]}</p><p class="coach-me">${row[2]}</p><p class="coach-feedback">${row[3]}</p>`).join("");
     const last = state.wrong[state.wrong.length - 1];
     const current = turn
-      ? `<p class="coach-teacher" id="coachNow"><small>${turn[0]}</small>${turn[1]}</p>
+      ? `${turn[3] ? `<p class="coach-kind is-say">正在爭取：${C.levels[turn[3]]}</p>` : ""}<p class="coach-teacher" id="coachNow"><small>${turn[0]}</small>${turn[1]}</p>
          ${state.wrong.length ? `<p class="coach-feedback is-no" role="status">${turn[2][last][2]} 再選一次。</p>` : ""}
          <p class="coach-label">你會怎麼說？</p>
          ${turn[2].map((o, n) => `<button class="coach-option" type="button" ${act("answer", n)}${state.wrong.indexOf(n) !== -1 ? " disabled" : ""}>${o[0]}</button>`).join("")}`
       : `<div class="coach-done" id="coachNow"><b>練完了！</b>${s.praise}</div><button class="coach-btn" type="button" ${act("again")}>再練一次</button>`;
-    return `${s.road && b !== "b" ? segment("place", [["road", "路上被攔下"], ["meet", "被叫去生輔組"], ["gate", "在校門口"]], state.place) : ""}
+    return `${here ? segment("place", Object.keys(s.places).map((k) => [k, s.places[k][0]]), here) : ""}
       <p class="coach-story"><b>練習的故事：</b>${story}</p>${done}${current}
       <p class="coach-note">對話是事先寫好的，不是 AI 現場編的。真的老師可能會說別的話。</p>`;
   }
@@ -228,19 +272,23 @@
          <input id="coachDate" type="date" value="${esc(state.date)}" aria-label="收到獎懲通知書的日子"><div id="coachDue" role="status">${deadlineHtml()}</div>
          ${source("《學生獎懲規定》第二十點、《學生申訴實施要點》第5條")}`
       : points([s.deadline]);
+    const later = s.reasons
+      ? `${levels(s).indexOf(3) !== -1 ? `<h3 class="coach-gap">第 3 級：真的被記了，怎麼補救</h3>${points(C.remedy)}<button class="coach-btn" type="button" ${act("say", 3)}>看怎麼跟老師說要銷過</button>` : ""}
+         <h3 class="coach-gap">書面申訴，你有這些權利</h3>${points(C.appeal)}<button class="coach-btn" type="button" ${act("say", 4)}>用我的理由寫申訴書</button>`
+      : `<h3 class="coach-gap">還可以這樣</h3>${points([s.also])}`;
     return `<h3>照這個順序找人</h3>${people(s.who)}${meeting}
-      <h3 class="coach-gap">什麼時候以前</h3>${due}<h3 class="coach-gap">還可以這樣</h3>${points([s.also])}
+      <h3 class="coach-gap">什麼時候以前</h3>${due}${later}
       ${helpRow("其實更嚴重？", "有人欺負你、亂碰你，或你很難過")}`;
   }
   function scenarioView() {
-    const s = scenario(), i = state.step;
-    const steps = STEPS.map((name, n) => `<button type="button" ${act("step", n)} class="${n < i ? "is-past" : ""}"${n === i ? ' aria-current="step"' : ""}>${name}</button>`);
+    const s = scenario(), i = state.step, names = s.reasons ? DEFENCE_STEPS : STEPS;
+    const steps = names.map((name, n) => `<button type="button" ${act("step", n)} class="${n < i ? "is-past" : ""}"${n === i ? ' aria-current="step"' : ""}>${name}</button>`);
     return `${backTo("list", "選別的情況")}<h2>${s.title}</h2><div class="coach-steps" role="group" aria-label="五個步驟">${steps.join("")}</div>
       ${STEP_VIEWS[i](s, branch())}
-      ${i < 4 ? `<button class="coach-btn is-primary" type="button" ${act("step", i + 1)}>下一步：${STEPS[i + 1]}</button>` : `<button class="coach-btn is-primary" type="button" ${act("go", "list")}>看別的情況</button>`}`;
+      ${i < 4 ? `<button class="coach-btn is-primary" type="button" ${act("step", i + 1)}>下一步：${names[i + 1]}</button>` : `<button class="coach-btn is-primary" type="button" ${act("go", "list")}>看別的情況</button>`}`;
   }
   function draw() {
-    if (host && C) host.innerHTML = state.view === "list" ? listView() : state.view === "help" ? helpView() : scenarioView();
+    if (host && C) host.innerHTML = state.view === "list" ? listView() : state.view === "help" ? helpView() : state.view === "serious" ? seriousView() : scenarioView();
   }
 
   /* ── 操作 ── */
@@ -252,8 +300,8 @@
   function restartPractice() { state.turn = 0; state.log = []; state.wrong = []; }
   function show(view, step) {
     if (view !== state.view || !step) restartPractice();
-    if (view !== state.view && state.medium === "form") state.medium = "talk";
-    state.view = view === "help" || C.scenarios[view] ? view : "list";
+    if (view !== state.view) state.level = 1;
+    state.view = view === "help" || view === "serious" || C.scenarios[view] ? view : "list";
     state.step = step || 0;
     draw(); top(); focusTitle();
   }
@@ -274,7 +322,7 @@
     if (now && now.scrollIntoView) now.scrollIntoView({ block: "center" });
   }
   function copy() {
-    const text = script(scenario()).map((row) => row[1]).join(state.medium === "talk" ? "" : "\n"), note = host.querySelector("#coachCopied");
+    const text = script(scenario()).map((row) => row[1]).join(state.medium === "talk" && !(scenario().reasons && level(scenario()) === 4) ? "" : "\n"), note = host.querySelector("#coachCopied");
     const clipboard = root.navigator && root.navigator.clipboard;
     (clipboard ? clipboard.writeText(text) : Promise.reject(new Error("NO_CLIPBOARD"))).then(
       () => { note.textContent = "複製好了，貼上以後記得改成你自己的情況。"; },
@@ -288,14 +336,21 @@
     if (name === "close") return close(value === "ask");
     if (name === "go") return show(value);
     if (name === "step") return show(state.view, Number(value));
-    if (name === "meeting") { state.place = "meet"; restartPractice(); return show(state.view, 3); }
+    if (name === "meeting") { state.place[state.view] = "meet"; restartPractice(); return show(state.view, 3); }
+    if (name === "say") { state.level = Number(value); return show(state.view, 2); }
+    if (name === "choice-事" && value === C.SERIOUS) return show("serious");
     if (name === "answer") return answer(Number(value));
     if (name === "again") { restartPractice(); draw(); top(); return; }
     if (name === "copy") return copy();
     if (name === "branch") { state.branch[state.view] = value; restartPractice(); }
     else if (name === "tone") state.tone = value;
     else if (name === "medium") state.medium = value;
-    else if (name === "place") { state.place = value; restartPractice(); }
+    else if (name === "place") { state.place[state.view] = value; restartPractice(); }
+    else if (name === "level") { state.level = Number(value); draw(); top(); return; }
+    else if (name === "reason") {
+      const picked = state.picked[state.view] || (state.picked[state.view] = {});
+      picked[value] = !picked[value];
+    }
     else if (name.indexOf("choice-") === 0) {
       state.choice[name.slice(7)] = value;
       /* 還不知道是哪一種車，就先不要教他騎走。 */
