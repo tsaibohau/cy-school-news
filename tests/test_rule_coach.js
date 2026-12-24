@@ -162,7 +162,14 @@ function check(where) {
   assert.equal(due("2026-12-18", "2026-12-10").text, "1 月 9 日（六）", "填反了也照早的");
   assert.equal(due("2027-02-01", "", "2027-02-02").text, "3 月 3 日（三）", "跨月");
   assert(due("2026-12-10", "").weekend && !due("2026-12-08", "").weekend);
-  assert(due("2026-11-23", "", "2026-12-24").passed && !due("2026-11-24", "", "2026-12-24").passed, "最後一天當天還沒過");
+  /* 第 30 天碰到放假：不能直接說過期。知道 12/10 → 第 30 天是 1/9（六）。 */
+  const sat = (today) => due("2026-12-10", "", today);
+  assert(!sat("2027-01-08").maybe && !sat("2027-01-08").passed, "還沒到最後一天");
+  for (const day of ["2027-01-09", "2027-01-10", "2027-01-11"]) assert(sat(day).maybe && !sat(day).passed, day + " 可能還來得及");
+  const weekdayEnd = (today) => due("2026-11-24", "", today);
+  assert(!weekdayEnd("2026-12-24").maybe && !weekdayEnd("2026-12-24").passed, "平日的最後一天當天還沒過");
+  assert(weekdayEnd("2026-12-25").maybe, "平日也可能是國定假日，剛過先請他確認");
+  assert(weekdayEnd("2027-01-07").maybe && weekdayEnd("2027-01-08").passed, "14 天以後才說可能過了");
   assert(due("2027-01-01", "").future);
   assert.equal(due("", ""), null);
   press("go", "penalty"); press("step", 4);
@@ -175,6 +182,20 @@ function check(where) {
   assert(/1 月 17 日/.test(out.innerHTML));
   listeners.input({ target: { id: "coachKnown", value: "2026-12-10" } });
   assert(/1 月 9 日/.test(out.innerHTML) && /這是估算，不是保證/.test(out.innerHTML) && /收件日期/.test(out.innerHTML) && /週末/.test(out.innerHTML));
+  Date.now = () => Date.parse("2027-01-11T01:00:00Z");
+  listeners.input({ target: { id: "coachKnown", value: "2026-12-10" } });
+  assert(/可能還來得及/.test(out.innerHTML) && /今天就帶著申訴書去輔導室/.test(out.innerHTML) && /星期一「上午」/.test(out.innerHTML) && !/已經過了/.test(out.innerHTML), "週一早上去看，不能說過期");
+  Date.now = () => Date.parse("2027-01-12T01:00:00Z");
+  listeners.input({ target: { id: "coachKnown", value: "2026-12-10" } });
+  assert(/可能還來得及/.test(out.innerHTML) && /沒有算國定假日/.test(out.innerHTML) && !/星期一一早/.test(out.innerHTML), "週二了，不能再叫他星期一送");
+  Date.now = () => Date.parse("2027-01-10T01:00:00Z");
+  listeners.input({ target: { id: "coachKnown", value: "2026-12-10" } });
+  assert(/下一個上班日一早就帶著申訴書/.test(out.innerHTML), "週日學校沒開");
+  Date.now = () => Date.parse("2026-12-25T01:00:00Z");
+  listeners.input({ target: { id: "coachReceived", value: "" } });
+  listeners.input({ target: { id: "coachKnown", value: "2026-11-24" } });
+  assert(/可能還來得及/.test(out.innerHTML) && /沒有算國定假日/.test(out.innerHTML) && !/那天是週末/.test(out.innerHTML) && !/星期六/.test(out.innerHTML));
+  Date.now = () => Date.parse("2026-12-24T04:00:00Z");
   listeners.input({ target: { id: "coachKnown", value: "2026-11-01" } });
   assert(/問輔導室/.test(out.innerHTML) && !/最晚/.test(out.innerHTML), "過期不給日期，叫他馬上去問");
   Date.now = realNow;

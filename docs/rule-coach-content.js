@@ -84,6 +84,9 @@
   /* 2026-12-24 看過：頁面寫「收受或知悉」的隔天起 30 天，申訴書填好交給輔導室輔導組長，下面有申訴書表格。 */
   const SCHOOL_APPEAL = "https://www.cysh.cy.edu.tw/p/412-1008-1760.php";
   const APPEAL_GUIDE = "https://www.cysh.cy.edu.tw/var/file/8/1008/img/71/542815246.pdf";
+  /* 第48條第4項：末日是星期日、國定假日或休息日，延到次日；是星期六，延到星期一上午。
+     申訴手冊說申訴的 30 天照行政程序法的算法，但沒有寫出第48條，也沒有分星期六。 */
+  const PROCEDURE_LAW = "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=A0030055";
   const LEVELS = { 1: "不處分", 2: "最輕", 3: "補救", 4: "申訴" };
   /* 被問話時先記住的三句。 */
   const shield = [
@@ -1668,6 +1671,7 @@
   return {
     SCHOOL_APPEAL,
     APPEAL_GUIDE,
+    PROCEDURE_LAW,
     scenarios,
     vehicles,
     help,

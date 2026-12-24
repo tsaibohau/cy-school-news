@@ -140,16 +140,27 @@
     const days = [toDay(known), toDay(received)].filter((t) => !isNaN(t));
     if (!days.length) return null;
     const start = Math.min.apply(null, days), last = start + 30 * 86400000, now = toDay(today);
-    const weekday = new Date(last).getUTCDay();
-    return { text: dayName(last), start: dayName(start), weekend: weekday === 0 || weekday === 6, future: start > now, passed: last < now };
+    const weekday = new Date(last).getUTCDay(), weekend = weekday === 0 || weekday === 6, late = (now - last) / 86400000;
+    /* 第 30 天碰到放假，期限可能往後延，所以剛過的時候不能說過期。國定假日和連假不在這裡算；
+       最長的連假也在 14 天以內，14 天內都先請他去確認。週末那天學校沒開，也算「可能還來得及」。 */
+    const maybe = late <= 14 && (late > 0 || (late === 0 && weekend));
+    return { text: dayName(last), start: dayName(start), weekend, saturday: weekday === 6, justWeekend: weekend && late <= (weekday === 6 ? 2 : 1), future: start > now, maybe, passed: late > 0 && !maybe, schoolClosed: [0, 6].includes(new Date(now).getUTCDay()) };
   }
   const taipeiToday = () => new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
   function deadlineHtml() {
     const d = deadline(state.known, state.received, taipeiToday());
     if (!d) return `<p class="coach-note">填一個就可以算。兩個都有，會用早的那一天。</p>`;
     if (d.future) return `<p class="coach-note">你選的日子還沒到，請再看一次。</p>`;
-    if (d.passed) return `<p class="coach-due">照這樣算，30 天可能已經過了<b>今天就去問輔導室</b>不要自己放棄。如果是天災這類不是你造成的原因，規定有例外：原因結束後 20 天內，拿證明用書面申請。${source("《學生申訴實施要點》第19條")}</p>`;
-    return `<p class="coach-due">估算：最晚要讓學校收到的日子<b>${d.text}</b>從${d.start}的隔天開始算 30 天，假日也算進去。${d.weekend ? "最後一天剛好是週末。申訴手冊寫可以延到下一個上班日下班前，但是不要賭，提早交。" : ""}這是估算，不是保證。請早一個星期交，並請學校告訴你收件日期。${d.weekend ? source("《113學生申訴手冊》常見問題", C.APPEAL_GUIDE) : ""}</p>`;
+    const exception = `如果是天災這類不是你造成的原因，規定有例外：原因結束後 20 天內，拿證明用書面申請。${source("《學生申訴實施要點》第19條")}`;
+    /* 兩份官方文字對星期六的寫法不同，照早的那個提醒。 */
+    const holiday = d.saturday
+      ? "申訴手冊寫可以在下一個上班日下班前送，但是《行政程序法》第48條寫星期六只延到星期一「上午」。照早的那個，星期一一早就送。"
+      : "申訴手冊寫最後一天是假日，可以在下一個上班日下班前送。";
+    const guide = source("《113學生申訴手冊》常見問題", C.APPEAL_GUIDE);
+    const holidaySource = guide + (d.saturday ? source("《行政程序法》第48條", C.PROCEDURE_LAW) : "");
+    if (d.maybe) return `<p class="coach-due">第 30 天是 ${d.text}<b>可能還來得及</b>${d.schoolClosed ? "下一個上班日一早" : "今天"}就帶著申訴書去輔導室確認、直接交。${d.justWeekend ? `那天是週末。${holiday}${holidaySource}` : `如果剛好碰到國定假日或連假，期限可能往後延。申訴手冊寫最後一天是假日，可以在下一個上班日下班前送。這裡沒有算國定假日，要請輔導室確認。${guide}`}真的過了，也不要自己放棄。${exception}</p>`;
+    if (d.passed) return `<p class="coach-due">照這樣算，30 天可能已經過了<b>今天就去問輔導室</b>不要自己放棄。${exception}</p>`;
+    return `<p class="coach-due">估算：最晚要讓學校收到的日子<b>${d.text}</b>從${d.start}的隔天開始算 30 天，假日也算進去。${d.weekend ? `最後一天剛好是週末。${holiday}不要賭，提早交。` : ""}這是估算，不是保證。請早一個星期交，並請學校告訴你收件日期。${d.weekend ? holidaySource : ""}</p>`;
   }
 
   /* ── 畫面 ── */
