@@ -1,0 +1,5 @@
+{"cards": [{"id": "40-borrow", "scope": "all"},
+           {"id": "10-makeup", "scope": "day", "other_scopes": ["night"]},
+           {"id": "12-leave-procedure", "scope": "day", "other_scopes": ["night"]}],
+ "conflicts": [],
+ "note": "小試只有三張有答案的卡。進修部原文（44-night-makeup、45-night-leave-procedure）只用來出學制對比和範圍外題，不是有答案的卡，所以不在 cards 裡；other_scopes 告訴選卡器這兩個主題有進修部版本，沒講學制時要反問（ask_scope）。"}
