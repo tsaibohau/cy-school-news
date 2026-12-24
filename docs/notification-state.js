@@ -180,31 +180,35 @@
     return state.subscriptions.length !== before;
   }
 
-  function defaultText(item) {
-    return String(item.title || "") + " " + String(item.summary || "") + " " + String(item.snippet || "") + " " +
-      String(item.category || "") + " " + String(item.source_category || "");
+  /* 追蹤關鍵字的唯一規則：標題有這個字，或分類名稱用這個字開頭（「段考」對到「段考考試」）。
+     不看內文：內文幾乎每則都會提到「活動」這種字，全部算進來等於沒有篩選。 */
+  function keywordMatches(item, keyword) {
+    var word = String(keyword == null ? "" : keyword).trim().toLowerCase();
+    if (!item || !word) return false;
+    if (String(item.title || "").toLowerCase().indexOf(word) !== -1) return true;
+    if (word.length < 2) return false;
+    return [item.category].concat(Array.isArray(item.categories) ? item.categories : []).some(function (name) {
+      return String(name || "").toLowerCase().indexOf(word) === 0;
+    });
   }
 
-  function findCandidates(items, state, textFn) {
+  function findCandidates(items, state) {
     var alreadyNotified = {};
     state.notifiedIds.forEach(function (id) { alreadyNotified[id] = true; });
     var notifiedThrough = parseTimestamp(state.notifiedThrough);
     var seen = {};
     var result = [];
-    var textGetter = textFn || defaultText;
     (Array.isArray(items) ? items : []).forEach(function (item) {
       if (!item || typeof item.id !== "string" || !item.id ||
           seen[item.id] || alreadyNotified[item.id]) return;
       var itemTime = parseTimestamp(item.first_seen);
       if (isNaN(itemTime)) return;
-      var text = String(textGetter(item)).toLowerCase();
       var matches = state.subscriptions.some(function (sub) {
         var createdTime = parseTimestamp(sub.createdAt);
         if (isNaN(createdTime)) return false;
         var boundary = isNaN(notifiedThrough)
           ? createdTime : Math.max(createdTime, notifiedThrough);
-        return itemTime > boundary &&
-          text.indexOf(sub.keyword.toLowerCase()) !== -1;
+        return itemTime > boundary && keywordMatches(item, sub.keyword);
       });
       if (matches) {
         seen[item.id] = true;
@@ -293,6 +297,7 @@
     save: save,
     addSubscription: addSubscription,
     removeSubscription: removeSubscription,
+    keywordMatches: keywordMatches,
     findCandidates: findCandidates,
     findPersonalizedCandidates: findPersonalizedCandidates,
     markNotified: markNotified,

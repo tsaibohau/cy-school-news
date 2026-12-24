@@ -1,6 +1,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const vm = require("node:vm");
 
 const root = path.join(__dirname, "..");
 const fnDir = path.join(root, "supabase", "functions", "announcement-email-digest");
@@ -94,10 +95,16 @@ const index = fs.readFileSync(path.join(root, "docs", "index.html"), "utf8");
   assert.match(scheduler, /OWNER-RUN ACTIVATION, not a migration/);
   assert.match(scheduler, /'23 \* \* \* \*'/);
 
-  // Client stores the preference in the synced notification preferences.
-  assert.match(index, /id="emailDigestMode"/);
-  assert.match(app, /email: normalizeEmailDigest\(/);
-  assert.match(app, /state\.emailDigest = normalizeEmailDigest\(notificationPreferences && notificationPreferences\.email\)/);
+  /* 2026-12-24 Bohau：Email 先拿掉。寄信程式從沒部署過，所以畫面不能出現會寄信的選項，
+     存設定時也不再帶 email 這一格（以前開過的，下次存設定就清掉），其他通知設定照舊。 */
+  assert.doesNotMatch(index, /emailDigest|email-digest|Email 通知|一封摘要/);
+  assert.doesNotMatch(app, /emailDigest/i);
+  const payload = app.slice(app.indexOf("function preferencePayload("), app.indexOf("function recordAssistantFeedback("));
+  const context = { window: { CyNewsProfile: { normalize: (value) => value } }, Date, state: { profile: { grade_level: 2 }, personalizedNotifications: true, reminderPreset: "standard", reminderCustomOffsets: "3,1" } };
+  const saved = vm.runInNewContext(payload + "\npreferencePayload();", context).preferences;
+  assert.equal(JSON.stringify(saved.notification_preferences), JSON.stringify({ personalized: true }));
+  assert.equal(JSON.stringify(saved.reminder), JSON.stringify({ preset: "standard", custom_offsets: "3,1" }));
+  assert.equal(saved.profile.grade_level, 2);
 
   console.log("Announcement email digest tests passed");
 })().catch((error) => { console.error(error); process.exit(1); });

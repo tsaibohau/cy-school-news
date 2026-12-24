@@ -8,7 +8,7 @@
       return;
     }
     var script = document.createElement("script");
-    script.src = "notification-state.js";
+    script.src = "notification-state.js?v=2";
     script.onload = done;
     script.onerror = done;
     document.head.appendChild(script);
@@ -108,15 +108,6 @@
       });
     }
 
-    function normalizeEmailDigest(value) {
-      value = value && typeof value === "object" ? value : {};
-      var enabledAt = typeof value.enabled_at === "string" && !isNaN(Date.parse(value.enabled_at)) ? value.enabled_at : "";
-      return {
-        enabled: value.enabled === true,
-        frequency: value.frequency === "instant" ? "instant" : "daily",
-        enabled_at: enabledAt,
-      };
-    }
     var state = {
       data: null,
       school: knownSchool(loadSchool()),
@@ -167,11 +158,10 @@
       assistantScope: "preferred",
       assistantItems: {},
       personalizedNotifications: false,
-      emailDigest: normalizeEmailDigest(null),
       reminderPreset: "single",
       reminderCustomOffsets: "1",
       reminderRules: [],
-      reminderDeviceActive: false,
+      reminderPushReady: false,
       activeAccountId: "anonymous",
       lastSeen: localStorage.getItem(LS_SEEN) || "",
       detailCache: {},
@@ -187,7 +177,7 @@
       tabHome: $("tabHome"), tabToday: $("tabToday"), tabLatest: $("tabLatest"), tabAssistant: $("tabAssistant"), tabTimetable: $("tabTimetable"), tabSub: $("tabSub"), tabAdmin: $("tabAdmin"), subBadge: $("subBadge"),
       kwForm: $("kwForm"), kwInput: $("kwInput"), kwChips: $("kwChips"),
       btnNotify: $("btnNotify"), notifyState: $("notifyState"),
-      reminderPushToggle: $("reminderPushToggle"), reminderPushState: $("reminderPushState"),
+      reminderPushSection: $("reminderPushSection"), reminderPushToggle: $("reminderPushToggle"), reminderPushState: $("reminderPushState"),
       reminderPreset: $("reminderPreset"), nextReminder: $("nextReminder"),
       reminderCustomWrap: $("reminderCustomWrap"), reminderCustomOffsets: $("reminderCustomOffsets"),
       btnRefresh: $("btnRefresh"), refreshState: $("refreshState"),
@@ -224,7 +214,7 @@
       profileNickname: $("profileNickname"),
       profileSchool: $("profileSchool"), profileGrade: $("profileGrade"), profileClass: $("profileClass"),
       profileInterests: $("profileInterests"), profileCategories: $("profileCategories"), profileKeywords: $("profileKeywords"),
-      profileSave: $("profileSave"), profileStatus: $("profileStatus"), personalizedToggle: $("personalizedToggle"), emailDigestMode: $("emailDigestMode"), emailDigestState: $("emailDigestState"),
+      profileSave: $("profileSave"), profileStatus: $("profileStatus"), personalizedToggle: $("personalizedToggle"),
       tasksBox: $("tasksBox"), taskForm: $("taskForm"), taskTitle: $("taskTitle"), taskDue: $("taskDue"),
       taskPriority: $("taskPriority"), taskNotes: $("taskNotes"), taskSave: $("taskSave"), taskCancel: $("taskCancel"),
       taskStatus: $("taskStatus"), taskOpenList: $("taskOpenList"), taskDoneList: $("taskDoneList"),
@@ -402,7 +392,6 @@
           profile: window.CyNewsProfile.normalize(Object.prototype.hasOwnProperty.call(overrides, "profile") ? overrides.profile : state.profile),
           notification_preferences: {
             personalized: Object.prototype.hasOwnProperty.call(overrides, "personalized") ? !!overrides.personalized : !!state.personalizedNotifications,
-            email: normalizeEmailDigest(Object.prototype.hasOwnProperty.call(overrides, "emailDigest") ? overrides.emailDigest : state.emailDigest),
           },
           reminder: { preset: overrides.reminderPreset || state.reminderPreset || "single",
             custom_offsets: Object.prototype.hasOwnProperty.call(overrides, "reminderCustomOffsets") ? overrides.reminderCustomOffsets : (state.reminderCustomOffsets || "1") },
@@ -435,17 +424,6 @@
     }
     function renderPersonalizedSetting() {
       if (el.personalizedToggle) el.personalizedToggle.checked = !!state.personalizedNotifications;
-      renderEmailDigestSetting();
-    }
-    function renderEmailDigestSetting() {
-      if (!el.emailDigestMode) return;
-      var digest = normalizeEmailDigest(state.emailDigest);
-      el.emailDigestMode.value = digest.enabled ? digest.frequency : "off";
-      el.emailDigestMode.disabled = !state.accountUser;
-      if (el.emailDigestState) {
-        el.emailDigestState.textContent = !state.accountUser ? "登入後可用" :
-          digest.enabled ? "會寄到登入信箱；符合關鍵字的新公告才會寄" : "";
-      }
     }
     function editUserEvent(id) {
       if (!canEditCalendar()) return false;
@@ -926,11 +904,10 @@
       }
       function renderReminderPush() {
         if (!el.reminderPushToggle || !el.reminderPushState) return;
-        if (!pushManager || !pushManager.supported()) {
-          el.reminderPushToggle.hidden = true;
-          el.reminderPushState.textContent = "尚未設定此環境的背景推播";
-          return;
-        }
+        /* 後台沒有設定推播金鑰，或這台裝置不支援時，提醒根本送不出去：整塊不顯示，待辦的「設定提醒」也不顯示。 */
+        state.reminderPushReady = !!(pushManager && pushManager.supported());
+        if (el.reminderPushSection) el.reminderPushSection.classList.toggle("is-ready", state.reminderPushReady);
+        if (!state.reminderPushReady) return;
         el.reminderPushToggle.hidden = false;
         el.reminderPushToggle.disabled = accountPhase !== "ACCOUNT_READY";
         if (accountPhase !== "ACCOUNT_READY") {
@@ -939,12 +916,10 @@
           return;
         }
         pushManager.current().then(function (result) {
-          state.reminderDeviceActive = !!result.active;
           el.reminderPushToggle.textContent = result.active ? "在此裝置關閉" : "在此裝置開啟";
           el.reminderPushState.textContent = result.active ? "背景推播已開啟" : "背景推播未開啟";
           el.reminderPushToggle.dataset.active = result.active ? "true" : "false";
-          renderKwChips();
-        }).catch(function () { state.reminderDeviceActive = false; el.reminderPushState.textContent = "無法讀取此裝置推播狀態"; renderKwChips(); });
+        }).catch(function () { el.reminderPushState.textContent = "無法讀取此裝置推播狀態"; });
       }
       function projectSubscriptions(rows) {
         var now = new Date().toISOString();
@@ -977,7 +952,6 @@
         state.tasks = window.CyNewsTaskState ? window.CyNewsTaskState.visible(merged.tasks || []) : [];
         var notificationPreferences = merged.preferences && merged.preferences.preferences && merged.preferences.preferences.notification_preferences;
         state.personalizedNotifications = !!(notificationPreferences && notificationPreferences.personalized);
-        state.emailDigest = normalizeEmailDigest(notificationPreferences && notificationPreferences.email);
         var reminderPreferences = merged.preferences && merged.preferences.preferences && merged.preferences.preferences.reminder;
         state.reminderPreset = reminderPreferences && ["single", "standard", "dense", "custom"].indexOf(reminderPreferences.preset) !== -1 ? reminderPreferences.preset : "single";
         state.reminderCustomOffsets = reminderPreferences && typeof reminderPreferences.custom_offsets === "string" ? reminderPreferences.custom_offsets : "1";
@@ -997,7 +971,7 @@
           reminderAdapter.listRules().then(function (rows) {
             if (reminderGeneration !== syncGeneration || readyUid !== accountId) return;
             state.reminderRules = rows;
-            renderToday(); renderKwChips();
+            renderToday();
           }).catch(function () {
             if (reminderGeneration !== syncGeneration) return;
             state.reminderRules = [];
@@ -1082,11 +1056,9 @@
         state.tasks = [];
         state.userEvents = [];
         state.personalizedNotifications = false;
-        state.emailDigest = normalizeEmailDigest(null);
         state.reminderPreset = "single";
         state.reminderCustomOffsets = "1";
         state.reminderRules = [];
-        state.reminderDeviceActive = false;
         state.school = knownSchool(state.profile.school_id);
         state.archive = "none";
         state.archivePromise = null;
@@ -1980,7 +1952,6 @@
 
     /* ── 篩選與比對 ── */
     function itemText(it) {
-      /* 含自動分類名稱:訂「段考」也能命中整個「段考考試」分類 */
       return (it.title + " " + (canReadContent() ? (it.summary || "") + " " + (it.snippet || "") : "") + " " +
         (it.category || "") + " " + (Array.isArray(it.categories) ? it.categories.join(" ") : "") + " " + (it.source_category || "")).toLowerCase();
     }
@@ -2013,12 +1984,16 @@
     }
     function matchKeywords(it) {
       syncSubscriptions();
-      if (!state.subscriptions.length) return false;
-      var text = itemText(it);
-      return state.subscriptions.some(function (sub) {
-        var keyword = String(sub.keyword || "").trim().toLowerCase();
-        return !!keyword && text.indexOf(keyword) !== -1;
-      });
+      return state.subscriptions.some(function (sub) { return NotificationState.keywordMatches(it, sub.keyword); });
+    }
+    /* 「近期」：有截止日的看有沒有過期，沒有截止日的看是不是最近 30 天發布的。 */
+    var TRACK_DAYS = 30;
+    function isCurrentNotice(it, today) {
+      var Sort = window.CyNewsAnnouncementSort;
+      var due = Sort ? Sort.deadline(it, today, window.CyNewsAssistantQA && window.CyNewsAssistantQA.titleDeadline) : "";
+      if (due) return due >= today;
+      var published = String(it.date || it.first_seen || "").slice(0, 10);
+      return !!published && Date.parse(today) - Date.parse(published) <= TRACK_DAYS * 86400000;
     }
     function isNew(it) {
       return !!it.first_seen && (!state.lastSeen || it.first_seen > state.lastSeen);
@@ -2064,7 +2039,8 @@
     }
     function subItems() {
       if (!state.data) return [];
-      return state.data.items.filter(matchKeywords);
+      var today = taipeiToday();
+      return state.data.items.filter(function (it) { return visibleSchool(it) && matchKeywords(it) && isCurrentNotice(it, today); });
     }
     function newSubCount() {
       return subItems().filter(isNew).length;
@@ -2539,10 +2515,10 @@
     function renderSub() {
       syncSubscriptions();
       var msg = state.subscriptions.length
-        ? "目前沒有符合訂閱關鍵字的公告。"
-        : "先在上方新增關鍵字,開始追蹤你在意的消息。";
+        ? "最近沒有符合的公告。有新的會出現在這裡。"
+        : "先在上面新增關鍵字。";
       var hits = subItems();
-      if (el.matchedCount) el.matchedCount.textContent = state.subscriptions.length ? hits.length + " 則" : "依關鍵字篩選";
+      if (el.matchedCount) el.matchedCount.textContent = state.subscriptions.length ? hits.length + " 則，近 " + TRACK_DAYS + " 天或還沒截止" : "還沒有關鍵字";
       renderList(el.subList, hits, msg);
       renderKwChips();
     }
@@ -2553,7 +2529,7 @@
     }
     function taskHTML(task, completed) {
       var dueTarget = task.due_date ? new Date(task.due_date + "T00:00:00+08:00") : null;
-      var canRemind = !completed && dueTarget && !isNaN(dueTarget.getTime()) && dueTarget > new Date();
+      var canRemind = state.reminderPushReady && !completed && dueTarget && !isNaN(dueTarget.getTime()) && dueTarget > new Date();
       var primary = completed ? '<button type="button" class="link-btn" data-task-reopen="' + esc(task.id) + '">復原</button>' :
         '<button type="button" class="task-check" data-task-complete="' + esc(task.id) + '" aria-label="完成：' + esc(task.title) + '" title="標成完成"></button>';
       var more = '<details class="task-more"><summary aria-label="更多待辦操作">更多</summary><div>' +
@@ -2709,21 +2685,8 @@
     if (typeof setInterval === "function") setInterval(function () { if (state.tab === "home" && !(document.hidden)) renderHome(); }, 60000);
     function renderKwChips() {
       syncSubscriptions();
-      var next = null;
-      (state.reminderRules || []).forEach(function (rule) {
-        var row = window.CyNewsReminderRules && window.CyNewsReminderRules.nextReminder(rule, new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10));
-        if (row && (!next || row.date < next.date)) next = row;
-      });
-      var reminderStatus = window.CyNewsReminderRules ? window.CyNewsReminderRules.subscriptionStatus({
-        notificationEnabled: typeof Notification !== "undefined" && Notification.permission === "granted",
-        reminderEnabled: state.reminderDeviceActive,
-        preset: state.reminderPreset,
-        next: next ? new Date(next.date + "T00:00:00+08:00") : null,
-      }) : null;
       el.kwChips.innerHTML = state.subscriptions.map(function (sub) {
-        return '<span class="kw-chip">' + esc(sub.keyword) +
-          (reminderStatus ? '<small> · ' + esc(reminderStatus.reminder) + ' · ' + esc(reminderStatus.preset) +
-            (reminderStatus.next ? ' · 下次 ' + esc(reminderStatus.next.toLocaleDateString("zh-TW", { timeZone: "Asia/Taipei" })) : '') + '</small>' : '') +
+        return '<span class="kw-chip"><span class="kw-name">' + esc(sub.keyword) + '</span>' +
           '<button type="button" data-id="' + esc(sub.id) + '" aria-label="移除 ' + esc(sub.keyword) + '">×</button></span>';
       }).join("");
     }
@@ -4042,23 +4005,23 @@
     function refreshNotifyState() {
       if (!("Notification" in window)) {
         el.btnNotify.hidden = true;
-        el.notifyState.textContent = "此瀏覽器不支援通知";
+        el.notifyState.textContent = "這個瀏覽器不能跳出通知；新公告一樣會列在上面。";
         return;
       }
       if (window.Notification.permission === "granted") {
         el.btnNotify.hidden = true;
-        el.notifyState.textContent = "通知已開啟:開啟本站時若有訂閱新訊會提醒你";
+        el.notifyState.textContent = "通知已開啟，但只有打開網站時才會檢查。";
       } else if (window.Notification.permission === "denied") {
         el.btnNotify.hidden = true;
-        el.notifyState.textContent = "通知已被封鎖,可到瀏覽器設定重新允許";
+        el.notifyState.textContent = "通知被瀏覽器擋住了，要到瀏覽器設定裡打開。";
       } else {
         el.btnNotify.hidden = false;
-        el.notifyState.textContent = "";
+        el.notifyState.textContent = "只有打開網站時才會檢查，關著時不會通知。";
       }
     }
     function processFreshRecentNotifications(recentItems) {
       if (!("Notification" in window) || window.Notification.permission !== "granted") return;
-      var keywordCandidates = NotificationState.findCandidates(recentItems, notificationState, itemText);
+      var keywordCandidates = NotificationState.findCandidates(recentItems, notificationState);
       var personalizedCandidates = [];
       if (state.personalizedNotifications && hasProfileContext(state.profile) &&
           window.CyNewsRelevance && window.CyNewsSchoolRegistry &&
@@ -4373,9 +4336,11 @@
     el.kwChips.addEventListener("click", function (e) {
       var b = e.target.closest("button[data-id]");
       if (!b) return;
-      if (NotificationState.removeSubscription(notificationState, b.dataset.id)) {
+      /* 刪除是用關鍵字本身同步的，所以要用存著的字，不能拿畫面上的文字（以前夾了別的說明，伺服器刪不到，按 × 之後又跑回來）。 */
+      var removed = notificationState.subscriptions.filter(function (sub) { return sub.id === b.dataset.id; })[0];
+      if (removed && NotificationState.removeSubscription(notificationState, removed.id)) {
         NotificationState.save(notificationState);
-        queueAccountMutation("subscription.delete", { id: b.dataset.id, keyword: b.closest(".kw-chip").textContent.replace("×", "").trim(), deleted_at: new Date().toISOString(), updated_at: new Date().toISOString() });
+        queueAccountMutation("subscription.delete", { id: b.dataset.id, keyword: removed.keyword, deleted_at: new Date().toISOString(), updated_at: new Date().toISOString() });
       }
       syncSubscriptions();
       renderSub(); renderBadge();
@@ -4750,22 +4715,6 @@
       state.personalizedNotifications = enabled;
       establishPersonalizedBaseline(state.activeAccountId);
       el.profileStatus.textContent = enabled ? "個人化通知已開啟" : "個人化通知已關閉";
-    });
-    if (el.emailDigestMode) el.emailDigestMode.addEventListener("change", function () {
-      var mode = el.emailDigestMode.value;
-      var previous = state.emailDigest;
-      var next = mode === "off" ? normalizeEmailDigest(Object.assign({}, previous, { enabled: false })) :
-        normalizeEmailDigest({ enabled: true, frequency: mode,
-          enabled_at: previous.enabled && previous.enabled_at ? previous.enabled_at : new Date().toISOString() });
-      var result = queueAccountMutation("preferences.upsert", preferencePayload({ emailDigest: next }));
-      if (!result) {
-        renderEmailDigestSetting();
-        if (el.emailDigestState) el.emailDigestState.textContent = "請先登入並完成同步";
-        return;
-      }
-      state.emailDigest = next;
-      renderEmailDigestSetting();
-      if (el.emailDigestState) el.emailDigestState.textContent = next.enabled ? "已開啟 Email 通知，只會寄開啟後的新公告" : "已關閉 Email 通知";
     });
     function saveReminderPreference() {
       var preset = el.reminderPreset.value;

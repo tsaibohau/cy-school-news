@@ -212,8 +212,8 @@ input[type="text"], input[type="search"], input[type="date"], input[type="email"
   background: var(--card); color: var(--ink); font-size: max(16px, 1rem); /* 小於 16px 時 iPhone 會自動放大整頁 */
 }
 select:disabled, input:disabled { opacity: .6; }
-.profile-form label, .task-composer label, .event-form label, .nickname-sheet label, .reminder-preset, .field { display: grid; gap: 5px; font-size: .9375rem; font-weight: 600; }
-.profile-form label > *, .task-composer label > *, .event-form label > *, .nickname-sheet label > *, .reminder-preset > *, .field > * { font-weight: 400; }
+.profile-form label, .task-composer label, .event-form label, .nickname-sheet label, .reminder-preset { display: grid; gap: 5px; font-size: .9375rem; font-weight: 600; }
+.profile-form label > *, .task-composer label > *, .event-form label > *, .nickname-sheet label > *, .reminder-preset > * { font-weight: 400; }
 .profile-actions, .notify-row, .account-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .profile-form { display: grid; gap: 14px; }
 .profile-form fieldset { display: grid; gap: 14px; min-width: 0; margin: 0; padding: 0; border: 0; }
@@ -363,17 +363,17 @@ summary.set-row::-webkit-details-marker { display: none; }
 .set-lead small { display: block; color: var(--muted); }
 .kw-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0; }
 .kw-chips:empty { display: none; }
-.kw-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding-left: 15px; border: 1.5px solid var(--line); border-radius: 22px; }
-.kw-chip small { color: var(--muted); }
-.kw-chip button { width: 44px; height: 41px; padding: 0; border: 0; border-radius: 22px; background: none; color: var(--muted); font-size: 1.25rem; line-height: 1; }
+.kw-chip { display: inline-flex; max-width: 100%; align-items: center; gap: 4px; min-height: 44px; padding-left: 15px; border: 1.5px solid var(--line); border-radius: 22px; }
+.kw-name { overflow: hidden; min-width: 0; text-overflow: ellipsis; white-space: nowrap; }
+.kw-chip button { flex: none; width: 44px; height: 41px; padding: 0; border: 0; border-radius: 22px; background: none; color: var(--muted); font-size: 1.25rem; line-height: 1; }
 .kw-form { display: flex; gap: 8px; margin-top: 10px; }
 .kw-form button { flex: none; }
 .notify-row { margin-top: 14px; }
-.email-digest-row .field { flex: 1 1 100%; }
 .account-actions { padding-top: 12px; }
 .account-identity { flex: 1 1 100%; display: grid; }
 .account-email { color: var(--muted); font-size: .875rem; overflow-wrap: anywhere; }
 .full-service-only[hidden] { display: none !important; }
+.needs-push:not(.is-ready) { display: none !important; } /* 推播還沒設定好就不顯示；hidden 屬性由權限那邊控制，兩個分開 */
 
 /* ── 頁尾 ── */
 .foot { display: flex; align-items: center; gap: 14px; max-width: 720px; margin: 12px auto 0; padding: 16px; color: var(--muted); font-size: .875rem; line-height: 1.6; }
