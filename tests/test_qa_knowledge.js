@@ -108,7 +108,7 @@ assert.match(app, /function withKnowledge\(question, result, items\)/);
 assert.match(app, /result\.crisis \|\| result\.mode === "chat"\) return Promise\.resolve\(result\)/);
 assert.match(app, /data\/knowledge\/syllabus\.json/);
 assert.match(app, /if \(!urgent\) loadKnowledge\(\);/);
-assert.ok(html.indexOf('src="qa-knowledge.js?v=1"') !== -1 && html.indexOf("qa-knowledge.js") < html.indexOf('src="app.js?v='), "qa-knowledge.js loads before app.js");
-assert.ok(sw.includes('"./qa-knowledge.js?v=1"'), "qa-knowledge.js is in the offline shell");
+assert.ok(html.indexOf('src="qa-knowledge.js?v=2"') !== -1 && html.indexOf("qa-knowledge.js") < html.indexOf('src="app.js?v='), "qa-knowledge.js loads before app.js");
+assert.ok(sw.includes('"./qa-knowledge.js?v=2"'), "qa-knowledge.js is in the offline shell");
 
 console.log("qa knowledge tests passed");

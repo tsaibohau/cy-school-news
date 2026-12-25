@@ -30,7 +30,7 @@ assert.match(app, /if \(syncAdminSchoolView\(access\.status === "approved" && !!
 assert.match(app, /if \(syncAdminSchoolView\(false\)\) return;/, "signing out returns to the guest view");
 assert.match(app, /return ev && visibleSchool\(ev\) && \(ev\.start_date/, "calendar events of hidden schools are dropped");
 assert.match(app, /data\.timetables\.filter\(visibleSchool\)/, "timetables of hidden schools are dropped");
-assert.match(app, /SCHOOL_REGISTRY\.schools\(\)\.length < 2/, "cross-school view is off with one school");
+assert.doesNotMatch(app, /tabCross|renderCrossSchool/, "the cross-school page is gone: there is only one school");
 assert.match(app, /的內容目前沒有開放。問校務現在可以問/);
 
 // 頁面說明只寫嘉義高中

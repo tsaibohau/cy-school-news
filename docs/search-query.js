@@ -287,7 +287,7 @@
     var plan = queryPlan(query), title = titleText(item), primary = primaryText(item), supporting = supportingText(item);
     if (!plan.value) return 1;
     var fields = itemFields(item), reviewed = reviewedSearchText(item, options);
-    var primaryTopics = labelsFromPrimary(item, "topic"), score = 0, topicInPrimary = false, weakTopic = false;
+    var primaryTopics = labelsFromPrimary(item, "topic"), score = 0, weakTopic = false;
 
     /* Fielded retrieval: all evidence contributes a score.  Strong title and
        source matches rank first; a summary-only hit remains a low-confidence
@@ -295,8 +295,8 @@
     var missingTopics = 0;
     plan.topics.forEach(function (id) {
       var exactTopicTerms = exactTermsFor(plan, "topic", id);
-      if (hasRule(title, "topic", id)) { score += 220; topicInPrimary = true; }
-      else if (hasRule(primary, "topic", id)) { score += 160; topicInPrimary = true; }
+      if (hasRule(title, "topic", id)) score += 220;
+      else if (hasRule(primary, "topic", id)) score += 160;
       else if (hasRule(supporting, "topic", id)) { score += 40; weakTopic = true; }
       else { score -= 220; missingTopics += 1; }
       if (fieldHit(title, exactTopicTerms)) score += 150;

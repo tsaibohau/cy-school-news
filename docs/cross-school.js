@@ -240,26 +240,6 @@
     };
   }
 
-  /* How quickly each school forwards notices that several schools post: median days after the first. */
-  function schoolSpeed(groups, minGroups) {
-    var lags = {}, names = {}, firsts = {};
-    (groups || []).forEach(function (g) {
-      g.schools.forEach(function (s) {
-        (lags[s.school] = lags[s.school] || []).push(s.lag_days); names[s.school] = s.school_name;
-        if (s.lag_days === 0) firsts[s.school] = (firsts[s.school] || 0) + 1;
-      });
-    });
-    return Object.keys(lags).filter(function (k) { return lags[k].length >= (minGroups || 5); }).map(function (k) {
-      var v = lags[k].slice().sort(function (a, b) { return a - b; });
-      return { school: k, school_name: names[k], groups: v.length, median_lag: v[Math.floor((v.length - 1) / 2)], first_count: firsts[k] || 0 };
-    }).sort(function (a, b) { return a.median_lag - b.median_lag || b.first_count / b.groups - a.first_count / a.groups; });
-  }
-
-  /* Groups that other schools posted but this school has not (yet). */
-  function missingFor(groups, schoolId) {
-    return (groups || []).filter(function (g) { return !g.schools.some(function (s) { return s.school === schoolId; }); });
-  }
-
   /* 「哪些學校有公告 AI妙用大挑戰」「AI妙用大挑戰各校什麼時候公告」: the group a question is about. */
   var ASK = /哪些學校|哪幾間|幾間學校|幾所學校|多少學校|各校|其他學校|別的學校|別校|他校|跨校|每間學校|各學校|哪間學校先|誰先公告|最早公告/;
   function asksAcrossSchools(question) { return ASK.test(String(question || "")); }
@@ -294,6 +274,6 @@
     };
   }
 
-  return { build: build, schoolSpeed: schoolSpeed, missingFor: missingFor, find: find, answer: answer, asksAcrossSchools: asksAcrossSchools,
+  return { build: build, find: find, answer: answer, asksAcrossSchools: asksAcrossSchools,
     normalize: normalize, quotedName: quotedName, stripTags: stripTags, organizerOf: organizerOf, editions: editions };
 });

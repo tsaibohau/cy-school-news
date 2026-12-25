@@ -65,7 +65,6 @@
     item = item || {}; profile = profile || {};
     var audience = audienceFor(item), reasons = [], priority = 0;
     var school = clean(item.school || item.school_id), profileSchool = clean(profile.school_id);
-    var schoolDef = schoolRegistry && schoolRegistry.find ? findSchool(schoolRegistry, school) : null;
     var profileSchoolDef = schoolRegistry && schoolRegistry.find ? findSchool(schoolRegistry, profileSchool) : null;
     var schoolMatch = !!school && !!profileSchool && school === profileSchool;
     var schoolMismatch = !!school && !!profileSchool && school !== profileSchool && !audience.all_school;

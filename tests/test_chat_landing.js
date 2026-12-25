@@ -97,7 +97,7 @@ assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.type-caret \{ 
 /* 可以報名的活動 is a public page, one tap from 公告. */
 assert.match(index, /<button type="button" data-news-switch="activities">可以報名的活動<\/button>/);
 assert.match(index, /<section id="viewActivities"[^>]* hidden/);
-assert.match(app, /tab === "latest" \|\| tab === "cross" \|\| tab === "activities"/);
+assert.match(app, /tab === "latest" \|\| tab === "activities"/);
 
 /* 2026-11-02: 問校務 is open for 嘉中 and 嘉女 only; other schools are listed as 尚未開放 and
    a question naming one gets a plain "not open yet" reply. */
