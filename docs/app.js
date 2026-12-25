@@ -24,7 +24,6 @@
     if (!NotificationState) { finishInitialLoading(); return; }
 
     var LS_SEEN = "cyNews.lastSeen";
-    var LS_EVENTS = "cyNews.calendarEvents.v1"; /* import candidate only; never the active account store */
     var LS_SCHOOL = "cyNews.school.v1";
     // v2：只記錄使用者「主動改看」的學校；沒記錄時行事曆跟著個人設定的學校。
     var LS_CALENDAR_SCHOOL = "cyNews.calendarSchool.v2";
@@ -151,7 +150,6 @@
       cleanupScanned: false,
       archivedAnnouncements: [],
       archiveTotal: 0,
-      classificationRows: [],
       nickname: "",
       assistantFeedback: window.CyNewsAssistantFeedback ? window.CyNewsAssistantFeedback.normalize({}) : {},
       assistantAnswer: null,
@@ -176,7 +174,7 @@
       updatedAt: $("updatedAt"), staleBanner: $("staleBanner"), q: $("q"),
       schoolFilter: $("schoolFilter"), catChips: $("catChips"),
       viewHome: $("viewHome"), viewLatest: $("viewLatest"), viewAssistant: $("viewAssistant"), viewTimetable: $("viewTimetable"), viewSub: $("viewSub"), viewAdmin: $("viewAdmin"), brandHome: $("brandHome"),
-      tabHome: $("tabHome"), tabToday: $("tabToday"), tabLatest: $("tabLatest"), tabAssistant: $("tabAssistant"), tabTimetable: $("tabTimetable"), tabSub: $("tabSub"), tabAdmin: $("tabAdmin"), subBadge: $("subBadge"),
+      tabHome: $("tabHome"), tabLatest: $("tabLatest"), tabAssistant: $("tabAssistant"), tabTimetable: $("tabTimetable"), tabSub: $("tabSub"), tabAdmin: $("tabAdmin"), subBadge: $("subBadge"),
       kwForm: $("kwForm"), kwInput: $("kwInput"), kwChips: $("kwChips"),
       btnNotify: $("btnNotify"), notifyState: $("notifyState"), notifySteps: $("notifySteps"),
       reminderPushSection: $("reminderPushSection"), reminderPushToggle: $("reminderPushToggle"), reminderPushState: $("reminderPushState"),
@@ -185,18 +183,15 @@
       btnRefresh: $("btnRefresh"), refreshState: $("refreshState"),
       accountState: $("accountState"), accountService: $("accountService"), accountReapply: $("accountReapply"), accountEmail: $("accountEmail"), accountLogin: $("accountLogin"), accountSwitch: $("accountSwitch"),
       accountLogout: $("accountLogout"), functionDock: $("functionDock"), publicAccountEntry: $("publicAccountEntry"), publicAccountLogin: $("publicAccountLogin"), publicAccountSignUp: $("publicAccountSignUp"), publicAccountLogout: $("publicAccountLogout"), publicAccessTitle: $("publicAccessTitle"), publicAccessLead: $("publicAccessLead"), publicAccessStatus: $("publicAccessStatus"),
-      adminRefresh: $("adminRefresh"), adminStatus: $("adminStatus"), adminAccounts: $("adminAccounts"), adminMetrics: $("adminMetrics"), adminFilters: $("adminFilters"), adminSearch: $("adminSearch"), adminStatusFilter: $("adminStatusFilter"), adminRoleFilter: $("adminRoleFilter"), adminServiceFilter: $("adminServiceFilter"), adminPrevious: $("adminPrevious"), adminNext: $("adminNext"), adminPage: $("adminPage"),
+      adminRefresh: $("adminRefresh"), adminStatus: $("adminStatus"), adminAccounts: $("adminAccounts"), adminMetrics: $("adminMetrics"), adminFilters: $("adminFilters"), adminSearch: $("adminSearch"), adminStatusFilter: $("adminStatusFilter"), adminRoleFilter: $("adminRoleFilter"), adminPrevious: $("adminPrevious"), adminNext: $("adminNext"), adminPage: $("adminPage"),
       adminCleanupScan: $("adminCleanupScan"), adminCleanupStatus: $("adminCleanupStatus"), adminCleanupFilters: $("adminCleanupFilters"), adminCleanupConfidence: $("adminCleanupConfidence"), adminCleanupReason: $("adminCleanupReason"), adminCleanupSchool: $("adminCleanupSchool"), adminCleanupMetrics: $("adminCleanupMetrics"), adminCleanupResults: $("adminCleanupResults"),
       adminArchiveToggle: $("adminArchiveToggle"), adminArchivePanel: $("adminArchivePanel"), adminArchiveStatus: $("adminArchiveStatus"), adminArchiveRefresh: $("adminArchiveRefresh"), adminArchiveFilters: $("adminArchiveFilters"), adminArchiveSearch: $("adminArchiveSearch"), adminArchiveSchool: $("adminArchiveSchool"), adminArchiveCategory: $("adminArchiveCategory"), adminArchiveYear: $("adminArchiveYear"), adminArchiveSemester: $("adminArchiveSemester"), adminArchiveReference: $("adminArchiveReference"), adminArchiveMetrics: $("adminArchiveMetrics"), adminArchiveResults: $("adminArchiveResults"),
-      adminClassificationToggle: $("adminClassificationToggle"), adminClassificationPanel: $("adminClassificationPanel"), adminClassificationStatus: $("adminClassificationStatus"), adminClassificationRefresh: $("adminClassificationRefresh"), adminClassificationFilters: $("adminClassificationFilters"), adminClassificationMain: $("adminClassificationMain"), adminClassificationSub: $("adminClassificationSub"), adminClassificationSchool: $("adminClassificationSchool"), adminClassificationYear: $("adminClassificationYear"), adminClassificationConfidence: $("adminClassificationConfidence"), adminClassificationLow: $("adminClassificationLow"), adminClassificationUnclassified: $("adminClassificationUnclassified"), adminClassificationMetrics: $("adminClassificationMetrics"), adminClassificationResults: $("adminClassificationResults"),
       passwordAuthDialog: $("passwordAuthDialog"), passwordAuthForm: $("passwordAuthForm"), passwordAuthTitle: $("passwordAuthTitle"), passwordAuthHint: $("passwordAuthHint"), passwordAuthProgress: $("passwordAuthProgress"), passwordAuthUsernameField: $("passwordAuthUsernameField"), passwordAuthUsername: $("passwordAuthUsername"), passwordAuthIdentitySummary: $("passwordAuthIdentitySummary"), passwordAuthIdentityText: $("passwordAuthIdentityText"), passwordAuthChangeIdentifier: $("passwordAuthChangeIdentifier"), passwordAuthEmailField: $("passwordAuthEmailField"), passwordAuthEmail: $("passwordAuthEmail"), passwordAuthPasswordField: $("passwordAuthPasswordField"), passwordAuthPassword: $("passwordAuthPassword"), passwordSignIn: $("passwordSignIn"), passwordSignUp: $("passwordSignUp"), passwordResetRequest: $("passwordResetRequest"), passwordAuthBack: $("passwordAuthBack"), passwordAuthCancel: $("passwordAuthCancel"), passwordGoogleLogin: $("passwordGoogleLogin"), passwordAuthStatus: $("passwordAuthStatus"),
       passwordRecoveryDialog: $("passwordRecoveryDialog"), passwordRecoveryForm: $("passwordRecoveryForm"), passwordRecoveryPassword: $("passwordRecoveryPassword"), passwordRecoveryConfirm: $("passwordRecoveryConfirm"), passwordRecoveryCancel: $("passwordRecoveryCancel"), passwordRecoveryStatus: $("passwordRecoveryStatus"),
       accountDeleteCloud: $("accountDeleteCloud"),
       viewCalendar: $("viewCalendar"), tabCalendar: $("tabCalendar"),
-      viewActivities: $("viewActivities"), tabActivities: $("tabActivities"), activityQ: $("activityQ"), activitySort: $("activitySort"),
+      viewActivities: $("viewActivities"), activityQ: $("activityQ"), activitySort: $("activitySort"),
       activityChips: $("activityChips"), activityList: $("activityList"), activityMore: $("activityMore"), activityCount: $("activityCount"),
-      viewCross: $("viewCross"), tabCross: $("tabCross"), crossQ: $("crossQ"), crossSchool: $("crossSchool"), crossSort: $("crossSort"),
-      crossMissing: $("crossMissing"), crossList: $("crossList"), crossMore: $("crossMore"), crossCount: $("crossCount"), crossSpeed: $("crossSpeed"),
       calendarTitle: $("calendarTitle"), calendarGrid: $("calendarGrid"), agenda: $("agenda"), agendaTitle: $("agendaTitle"),
       calendarSchoolFilter: $("calendarSchoolFilter"),
       prevMonth: $("prevMonth"), nextMonth: $("nextMonth"), todayCalendar: $("todayCalendar"),
@@ -209,10 +204,10 @@
       homeRelevant: $("homeRelevant"), homeRelevantBox: $("homeRelevantBox"), homeNext: $("homeNext"), homeNextBox: $("homeNextBox"), homeExam: $("homeExam"), homeExamBox: $("homeExamBox"),
       mastSearch: $("mastSearch"), mastBell: $("mastBell"), sideAdmin: $("sideAdmin"), readAll: $("readAll"), newsPane: $("newsPane"), toast: $("toast"),
       calendarMine: $("calendarMine"), calendarMineWrap: $("calendarMineWrap"), agendaNext: $("agendaNext"), meTitle: $("meTitle"), meSub: $("meSub"),
-      profileSection: $("profileSection"), accountSection: $("accountSection"), matchedCount: $("matchedCount"), detailActions: $("detailActions"),
+      accountSection: $("accountSection"), matchedCount: $("matchedCount"), detailActions: $("detailActions"),
       assistantForm: $("assistantForm"), assistantQuestion: $("assistantQuestion"),
       assistantAsk: $("assistantAsk"), assistantScope: $("assistantScope"), assistantStatus: $("assistantStatus"), assistantAnswer: $("assistantAnswer"),
-      profileBox: $("profileBox"), profileHint: $("profileHint"), profileForm: $("profileForm"),
+      profileBox: $("profileBox"), profileForm: $("profileForm"),
       profileNickname: $("profileNickname"),
       profileSchool: $("profileSchool"), profileGrade: $("profileGrade"), profileClass: $("profileClass"),
       profileInterests: $("profileInterests"), profileCategories: $("profileCategories"), profileKeywords: $("profileKeywords"),
@@ -731,50 +726,6 @@
         if (!accountAuth || !state.accountUser || !state.accountAccess || !state.accountAccess.is_admin || !el.adminAccounts) return;
         el.adminStatus.textContent = "讀取帳號申請中";
         accountAuth.getAdminAccounts(adminFilters()).then(function (rows) { el.adminStatus.textContent = ""; renderAdminAccounts(rows); }).catch(function () { el.adminStatus.textContent = "目前無法讀取帳號申請，請重新整理後再試。"; });
-      }
-      var classificationCategoryLabels = {
-        academic_exam: "段考考試", course_selection: "課程選修", admission: "升學",
-        student_affairs: "學務", club: "社團", competition: "競賽",
-        event_learning: "研習活動", scholarship: "獎助學金", honor_roll: "榮譽榜",
-        enrollment: "招生編班", administration: "行政公告", rules_policy: "規章政策",
-        campus_service: "校園服務", other: "其他",
-      };
-      function classificationFilters() {
-        var confidenceText = el.adminClassificationConfidence ? el.adminClassificationConfidence.value.trim() : "";
-        var confidence = confidenceText === "" ? NaN : Number(confidenceText);
-        confidence = Number.isFinite(confidence) && confidence >= 0 && confidence <= 1 ? confidence : null;
-        if (el.adminClassificationLow && el.adminClassificationLow.checked) confidence = confidence === null ? 0.6 : Math.min(confidence, 0.6);
-        return {
-          mainCategory: el.adminClassificationMain ? el.adminClassificationMain.value : "all",
-          subCategory: el.adminClassificationSub && el.adminClassificationSub.value.trim() || "all",
-          school: el.adminClassificationSchool ? el.adminClassificationSchool.value : "all",
-          academicYear: el.adminClassificationYear ? el.adminClassificationYear.value : "",
-          confidenceMax: confidence,
-          unclassifiedOnly: !!(el.adminClassificationUnclassified && el.adminClassificationUnclassified.checked),
-        };
-      }
-      function renderAdminClassifications(rows) {
-        if (!el.adminClassificationResults) return;
-        state.classificationRows = rows;
-        var visible = rows.slice(0, 200);
-        if (el.adminClassificationMetrics) el.adminClassificationMetrics.innerHTML = '<span><strong>' + esc(rows.length) + '</strong> 筆符合條件</span><span>classification v1</span>' + (rows.length > visible.length ? '<span>畫面先顯示前 ' + esc(visible.length) + ' 筆</span>' : '');
-        el.adminClassificationResults.innerHTML = visible.length ? visible.map(function (row) {
-          var confidence = Math.round((Number(row.classification_confidence) || 0) * 100) + "%";
-          var sources = Array.isArray(row.classification_sources) ? row.classification_sources.join(" → ") : "未提供";
-          var category = classificationCategoryLabels[row.main_category] || row.main_category || "其他";
-          return '<article class="cleanup-card" data-classification-id="' + esc(row.announcement_id) + '"><div class="cleanup-card-head"><div><h4>' + esc(row.title || "未命名公告") + '</h4><div class="cleanup-meta"><span>' + esc(row.school || "未知學校") + '</span><span>' + esc(category) + '／' + esc(row.sub_category || "other") + '</span><span>' + esc(row.academic_year || "未判定學年") + '</span><span>' + esc(row.data_layer || "ACTIVE") + '</span></div></div><span class="cleanup-confidence">' + esc(confidence) + '</span></div><div class="cleanup-reason"><span>分類來源：' + esc(sources) + '</span><span>版本：' + esc(row.classification_version) + '</span></div></article>';
-        }).join("") : '<p class="empty">目前沒有符合條件的分類資料。</p>';
-      }
-      function loadAdminClassifications() {
-        if (!accountAuth || !state.accountUser || !state.accountAccess || !state.accountAccess.is_admin || !el.adminClassificationResults) return;
-        el.adminClassificationStatus.textContent = "正在唯讀載入分類資料…";
-        accountAuth.listAnnouncementClassifications(classificationFilters()).then(function (rows) {
-          renderAdminClassifications(rows);
-          el.adminClassificationStatus.textContent = "已載入；此檢視不會修改分類資料。";
-        }).catch(function () {
-          state.classificationRows = [];
-          el.adminClassificationStatus.textContent = "目前無法讀取分類資料，未變更任何資料。";
-        });
       }
       var cleanupReasonLabels = {
         deadline_passed: "截止日期已過", event_ended: "活動已結束",
@@ -1460,14 +1411,6 @@
       if (el.adminFilters) el.adminFilters.addEventListener("submit", function (event) { event.preventDefault(); state.adminOffset = 0; loadAdminAccounts(); });
       if (el.adminPrevious) el.adminPrevious.addEventListener("click", function () { state.adminOffset = Math.max(0, state.adminOffset - 50); loadAdminAccounts(); });
       if (el.adminNext) el.adminNext.addEventListener("click", function () { if (state.adminOffset + 50 < state.adminTotal) { state.adminOffset += 50; loadAdminAccounts(); } });
-      if (el.adminClassificationToggle) el.adminClassificationToggle.addEventListener("click", function () {
-        var opening = el.adminClassificationPanel.hidden;
-        el.adminClassificationPanel.hidden = !opening;
-        el.adminClassificationToggle.setAttribute("aria-expanded", String(opening));
-        if (opening) loadAdminClassifications();
-      });
-      if (el.adminClassificationRefresh) el.adminClassificationRefresh.addEventListener("click", loadAdminClassifications);
-      if (el.adminClassificationFilters) el.adminClassificationFilters.addEventListener("submit", function (event) { event.preventDefault(); loadAdminClassifications(); });
       if (el.adminCleanupScan) el.adminCleanupScan.addEventListener("click", scanAnnouncementCleanup);
       [el.adminCleanupConfidence, el.adminCleanupReason, el.adminCleanupSchool].forEach(function (node) {
         if (node) node.addEventListener("change", renderCleanupCandidates);
@@ -2021,9 +1964,6 @@
       return !!it.first_seen && (!state.lastSeen || it.first_seen > state.lastSeen);
     }
     function isUnread(it) { return isNew(it) && !state.reads[it.id]; }
-    function isExplicitlyImportant(it) {
-      return it && (it.important === true || it.importance === "high" || it.source_pin === "important");
-    }
     function latestItems() {
       if (!state.data) return [];
       /* 嘉中公告的主＋次分類（category-labels.js）蓋過關鍵字規則的分類；還沒載到就用原本的。 */
@@ -3326,70 +3266,7 @@
       }).catch(function () { crossCache.promise = null; return []; });
       return crossCache.promise;
     }
-    var crossView = { shown: 30, ready: false };
-    function crossSchoolId() {
-      var v = el.crossSchool ? el.crossSchool.value : "all";
-      return v && v !== "all" && window.CyNewsSchoolRegistry && window.CyNewsSchoolRegistry.find(v) ? v : "";
-    }
     function md(d) { return Number(String(d).slice(5, 7)) + "/" + Number(String(d).slice(8, 10)); }
-    function crossCardHTML(group, schoolId, today) {
-      var n = group.schools.length, first = group.schools[0], last = group.schools[n - 1];
-      var left = group.deadline ? daysFromToday(group.deadline) : null;
-      var due = group.deadline ? '<span class="cross-due' + (left !== null && left >= 0 && left <= 3 ? " is-soon" : left !== null && left < 0 ? " is-past" : "") + '">' +
-        (left < 0 ? md(group.deadline) + " 已截止" : left === 0 ? "今天截止" : md(group.deadline) + " 截止・剩 " + left + " 天") + '</span>' : "";
-      var meta = [group.organizer, group.category].filter(Boolean).map(esc).join(" · ");
-      var mineMissing = schoolId && !group.schools.some(function (s) { return s.school === schoolId; });
-      var mineName = schoolId && window.CyNewsSchoolRegistry.find(schoolId) ? window.CyNewsSchoolRegistry.find(schoolId).short : "";
-      var timeline = group.schools.map(function (s) {
-        return '<li class="' + (s.school === schoolId ? "is-mine" : "") + '"><button type="button" class="cross-stop" data-cross-open="' + esc(s.id) + '">' +
-          '<strong>' + esc(s.school_name) + '</strong><small>' + md(s.date) + (s.lag_days ? "・+" + s.lag_days + " 天" : "・最早") + '</small></button></li>';
-      }).join("");
-      return '<article class="card cross-card">' +
-        '<h3 class="cross-name">' + esc(group.name) + '</h3>' +
-        (meta || due ? '<p class="cross-meta">' + meta + (meta && due ? " " : "") + due + '</p>' : "") +
-        '<p class="cross-sum"><b>' + n + ' 校公告</b>　最早 ' + esc(first.school_name) + ' ' + md(first.date) +
-        (n > 1 ? '，最晚 ' + esc(last.school_name) + ' ' + md(last.date) + (group.spread_days ? '（相差 ' + group.spread_days + ' 天）' : '（同一天）') : '') + '</p>' +
-        (mineMissing ? '<p class="cross-missing-note">' + esc(mineName) + '還沒公告這項；可以點其他學校的公告看內容。</p>' : "") +
-        '<ol class="cross-timeline">' + timeline + '</ol></article>';
-    }
-    function renderCrossSchool() {
-      if (!el.crossList) return;
-      if (!crossView.ready) {
-        crossView.ready = true;
-        var options = '<option value="all">所有學校</option>' + window.CyNewsSchoolRegistry.schools().map(function (school) { return '<option value="' + esc(school.id) + '">' + esc(school.short) + '</option>'; }).join("");
-        el.crossSchool.innerHTML = options;
-        var start = preferredSchoolId() || (state.school !== "all" ? state.school : "all");
-        el.crossSchool.value = window.CyNewsSchoolRegistry.find(start) ? start : "all";
-      }
-      if (!crossCache.groups) el.crossList.innerHTML = '<p class="empty">正在比對各校公告…</p>';
-      crossSchoolGroups().then(function (groups) {
-        var CrossSchool = window.CyNewsCrossSchool, schoolId = crossSchoolId(), today = taipeiToday();
-        var q = String(el.crossQ && el.crossQ.value || "").trim(), qKey = q && CrossSchool ? CrossSchool.normalize(q, []) : "";
-        if (el.crossMissing) { el.crossMissing.disabled = !schoolId; if (!schoolId) el.crossMissing.checked = false; }
-        var list = groups.filter(function (g) {
-          if (qKey && CrossSchool.normalize(g.name + " " + g.organizer + " " + g.schools.map(function (s) { return s.title; }).join(" "), []).indexOf(qKey) === -1) return false;
-          var has = schoolId && g.schools.some(function (s) { return s.school === schoolId; });
-          if (el.crossMissing && el.crossMissing.checked) return !has;
-          return !schoolId || has;
-        });
-        var sort = el.crossSort ? el.crossSort.value : "recent";
-        if (sort === "schools") list.sort(function (a, b) { return b.schools.length - a.schools.length || b.last_date.localeCompare(a.last_date); });
-        else if (sort === "deadline") list.sort(function (a, b) {
-          var da = a.deadline && a.deadline >= today ? a.deadline : "9999", db = b.deadline && b.deadline >= today ? b.deadline : "9999";
-          return da.localeCompare(db) || b.last_date.localeCompare(a.last_date);
-        });
-        if (el.crossCount) el.crossCount.textContent = groups.length ? "共 " + groups.length + " 項活動被 2 間以上學校公告" + (list.length !== groups.length ? "；符合條件 " + list.length + " 項" : "") : "";
-        el.crossList.innerHTML = list.length ? list.slice(0, crossView.shown).map(function (g) { return crossCardHTML(g, schoolId, today); }).join("") :
-          '<p class="empty">' + (groups.length ? "沒有符合條件的活動。" : "目前沒有可比對的公告。") + '</p>';
-        if (el.crossMore) el.crossMore.hidden = list.length <= crossView.shown;
-        if (el.crossSpeed && CrossSchool) {
-          var speed = CrossSchool.schoolSpeed(groups, 8);
-          el.crossSpeed.innerHTML = speed.length ? '<p class="cross-speed-note">只算 8 項以上的學校。「中位數」是比第一間公告的學校晚幾天；「最早」是它第一個公告的次數。</p><ol class="cross-speed-list">' + speed.map(function (row) {
-            return '<li' + (row.school === schoolId ? ' class="is-mine"' : '') + '><strong>' + esc(row.school_name) + '</strong><span>中位數 ' + (row.median_lag ? "晚 " + row.median_lag + " 天" : "當天") + '・最早 ' + row.first_count + '／' + row.groups + ' 項</span></li>';
-          }).join("") + '</ol>' : '<p class="cross-speed-note">資料還不夠。</p>';
-        }
-      });
-    }
     /* 活動總覽：所有學校還能報名的活動，不分學校，依類別、再依報名截止日。
        跟跨校比對共用同一份全部學校的公告與分組，同一項活動只列一次。 */
     var activityView = { shown: 40, category: "all", cache: null, cacheKey: "" };
@@ -4504,7 +4381,7 @@
     }
     function switchTab(tab) {
       var capabilities = window.CyNewsCapabilities;
-      var publicOrAccountAllowed = tab === "latest" || tab === "cross" || tab === "activities" || tab === "home" || tab === "sub" || tab === "admin";
+      var publicOrAccountAllowed = tab === "latest" || tab === "activities" || tab === "home" || tab === "sub" || tab === "admin";
       if (!publicOrAccountAllowed && capabilities) {
         publicOrAccountAllowed = tab === "assistant" && capabilities.has("assistant") ||
           tab === "timetable" && capabilities.has("timetable") ||
@@ -4513,12 +4390,11 @@
       } else if (!publicOrAccountAllowed) {
         publicOrAccountAllowed = hasSignedInAccount();
       }
-      if (tab !== "latest" && tab !== "cross" && tab !== "activities" && tab !== "admin" && !publicOrAccountAllowed) {
+      if (tab !== "latest" && tab !== "activities" && tab !== "admin" && !publicOrAccountAllowed) {
         tab = "home";
         toast("此功能目前未開放。");
       }
       if (tab === "admin" && !isAdminAccount()) tab = "home";
-      if (tab === "cross" && (!el.viewCross || SCHOOL_REGISTRY && SCHOOL_REGISTRY.schools().length < 2)) tab = "latest";
       if (isTimetableOnly() && ["assistant", "calendar"].indexOf(tab) !== -1) {
         tab = "timetable";
         toast("此帳號目前只有課表服務。");
@@ -4533,10 +4409,8 @@
       if (document.body && document.body.classList) document.body.classList.toggle("is-chat", assistant);
       if (el.viewTimetable) el.viewTimetable.hidden = !timetable;
       if (el.viewCalendar) el.viewCalendar.hidden = tab !== "calendar";
-      if (el.viewCross) el.viewCross.hidden = tab !== "cross";
       if (el.viewActivities) el.viewActivities.hidden = tab !== "activities";
       if (tab === "activities") renderActivities();
-      if (tab === "cross") renderCrossSchool();
       el.viewSub.hidden = tab !== "sub";
       if (el.viewAdmin) el.viewAdmin.hidden = tab !== "admin";
       /* 導覽列標出目前在哪：活動算在公告裡，課表算在行事曆裡（看得到行事曆的話），管理員從「我的」進去 */
@@ -4547,7 +4421,7 @@
         if (on) node.setAttribute("aria-current", "page"); else if (node.removeAttribute) node.removeAttribute("aria-current");
       }
       mark(el.tabHome, home);
-      mark(el.tabLatest, latest || tab === "activities" || tab === "cross");
+      mark(el.tabLatest, latest || tab === "activities");
       mark(el.tabAssistant, assistant);
       mark(el.tabCalendar, tab === "calendar" || timetable && calendarAvailable);
       mark(el.tabTimetable, timetable);
@@ -4579,7 +4453,7 @@
       window.scrollTo(0, 0);
     }
     // 管理介面的學校下拉選單由登錄表產生，學校變多也不必改 HTML
-    ["adminClassificationSchool", "adminArchiveSchool"].forEach(function (id) {
+    ["adminArchiveSchool"].forEach(function (id) {
       var select = document.getElementById(id);
       if (!select || !window.CyNewsSchoolRegistry) return;
       window.CyNewsSchoolRegistry.schools().forEach(function (school) {
@@ -4612,11 +4486,6 @@
     }
     try { setupSideAccount(); } catch (_) {}
     el.tabLatest.addEventListener("click", function () { pickTab("latest"); });
-    /* 只看得到一間學校（一般使用者只有嘉中）時，跨校比對沒有意義：不顯示。 */
-    var CROSS_SCHOOL_OFF = !!(SCHOOL_REGISTRY && SCHOOL_REGISTRY.schools().length < 2);
-    if (el.tabCross) el.tabCross.hidden = CROSS_SCHOOL_OFF;
-    if (el.tabCross) el.tabCross.addEventListener("click", function () { pickTab("cross"); });
-    if (el.tabActivities) el.tabActivities.addEventListener("click", function () { pickTab("activities"); });
     if (el.activitySort) el.activitySort.addEventListener("change", function () { activityView.shown = 40; renderActivities(); });
     if (el.activityQ) { var activityTyping = null; el.activityQ.addEventListener("input", function () { clearTimeout(activityTyping); activityTyping = setTimeout(function () { activityView.shown = 40; renderActivities(); }, 250); }); }
     if (el.activityMore) el.activityMore.addEventListener("click", function () { activityView.shown += 40; renderActivities(); });
@@ -4628,13 +4497,6 @@
     if (el.activityList) el.activityList.addEventListener("click", function (e) {
       var seeAll = e.target.closest("[data-activity-category]");
       if (seeAll) { activityView.category = seeAll.getAttribute("data-activity-category"); activityView.shown = 40; renderActivities(); if (el.viewActivities && el.viewActivities.scrollIntoView) el.viewActivities.scrollIntoView({ block: "start" }); return; }
-      var stop = e.target.closest("[data-cross-open]");
-      if (stop) openDetail(stop.getAttribute("data-cross-open"));
-    });
-    [el.crossSchool, el.crossSort, el.crossMissing].forEach(function (node) { if (node) node.addEventListener("change", function () { crossView.shown = 30; renderCrossSchool(); }); });
-    if (el.crossQ) { var crossTyping = null; el.crossQ.addEventListener("input", function () { clearTimeout(crossTyping); crossTyping = setTimeout(function () { crossView.shown = 30; renderCrossSchool(); }, 250); }); }
-    if (el.crossMore) el.crossMore.addEventListener("click", function () { crossView.shown += 30; renderCrossSchool(); });
-    if (el.crossList) el.crossList.addEventListener("click", function (e) {
       var stop = e.target.closest("[data-cross-open]");
       if (stop) openDetail(stop.getAttribute("data-cross-open"));
     });

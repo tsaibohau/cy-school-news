@@ -65,17 +65,11 @@ groups = X.build([
 ], { schools });
 groups.forEach(x => assert.ok(x.spread_days <= 60, x.first_date + "~" + x.last_date));
 
-/* School speed and 「還沒公告」. */
 const fixed = X.build([
   item("a1", "cysh", "嘉中", "國家太空中心辦理「2027 ATZ-G 零重力實驗提案競賽」", "2026-10-28"),
   item("a2", "cygsh", "嘉女", "【轉知】國家太空中心「2027 ATZ-G 零重力實驗提案競賽」", "2026-10-30"),
   item("a3", "shsh", "正心高中", "2027 ATZ-G 零重力實驗提案競賽", "2026-10-31"),
 ], { schools });
-assert.equal(X.missingFor(fixed, "pksh").length, 1);
-assert.equal(X.missingFor(fixed, "cysh").length, 0);
-const speed = X.schoolSpeed(fixed, 1);
-assert.equal(speed[0].school, "cysh");
-assert.equal(speed[0].first_count, 1);
 
 /* 問校務: 「哪些學校有公告 …」 finds the group and answers with the timeline. */
 assert.ok(X.asksAcrossSchools("哪些學校有公告 ATZ-G 零重力實驗提案競賽？"));

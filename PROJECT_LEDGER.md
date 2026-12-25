@@ -3368,3 +3368,19 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
 - 合併順序：先 #219，再這一份。#219 合併後把這份的底改成 main。
 - 怎麼退回：revert 這個 PR 的 commit，再把 `docs/sw.js` 的快取號改成下一號（不能重用舊號）。
 - 下一個唯一動作：等 Bohau 看草稿、說「合併」。
+
+## 2026-12-25 停工前最後盤查：清掉網站裡沒人用的程式（分支 `claude/final-cleanup-site`，草稿 PR，疊在 `claude/rule-coach` 上）
+
+- 起因：同一天的 `claude/final-cleanup-tools`。這一份會動到網站，所以疊在 #221 上面，**等 #219、#221 合併後才合併**，合併前把底改成 main、快取號改成當時的下一號。
+- **管理員頁的「分類檢視」整塊拿掉。** 它要的資料庫函式 `admin_list_announcement_classifications` 不在正式資料庫（唯讀查過），所以一打開只會看到「目前無法讀取分類資料」。現在用的「公告分類標記」沒有動。
+- **「跨校比對」舊頁面的程式拿掉。** 畫面早就沒有那一頁。活動總覽和問校務還會用到的分組程式（`cross-school.js`）留著。
+- 沒人用的樣式 15 條、舊的顏色名稱、`app.js`、`assistant-qa.js`、`search-query.js`、`relevance.js`、`qa-knowledge.js` 裡算了卻沒用到的變數和函式。
+- `learn.html`、`legal.html`、`schools.html` 的樣式版本號跟首頁對齊。
+- 版本號：app.js v182、style.css v133、themes.css v3、account-auth.js v81、assistant-qa.js v119、search-query.js v66、relevance.js v45、qa-knowledge.js v2、cross-school.js v3、cache cy-news-v240。PR #213 要用再下一號。
+- 驗證：
+  - 全部測試和 `claude/rule-coach` 比，新的失敗 0；沒過的一樣是那 5 支（其中 2 支在 `claude/final-cleanup-tools` 修好）。
+  - 189 題問校務，清理前後的答案逐字相同；6 個搜尋的結果也相同。
+  - 用 jsdom 真的執行網頁：首頁、公告、活動、搜尋、問校務、行事曆、課表、我的，清理前後相同，沒有錯誤。
+- 沒驗到：真的手機、登入後的管理員頁。
+- 沒有動：資料庫、migration、`docs/data/**`、學生開關、危機回答。
+- 怎麼退回：revert 這個 PR 的 commit，再把 `docs/sw.js` 的快取號改成下一號。

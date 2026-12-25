@@ -1114,7 +1114,6 @@
     var first = sources.filter(function (item) { return item.id === evidence[0].announcement_id; })[0] || sources[0] || {};
     var fact = endSentence(lead.replace(/^(?:[一二三四五六七八九十]+、|\(?\d{1,2}\)?[、.．])\s*/, ""));
     var slot = plan && plan.answer_slot || "", asksTime = slot === "deadline" || wanted.indexOf("date") !== -1;
-    var when = asksTime && !content ? (postponedPhrase(lead) || timePhrase(lead)) : "";
     /* A postponed event leads with its new time (改期後的時間是…); a date that is only in the sentence stays in the sentence. */
     var moved = asksTime && !content ? postponedPhrase(lead) : "";
     var text = content && content.kind === "summary" ? sourceLabel(first) + "：" + fact : moved ? "改期後的時間是 " + moved + "。" + sourceLabel(first) + "，" + fact : sourceLabel(first) + "，" + fact;
@@ -1516,7 +1515,6 @@
   function weekdayOf(iso) { return new Date(Date.parse(iso + "T00:00:00Z")).getUTCDay(); }
   function dayLabel(iso) { return Number(iso.slice(5, 7)) + "/" + Number(iso.slice(8, 10)) + "（週" + WEEKDAY.charAt(weekdayOf(iso)) + "）"; }
   function rangeLabel(from, to) { return from === to ? dayLabel(from) : dayLabel(from) + "～" + dayLabel(to); }
-  var DAY_WORDS = /今天|今日|明天|明日|後天|大後天|這週末|本週末|週末|這個週末|下週|下星期|下禮拜|這週|本週|這星期|這禮拜|這個星期|這個禮拜|(?:週|星期|禮拜)[一二三四五六日天]|這個月|本月|下個月|\d{1,2}\s*[\/月]\s*\d{1,2}\s*[日號]?/;
   function dateTarget(query, asOf) {
     /* 「週末生活輔導」 (週輔) is a rule, not this weekend. */
     var q = clean(query).replace(/週末生活輔導/g, "生活輔導"), m, today = asOf, dow = weekdayOf(today), mondayOffset = (dow + 6) % 7;
@@ -2187,7 +2185,6 @@
   function usualWhenAsk(query) { var q = clean(query); return USUAL_ASK.test(q) && (WHEN_ASK.test(q) || USUAL_WHEN_EXTRA.test(q)) && !/哪裡|在哪|地點|怎麼|如何|多少錢|費用|要帶|帶什麼|找誰|聯絡|名單|錄取/.test(q); }
   /* Pages that list results (運動會各項紀錄保持者紀錄表, 成績, 名單) never answer a when-question; a page with masked names (李〇諾) is not quoted either. */
   var RECORDS_TITLE = /紀錄表|成績|名單|紀錄保持|得獎|榜單|獲獎|排行/;
-  var MASKED_NAME = /[\u4e00-\u9fff]〇[\u4e00-\u9fff]|[\u4e00-\u9fff]○[\u4e00-\u9fff]/;
   function recordsPage(item, details) {
     if (!item) return false;
     if (RECORDS_TITLE.test(clean(String(item.title || "")))) return true;
@@ -2596,7 +2593,7 @@
   function conversationalRaw(result) {
     if (!result) return { text: "", bullets: [] };
     if ((result.mode === "chat" || result.mode === "howto" || result.mode === "notice_howto") && result.reply) return result.reply;
-    var seed = result.query || result.summary || "", text = clean(result.summary || ""), bullets = [], tail = "";
+    var seed = result.query || result.summary || "", text = clean(result.summary || ""), bullets = [];
     var plain = personalDataQuery(result.query || "");
     /* 先把找到的句子拆成事實，再用句型模板說出來（不是貼原文；原文在參考資料裡）。 */
     var composed = !plain && Composer && result.status === "answered" && !result.mode && !(result.links || []).length ? composedReply(result) : null;
@@ -4508,7 +4505,6 @@
     return "違規的後果：" + list.join("；") + "（" + source + "）。";
   }
   function consequenceSection(part, overview, items, details, options, shown) {
-    var ask = "「" + part.clause.replace(/[？?]$/, "") + "」";
     var hit = penaltySentence(part, overview, items, details, options);
     /* The main answer is the rule and already says what is done on a violation (記警告、週輔…): nothing to add. */
     if (!hit && overview.mode === "rule" && CONCRETE_PENALTY.test((overview.answer_lines || []).join(" "))) return null;
@@ -4730,7 +4726,7 @@
   }
   function noticeStory(query, split, overview, items, details, options) {
     if (!Composer || !split || personalDataQuery(query)) return null;
-    var kinds = split.parts.map(function (p) { return p.aspect.id; }), askDeadline = kinds.indexOf("deadline") !== -1, askFormat = kinds.indexOf("format") !== -1;
+    var kinds = split.parts.map(function (p) { return p.aspect.id; });
     var wantsHow = split.parts.some(function (p) { return /^(?:method|deadline|where|format)$/.test(p.aspect.id); }), wantsLoss = split.parts.some(function (p) { return p.aspect.id === "consequence"; });
     if (!wantsHow && !wantsLoss) return null;
     if (overview.status === "answered" && overview.mode && !/^(?:browse|calendar|rule_pointer|notice_howto)$/.test(overview.mode) && !(overview.mode === "rule" && onlyLinkTitles(overview, details))) return null;
@@ -5126,7 +5122,7 @@
     var bullets = [], sources = [], names = [];
     order.forEach(function (key) {
       var group = bySchool[key], school = group[0].item.school_name || "", tag = order.length > 1 ? "【" + school + "】" : "";
-      var merged = { ways: [], visits: [], shops: [], prices: [], notes: [], sentences: [] }, seen = {}, vendorSeen = {};
+      var merged = { ways: [], visits: [], shops: [], prices: [], notes: [], sentences: [] }, seen = {};
       group.forEach(function (c) {
         if (c.facts) ["ways", "visits", "shops", "prices", "notes"].forEach(function (k) {
           c.facts[k].forEach(function (v) {
@@ -5180,7 +5176,7 @@
     var ask = officialRoleAsk(query);
     if (!ask) return null;
     var role = ask.role, office = ask.office, schoolId = options && options.schoolId || "";
-    var found = [], seenSchool = {};
+    var found = [];
     all.filter(function (item) { return item && item.kind === "school_info" && (!schoolId || item.school === schoolId); }).forEach(function (item) {
       var title = String(item.title || "");
       if (/歷任|校史|會議|計畫|特色|法規|辦法|要點|表件|校友|成果|報名/.test(title)) return;

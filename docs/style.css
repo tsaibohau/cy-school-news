@@ -15,13 +15,11 @@
   --field-mid: #1D568D;
   --field-far: #24629C;
   --accent: #174A7C;        /* 連結、按鈕、目前的分頁 */
-  --accent-2: #174A7C;
   --accent-soft: #E3EDF7;
   --on-accent: #FFFFFF;
   --seal: #B9321D;          /* 朱紅：快截止、考試、刪除 */
   --seal-soft: #FBE8E3;
   --seal-fill: #174A7C;     /* 實心按鈕、選中的項目 */
-  --seal-fill-2: #174A7C;
   --on-seal: #FFFFFF;
   --sun: #9A6400;
   --sun-soft: #F9ECD2;
@@ -29,10 +27,6 @@
   --gold: #7D5200;
   --off: #17694D;           /* 放假 */
   --off-soft: #E0F1EA;
-  --cysh: #174A7C;
-  --cysh-bg: #E3EDF7;
-  --cygsh: #9C3D5A;
-  --cygsh-bg: #F2E1E5;
   --chip-bg: #F4F4F2;
   --shade: rgba(12, 22, 34, .45);
   --shadow: 0 1px 3px rgba(10, 20, 30, .14);
@@ -64,7 +58,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 svg.i { width: 1.375rem; height: 1.375rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 [hidden] { display: none !important; }
-.visually-hidden, .sr-only {
+.visually-hidden {
   position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
@@ -111,7 +105,7 @@ svg.i { width: 1.375rem; height: 1.375rem; flex: none; fill: none; stroke: curre
 .side-admin, .side-account { display: none; }
 
 /* ── 按鈕 ── */
-.btn-primary, .btn-ghost, .btn-soft, .btn-hero {
+.btn-primary, .btn-ghost, .btn-hero {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 18px;
   border: 1.5px solid var(--accent); border-radius: 10px; background: none; color: var(--accent);
   font-weight: 600; line-height: 1.4; text-align: center; text-decoration: none; cursor: pointer;
@@ -121,7 +115,6 @@ svg.i { width: 1.375rem; height: 1.375rem; flex: none; fill: none; stroke: curre
 .btn-primary:disabled, .btn-ghost:disabled { opacity: .55; cursor: default; }
 .btn-primary:active, .btn-ghost:active, .btn-hero:active { filter: brightness(.94); }
 .danger-button { border-color: var(--seal); color: var(--seal); }
-.compact-button { min-height: 44px; }
 .link-btn { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--accent); font-size: .9375rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .link-btn.danger-button { color: var(--seal); }
 .link-btn svg.i { width: 1.125rem; height: 1.125rem; }
@@ -259,35 +252,21 @@ select:disabled, input:disabled { opacity: .6; }
 .series-stage, .tag { padding: 0 6px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); font-size: .8125rem; font-weight: 600; }
 
 /* 跨校比對 */
-.cross-lead { margin: -4px 4px 12px; color: var(--muted); font-size: 0.875rem; line-height: 1.6; }
-.cross-missing-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8125rem; color: var(--ink); }
-.cross-missing-toggle input:disabled + * , .cross-missing-toggle:has(input:disabled) { opacity: .5; }
-.cross-speed { margin: 4px 4px 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
-.cross-speed summary { cursor: pointer; font-weight: 700; font-size: 0.875rem; }
-.cross-speed-note { margin: 8px 0; color: var(--muted); font-size: 0.8125rem; }
-.cross-speed-list { margin: 0; padding-left: 22px; display: grid; gap: 4px; font-size: 0.8125rem; }
-.cross-speed-list li { display: flex; justify-content: space-between; gap: 10px; }
-.cross-speed-list span { color: var(--muted); }
-.cross-speed-list .is-mine strong { color: var(--accent); }
 .cross-card .cross-name { margin: 0 0 4px; font-weight: 700; font-size: 1rem; line-height: 1.45; }
 .cross-meta { margin: 0 0 6px; color: var(--muted); font-size: 0.8125rem; }
 .cross-due { display: inline-block; margin-left: 2px; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 0.8125rem; }
 .cross-due.is-soon { background: rgba(192, 57, 43, .14); color: #c0392b; }
-.cross-due.is-past { background: transparent; color: var(--muted); text-decoration: line-through; }
 .cross-sum { margin: 0 0 8px; font-size: 0.8438rem; }
-.cross-missing-note { margin: 0 0 8px; padding: 6px 10px; border-left: 3px solid #c0392b; background: rgba(192, 57, 43, .07); font-size: 0.8125rem; }
 .cross-timeline { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .cross-stop { display: inline-flex; flex-direction: column; align-items: flex-start; padding: 5px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; }
 .cross-stop strong { font-size: 0.8125rem; }
 .cross-stop small { color: var(--muted); font-size: 0.8125rem; }
-.cross-timeline .is-mine .cross-stop { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .cross-more { display: block; margin: 12px auto 24px; }
 
 /* 活動總覽 */
 .cross-due.is-unknown { background: transparent; border: 1px solid var(--line); color: var(--muted); }
 .activity-undated-note { margin: 4px 4px 8px; color: var(--muted); font-size: 0.8125rem; }
 .activity-actions { margin: 8px 0 0; }
-.activity-view .list-group:first-child { margin-top: 4px; }
 
 
 /* 活動卡：跟公告一樣是一列一列 */
@@ -297,7 +276,6 @@ select:disabled, input:disabled { opacity: .6; }
 .activity-card .row { border-bottom: 0; }
 .activity-actions { margin-top: -8px; }
 .activity-actions .card-action { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--accent); font-size: .875rem; font-weight: 600; text-decoration: none; }
-.cross-lead { margin: 0; }
 .cross-more { margin-top: 18px; }
 
 /* ── 行事曆與課表 ── */
@@ -668,11 +646,9 @@ body.is-chat .foot { display: none; }
 .chat-box-foot .mascot-stage .mascot { bottom: 0; top: auto; }
 .chat-box-foot .mascot-stage .mascot-bubble { top: auto; bottom: calc(100% + 6px); left: auto; right: -40px; max-width: min(240px, calc(100vw - 60px)); }
 /* 坐在刊頭的小訊：在其他頁面自己看書、寫字、畫畫、打手遊；不佔內容區，不擋使用者。 */
-.mascot-perch-slot { position: relative; flex: 0 0 auto; width: 52px; height: 56px; }
 .mascot-perch { top: 0; bottom: auto; }
 .mascot-perch .mascot-bubble { bottom: auto; top: calc(100% + 2px); left: auto; right: 0; max-width: min(220px, 70vw); z-index: 30; }
-@media (max-width: 399px) { .mascot-perch-slot { width: 39px; height: 42px; } .mast-tools { gap: 6px; } }
-@media (max-width: 339px) { .mascot-perch-slot { display: none; } }
+@media (max-width: 399px) { .mast-tools { gap: 6px; } }
 
 /* 問校務回答裡的連結：名稱＋完整網址，整列可點。 */
 .assistant-links { display: grid; gap: 8px; margin: 10px 0 4px; }
@@ -850,8 +826,6 @@ body.is-chat .foot { display: none; }
 .cleanup-actions a { text-decoration: none; }
 .cleanup-reference-label { display: grid; grid-template-columns: max-content minmax(180px, 320px); align-items: center; gap: 8px; color: var(--muted); font-size: 0.8125rem; font-weight: 700; }
 .admin-archive-panel { margin-top: 24px; padding-top: 8px; border-top: 1px solid var(--line); }
-.capability-grid { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; }
-.capability-option { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8125rem; }
 .feature-notice-field { display: grid; gap: 4px; margin: 12px 0 10px; font-size: 0.8125rem; font-weight: 700; }
 .feature-notice-field textarea { width: 100%; box-sizing: border-box; font: inherit; font-weight: 400; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); resize: vertical; }
 .feature-notice-field small { font-weight: 400; }

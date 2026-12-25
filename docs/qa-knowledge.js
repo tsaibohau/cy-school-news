@@ -64,15 +64,6 @@
     });
     return { segs: segs, words: words };
   }
-  function queryGrams(question) {
-    var p = queryParts(question), out = p.words.slice();
-    p.segs.forEach(function (seg) {
-      if (seg.length === 1) out.push(seg);
-      for (var i = 0; i + 1 < seg.length; i++) if (out.indexOf(seg.slice(i, i + 2)) < 0) out.push(seg.slice(i, i + 2));
-    });
-    return out;
-  }
-
   function buildPart(rows, textOf) {
     var df = {}, docs = [], total = 0;
     rows.forEach(function (row) {
@@ -282,5 +273,5 @@
     };
   }
 
-  return { build: build, answer: answer, schoolWords: schoolWords, search: search, queryGrams: queryGrams, queryParts: queryParts, SCHOOL: SCHOOL, LAW_CUE: LAW_CUE };
+  return { build: build, answer: answer, schoolWords: schoolWords, search: search, queryParts: queryParts, SCHOOL: SCHOOL, LAW_CUE: LAW_CUE };
 });

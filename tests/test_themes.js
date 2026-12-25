@@ -36,7 +36,7 @@ assert.deepEqual(block(css, '  html:not([data-theme="light"])'), dark, "跟著�
 for (const [id, v] of [["light", root], ["dark", dark]]) {
   for (const k of colorVars) assert.ok(v[k], `${id} is missing --${k}`);
   for (const [fg, bg, min] of [["ink", "paper", 7], ["ink", "card", 7], ["muted", "card", 4.5], ["muted", "paper", 4.5], ["muted", "paper-deep", 4.5],
-    ["seal", "card", 4.5], ["seal", "seal-soft", 4.5], ["accent", "card", 4.5], ["accent", "accent-soft", 4.5], ["accent", "paper-deep", 4.5], ["sun-ink", "sun-soft", 4.5], ["off", "off-soft", 4.5], ["cysh", "cysh-bg", 4.5], ["cygsh", "cygsh-bg", 4.5],
+    ["seal", "card", 4.5], ["seal", "seal-soft", 4.5], ["accent", "card", 4.5], ["accent", "accent-soft", 4.5], ["accent", "paper-deep", 4.5], ["sun-ink", "sun-soft", 4.5], ["off", "off-soft", 4.5],
     ["on-seal", "seal-fill", 4.5], ["on-accent", "accent", 4.5], ["ink", "seal-soft", 4.5], ["ink", "accent-soft", 4.5], ["ink", "chip-bg", 4.5], ["control-line", "card", 3]]) {
     const r = ratio(v[fg], v[bg]);
     assert.ok(r >= min, `${id}: --${fg} on --${bg} is ${r.toFixed(2)}:1 (needs ${min})`);
