@@ -2,7 +2,7 @@ id: dot-legal-open-data
 agent: dot
 session: "福爾摩斯 Dot：公開法律資料準備"
 task: "核對官方法規整理流程，先以小批資料測試；判決與正式訓練另等批准"
-status: active
+status: waiting
 lock: soft
 paths:
   - ext:dot-legal-open-data
@@ -10,7 +10,7 @@ paths:
 branch: agents/board
 pr:
 started: 2026-12-25T11:54+08:00
-updated: 2026-12-25T12:10+08:00
-waiting_on: ""
-next: "隔離新程式，以假判決修個資與下架清單防線；不下載真資料、不訓練。"
+updated: 2026-12-25T12:13+08:00
+waiting_on: "Bohau：親自登入司法院開放資料平臺；真資料下載另決定"
+next: "43組合成驗證全過，保留原型；先核會員平台、真刪除清單格式、可用月份大小及授權，不訓練。"
 handoff: "handoff/dot-local-training.md"
