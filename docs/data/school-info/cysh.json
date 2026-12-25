@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-25T11:08:40+08:00",
+ "generated_at": "2026-12-25T18:24:50+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -22870,7 +22870,7 @@
   "1406": {
    "page_id": 1406,
    "status": "ok",
-   "checked_at": "2026-10-31T20:18:59+08:00",
+   "checked_at": "2026-12-25T18:24:29+08:00",
    "path": [
     "行政單位",
     "學務處",
@@ -22884,14 +22884,21 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-1406.json",
-   "detail_revision": "8097cf73337d955a0add6f338efdc8e28f747e606195dfebed06da47d7683457",
+   "detail_revision": "1d7b073c5994a8b3976329e471f5f303ee6dd34f18c04d02ae49dda037f9788b",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教官室"
+    ],
+    "segments": []
+   }
   },
   "1407": {
    "page_id": 1407,
    "status": "ok",
-   "checked_at": "2026-10-31T20:19:01+08:00",
+   "checked_at": "2026-12-25T18:24:32+08:00",
    "path": [
     "行政單位",
     "學務處",
@@ -22905,14 +22912,21 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-1407.json",
-   "detail_revision": "84a5f5774ce1c5f8968839ffb463715c93ae31dd8bbb91a4f15293f0cde18579",
+   "detail_revision": "06283d6250bcb5edab3f23c663d8107e0bf9b40af2e4f31caa6f7a38e2210fc8",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教官室"
+    ],
+    "segments": []
+   }
   },
   "1408": {
    "page_id": 1408,
    "status": "ok",
-   "checked_at": "2026-10-31T20:19:03+08:00",
+   "checked_at": "2026-12-25T18:24:34+08:00",
    "path": [
     "行政單位",
     "學務處",
@@ -22928,9 +22942,24 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-1408.json",
-   "detail_revision": "7c26b6a6889b1c9400e3398ea96ba205bb64fd83b505eae832ba2ca7a25d0ce9",
+   "detail_revision": "325e5b93cc17fa551ac2728b77d90e5ba0b9796d7b0f95755f79a595aa23ea32",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教官室"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#safety"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "1413": {
    "page_id": 1413,
@@ -23116,7 +23145,7 @@
   "1414": {
    "page_id": 1414,
    "status": "ok",
-   "checked_at": "2026-10-31T20:19:06+08:00",
+   "checked_at": "2026-12-25T18:24:36+08:00",
    "path": [
     "行政單位",
     "學務處",
@@ -23134,14 +23163,61 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-1414.json",
-   "detail_revision": "808230ed0aa761e3a07949de852b8f6788117b995abf9fe229db1988ab217d6b",
+   "detail_revision": "49e7ac753dca5a2fc00fcb8e0331b52de9cf34eae87711201b731999581259e0",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "健康中心",
+     "學務處",
+     "#health"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#health"
+      ],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2007-12-24",
+       "2011-09-14",
+       "2013-09-18",
+       "2024-12-02"
+      ]
+     },
+     {
+      "s": 2,
+      "t": [
+       "#health"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [
+       "#safety"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "#health",
+       "#safety"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "1415": {
    "page_id": 1415,
    "status": "ok",
-   "checked_at": "2026-10-31T20:19:08+08:00",
+   "checked_at": "2026-12-25T18:24:38+08:00",
    "path": [
     "行政單位",
     "學務處",
@@ -23156,9 +23232,34 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-1415.json",
-   "detail_revision": "580718e24e13808d597e7b2d0df72c090d68589f4cda39ec65eb5324b63d7f99",
+   "detail_revision": "413290764c6afe1059366e215a2e3d3610aca252371222f2f8225a4ef38269a9",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "健康中心",
+     "學務處",
+     "#health",
+     "#event"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#health"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "#health"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "1416": {
    "page_id": 1416,
@@ -23761,7 +23862,7 @@
   "1419": {
    "page_id": 1419,
    "status": "ok",
-   "checked_at": "2026-10-31T20:19:14+08:00",
+   "checked_at": "2026-12-25T18:24:40+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -23769,8 +23870,8 @@
     "課程規劃",
     "彈性學習【充實補強.微課程】"
    ],
-   "changed_at": "2026-10-31T20:19:14+08:00",
-   "content_hash": "d04f679f3f2beaed997a5034b3e1cacf1a5c0899645fe898709c8f7ca03107e2",
+   "changed_at": "2026-12-25T18:24:40+08:00",
+   "content_hash": "b1e2519bbee7966f08d8775c618d56e86215b67130fc55766351cd5d67d555e1",
    "doc_links": [],
    "keywords": [
     "選課",
@@ -23781,19 +23882,274 @@
     "社會組",
     "自主學習",
     "加深加廣",
-    "考試",
     "補強課程"
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-1419.json",
-   "detail_revision": "1af11fbc4747659d29d926b98c0499a54c6208af45c40a6948305c6465a5c840",
+   "detail_revision": "7e67a7b5ec49f2838c3a5a4cf7eaafb21e5f3e5228a9cbe06ab685d74f44860b",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "彈性學習",
+     "微課程",
+     "#microcourse",
+     "#remedial"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "彈性學習",
+       "微課程",
+       "教務處",
+       "#microcourse",
+       "#remedial"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "彈性學習",
+       "微課程",
+       "教務處",
+       "#microcourse",
+       "#remedial"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "選課",
+       "#course",
+       "#remedial"
+      ],
+      "k": [
+       "place",
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "微課程",
+       "選課",
+       "#course",
+       "#microcourse"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 7,
+      "t": [
+       "微課程",
+       "選課",
+       "#course",
+       "#microcourse"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 9,
+      "t": [
+       "微課程",
+       "選課",
+       "#course",
+       "#microcourse"
+      ],
+      "k": [
+       "place",
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 11,
+      "t": [
+       "#enrollment",
+       "#track"
+      ],
+      "k": [
+       "place",
+       "audience"
+      ],
+      "g": [
+       2
+      ]
+     },
+     {
+      "s": 13,
+      "t": [
+       "自主學習",
+       "#self_learning",
+       "#enrollment"
+      ],
+      "k": [
+       "place",
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 15,
+      "t": [
+       "選課",
+       "#course",
+       "#remedial"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 17,
+      "t": [
+       "微課程",
+       "選課",
+       "#course",
+       "#microcourse"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 19,
+      "t": [
+       "選課",
+       "#course",
+       "#remedial"
+      ],
+      "k": [
+       "place",
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 21,
+      "t": [
+       "自主學習",
+       "#self_learning",
+       "#enrollment"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       2
+      ]
+     },
+     {
+      "s": 23,
+      "t": [
+       "#enrollment",
+       "#track"
+      ],
+      "k": [
+       "place",
+       "audience"
+      ],
+      "g": [
+       2
+      ]
+     },
+     {
+      "s": 25,
+      "t": [
+       "加深加廣",
+       "#advanced",
+       "#enrollment",
+       "#track"
+      ],
+      "k": [
+       "place",
+       "audience"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 27,
+      "t": [
+       "微課程",
+       "選課",
+       "#course",
+       "#microcourse"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 29,
+      "t": [
+       "選課",
+       "#course",
+       "#remedial"
+      ],
+      "k": [
+       "audience",
+       "method"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 31,
+      "t": [
+       "微課程",
+       "選課",
+       "#course",
+       "#microcourse"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     }
+    ]
+   }
   },
   "1420": {
    "page_id": 1420,
    "status": "ok",
-   "checked_at": "2026-10-31T20:19:16+08:00",
+   "checked_at": "2026-12-25T18:24:42+08:00",
    "path": [
     "協同單位",
     "校友會",
@@ -23806,14 +24162,14 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-1420.json",
-   "detail_revision": "c646decb2766a63b5a11b3bb653c5ac1cf4ab7a2bf502a79651ad083e943470c",
+   "detail_revision": "8b84fa3a0a5d0d59eb1e0ec8cbdb3722e68909a2ba169acf23e0bc9064b59ab6",
    "detail_status": "empty",
    "attachments": []
   },
   "1422": {
    "page_id": 1422,
    "status": "ok",
-   "checked_at": "2026-10-31T20:19:18+08:00",
+   "checked_at": "2026-12-25T18:24:44+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -23825,9 +24181,16 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-1422.json",
-   "detail_revision": "1f732836dc3603a6127a366bb671cf77a16d1ea6b552b526a47d83d3f84a19d3",
+   "detail_revision": "c1b0eb31601adf95d372d1456c8578b03c009ec21c935a8fe26f9ccd73003059",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處"
+    ],
+    "segments": []
+   }
   },
   "1424": {
    "page_id": 1424,
@@ -23960,7 +24323,7 @@
   "1431": {
    "page_id": 1431,
    "status": "announcement_list",
-   "checked_at": "2026-10-31T20:19:20+08:00",
+   "checked_at": "2026-12-25T18:24:46+08:00",
    "path": [
     "行政單位",
     "輔導室",
@@ -23970,15 +24333,15 @@
   "1436": {
    "page_id": 1436,
    "status": "ok",
-   "checked_at": "2026-10-31T20:19:22+08:00",
+   "checked_at": "2026-12-25T18:24:48+08:00",
    "path": [
     "行政單位",
     "教務處",
     "教學組",
     "課業輔導"
    ],
-   "changed_at": "2026-10-31T20:19:22+08:00",
-   "content_hash": "4aee1737eea340dca59849fb81e29f7953285e342c98b8c08b371d8ae0d54dcf",
+   "changed_at": "2026-12-25T18:24:48+08:00",
+   "content_hash": "5746eaf8ffac45fe3908fff49898d43e4376404a199dc2729280c824a3e05a91",
    "doc_links": [],
    "keywords": [
     "課業輔導",
@@ -23988,9 +24351,102 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-1436.json",
-   "detail_revision": "7a1c78101c5eebb3a06e644c474259076dd52a7da0212c970ba31e729d0d6347",
+   "detail_revision": "c268debf770d3c8e6f7dc7c69d7d6153b175e7f89bccd03b1391b607113fcd30",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "課輔",
+     "教務處",
+     "#tutoring"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "課輔",
+       "教務處",
+       "#tutoring"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "課輔",
+       "教務處",
+       "#tutoring"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "費用",
+       "課輔",
+       "#tutoring"
+      ],
+      "k": [
+       "fee"
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "課輔",
+       "#tutoring"
+      ],
+      "k": []
+     },
+     {
+      "s": 7,
+      "t": [
+       "暑輔",
+       "#tutoring"
+      ],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 9,
+      "t": [
+       "課輔",
+       "#tutoring"
+      ],
+      "k": []
+     },
+     {
+      "s": 11,
+      "t": [
+       "課輔",
+       "#tutoring"
+      ],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 13,
+      "t": [
+       "暑輔",
+       "#tutoring"
+      ],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 15,
+      "t": [
+       "課輔",
+       "#tutoring"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "1760": {
    "page_id": 1760,
@@ -71466,8 +71922,15 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-1406.json",
-   "detail_revision": "8097cf73337d955a0add6f338efdc8e28f747e606195dfebed06da47d7683457",
-   "detail_status": "parsed"
+   "detail_revision": "1d7b073c5994a8b3976329e471f5f303ee6dd34f18c04d02ae49dda037f9788b",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教官室"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-1407",
@@ -71483,8 +71946,15 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-1407.json",
-   "detail_revision": "84a5f5774ce1c5f8968839ffb463715c93ae31dd8bbb91a4f15293f0cde18579",
-   "detail_status": "parsed"
+   "detail_revision": "06283d6250bcb5edab3f23c663d8107e0bf9b40af2e4f31caa6f7a38e2210fc8",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教官室"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-1408",
@@ -71502,8 +71972,23 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-1408.json",
-   "detail_revision": "7c26b6a6889b1c9400e3398ea96ba205bb64fd83b505eae832ba2ca7a25d0ce9",
-   "detail_status": "parsed"
+   "detail_revision": "325e5b93cc17fa551ac2728b77d90e5ba0b9796d7b0f95755f79a595aa23ea32",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教官室"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#safety"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-1413",
@@ -71702,8 +72187,55 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-1414.json",
-   "detail_revision": "808230ed0aa761e3a07949de852b8f6788117b995abf9fe229db1988ab217d6b",
-   "detail_status": "parsed"
+   "detail_revision": "49e7ac753dca5a2fc00fcb8e0331b52de9cf34eae87711201b731999581259e0",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "健康中心",
+     "學務處",
+     "#health"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#health"
+      ],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2007-12-24",
+       "2011-09-14",
+       "2013-09-18",
+       "2024-12-02"
+      ]
+     },
+     {
+      "s": 2,
+      "t": [
+       "#health"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [
+       "#safety"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "#health",
+       "#safety"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-1415",
@@ -71721,8 +72253,33 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-1415.json",
-   "detail_revision": "580718e24e13808d597e7b2d0df72c090d68589f4cda39ec65eb5324b63d7f99",
-   "detail_status": "parsed"
+   "detail_revision": "413290764c6afe1059366e215a2e3d3610aca252371222f2f8225a4ef38269a9",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "健康中心",
+     "學務處",
+     "#health",
+     "#event"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#health"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "#health"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-1416",
@@ -72329,7 +72886,7 @@
    "url": "https://www.cysh.cy.edu.tw/p/412-1008-1419.php",
    "category": "校園資訊",
    "date": "",
-   "updated_at": "2026-10-31",
+   "updated_at": "2026-12-25",
    "attachment_names": [],
    "keywords": [
     "選課",
@@ -72340,13 +72897,268 @@
     "社會組",
     "自主學習",
     "加深加廣",
-    "考試",
     "補強課程"
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-1419.json",
-   "detail_revision": "1af11fbc4747659d29d926b98c0499a54c6208af45c40a6948305c6465a5c840",
-   "detail_status": "parsed"
+   "detail_revision": "7e67a7b5ec49f2838c3a5a4cf7eaafb21e5f3e5228a9cbe06ab685d74f44860b",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "彈性學習",
+     "微課程",
+     "#microcourse",
+     "#remedial"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "彈性學習",
+       "微課程",
+       "教務處",
+       "#microcourse",
+       "#remedial"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "彈性學習",
+       "微課程",
+       "教務處",
+       "#microcourse",
+       "#remedial"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "選課",
+       "#course",
+       "#remedial"
+      ],
+      "k": [
+       "place",
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "微課程",
+       "選課",
+       "#course",
+       "#microcourse"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 7,
+      "t": [
+       "微課程",
+       "選課",
+       "#course",
+       "#microcourse"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 9,
+      "t": [
+       "微課程",
+       "選課",
+       "#course",
+       "#microcourse"
+      ],
+      "k": [
+       "place",
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 11,
+      "t": [
+       "#enrollment",
+       "#track"
+      ],
+      "k": [
+       "place",
+       "audience"
+      ],
+      "g": [
+       2
+      ]
+     },
+     {
+      "s": 13,
+      "t": [
+       "自主學習",
+       "#self_learning",
+       "#enrollment"
+      ],
+      "k": [
+       "place",
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 15,
+      "t": [
+       "選課",
+       "#course",
+       "#remedial"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 17,
+      "t": [
+       "微課程",
+       "選課",
+       "#course",
+       "#microcourse"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 19,
+      "t": [
+       "選課",
+       "#course",
+       "#remedial"
+      ],
+      "k": [
+       "place",
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 21,
+      "t": [
+       "自主學習",
+       "#self_learning",
+       "#enrollment"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       2
+      ]
+     },
+     {
+      "s": 23,
+      "t": [
+       "#enrollment",
+       "#track"
+      ],
+      "k": [
+       "place",
+       "audience"
+      ],
+      "g": [
+       2
+      ]
+     },
+     {
+      "s": 25,
+      "t": [
+       "加深加廣",
+       "#advanced",
+       "#enrollment",
+       "#track"
+      ],
+      "k": [
+       "place",
+       "audience"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 27,
+      "t": [
+       "微課程",
+       "選課",
+       "#course",
+       "#microcourse"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 29,
+      "t": [
+       "選課",
+       "#course",
+       "#remedial"
+      ],
+      "k": [
+       "audience",
+       "method"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 31,
+      "t": [
+       "微課程",
+       "選課",
+       "#course",
+       "#microcourse"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-1420",
@@ -72362,7 +73174,7 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-1420.json",
-   "detail_revision": "c646decb2766a63b5a11b3bb653c5ac1cf4ab7a2bf502a79651ad083e943470c",
+   "detail_revision": "8b84fa3a0a5d0d59eb1e0ec8cbdb3722e68909a2ba169acf23e0bc9064b59ab6",
    "detail_status": "empty"
   },
   {
@@ -72379,8 +73191,15 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-1422.json",
-   "detail_revision": "1f732836dc3603a6127a366bb671cf77a16d1ea6b552b526a47d83d3f84a19d3",
-   "detail_status": "empty"
+   "detail_revision": "c1b0eb31601adf95d372d1456c8578b03c009ec21c935a8fe26f9ccd73003059",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-1424",
@@ -72516,7 +73335,7 @@
    "url": "https://www.cysh.cy.edu.tw/p/412-1008-1436.php",
    "category": "校園資訊",
    "date": "",
-   "updated_at": "2026-10-31",
+   "updated_at": "2026-12-25",
    "attachment_names": [],
    "keywords": [
     "課業輔導",
@@ -72526,8 +73345,101 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-1436.json",
-   "detail_revision": "7a1c78101c5eebb3a06e644c474259076dd52a7da0212c970ba31e729d0d6347",
-   "detail_status": "parsed"
+   "detail_revision": "c268debf770d3c8e6f7dc7c69d7d6153b175e7f89bccd03b1391b607113fcd30",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "課輔",
+     "教務處",
+     "#tutoring"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "課輔",
+       "教務處",
+       "#tutoring"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "課輔",
+       "教務處",
+       "#tutoring"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "費用",
+       "課輔",
+       "#tutoring"
+      ],
+      "k": [
+       "fee"
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "課輔",
+       "#tutoring"
+      ],
+      "k": []
+     },
+     {
+      "s": 7,
+      "t": [
+       "暑輔",
+       "#tutoring"
+      ],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 9,
+      "t": [
+       "課輔",
+       "#tutoring"
+      ],
+      "k": []
+     },
+     {
+      "s": 11,
+      "t": [
+       "課輔",
+       "#tutoring"
+      ],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 13,
+      "t": [
+       "暑輔",
+       "#tutoring"
+      ],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 15,
+      "t": [
+       "課輔",
+       "#tutoring"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-1760",
@@ -97970,5 +98882,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-25T11:08:40+08:00"
+ "last_run_at": "2026-12-25T18:24:50+08:00"
 }
