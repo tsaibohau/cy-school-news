@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-25T18:24:50+08:00",
+ "generated_at": "2026-12-26T01:43:47+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -25033,7 +25033,7 @@
   "2334": {
    "page_id": 2334,
    "status": "announcement_list",
-   "checked_at": "2026-10-31T20:19:27+08:00",
+   "checked_at": "2026-12-26T01:43:26+08:00",
    "path": [
     "行政單位",
     "進修部",
@@ -25044,7 +25044,7 @@
   "2775": {
    "page_id": 2775,
    "status": "excluded_section",
-   "checked_at": "2026-10-31T20:19:29+08:00",
+   "checked_at": "2026-12-26T01:43:28+08:00",
    "path": [
     "行政單位",
     "人事室",
@@ -25306,7 +25306,7 @@
   "3545": {
    "page_id": 3545,
    "status": "ok",
-   "checked_at": "2026-10-31T20:19:31+08:00",
+   "checked_at": "2026-12-26T01:43:31+08:00",
    "path": [
     "行政單位",
     "進修部",
@@ -25319,14 +25319,21 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-3545.json",
-   "detail_revision": "e330060ae027eafd583e1d3e566810896af77771f94f92b9d59d023087e54276",
+   "detail_revision": "6fd9a1651b16641862db8c3cb5e8f9e9fc6cca5ebe761bbbc3abe8a5e6f818b7",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "導師"
+    ],
+    "segments": []
+   }
   },
   "3546": {
    "page_id": 3546,
    "status": "ok",
-   "checked_at": "2026-10-31T20:19:33+08:00",
+   "checked_at": "2026-12-26T01:43:33+08:00",
    "path": [
     "行政單位",
     "進修部",
@@ -25341,14 +25348,87 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-3546.json",
-   "detail_revision": "543124a93a8a2e0eca8f0b7e3481dc009b505e0bc8a0fb2b6f3f8f06434b513b",
+   "detail_revision": "95e9f1fd6445bd1eed4fab8f5e551e81d80dc811ec920c49d352aca6a2d17ca3",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "打掃"
+      ],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 2,
+      "t": [
+       "打掃"
+      ],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 3,
+      "t": [
+       "置物櫃"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [
+       "打掃"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 6,
+      "t": [
+       "學務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 8,
+      "t": [
+       "學務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 14,
+      "t": [
+       "記過",
+       "打掃",
+       "學務處"
+      ],
+      "k": [
+       "penalty"
+      ]
+     }
+    ]
+   }
   },
   "3547": {
    "page_id": 3547,
    "status": "ok",
-   "checked_at": "2026-10-31T20:19:35+08:00",
+   "checked_at": "2026-12-26T01:43:35+08:00",
    "path": [
     "行政單位",
     "進修部",
@@ -25361,17 +25441,17 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-3547.json",
-   "detail_revision": "b23694181798a65ba04f6cd17c82cea9da789eca863cb70dbafc659d711fd811",
+   "detail_revision": "c385de79c15f6efed0ff968b0d59115d238200b9c07cac27bba16a5de29313d0",
    "detail_status": "empty",
    "attachments": []
   },
   "3758": {
    "page_id": 3758,
    "status": "ok",
-   "checked_at": "2026-10-31T20:19:37+08:00",
+   "checked_at": "2026-12-26T01:43:37+08:00",
    "path": [],
-   "changed_at": "2026-10-31T20:19:37+08:00",
-   "content_hash": "850ba771a5c6fa2dcd7660af754dfd15a96112358aff33ff86e75f994baaafc7",
+   "changed_at": "2026-12-26T01:43:37+08:00",
+   "content_hash": "34762c313fbc49c7cf9e2a90169015a4c8e4965564d30f914fb7847029f9e232",
    "doc_links": [
     {
      "name": "日據時期圖書掃描",
@@ -25382,27 +25462,115 @@
     "競賽",
     "圖書館",
     "報名",
+    "徵文",
     "徵稿",
     "服務學習"
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-3758.json",
-   "detail_revision": "5ccce630a36eebbdac912fa45375f1ce51518909e23b364ccbbde0176859c30e",
+   "detail_revision": "760586f9ce2e9b6499b832ac2cba7027030c7c1342db67e78862ef749e867ece",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 2,
+      "t": [
+       "東華",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [
+       "保管"
+      ],
+      "k": []
+     },
+     {
+      "s": 6,
+      "t": [
+       "報名",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 8,
+      "t": [
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 10,
+      "t": [
+       "小論文",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 12,
+      "t": [
+       "小論文",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 16,
+      "t": [
+       "志工",
+       "#volunteer"
+      ],
+      "k": []
+     },
+     {
+      "s": 18,
+      "t": [
+       "小論文",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 20,
+      "t": [
+       "科普"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "3767": {
    "page_id": 3767,
    "status": "ok",
-   "checked_at": "2026-10-31T20:19:39+08:00",
+   "checked_at": "2026-12-26T01:43:39+08:00",
    "path": [
     "行政單位",
     "圖書館",
     "小論文及閱讀心得",
     "小論文"
    ],
-   "changed_at": "2026-10-31T20:19:39+08:00",
-   "content_hash": "3f10cfe580ff58f9d291fd0db3c4e7c9c130934f59210d3cbe6e3ff6929e5dd0",
+   "changed_at": "2026-12-26T01:43:39+08:00",
+   "content_hash": "cfbba8df77b3f757f007bddfcba6f5d661360bd808239cde251fbb92763b301c",
    "doc_links": [],
    "keywords": [
     "比賽",
@@ -25410,22 +25578,96 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-3767.json",
-   "detail_revision": "e11004403134eb52b5b20d687ca086379c27626b68f8515127afcf7bbd0dff06",
+   "detail_revision": "d08c4f4586027c93bfda038aa6bd9629c907f66e12687cf4f3836968b9502727",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "閱讀心得",
+     "小論文",
+     "圖書館",
+     "#library"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "閱讀心得",
+       "小論文",
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "閱讀心得",
+       "小論文",
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "小論文",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "閱讀心得",
+       "小論文",
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 8,
+      "t": [
+       "小論文",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 10,
+      "t": [
+       "閱讀心得",
+       "小論文",
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "method",
+       "allow"
+      ]
+     }
+    ]
+   }
   },
   "3768": {
    "page_id": 3768,
    "status": "ok",
-   "checked_at": "2026-10-31T20:19:41+08:00",
+   "checked_at": "2026-12-26T01:43:41+08:00",
    "path": [
     "行政單位",
     "圖書館",
     "小論文及閱讀心得",
     "閱讀心得"
    ],
-   "changed_at": "2026-10-31T20:19:41+08:00",
-   "content_hash": "447648196f50ea7b9df9b99f4816582e751e9044d0190a6257b8797eeb310e99",
+   "changed_at": "2026-12-26T01:43:41+08:00",
+   "content_hash": "394b51b2c4511ef394a67acb2fbf8e6abc4a98cba294644d4de2459bb7c8ef56",
    "doc_links": [],
    "keywords": [
     "比賽",
@@ -25434,9 +25676,98 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-3768.json",
-   "detail_revision": "b748674fffaf96258ab0cc49c90dd01eb03a17c8de7d6a0b105363cf007ad15e",
+   "detail_revision": "3b8ef912f81e37850ed486b60f24e85ccd64e33f1f617cba654ddd668091234b",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "閱讀心得",
+     "小論文",
+     "圖書館",
+     "#library"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "閱讀心得",
+       "小論文",
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "閱讀心得",
+       "小論文",
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "閱讀心得",
+       "繳交"
+      ],
+      "k": [
+       "method",
+       "allow"
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "閱讀心得",
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 7,
+      "t": [
+       "閱讀心得",
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 9,
+      "t": [
+       "閱讀心得",
+       "小論文",
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 11,
+      "t": [
+       "閱讀心得",
+       "小論文",
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "method",
+       "allow"
+      ]
+     }
+    ]
+   }
   },
   "3951": {
    "page_id": 3951,
@@ -25467,7 +25798,7 @@
   "4202": {
    "page_id": 4202,
    "status": "ok",
-   "checked_at": "2026-10-31T20:19:43+08:00",
+   "checked_at": "2026-12-26T01:43:43+08:00",
    "path": [
     "行政單位",
     "圖書館",
@@ -25479,9 +25810,17 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-4202.json",
-   "detail_revision": "a9df05b9a0dd382222ffef6fb945f4dfc73355025d0b45a1ea51b0675a725b07",
+   "detail_revision": "c07e77c25744c7205d9c7f67c00d56a5f4118739c882dad61fcd3f421e8917a8",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "圖書館",
+     "#library"
+    ],
+    "segments": []
+   }
   },
   "4313": {
    "page_id": 4313,
@@ -25662,7 +26001,7 @@
   "4583": {
    "page_id": 4583,
    "status": "ok",
-   "checked_at": "2026-10-31T20:19:45+08:00",
+   "checked_at": "2026-12-26T01:43:46+08:00",
    "path": [
     "行政單位",
     "學務處",
@@ -25678,9 +26017,28 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-4583.json",
-   "detail_revision": "abfc21bd62ea6e88100ab9ac3f8b82a6e305b4ba51a15c5bb28bbdbb2751dc61",
+   "detail_revision": "1125d2c02937d26e205463f0273c30fb15f2dba6bb26ed4033209014a45db0c2",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "社團",
+     "學務處",
+     "#club"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "社團",
+       "學務處",
+       "#club"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "4598": {
    "page_id": 4598,
@@ -74290,8 +74648,15 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-3545.json",
-   "detail_revision": "e330060ae027eafd583e1d3e566810896af77771f94f92b9d59d023087e54276",
-   "detail_status": "empty"
+   "detail_revision": "6fd9a1651b16641862db8c3cb5e8f9e9fc6cca5ebe761bbbc3abe8a5e6f818b7",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "導師"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-3546",
@@ -74309,8 +74674,81 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-3546.json",
-   "detail_revision": "543124a93a8a2e0eca8f0b7e3481dc009b505e0bc8a0fb2b6f3f8f06434b513b",
-   "detail_status": "parsed"
+   "detail_revision": "95e9f1fd6445bd1eed4fab8f5e551e81d80dc811ec920c49d352aca6a2d17ca3",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "打掃"
+      ],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 2,
+      "t": [
+       "打掃"
+      ],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 3,
+      "t": [
+       "置物櫃"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [
+       "打掃"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 6,
+      "t": [
+       "學務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 8,
+      "t": [
+       "學務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 14,
+      "t": [
+       "記過",
+       "打掃",
+       "學務處"
+      ],
+      "k": [
+       "penalty"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-3547",
@@ -74326,7 +74764,7 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-3547.json",
-   "detail_revision": "b23694181798a65ba04f6cd17c82cea9da789eca863cb70dbafc659d711fd811",
+   "detail_revision": "c385de79c15f6efed0ff968b0d59115d238200b9c07cac27bba16a5de29313d0",
    "detail_status": "empty"
   },
   {
@@ -74338,7 +74776,7 @@
    "url": "https://www.cysh.cy.edu.tw/p/412-1008-3758.php",
    "category": "校園資訊",
    "date": "",
-   "updated_at": "2026-10-31",
+   "updated_at": "2026-12-26",
    "attachment_names": [
     "日據時期圖書掃描"
    ],
@@ -74346,6 +74784,7 @@
     "競賽",
     "圖書館",
     "報名",
+    "徵文",
     "徵稿",
     "服務學習"
    ],
@@ -74356,8 +74795,95 @@
     }
    ],
    "detail_ref": "data/details/cysh/cysh-info-3758.json",
-   "detail_revision": "5ccce630a36eebbdac912fa45375f1ce51518909e23b364ccbbde0176859c30e",
-   "detail_status": "parsed"
+   "detail_revision": "760586f9ce2e9b6499b832ac2cba7027030c7c1342db67e78862ef749e867ece",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 2,
+      "t": [
+       "東華",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [
+       "保管"
+      ],
+      "k": []
+     },
+     {
+      "s": 6,
+      "t": [
+       "報名",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 8,
+      "t": [
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 10,
+      "t": [
+       "小論文",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 12,
+      "t": [
+       "小論文",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 16,
+      "t": [
+       "志工",
+       "#volunteer"
+      ],
+      "k": []
+     },
+     {
+      "s": 18,
+      "t": [
+       "小論文",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 20,
+      "t": [
+       "科普"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-3767",
@@ -74368,7 +74894,7 @@
    "url": "https://www.cysh.cy.edu.tw/p/412-1008-3767.php",
    "category": "校園資訊",
    "date": "",
-   "updated_at": "2026-10-31",
+   "updated_at": "2026-12-26",
    "attachment_names": [],
    "keywords": [
     "比賽",
@@ -74376,8 +74902,82 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-3767.json",
-   "detail_revision": "e11004403134eb52b5b20d687ca086379c27626b68f8515127afcf7bbd0dff06",
-   "detail_status": "parsed"
+   "detail_revision": "d08c4f4586027c93bfda038aa6bd9629c907f66e12687cf4f3836968b9502727",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "閱讀心得",
+     "小論文",
+     "圖書館",
+     "#library"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "閱讀心得",
+       "小論文",
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "閱讀心得",
+       "小論文",
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "小論文",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "閱讀心得",
+       "小論文",
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 8,
+      "t": [
+       "小論文",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 10,
+      "t": [
+       "閱讀心得",
+       "小論文",
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "method",
+       "allow"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-3768",
@@ -74388,7 +74988,7 @@
    "url": "https://www.cysh.cy.edu.tw/p/412-1008-3768.php",
    "category": "校園資訊",
    "date": "",
-   "updated_at": "2026-10-31",
+   "updated_at": "2026-12-26",
    "attachment_names": [],
    "keywords": [
     "比賽",
@@ -74397,8 +74997,97 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-3768.json",
-   "detail_revision": "b748674fffaf96258ab0cc49c90dd01eb03a17c8de7d6a0b105363cf007ad15e",
-   "detail_status": "parsed"
+   "detail_revision": "3b8ef912f81e37850ed486b60f24e85ccd64e33f1f617cba654ddd668091234b",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "閱讀心得",
+     "小論文",
+     "圖書館",
+     "#library"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "閱讀心得",
+       "小論文",
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "閱讀心得",
+       "小論文",
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "閱讀心得",
+       "繳交"
+      ],
+      "k": [
+       "method",
+       "allow"
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "閱讀心得",
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 7,
+      "t": [
+       "閱讀心得",
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 9,
+      "t": [
+       "閱讀心得",
+       "小論文",
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 11,
+      "t": [
+       "閱讀心得",
+       "小論文",
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "method",
+       "allow"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-3951",
@@ -74438,8 +75127,16 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-4202.json",
-   "detail_revision": "a9df05b9a0dd382222ffef6fb945f4dfc73355025d0b45a1ea51b0675a725b07",
-   "detail_status": "empty"
+   "detail_revision": "c07e77c25744c7205d9c7f67c00d56a5f4118739c882dad61fcd3f421e8917a8",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "圖書館",
+     "#library"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-4313",
@@ -74634,8 +75331,27 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-4583.json",
-   "detail_revision": "abfc21bd62ea6e88100ab9ac3f8b82a6e305b4ba51a15c5bb28bbdbb2751dc61",
-   "detail_status": "parsed"
+   "detail_revision": "1125d2c02937d26e205463f0273c30fb15f2dba6bb26ed4033209014a45db0c2",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "社團",
+     "學務處",
+     "#club"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "社團",
+       "學務處",
+       "#club"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-4598",
@@ -98882,5 +99598,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-25T18:24:50+08:00"
+ "last_run_at": "2026-12-26T01:43:47+08:00"
 }
