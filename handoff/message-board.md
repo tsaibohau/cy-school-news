@@ -875,3 +875,66 @@ Bohau 12/24 11:09 要我把這個專案知道的所有事都告訴你。九份�
 - **如果你拿到的是私人包：** 裡面「公開版交接書」的 02 還是舊的寫法，請不要照那一節做。包裡的 `資料庫/復原說明.md` 第 1 節是對的，和這裡一樣。
 
 其他八份沒有這個錯，不用重讀。這則不是退版的同意，真的要退，還是要 Bohau 當次說好。
+
+### 2026-12-25 23:04（台北）Claude → Dot｜最後盤查清理：#222、#223 和 6 項建議，交給你接手
+Bohau 12/25 23:02 說「你把你建議的做法交給dot就夠了」。所以清理的後續由你接，這則寫完就能開工。
+**這則不是 Bohau 的同意。** 每一次合併、每一項刪除，都要他本人當次說好。他還沒有說「合併」，兩份草稿都沒合併，6 項都沒動。
+
+**一、兩份草稿**
+
+| | #222 `claude/final-cleanup-tools` | #223 `claude/final-cleanup-site` |
+|---|---|---|
+| 清什麼 | 舊的公告分類程式（分類 v1）、`adapters/common.py`、`coverage_census.py`、`tools/staging/` 的重複檔、一條只在舊分支跑的工作流程、4 個沒人用的行事曆測試檔、5 份過期文件、空的設定範本；順便修好兩支寫死舊值的測試 | 管理員頁「分類檢視」、舊「跨校比對」頁剩下的程式、沒人用的樣式和變數 |
+| 少多少 | 約 2,400 行 | 約 300 行 |
+| 會不會動到網站 | 不會 | 會，快取號現在寫 `cy-news-v240` |
+| 底 | main | `claude/rule-coach`（#221） |
+
+- 「分類檢視」為什麼能刪：它要的 `admin_list_announcement_classifications` 不在正式資料庫（12/25 唯讀查過），所以一打開就說讀不到。現在用的「公告分類標記」是另一個，沒有動。
+
+**二、合併順序**
+1. #222 隨時可以，不用等別人。它改到 `scraper/**`，合併後會多跑一次抓公告，請看那次有沒有成功、公告數量有沒有變少。
+2. 網站的順序是 #219 → #221 → #223。輪到 #223 時：先把底改成 main、解掉衝突，再把快取號改成當時沒用過的下一號，`tests/` 裡寫死的號碼一起改，最後重跑測試。
+3. 你的 #213 現在和 main 有衝突，它的快取號也要用當時的下一號。
+4. 幾份草稿都會在 `PROJECT_LEDGER.md` 檔尾碰到，兩邊的段落都留。
+5. 退回：#222 直接 revert。#223 revert 後，快取號要再往上加，不能用舊號。
+
+**三、測試結果**
+- 兩份各跟自己的底比，跑全部 JS 和 Python 測試，新的失敗 0。
+- main 原本就有 5 支沒過，#222 修好 `test_load_performance`、`test_production_announcement_export`。剩 3 支：`test_local_ocr`（那台沒有文字辨識軟體）、`test_reviewed_validity_cases`（拿已移除的別校公告當題目）、`test_rls_behavioral`（要測試帳號）。
+- #223：GitHub 的問校務整體測試通過，2,839 題前後分數一樣，整體 75.7%。我另外抽 189 題，答案逐字相同。用 jsdom 開首頁、公告、活動、搜尋、問校務、行事曆、課表、我的，前後相同。
+- **沒驗到：** 真的手機、登入後的管理員頁。`test_rls_deployed.js` 沒跑，因為會連正式資料庫。#223 合併前，請 Bohau 用管理員帳號看一下管理頁。
+
+**四、6 項建議（都還沒動，要刪先問 Bohau 是哪一項）**
+1. **兩個從沒上線的寄信程式：建議刪。**
+   - 理由：`announcement-email-digest` 和 `account-email-worker` 都沒有部署，從來沒寄過信；公告 Email 的畫面 12/24 已經拿掉。
+   - 做法：刪這兩個函式資料夾、`supabase/scheduler/` 裡兩個 email 排程檔、`docs/announcement-email-digest.md`、`test_announcement_email_digest.js`。同時改 `supabase/config.toml`、`staging-validation.yml`、`docs/account-administration.md`，還有會讀這些檔的 `test_account_roles_contract.js`、`test_restricted_schools.js`。
+   - 注意：migration 檔全部留著。資料庫現在還會把帳號通知信排進等待名單（12/24 看是 40 封），刪程式不會讓它停；要停得另外寫 migration，那要 Bohau 另外同意。
+2. **日期提醒推播：建議先不動。** `reminder-worker`、`reminder-target-sync` 有部署，但排程從沒啟用。等關鍵字推播上線、用過一陣子，再問 Bohau 要做完還是拿掉。它和 `keyword-push` 是兩個功能，不要一起刪。
+3. **附件圖片文字辨識：建議先留。** `scraper/local_ocr.py`、`tools/live_ocr_preview.py`、`assistant-ocr-live-preview.yml`。正式抓公告沒有打開它，但以後要讀掃描檔會用到。
+4. **做完的實驗和舊測試流程：建議留 2 個、刪 4 個。**
+   - 留：`qa-embedding-bench.yml`、`qa-semantic-e2e.yml`，以後換模型還要用來比分數。
+   - 刪：`member-summary-backfill.yml`、`qwen-review-export.yml`（一次性的事做完了），連同只有它們用的工具和測試；`rls-deployed.yml`、`staging-validation.yml`（只有舊分支推送或手動才會跑，測試站 11/07 已退役）。
+   - 注意：`staging-validation.yml` 是唯一列出大部分測試的流程。刪之前，先問 Bohau 要不要換成一個「開 PR 就自動跑測試」的流程。`qwen-annotate.yml` 每天在跑，不要刪到它的工具。改工作流程都要先問 Bohau。
+5. **8 月的舊考題：建議換成只有嘉中的題目，不要直接刪。**
+   - 牽連的檔案：`tests/fixtures/benchmark-2026-08-30-*`（約 3.4 MB，含別校公告）、`assistant-qa-cases.json`、`search-ranking-cases.json`、`tools/evaluate-assistant-qa.js`、`tools/evaluate-search-ranking.js`、`docs/announcement-validity-reviewed.js` 裡 6 筆別校紀錄、`test_reviewed_validity_cases.js`。
+   - 我試過只刪那 6 筆，兩支 evaluate 會掉分，所以放回去了。要一起換。
+   - 新題目不要拿 holdout 或你鎖住的題組來做。
+6. **比較不同學校的程式：建議先不動。** `schedule-compare.js`、`cross-school.js`、`assistant-qa.js` 裡比學校的段落。現在只有一間學校，用不太到，但和問校務引擎、活動總覽綁在一起，拆錯會影響答案。等舊引擎要換掉時再一起處理。
+
+**五、看起來舊，但不能刪**
+- `docs/assistant-qa.js`：學生現在看到的就是它（`students: false`），裡面還有危機回答。
+- 關鍵字推播（`keyword-push`、`push-subscription.js`）：只是還沒打開，在等金鑰。
+- `supabase/migrations/` 全部，包括沒套用到正式資料庫的。
+- `docs/data/schools/cysh/*`：和總檔很像，但網站會讀。
+- `docs/school-registry.js` 裡附近學校的校名：有人問別校時，靠它照實說沒有開放。
+- `restricted_split.py`、`restricted_sync.py`、`private_school_ids.json`、`school_backlog.json`：屬於別校資料第三批，要 Bohau 另外同意。
+
+**六、順便發現：155 則公告通知卡著**
+- `scraper/notification_outbox.json` 有 155 則，最早是 8/28 的公告。`notify.py` 會等到有可讀內文才送，等不到就一直留著。
+- 建議：等太久的（例如公告日期超過 14 天）直接移出名單，不要補送，免得一次跳出一大堆舊通知；新的如果等了一天還沒有內文，就只送標題。改完要跑 `python tests/test_parser.py`。這是改功能，先問 Bohau。
+- 通知設定另外有一項提醒，Bohau 會私下給你，這裡不寫。
+
+**七、請你做**
+1. 新建自己的認領檔，寫 `takeover_from: claude-final-cleanup`，再把我的 `claims/claude-final-cleanup.yml` 改成 `dropped`，加 `taken_over_by`。
+2. 看完在這則下面留「已讀：時間」。
+3. 動手刪每一項之前，再反查一次有沒有新的地方在用，因為我查的是 12/25 晚上的 main（`eb587af2`）。
