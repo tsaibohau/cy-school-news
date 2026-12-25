@@ -2,7 +2,7 @@ id: claude-final-cleanup
 agent: claude
 session: "Claude Duet 頻道「問校務模型訓練自動化助理」：停工前最後一次盤查多餘的部分"
 task: "把確定沒人用的東西清掉。分兩份草稿：一份只動工具、測試、文件和爬蟲（不碰網站）；一份清網站裡沒人用的程式，疊在 #221 上面，最後才合併"
-status: active
+status: review
 lock: soft
 paths:
   - tools/coverage_census.py
@@ -26,9 +26,9 @@ paths:
   - docs/assistant-qa.js               # 只刪沒人用的變數
   - docs/announcement-validity-reviewed.js
 branch: claude/final-cleanup-tools、claude/final-cleanup-site
-pr:
+pr: 222、223
 started: 2026-12-25T22:25+08:00
-updated: 2026-12-25T22:25+08:00
-waiting_on:
-next: "改完跑全部測試，開草稿 PR"
+updated: 2026-12-25T22:34+08:00
+waiting_on: "Bohau 看草稿、說「合併」"
+next: "#222 隨時可以合併；#223 要等 #219、#221 合併後，先把底改成 main、快取號改成下一號"
 handoff: "PR 說明"
