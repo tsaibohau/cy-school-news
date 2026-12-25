@@ -20,8 +20,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from calendar_adapter import (discover_calendar_attachments, extract_pdf_text,
-                              fetch_source, parse_calendar_text, source_revision,
-                              calendar_quality_gate)
+                              fetch_source, parse_calendar_text, calendar_quality_gate)
 from calendar_schema import normalize_event, validate_events, source_status
 from school_registry import SCHOOLS
 import log_counts

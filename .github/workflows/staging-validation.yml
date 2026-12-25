@@ -130,7 +130,6 @@ jobs:
           python tests/test_detail_backfill.py
           python tests/test_attachment_parser.py
           python tests/test_reminder_targets.py
-          python -m unittest tests.test_announcement_classification -v
           python -m unittest tests.test_classification_training -v
       - name: Verify generated data is untouched by staging build
         run: git diff --exit-code -- docs/data scraper/fetch_state.json

@@ -61,11 +61,9 @@ DELAY = 1.0
 TIMEOUT = 15
 PROBES = {
     "cysh": list(range(5, 76)),
-    "cygsh": list(range(495, 536)) + list(range(775, 801)),
 }
 NAV_PAGES = {
     "cysh": "https://www.cysh.cy.edu.tw/p/17-1008.php",
-    "cygsh": "https://www.cygsh.cy.edu.tw/p/17-1013.php",
 }
 # 想追查子選單的處室頁(首頁頁籤找不到對應分類頁時,直接看該處室自己的選單)
 DEPARTMENT_PAGES = {

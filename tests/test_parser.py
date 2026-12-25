@@ -4,9 +4,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scraper"))
+import adapters  # noqa: E402
 from scrape import (extract_items, classify, normalize_url, extract_article_snippet,
                     extract_article_date, extract_article_date_result, display_date,
-                    coverage_gaps, configured_categories, page_entries, should_fetch,
+                    coverage_gaps, configured_categories, should_fetch,
                     TW_TZ, list_page_with_number, deep_stop_reason, split_recent,
                     load_existing_items, is_mojibake, is_invalid_title,
                     extract_article_title, _category_rank,
@@ -248,7 +249,7 @@ def run():
     ]}
     assert configured_categories(tier_cfg) == {"17", "401", "242"}, \
         "物件型條目也要能解析分類編號"
-    assert page_entries(tier_cfg) == [
+    assert adapters.Adapter().entries(tier_cfg) == [
         ("https://x/p/403-1008-17-1.php", "cold"),
         ("https://x/p/403-1008-401-1.php", "hot"),
         ("https://x/p/403-1008-242-1.php", "cold"),

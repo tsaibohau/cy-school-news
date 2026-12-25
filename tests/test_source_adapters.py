@@ -207,7 +207,6 @@ def test_legacy_date_repair_survives_public_projection():
 def test_new_school_backlog_is_not_pushed():
     """新上架學校的舊公告只收錄、不推播；notify_since 之後的才進 new_items.json。"""
     import json
-    import os
     import tempfile
     sys.path.insert(0, str(ROOT / "tests"))
     import scrape_harness as h

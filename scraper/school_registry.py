@@ -6,14 +6,12 @@ describes source families and calendar capabilities so new schools can be
 added without copying the scraper.
 """
 from dataclasses import dataclass, field
-from typing import Dict, List
+from typing import Dict
 
 
 @dataclass(frozen=True)
 class CalendarSource:
     url: str
-    title_patterns: tuple[str, ...] = ()
-    source_type: str = "html_index"
 
 
 @dataclass(frozen=True)
@@ -24,7 +22,6 @@ class SchoolDefinition:
     base_url: str
     announcement_adapter: str
     calendar_adapter: str
-    announcement_sources: tuple[str, ...] = ()
     calendar_sources: tuple[CalendarSource, ...] = ()
     capabilities: Dict[str, bool] = field(default_factory=dict)
     status: str = "active"
@@ -41,29 +38,7 @@ SCHOOLS: Dict[str, SchoolDefinition] = {
         calendar_adapter="new-classic-cms-pdf",
         calendar_sources=(CalendarSource(
             "https://www.cysh.cy.edu.tw/p/412-1008-151.php",
-            ("115", "114", "行事曆"),
         ),),
         capabilities={"announcements": True, "official_calendar": True, "class_timetable": True},
     ),
 }
-
-
-def get_school(school_id: str) -> SchoolDefinition:
-    try:
-        return SCHOOLS[str(school_id)]
-    except KeyError as exc:
-        raise KeyError(f"unsupported school: {school_id}") from exc
-
-
-def registry_snapshot() -> List[dict]:
-    return [{
-        "school_id": school.school_id,
-        "name": school.name,
-        "short_name": school.short_name,
-        "announcement_adapter": school.announcement_adapter,
-        "calendar_adapter": school.calendar_adapter,
-        "capabilities": dict(school.capabilities),
-        "status": school.status,
-        "visible": school.visible,
-        "calendar_sources": [source.url for source in school.calendar_sources],
-    } for school in SCHOOLS.values()]

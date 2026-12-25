@@ -7,7 +7,6 @@
 - 跑三輪：FETCH_ALL（含補齊）→ 一般排程（cold 頁應被略過）→ DEEP_CRAWL 深度翻頁。
 - 回傳所有輸出檔的 SHA-256 與請求順序。
 """
-import copy
 import hashlib
 import json
 import os
