@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-25T03:32:19+08:00",
+ "generated_at": "2026-12-25T11:08:40+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -22323,7 +22323,7 @@
   "1355": {
    "page_id": 1355,
    "status": "ok",
-   "checked_at": "2026-10-31T20:18:36+08:00",
+   "checked_at": "2026-12-25T11:08:17+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -22331,22 +22331,70 @@
     "課程規劃",
     "課程計劃書"
    ],
-   "changed_at": "2026-10-31T20:18:36+08:00",
-   "content_hash": "40f1d49a0d5110a43893754b0a9f22a246592e760093c1a6a5890a218d38b12d",
+   "changed_at": "2026-12-25T11:08:17+08:00",
+   "content_hash": "b37333871c076d9fe8f0333780cb28e42132c5ca988ca13279c9dc16b1691c1b",
    "doc_links": [],
    "keywords": [
     "入學"
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-1355.json",
-   "detail_revision": "0ae0bdaf939f1849301c0cf7286c1a0513fdcc4b302497de46f5fdd9f3308900",
+   "detail_revision": "bfd486c0b4bcf0e800c7cbac0df1be6b3d6f329e1f3ddaa1ffd5a1e82ecc0278",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "教務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "教務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 7,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "1369": {
    "page_id": 1369,
    "status": "ok",
-   "checked_at": "2026-10-31T20:18:38+08:00",
+   "checked_at": "2026-12-25T11:08:19+08:00",
    "path": [
     "行政單位",
     "進修部",
@@ -22361,14 +22409,50 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-1369.json",
-   "detail_revision": "18e81721eaedea258cd0cd46073060a5f055447a6e2fb52044a9df81cf6c0cda",
+   "detail_revision": "507cb4f64a84150fad3205cea66978fe6ad0c3d8a3863aeb81d5d3ec407ef480",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#school_profile"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 8,
+      "t": [
+       "家長"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "復學"
+      ],
+      "k": []
+     },
+     {
+      "s": 10,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "1376": {
    "page_id": 1376,
    "status": "announcement_list",
-   "checked_at": "2026-10-31T20:18:40+08:00",
+   "checked_at": "2026-12-25T11:08:21+08:00",
    "path": [
     "行政單位",
     "圖書館",
@@ -22378,7 +22462,7 @@
   "1379": {
    "page_id": 1379,
    "status": "ok",
-   "checked_at": "2026-10-31T20:18:42+08:00",
+   "checked_at": "2026-12-25T11:08:23+08:00",
    "path": [
     "行政單位",
     "圖書館",
@@ -22390,14 +22474,24 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-1379.json",
-   "detail_revision": "792cf0ba66583fe1c469038c62593a9e4014fb5778fc3108c4f133a6a9b3bd7c",
+   "detail_revision": "8bd7939f2eb1de38ecf14cbc5bbd956c79d0191f4c2d2d569431153f3a7144c6",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "自修室",
+     "圖書館",
+     "#library",
+     "#study_hall"
+    ],
+    "segments": []
+   }
   },
   "1381": {
    "page_id": 1381,
    "status": "ok",
-   "checked_at": "2026-10-31T20:18:45+08:00",
+   "checked_at": "2026-12-25T11:08:25+08:00",
    "path": [
     "行政單位",
     "圖書館",
@@ -22409,14 +22503,24 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-1381.json",
-   "detail_revision": "9ea12f68ddece7a358d5f9cf27989e5ceb0a54b741df29ec23da56ffa8fa7baf",
+   "detail_revision": "5a355f1c7f35be62b459355e4ddd47788d2d24721932c4a4d912608c8be04a3b",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "閱讀心得",
+     "小論文",
+     "圖書館",
+     "#library"
+    ],
+    "segments": []
+   }
   },
   "1382": {
    "page_id": 1382,
    "status": "ok",
-   "checked_at": "2026-10-31T20:18:47+08:00",
+   "checked_at": "2026-12-25T11:08:27+08:00",
    "path": [
     "行政單位",
     "進修部",
@@ -22428,14 +22532,14 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-1382.json",
-   "detail_revision": "b90080afb830dcec67af7008207314b02ac16d600fb1b62bdad8166f6986e3b6",
+   "detail_revision": "f944fc5039a3332358de6a5d709af8d39f0b61cda1a3ce3d9076147cf3bc8fca",
    "detail_status": "empty",
    "attachments": []
   },
   "1391": {
    "page_id": 1391,
    "status": "ok",
-   "checked_at": "2026-10-31T20:18:49+08:00",
+   "checked_at": "2026-12-25T11:08:29+08:00",
    "path": [
     "行政單位",
     "輔導室",
@@ -22447,9 +22551,16 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-1391.json",
-   "detail_revision": "d8245be605b3da5deb04d9121f8740a1cf9c03847cea9bf07958e0768aa34e28",
+   "detail_revision": "a251816ead8f9de7f4775c827d649476dbaf9c683509ae71268a8857a8347849",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "輔導室"
+    ],
+    "segments": []
+   }
   },
   "1392": {
    "page_id": 1392,
@@ -22568,7 +22679,7 @@
   "1396": {
    "page_id": 1396,
    "status": "ok",
-   "checked_at": "2026-10-31T20:18:53+08:00",
+   "checked_at": "2026-12-25T11:08:34+08:00",
    "path": [
     "行政單位",
     "學務處",
@@ -22591,19 +22702,147 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-1396.json",
-   "detail_revision": "b73b236874d42cf48eafe7c20f3759a93e7ece82c8cd5643f3cbb5051c51c024",
+   "detail_revision": "bc5a1eda96c9aeb82fcd98ce2c511072fcdad7dd4e5a8b8f3caf4d534ae0e648",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處",
+     "教官室",
+     "#safety"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#safety"
+      ],
+      "k": []
+     },
+     {
+      "s": 2,
+      "t": [
+       "#safety"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [
+       "#safety"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "#safety"
+      ],
+      "k": []
+     },
+     {
+      "s": 6,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 8,
+      "t": [
+       "放學",
+       "#daily_schedule"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "作息",
+       "#safety",
+       "#daily_schedule"
+      ],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 10,
+      "t": [
+       "放學",
+       "#daily_schedule"
+      ],
+      "k": []
+     },
+     {
+      "s": 11,
+      "t": [
+       "教官室",
+       "作息",
+       "放學",
+       "#safety",
+       "#daily_schedule"
+      ],
+      "k": []
+     },
+     {
+      "s": 12,
+      "t": [
+       "自修室",
+       "手機",
+       "宿舍",
+       "#device",
+       "#accommodation",
+       "#study_hall"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 13,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 14,
+      "t": [
+       "#safety"
+      ],
+      "k": []
+     },
+     {
+      "s": 17,
+      "t": [
+       "#safety"
+      ],
+      "k": []
+     },
+     {
+      "s": 20,
+      "t": [
+       "教官室",
+       "#contact"
+      ],
+      "k": [
+       "contact"
+      ]
+     }
+    ]
+   }
   },
   "1404": {
    "page_id": 1404,
    "status": "gone",
-   "checked_at": "2026-10-31T20:18:55+08:00"
+   "checked_at": "2026-12-25T11:08:36+08:00"
   },
   "1405": {
    "page_id": 1405,
    "status": "ok",
-   "checked_at": "2026-10-31T20:18:57+08:00",
+   "checked_at": "2026-12-25T11:08:38+08:00",
    "path": [
     "行政單位",
     "學務處",
@@ -22617,9 +22856,16 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-1405.json",
-   "detail_revision": "e5856d5d08f523ad870563b8b42f77c7a714027a0d399bbc2b8b3adf9860c6d5",
+   "detail_revision": "dcb5f7ad8386902bb6fbf2af0e89f7bdc9cc7f0c0bc0c32f708cac8898bd227d",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教官室"
+    ],
+    "segments": []
+   }
   },
   "1406": {
    "page_id": 1406,
@@ -70710,15 +70956,63 @@
    "url": "https://www.cysh.cy.edu.tw/p/412-1008-1355.php",
    "category": "校園資訊",
    "date": "",
-   "updated_at": "2026-10-31",
+   "updated_at": "2026-12-25",
    "attachment_names": [],
    "keywords": [
     "入學"
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-1355.json",
-   "detail_revision": "0ae0bdaf939f1849301c0cf7286c1a0513fdcc4b302497de46f5fdd9f3308900",
-   "detail_status": "parsed"
+   "detail_revision": "bfd486c0b4bcf0e800c7cbac0df1be6b3d6f329e1f3ddaa1ffd5a1e82ecc0278",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "教務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "教務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 7,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-1369",
@@ -70737,8 +71031,44 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-1369.json",
-   "detail_revision": "18e81721eaedea258cd0cd46073060a5f055447a6e2fb52044a9df81cf6c0cda",
-   "detail_status": "parsed"
+   "detail_revision": "507cb4f64a84150fad3205cea66978fe6ad0c3d8a3863aeb81d5d3ec407ef480",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#school_profile"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 8,
+      "t": [
+       "家長"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "復學"
+      ],
+      "k": []
+     },
+     {
+      "s": 10,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-1379",
@@ -70754,8 +71084,18 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-1379.json",
-   "detail_revision": "792cf0ba66583fe1c469038c62593a9e4014fb5778fc3108c4f133a6a9b3bd7c",
-   "detail_status": "empty"
+   "detail_revision": "8bd7939f2eb1de38ecf14cbc5bbd956c79d0191f4c2d2d569431153f3a7144c6",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "自修室",
+     "圖書館",
+     "#library",
+     "#study_hall"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-1381",
@@ -70771,8 +71111,18 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-1381.json",
-   "detail_revision": "9ea12f68ddece7a358d5f9cf27989e5ceb0a54b741df29ec23da56ffa8fa7baf",
-   "detail_status": "empty"
+   "detail_revision": "5a355f1c7f35be62b459355e4ddd47788d2d24721932c4a4d912608c8be04a3b",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "閱讀心得",
+     "小論文",
+     "圖書館",
+     "#library"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-1382",
@@ -70788,7 +71138,7 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-1382.json",
-   "detail_revision": "b90080afb830dcec67af7008207314b02ac16d600fb1b62bdad8166f6986e3b6",
+   "detail_revision": "f944fc5039a3332358de6a5d709af8d39f0b61cda1a3ce3d9076147cf3bc8fca",
    "detail_status": "empty"
   },
   {
@@ -70805,8 +71155,15 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-1391.json",
-   "detail_revision": "d8245be605b3da5deb04d9121f8740a1cf9c03847cea9bf07958e0768aa34e28",
-   "detail_status": "empty"
+   "detail_revision": "a251816ead8f9de7f4775c827d649476dbaf9c683509ae71268a8857a8347849",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "輔導室"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-1392",
@@ -70940,8 +71297,136 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-1396.json",
-   "detail_revision": "b73b236874d42cf48eafe7c20f3759a93e7ece82c8cd5643f3cbb5051c51c024",
-   "detail_status": "parsed"
+   "detail_revision": "bc5a1eda96c9aeb82fcd98ce2c511072fcdad7dd4e5a8b8f3caf4d534ae0e648",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處",
+     "教官室",
+     "#safety"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#safety"
+      ],
+      "k": []
+     },
+     {
+      "s": 2,
+      "t": [
+       "#safety"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [
+       "#safety"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "#safety"
+      ],
+      "k": []
+     },
+     {
+      "s": 6,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 8,
+      "t": [
+       "放學",
+       "#daily_schedule"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "作息",
+       "#safety",
+       "#daily_schedule"
+      ],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 10,
+      "t": [
+       "放學",
+       "#daily_schedule"
+      ],
+      "k": []
+     },
+     {
+      "s": 11,
+      "t": [
+       "教官室",
+       "作息",
+       "放學",
+       "#safety",
+       "#daily_schedule"
+      ],
+      "k": []
+     },
+     {
+      "s": 12,
+      "t": [
+       "自修室",
+       "手機",
+       "宿舍",
+       "#device",
+       "#accommodation",
+       "#study_hall"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 13,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 14,
+      "t": [
+       "#safety"
+      ],
+      "k": []
+     },
+     {
+      "s": 17,
+      "t": [
+       "#safety"
+      ],
+      "k": []
+     },
+     {
+      "s": 20,
+      "t": [
+       "教官室",
+       "#contact"
+      ],
+      "k": [
+       "contact"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-1405",
@@ -70957,8 +71442,15 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-1405.json",
-   "detail_revision": "e5856d5d08f523ad870563b8b42f77c7a714027a0d399bbc2b8b3adf9860c6d5",
-   "detail_status": "parsed"
+   "detail_revision": "dcb5f7ad8386902bb6fbf2af0e89f7bdc9cc7f0c0bc0c32f708cac8898bd227d",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教官室"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-1406",
@@ -97478,5 +97970,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-25T03:32:19+08:00"
+ "last_run_at": "2026-12-25T11:08:40+08:00"
 }
