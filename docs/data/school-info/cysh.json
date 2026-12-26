@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-26T01:43:47+08:00",
+ "generated_at": "2026-12-26T11:02:50+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -26070,7 +26070,7 @@
   "4645": {
    "page_id": 4645,
    "status": "ok",
-   "checked_at": "2026-10-31T20:19:47+08:00",
+   "checked_at": "2026-12-26T11:02:28+08:00",
    "path": [
     "行政單位",
     "總務處",
@@ -26083,14 +26083,22 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-4645.json",
-   "detail_revision": "d1be5d6c29ce1f2c7604046dc5aee2830deaa115f01d801e18394becb692fdd4",
+   "detail_revision": "3639e79fa540e0dad18a9b580039703d41a0ec142571517e1afe719db20b7c74",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "總務處",
+     "費用"
+    ],
+    "segments": []
+   }
   },
   "4646": {
    "page_id": 4646,
    "status": "ok",
-   "checked_at": "2026-10-31T20:19:49+08:00",
+   "checked_at": "2026-12-26T11:02:31+08:00",
    "path": [
     "行政單位",
     "總務處",
@@ -26103,14 +26111,21 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-4646.json",
-   "detail_revision": "6e4134c53eac7c9a1a228d1c8fe843e26f4e8f1fe02e765ccca689a9049ec024",
+   "detail_revision": "df7c26a7e71e9a1ae5d628d1deb931741cc9739a7a4fe6b3f27cd0bcddb331f3",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "總務處"
+    ],
+    "segments": []
+   }
   },
   "4648": {
    "page_id": 4648,
    "status": "ok",
-   "checked_at": "2026-10-31T20:19:51+08:00",
+   "checked_at": "2026-12-26T11:02:33+08:00",
    "path": [
     "行政單位",
     "總務處",
@@ -26127,14 +26142,79 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-4648.json",
-   "detail_revision": "b42ea45822249f509bd468554add8449ea57274b167259f988acca4fd93869fd",
+   "detail_revision": "f0a8ebab1e47eee18595e27ab15f1a82f1c53ca987e9ef7cf0168050b0c9d9af",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學雜費",
+     "總務處",
+     "費用",
+     "#fee"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "學雜費",
+       "總務處",
+       "費用",
+       "#fee"
+      ],
+      "k": [
+       "fee"
+      ]
+     },
+     {
+      "s": 1,
+      "t": [
+       "學雜費",
+       "總務處",
+       "費用",
+       "#fee"
+      ],
+      "k": [
+       "fee"
+      ]
+     },
+     {
+      "s": 3,
+      "t": [
+       "費用"
+      ],
+      "k": [
+       "fee"
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "學雜費",
+       "費用",
+       "#fee"
+      ],
+      "k": [
+       "fee"
+      ]
+     },
+     {
+      "s": 7,
+      "t": [
+       "費用",
+       "#fee"
+      ],
+      "k": [
+       "fee"
+      ]
+     }
+    ]
+   }
   },
   "4649": {
    "page_id": 4649,
    "status": "ok",
-   "checked_at": "2026-10-31T20:19:54+08:00",
+   "checked_at": "2026-12-26T11:02:35+08:00",
    "path": [
     "行政單位",
     "總務處",
@@ -26147,9 +26227,16 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-4649.json",
-   "detail_revision": "b468578098dead7f2f25d9c0945f55e7ab98bd7d99dfce0b0ccda81f51ba617a",
+   "detail_revision": "f3fa346ea520dc376d2e16acccc1390eea86e28f19699a0f7198d17fcbb70ef6",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "總務處"
+    ],
+    "segments": []
+   }
   },
   "4650": {
    "page_id": 4650,
@@ -26164,7 +26251,7 @@
   "4651": {
    "page_id": 4651,
    "status": "excluded_section",
-   "checked_at": "2026-10-31T20:19:56+08:00",
+   "checked_at": "2026-12-26T11:02:37+08:00",
    "path": [
     "行政單位",
     "主計室",
@@ -26175,7 +26262,7 @@
   "4652": {
    "page_id": 4652,
    "status": "excluded_section",
-   "checked_at": "2026-10-31T20:19:58+08:00",
+   "checked_at": "2026-12-26T11:02:40+08:00",
    "path": [
     "行政單位",
     "主計室",
@@ -26214,7 +26301,7 @@
   "4654": {
    "page_id": 4654,
    "status": "ok",
-   "checked_at": "2026-10-31T20:20:00+08:00",
+   "checked_at": "2026-12-26T11:02:42+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -26227,9 +26314,16 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-4654.json",
-   "detail_revision": "67cf058031099ca37ea3b1afb04afda045a995ad582fc9bf2085f90c1c2daac1",
+   "detail_revision": "7c83d805b1233ddf20f516132780163fb74f3cd38f7924ea1e6cf9ba2e08130d",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處"
+    ],
+    "segments": []
+   }
   },
   "4655": {
    "page_id": 4655,
@@ -29114,7 +29208,7 @@
   "4758": {
    "page_id": 4758,
    "status": "ok",
-   "checked_at": "2026-10-31T20:20:02+08:00",
+   "checked_at": "2026-12-26T11:02:44+08:00",
    "path": [
     "行政單位",
     "圖書館",
@@ -29126,14 +29220,24 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-4758.json",
-   "detail_revision": "3072874e60f8e767e02d89051bfb524c3095b91f0c0ff8270252835db9ff3db3",
+   "detail_revision": "92aba6b0c6b98057108ba6f3ba016ca411282ce84f5174d77e0c9bb62c65e688",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "自主學習",
+     "圖書館",
+     "#self_learning",
+     "#library"
+    ],
+    "segments": []
+   }
   },
   "4759": {
    "page_id": 4759,
    "status": "ok",
-   "checked_at": "2026-10-31T20:20:04+08:00",
+   "checked_at": "2026-12-26T11:02:46+08:00",
    "path": [
     "行政單位",
     "圖書館",
@@ -29146,14 +29250,24 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-4759.json",
-   "detail_revision": "97b963365faacc12e7a362893925004c4f2c50da9b1d28ce9f92259f7b5e9e47",
+   "detail_revision": "18a5dd7bcf71aa2d5dd94461763834707baf40f166e863bc0178ffbd3a7a2977",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "自主學習",
+     "圖書館",
+     "#self_learning",
+     "#library"
+    ],
+    "segments": []
+   }
   },
   "4760": {
    "page_id": 4760,
    "status": "ok",
-   "checked_at": "2026-10-31T20:20:06+08:00",
+   "checked_at": "2026-12-26T11:02:48+08:00",
    "path": [
     "行政單位",
     "圖書館",
@@ -29169,9 +29283,196 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-4760.json",
-   "detail_revision": "59b25e7b217c44a9df350f2787481417c7ff76cd8850385d7f294841f4e15b6d",
+   "detail_revision": "83114a668e132d409bd0b101a3dace75162095732959a9530162b673f39a3f1e",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "自主學習",
+     "圖書館",
+     "#self_learning",
+     "#library"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "自主學習",
+       "圖書館",
+       "#self_learning",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "自主學習",
+       "圖書館",
+       "#self_learning",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "自主學習",
+       "展覽",
+       "#self_learning"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "自主學習",
+       "#self_learning"
+      ],
+      "k": []
+     },
+     {
+      "s": 7,
+      "t": [
+       "自主學習",
+       "#self_learning"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "自主學習",
+       "#self_learning"
+      ],
+      "k": [
+       "audience",
+       "allow"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 11,
+      "t": [
+       "自主學習",
+       "#self_learning"
+      ],
+      "k": [
+       "audience",
+       "allow"
+      ],
+      "g": [
+       2
+      ]
+     },
+     {
+      "s": 13,
+      "t": [
+       "自主學習",
+       "展覽",
+       "#self_learning"
+      ],
+      "k": []
+     },
+     {
+      "s": 15,
+      "t": [
+       "自主學習",
+       "#self_learning"
+      ],
+      "k": []
+     },
+     {
+      "s": 17,
+      "t": [
+       "自主學習",
+       "#self_learning"
+      ],
+      "k": []
+     },
+     {
+      "s": 19,
+      "t": [
+       "自主學習",
+       "#self_learning"
+      ],
+      "k": [
+       "audience",
+       "allow"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 21,
+      "t": [
+       "自主學習",
+       "#self_learning"
+      ],
+      "k": [
+       "audience",
+       "allow"
+      ],
+      "g": [
+       2
+      ]
+     },
+     {
+      "s": 23,
+      "t": [
+       "自主學習",
+       "#self_learning"
+      ],
+      "k": []
+     },
+     {
+      "s": 25,
+      "t": [
+       "自主學習",
+       "展覽",
+       "#self_learning"
+      ],
+      "k": []
+     },
+     {
+      "s": 27,
+      "t": [
+       "自主學習",
+       "#self_learning"
+      ],
+      "k": []
+     },
+     {
+      "s": 29,
+      "t": [
+       "自主學習",
+       "#self_learning"
+      ],
+      "k": []
+     },
+     {
+      "s": 31,
+      "t": [
+       "自主學習",
+       "展覽",
+       "#self_learning"
+      ],
+      "k": []
+     },
+     {
+      "s": 32,
+      "t": [
+       "自主學習",
+       "#self_learning"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "4761": {
    "page_id": 4761,
@@ -75391,8 +75692,16 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-4645.json",
-   "detail_revision": "d1be5d6c29ce1f2c7604046dc5aee2830deaa115f01d801e18394becb692fdd4",
-   "detail_status": "empty"
+   "detail_revision": "3639e79fa540e0dad18a9b580039703d41a0ec142571517e1afe719db20b7c74",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "總務處",
+     "費用"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-4646",
@@ -75408,8 +75717,15 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-4646.json",
-   "detail_revision": "6e4134c53eac7c9a1a228d1c8fe843e26f4e8f1fe02e765ccca689a9049ec024",
-   "detail_status": "empty"
+   "detail_revision": "df7c26a7e71e9a1ae5d628d1deb931741cc9739a7a4fe6b3f27cd0bcddb331f3",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "總務處"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-4648",
@@ -75429,8 +75745,73 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-4648.json",
-   "detail_revision": "b42ea45822249f509bd468554add8449ea57274b167259f988acca4fd93869fd",
-   "detail_status": "parsed"
+   "detail_revision": "f0a8ebab1e47eee18595e27ab15f1a82f1c53ca987e9ef7cf0168050b0c9d9af",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學雜費",
+     "總務處",
+     "費用",
+     "#fee"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "學雜費",
+       "總務處",
+       "費用",
+       "#fee"
+      ],
+      "k": [
+       "fee"
+      ]
+     },
+     {
+      "s": 1,
+      "t": [
+       "學雜費",
+       "總務處",
+       "費用",
+       "#fee"
+      ],
+      "k": [
+       "fee"
+      ]
+     },
+     {
+      "s": 3,
+      "t": [
+       "費用"
+      ],
+      "k": [
+       "fee"
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "學雜費",
+       "費用",
+       "#fee"
+      ],
+      "k": [
+       "fee"
+      ]
+     },
+     {
+      "s": 7,
+      "t": [
+       "費用",
+       "#fee"
+      ],
+      "k": [
+       "fee"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-4649",
@@ -75446,8 +75827,15 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-4649.json",
-   "detail_revision": "b468578098dead7f2f25d9c0945f55e7ab98bd7d99dfce0b0ccda81f51ba617a",
-   "detail_status": "parsed"
+   "detail_revision": "f3fa346ea520dc376d2e16acccc1390eea86e28f19699a0f7198d17fcbb70ef6",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "總務處"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-4653",
@@ -75488,8 +75876,15 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-4654.json",
-   "detail_revision": "67cf058031099ca37ea3b1afb04afda045a995ad582fc9bf2085f90c1c2daac1",
-   "detail_status": "empty"
+   "detail_revision": "7c83d805b1233ddf20f516132780163fb74f3cd38f7924ea1e6cf9ba2e08130d",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-4656",
@@ -78351,8 +78746,18 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-4758.json",
-   "detail_revision": "3072874e60f8e767e02d89051bfb524c3095b91f0c0ff8270252835db9ff3db3",
-   "detail_status": "empty"
+   "detail_revision": "92aba6b0c6b98057108ba6f3ba016ca411282ce84f5174d77e0c9bb62c65e688",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "自主學習",
+     "圖書館",
+     "#self_learning",
+     "#library"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-4759",
@@ -78368,8 +78773,18 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-4759.json",
-   "detail_revision": "97b963365faacc12e7a362893925004c4f2c50da9b1d28ce9f92259f7b5e9e47",
-   "detail_status": "empty"
+   "detail_revision": "18a5dd7bcf71aa2d5dd94461763834707baf40f166e863bc0178ffbd3a7a2977",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "自主學習",
+     "圖書館",
+     "#self_learning",
+     "#library"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-4760",
@@ -78388,8 +78803,195 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-4760.json",
-   "detail_revision": "59b25e7b217c44a9df350f2787481417c7ff76cd8850385d7f294841f4e15b6d",
-   "detail_status": "parsed"
+   "detail_revision": "83114a668e132d409bd0b101a3dace75162095732959a9530162b673f39a3f1e",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "自主學習",
+     "圖書館",
+     "#self_learning",
+     "#library"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "自主學習",
+       "圖書館",
+       "#self_learning",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "自主學習",
+       "圖書館",
+       "#self_learning",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "自主學習",
+       "展覽",
+       "#self_learning"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "自主學習",
+       "#self_learning"
+      ],
+      "k": []
+     },
+     {
+      "s": 7,
+      "t": [
+       "自主學習",
+       "#self_learning"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "自主學習",
+       "#self_learning"
+      ],
+      "k": [
+       "audience",
+       "allow"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 11,
+      "t": [
+       "自主學習",
+       "#self_learning"
+      ],
+      "k": [
+       "audience",
+       "allow"
+      ],
+      "g": [
+       2
+      ]
+     },
+     {
+      "s": 13,
+      "t": [
+       "自主學習",
+       "展覽",
+       "#self_learning"
+      ],
+      "k": []
+     },
+     {
+      "s": 15,
+      "t": [
+       "自主學習",
+       "#self_learning"
+      ],
+      "k": []
+     },
+     {
+      "s": 17,
+      "t": [
+       "自主學習",
+       "#self_learning"
+      ],
+      "k": []
+     },
+     {
+      "s": 19,
+      "t": [
+       "自主學習",
+       "#self_learning"
+      ],
+      "k": [
+       "audience",
+       "allow"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 21,
+      "t": [
+       "自主學習",
+       "#self_learning"
+      ],
+      "k": [
+       "audience",
+       "allow"
+      ],
+      "g": [
+       2
+      ]
+     },
+     {
+      "s": 23,
+      "t": [
+       "自主學習",
+       "#self_learning"
+      ],
+      "k": []
+     },
+     {
+      "s": 25,
+      "t": [
+       "自主學習",
+       "展覽",
+       "#self_learning"
+      ],
+      "k": []
+     },
+     {
+      "s": 27,
+      "t": [
+       "自主學習",
+       "#self_learning"
+      ],
+      "k": []
+     },
+     {
+      "s": 29,
+      "t": [
+       "自主學習",
+       "#self_learning"
+      ],
+      "k": []
+     },
+     {
+      "s": 31,
+      "t": [
+       "自主學習",
+       "展覽",
+       "#self_learning"
+      ],
+      "k": []
+     },
+     {
+      "s": 32,
+      "t": [
+       "自主學習",
+       "#self_learning"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-4761",
@@ -99598,5 +100200,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-26T01:43:47+08:00"
+ "last_run_at": "2026-12-26T11:02:50+08:00"
 }
