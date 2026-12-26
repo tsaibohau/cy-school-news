@@ -59,7 +59,7 @@
   function allRules() { return RULES; }
   /* Words that contain a term without meaning it: 選課輔導 is not 課輔, 愛校服務 is not
      校服, 社團法人 is not a school club. */
-  var FALSE_FRIENDS = { "課輔": ["選課輔導"], "校服": ["愛校服務"], "社團": ["社團法人"], "輔導課": ["輔導課程"] };
+  var FALSE_FRIENDS = { "課輔": ["選課輔導"], "校服": ["愛校服務"], "社團": ["社團法人"], "輔導課": ["輔導課程"], "安全": ["安全帽"] };
   function termIn(value, term) {
     term = compact(term);
     if (value.indexOf(term) === -1) return false;
@@ -123,7 +123,7 @@
     var masked = value, hit = {};
     allRules().map(function (rule) { return rule.row.terms.map(compact); }).reduce(function (all, rows) { return all.concat(rows); }, [])
       .sort(function (a, b) { return b.length - a.length; }).forEach(function (term) {
-        if (term && masked.indexOf(term) !== -1) { hit[term] = true; masked = masked.split(term).join("\u0001"); }
+        if (term && termIn(masked, term)) { hit[term] = true; masked = masked.split(term).join("\u0001"); }
       });
     allRules().forEach(function (rule) {
       var found = rule.row.terms.filter(function (term) { return hit[compact(term)]; }).sort(function (a, b) { return compact(b).length - compact(a).length; });

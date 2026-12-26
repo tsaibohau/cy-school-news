@@ -3,8 +3,8 @@
  "model": "Xenova/bge-small-zh-v1.5",
  "dtype": "int8",
  "dim": 512,
- "count": 401,
- "source_hash": "ac4d5868c74cd8618274368654492890ee6bfe5c64d3ea0a763ca76ab94f81d3",
+ "count": 403,
+ "source_hash": "8ab3b7c9cc889293164e2e9f3036d2a943b127abdf02737bce0ef1d687db8896",
  "revisions": {
   "cysh-handbook-115-01": "f618358390987888e1b746643ef28283d4a6f68d065a10338423bc08b15e1df0",
   "cysh-handbook-115-02": "cac689aa1cdce5038b26f6605aa523e091f00e8a88290b3582b65c47603831ef",
@@ -49,12 +49,12 @@
   "cysh-handbook-115-41": "bd6a49a0e6ce5bd3a3b48871cce76777e2d41a5fa3643e850805ee29ad520344",
   "cysh-handbook-115-42": "6e84bc4f60bd8857e85f6b5f638990f7197f05982273b3470972e8e5f14da19c",
   "cysh-info-577": "a979332b786d87eec1edf31616d6a77cdaa284dcee50402701bb038410bc6d22",
-  "cysh-info-544": "23d10b4498989a44e2a31597b960d8916d3ce99172ee881239e865717eebc685",
+  "cysh-info-544": "0dac00c1c529bd6f95b32abde40d02ac55e2149d7b9a676b2fd50fa32246d9f3",
   "cysh-info-580": "d32c8a4085b12c3734a14973821a504c8dc90cb2e47ea0b70c810b7eb4184cb9",
   "cysh-info-552": "ddc70cd6b9e551b9b0d1a8c228f787309fd7fe7af8f5ab2428d33e9a4a885aea",
   "cysh-info-555": "ec202e4ff0dce7125e76bd488b1b09312b074720febef2f05dde99e9938cb7f5",
-  "cysh-info-586": "b7a4b14dfb92ca02f5bc9249005bcf2551aa22df58ef8ada05b522ce2ca9e6c3",
-  "cysh-info-829": "53f9f05367240292c041f0761aa0a7bbc12a0ee4221b81de49d8bdbfedcfe4ce",
+  "cysh-info-586": "f48554f0c66dd353cee617c80cd778b2d979d4fb3574b9748f950cf0863341f8",
+  "cysh-info-829": "02413df349dd250ac363a08ec9c4fb3510002e853910856fe5c3cc645421ec81",
   "cysh-info-1418": "e8f5598ce69e483187ebfdb187b3c47fb445a3a2ae3c0674138e5acb1de622e3",
   "cysh-info-1414": "808230ed0aa761e3a07949de852b8f6788117b995abf9fe229db1988ab217d6b",
   "cysh-info-371": "161170b2416e4e7471d258558f58a3c6208ef3389515a764ef6bf5ae3f24a17a",
@@ -65,15 +65,15 @@
   "cysh-info-5101": "0802f5362f190d65b16da3a532acd9b520136a79c60ff36ff1a808be71b3ccad",
   "cysh-info-202": "3af3764c3fdcc75dbabe0a8bb63348c3255309b46dd4640b48e59b08bfa33b02",
   "cysh-info-362": "1c5dd11426f627c5a7fb7399b81d5ece72700d8ab88787df8b766a34293c121b",
-  "cysh-info-790": "e7642d8a3287921019a8cb638a88f0fe9a2bb48736bbe9140232cf837fb740f8",
+  "cysh-info-790": "f973623879297423925106328e7c39ac81943f361e57032c5a82f145511ab1b9",
   "cysh-info-228": "448996281e9baa03c0851fc08058d9657f9eb9688870a02568de92493835f3e2",
   "cysh-info-255": "563b04fed740d34adeed01637900886c7af518257b73729fd53f306f8fd9e107",
-  "cysh-info-918": "5e325ef53c03f52dc1f78faac98ddaa165a97322c97d2cfe91831f884844137d",
+  "cysh-info-918": "e5fddae1a701b05db0f8c269e6ebbb2e7a85cd3b8acfedcd9e63c51bfaef308d",
   "cysh-info-4313": "47c09d7d1c36ac5d83ad24d0576d6388a469c23ef60f1db67c890f361a428973",
   "cysh-info-187": "d80ba929b2e4ed803a56f02ff53d5bcf36b38bb94a16c1f80d43d8192162e063",
   "cysh-info-1333": "2b1a064100d812b7128e0c071c71ae007f20bcdaa436e45de7e0ba3835a84567",
   "cysh-info-1436": "7a1c78101c5eebb3a06e644c474259076dd52a7da0212c970ba31e729d0d6347",
-  "cysh-info-1254": "7c4ae3da60fec631cfeb5ecca30d778016f3cdc5aee784ffe2f8dd29f0a44e2f",
+  "cysh-info-1254": "d20b4690226c1b3c2914139bea6dd545de560a4979dc44a33ff7405e9d723ca1",
   "cysh-info-1270": "2774dd3e57019cc41c8eda31a02a28036e509cc5ece5586676ab0e736f7145fb",
   "cysh-info-4673": "3291a9ac5cb4780f78026d56e576d08e840c25c939af830c2e32154b933a129e",
   "cysh-info-5084": "aa6b1fab9d6ddd0465106795de4028d4b165c742c21290e9af1d10be25ccf4ad",
@@ -1688,6 +1688,14 @@
   {
    "id": "cysh-info-479",
    "text": "空氣品質 AQI 101～150（橘色）學生可以戶外活動但減少長時間劇烈運動；151～200（紅色）避免長時間劇烈運動並增加休息；201 以上（紫色、褐紅色）立即停止戶外活動，改在室內上課。"
+  },
+  {
+   "id": "cysh-handbook-115-16",
+   "text": "騎腳踏車一定要戴安全帽嗎？要戴；沒戴安全帽，老師可以看情況安排週末輔導。"
+  },
+  {
+   "id": "cysh-handbook-115-16",
+   "text": "腳踏車沒戴安全帽會怎樣？老師可以看情況安排週末輔導，不是一定會被罰。"
   }
  ]
 }
