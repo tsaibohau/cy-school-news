@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-26T11:02:50+08:00",
+ "generated_at": "2026-12-26T17:52:14+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -29477,7 +29477,7 @@
   "4761": {
    "page_id": 4761,
    "status": "ok",
-   "checked_at": "2026-10-31T20:20:08+08:00",
+   "checked_at": "2026-12-26T17:51:52+08:00",
    "path": [
     "行政單位",
     "圖書館",
@@ -29493,9 +29493,100 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-4761.json",
-   "detail_revision": "f331b23fe2a8502734279a1fb0b6e380895b72584132eae1c416e26d94350bf5",
+   "detail_revision": "ea625371a99325f89f15ba89658ad79c23984974c0cb675ad2a9a21ed60aefbf",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "自主學習",
+     "圖書館",
+     "#self_learning",
+     "#library"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "自主學習",
+       "圖書館",
+       "#self_learning",
+       "#library"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 1,
+      "t": [
+       "自主學習",
+       "圖書館",
+       "#self_learning",
+       "#library"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 3,
+      "t": [
+       "自主學習",
+       "#self_learning"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [
+       "台大"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 6,
+      "t": [],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 7,
+      "t": [
+       "清大"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 9,
+      "t": [
+       "交大"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 11,
+      "t": [],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 12,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     }
+    ]
+   }
   },
   "4785": {
    "page_id": 4785,
@@ -29538,7 +29629,7 @@
   "4861": {
    "page_id": 4861,
    "status": "ok",
-   "checked_at": "2026-10-31T20:20:12+08:00",
+   "checked_at": "2026-12-26T17:51:55+08:00",
    "path": [
     "行政單位",
     "學務處",
@@ -29554,14 +29645,54 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-4861.json",
-   "detail_revision": "0a4531c5c625813e9e3924d504d68ca6ddf1cb5d6783861f3100c520e9990655",
+   "detail_revision": "9fb23a09cc7c64d3595c8acaf9d8f59eff0d8a87781ee0892f7a35ec1826fc11",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處",
+     "教官室",
+     "霸凌",
+     "#bullying"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "霸凌",
+       "#contact",
+       "#bullying"
+      ],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 1,
+      "t": [
+       "霸凌",
+       "#bullying"
+      ],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 2,
+      "t": [
+       "霸凌",
+       "#bullying"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "4862": {
    "page_id": 4862,
    "status": "ok",
-   "checked_at": "2026-10-31T20:20:14+08:00",
+   "checked_at": "2026-12-26T17:51:57+08:00",
    "path": [
     "行政單位",
     "學務處",
@@ -29578,14 +29709,47 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-4862.json",
-   "detail_revision": "a85a9ab15664907e7f847a2c076b0edb75023dac9f3f901c23191174f8269115",
+   "detail_revision": "3624e987bd825caed0a203174b20518d2b40293b573c3a476872035dfa818910",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處",
+     "教官室"
+    ],
+    "segments": [
+     {
+      "s": 1,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 2,
+      "t": [
+       "#contact"
+      ],
+      "k": [
+       "method",
+       "contact"
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "#contact"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "4934": {
    "page_id": 4934,
    "status": "ok",
-   "checked_at": "2026-10-31T20:20:17+08:00",
+   "checked_at": "2026-12-26T17:51:59+08:00",
    "path": [
     "關於嘉中",
     "嘉中校史",
@@ -29618,14 +29782,501 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-4934.json",
-   "detail_revision": "281d3354eaf1858cfb072fcaef6cabc3a8a9c5abad9a07b36a01d1a917f670ca",
+   "detail_revision": "e5ca45e83c98ef0d0e6704f2e2fbcd87885db35a432ac524b028029eed199e8c",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#school_profile"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "校慶",
+       "#celebration"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [
+       "校慶",
+       "#celebration"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "宿舍",
+       "冷氣",
+       "家長",
+       "#accommodation"
+      ],
+      "k": []
+     },
+     {
+      "s": 6,
+      "t": [
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 8,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 10,
+      "t": [
+       "獎學金",
+       "#scholarship",
+       "#contest"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 11,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 13,
+      "t": [
+       "學測",
+       "#national"
+      ],
+      "k": []
+     },
+     {
+      "s": 15,
+      "t": [
+       "台大"
+      ],
+      "k": []
+     },
+     {
+      "s": 16,
+      "t": [
+       "奧林匹亞",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 17,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 18,
+      "t": [
+       "合作社",
+       "#event"
+      ],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 22,
+      "t": [
+       "中正"
+      ],
+      "k": []
+     },
+     {
+      "s": 23,
+      "t": [
+       "校慶",
+       "#event",
+       "#celebration"
+      ],
+      "k": []
+     },
+     {
+      "s": 24,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 25,
+      "t": [
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 26,
+      "t": [
+       "奧林匹亞",
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 27,
+      "t": [
+       "校慶",
+       "#celebration"
+      ],
+      "k": []
+     },
+     {
+      "s": 29,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 30,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 31,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 32,
+      "t": [
+       "腳踏車",
+       "停車",
+       "宿舍",
+       "#accommodation",
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 33,
+      "t": [
+       "諾貝爾"
+      ],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 34,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 35,
+      "t": [
+       "奧林匹亞",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 36,
+      "t": [
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 38,
+      "t": [
+       "分科測驗",
+       "冷氣",
+       "家長"
+      ],
+      "k": [
+       "place",
+       "allow"
+      ]
+     },
+     {
+      "s": 39,
+      "t": [
+       "台大"
+      ],
+      "k": []
+     },
+     {
+      "s": 40,
+      "t": [
+       "獎學金",
+       "#scholarship"
+      ],
+      "k": []
+     },
+     {
+      "s": 42,
+      "t": [
+       "奧林匹亞",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 45,
+      "t": [
+       "校慶",
+       "#celebration"
+      ],
+      "k": []
+     },
+     {
+      "s": 48,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 49,
+      "t": [
+       "校慶",
+       "#celebration"
+      ],
+      "k": []
+     },
+     {
+      "s": 50,
+      "t": [
+       "比賽",
+       "#contest",
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 52,
+      "t": [
+       "志工",
+       "#volunteer"
+      ],
+      "k": []
+     },
+     {
+      "s": 53,
+      "t": [
+       "奧林匹亞",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 55,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 56,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 58,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 59,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 64,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 65,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 67,
+      "t": [
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 68,
+      "t": [
+       "展覽"
+      ],
+      "k": []
+     },
+     {
+      "s": 70,
+      "t": [],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 74,
+      "t": [
+       "奧林匹亞",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 75,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 76,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 77,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 78,
+      "t": [
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 80,
+      "t": [
+       "奧林匹亞",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 81,
+      "t": [
+       "奧林匹亞",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 82,
+      "t": [
+       "奧林匹亞",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 83,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 84,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 86,
+      "t": [
+       "比賽",
+       "#contest",
+       "#event"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "5008": {
    "page_id": 5008,
    "status": "ok",
-   "checked_at": "2026-10-31T20:20:19+08:00",
+   "checked_at": "2026-12-26T17:52:01+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -29638,9 +30289,16 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-5008.json",
-   "detail_revision": "fedccfe421841f2d438adeb0a6f9bdd22c38fa7e2f9db06e4eacb10e0cd5ae82",
+   "detail_revision": "55df36ecc3cdfdd8c7f09ed2e64979c80f6cd8f6f5822f04f952c42f3595d322",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處"
+    ],
+    "segments": []
+   }
   },
   "5009": {
    "page_id": 5009,
@@ -29678,15 +30336,15 @@
   "5036": {
    "page_id": 5036,
    "status": "ok",
-   "checked_at": "2026-10-31T20:20:21+08:00",
+   "checked_at": "2026-12-26T17:52:03+08:00",
    "path": [
     "行政單位",
     "圖書館",
     "自主學習專區",
     "計畫撰寫與成果呈現相關資源"
    ],
-   "changed_at": "2026-10-31T20:20:21+08:00",
-   "content_hash": "f5a79f090b863a4721e168e4ebe932100e4c92e1e4e6d3d9a689f57d190eaaf5",
+   "changed_at": "2026-12-26T17:52:03+08:00",
+   "content_hash": "f0f7e6d17a971f2436a8c5f013de2900177692e6a00fbb5bfe614b5582c06c50",
    "doc_links": [],
    "keywords": [
     "自主學習",
@@ -29694,9 +30352,74 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-5036.json",
-   "detail_revision": "a41dfff471654d9f9d7d69f594d8548118c734bbcf9bc582c78ac58d4bc56dd7",
+   "detail_revision": "fb9acc06d49e735fb573879b9fd01f34b1cc0f7658478cce3a1cb4630c4b6edb",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "自主學習",
+     "圖書館",
+     "#self_learning",
+     "#library"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "自主學習",
+       "圖書館",
+       "#self_learning",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "自主學習",
+       "圖書館",
+       "#self_learning",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "自主學習",
+       "#self_learning"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "自主學習",
+       "#self_learning"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       2
+      ]
+     },
+     {
+      "s": 7,
+      "t": [
+       "自主學習",
+       "#self_learning"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "5048": {
    "page_id": 5048,
@@ -30300,7 +31023,7 @@
   "5064": {
    "page_id": 5064,
    "status": "ok",
-   "checked_at": "2026-10-31T20:20:23+08:00",
+   "checked_at": "2026-12-26T17:52:06+08:00",
    "path": [
     "行政單位",
     "圖書館",
@@ -30312,14 +31035,22 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-5064.json",
-   "detail_revision": "7be13320df604d1b5c5a2fa3bb22c00f368a9a6d487a378479d076a34648d9e5",
+   "detail_revision": "e1f15b2d600a8c1e86f1e4a9151d2d38ba5f1f0eb0c917ef84cc794fd3d70f24",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "圖書館",
+     "#library"
+    ],
+    "segments": []
+   }
   },
   "5067": {
    "page_id": 5067,
    "status": "ok",
-   "checked_at": "2026-10-31T20:20:25+08:00",
+   "checked_at": "2026-12-26T17:52:08+08:00",
    "path": [],
    "changed_at": "2026-10-31T20:20:25+08:00",
    "content_hash": "a61e65dbda2dfe4753f07b087ad26c7bb4e526f1b7f831216da84ce2afb412c5",
@@ -30336,14 +31067,74 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-5067.json",
-   "detail_revision": "518a1cf867e417b1368e4e99d3a22bace2fd8466bf985873d9f7e12716db56ce",
+   "detail_revision": "0d3677ba41ae83ca4a1e430b2c7b56269eb2def66150d1f588b9d21421f21187",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 7,
+      "t": [
+       "圖書館",
+       "台大"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "借書",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 19,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 21,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "5068": {
    "page_id": 5068,
    "status": "excluded_section",
-   "checked_at": "2026-10-31T20:20:27+08:00",
+   "checked_at": "2026-12-26T17:52:10+08:00",
    "path": [
     "行政單位",
     "圖書館",
@@ -30353,7 +31144,7 @@
   "5072": {
    "page_id": 5072,
    "status": "ok",
-   "checked_at": "2026-10-31T20:20:29+08:00",
+   "checked_at": "2026-12-26T17:52:12+08:00",
    "path": [
     "行政單位",
     "圖書館",
@@ -30366,9 +31157,17 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-5072.json",
-   "detail_revision": "e3438842e14b79bd615eea75d9b6fd7a0c6d190c629c432e2ed27e4b4e7a85db",
+   "detail_revision": "65fd701ad6f6441383f356c16acc6b09c6989d52f037abeab21a74724e3dea77",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "圖書館",
+     "#library"
+    ],
+    "segments": []
+   }
   },
   "5073": {
    "page_id": 5073,
@@ -79010,8 +79809,99 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-4761.json",
-   "detail_revision": "f331b23fe2a8502734279a1fb0b6e380895b72584132eae1c416e26d94350bf5",
-   "detail_status": "parsed"
+   "detail_revision": "ea625371a99325f89f15ba89658ad79c23984974c0cb675ad2a9a21ed60aefbf",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "自主學習",
+     "圖書館",
+     "#self_learning",
+     "#library"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "自主學習",
+       "圖書館",
+       "#self_learning",
+       "#library"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 1,
+      "t": [
+       "自主學習",
+       "圖書館",
+       "#self_learning",
+       "#library"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 3,
+      "t": [
+       "自主學習",
+       "#self_learning"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [
+       "台大"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 6,
+      "t": [],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 7,
+      "t": [
+       "清大"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 9,
+      "t": [
+       "交大"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 11,
+      "t": [],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 12,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-4785",
@@ -79068,8 +79958,48 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-4861.json",
-   "detail_revision": "0a4531c5c625813e9e3924d504d68ca6ddf1cb5d6783861f3100c520e9990655",
-   "detail_status": "parsed"
+   "detail_revision": "9fb23a09cc7c64d3595c8acaf9d8f59eff0d8a87781ee0892f7a35ec1826fc11",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處",
+     "教官室",
+     "霸凌",
+     "#bullying"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "霸凌",
+       "#contact",
+       "#bullying"
+      ],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 1,
+      "t": [
+       "霸凌",
+       "#bullying"
+      ],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 2,
+      "t": [
+       "霸凌",
+       "#bullying"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-4862",
@@ -79089,8 +80019,41 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-4862.json",
-   "detail_revision": "a85a9ab15664907e7f847a2c076b0edb75023dac9f3f901c23191174f8269115",
-   "detail_status": "parsed"
+   "detail_revision": "3624e987bd825caed0a203174b20518d2b40293b573c3a476872035dfa818910",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處",
+     "教官室"
+    ],
+    "segments": [
+     {
+      "s": 1,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 2,
+      "t": [
+       "#contact"
+      ],
+      "k": [
+       "method",
+       "contact"
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "#contact"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-4934",
@@ -79127,8 +80090,495 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-4934.json",
-   "detail_revision": "281d3354eaf1858cfb072fcaef6cabc3a8a9c5abad9a07b36a01d1a917f670ca",
-   "detail_status": "parsed"
+   "detail_revision": "e5ca45e83c98ef0d0e6704f2e2fbcd87885db35a432ac524b028029eed199e8c",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#school_profile"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "校慶",
+       "#celebration"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [
+       "校慶",
+       "#celebration"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "宿舍",
+       "冷氣",
+       "家長",
+       "#accommodation"
+      ],
+      "k": []
+     },
+     {
+      "s": 6,
+      "t": [
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 8,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 10,
+      "t": [
+       "獎學金",
+       "#scholarship",
+       "#contest"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 11,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 13,
+      "t": [
+       "學測",
+       "#national"
+      ],
+      "k": []
+     },
+     {
+      "s": 15,
+      "t": [
+       "台大"
+      ],
+      "k": []
+     },
+     {
+      "s": 16,
+      "t": [
+       "奧林匹亞",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 17,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 18,
+      "t": [
+       "合作社",
+       "#event"
+      ],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 22,
+      "t": [
+       "中正"
+      ],
+      "k": []
+     },
+     {
+      "s": 23,
+      "t": [
+       "校慶",
+       "#event",
+       "#celebration"
+      ],
+      "k": []
+     },
+     {
+      "s": 24,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 25,
+      "t": [
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 26,
+      "t": [
+       "奧林匹亞",
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 27,
+      "t": [
+       "校慶",
+       "#celebration"
+      ],
+      "k": []
+     },
+     {
+      "s": 29,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 30,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 31,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 32,
+      "t": [
+       "腳踏車",
+       "停車",
+       "宿舍",
+       "#accommodation",
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 33,
+      "t": [
+       "諾貝爾"
+      ],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 34,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 35,
+      "t": [
+       "奧林匹亞",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 36,
+      "t": [
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 38,
+      "t": [
+       "分科測驗",
+       "冷氣",
+       "家長"
+      ],
+      "k": [
+       "place",
+       "allow"
+      ]
+     },
+     {
+      "s": 39,
+      "t": [
+       "台大"
+      ],
+      "k": []
+     },
+     {
+      "s": 40,
+      "t": [
+       "獎學金",
+       "#scholarship"
+      ],
+      "k": []
+     },
+     {
+      "s": 42,
+      "t": [
+       "奧林匹亞",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 45,
+      "t": [
+       "校慶",
+       "#celebration"
+      ],
+      "k": []
+     },
+     {
+      "s": 48,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 49,
+      "t": [
+       "校慶",
+       "#celebration"
+      ],
+      "k": []
+     },
+     {
+      "s": 50,
+      "t": [
+       "比賽",
+       "#contest",
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 52,
+      "t": [
+       "志工",
+       "#volunteer"
+      ],
+      "k": []
+     },
+     {
+      "s": 53,
+      "t": [
+       "奧林匹亞",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 55,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 56,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 58,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 59,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 64,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 65,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 67,
+      "t": [
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 68,
+      "t": [
+       "展覽"
+      ],
+      "k": []
+     },
+     {
+      "s": 70,
+      "t": [],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 74,
+      "t": [
+       "奧林匹亞",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 75,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 76,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 77,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 78,
+      "t": [
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 80,
+      "t": [
+       "奧林匹亞",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 81,
+      "t": [
+       "奧林匹亞",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 82,
+      "t": [
+       "奧林匹亞",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 83,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 84,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 86,
+      "t": [
+       "比賽",
+       "#contest",
+       "#event"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-5008",
@@ -79144,8 +80594,15 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-5008.json",
-   "detail_revision": "fedccfe421841f2d438adeb0a6f9bdd22c38fa7e2f9db06e4eacb10e0cd5ae82",
-   "detail_status": "empty"
+   "detail_revision": "55df36ecc3cdfdd8c7f09ed2e64979c80f6cd8f6f5822f04f952c42f3595d322",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-5010",
@@ -79173,7 +80630,7 @@
    "url": "https://www.cysh.cy.edu.tw/p/412-1008-5036.php",
    "category": "校園資訊",
    "date": "",
-   "updated_at": "2026-10-31",
+   "updated_at": "2026-12-26",
    "attachment_names": [],
    "keywords": [
     "自主學習",
@@ -79181,8 +80638,73 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-5036.json",
-   "detail_revision": "a41dfff471654d9f9d7d69f594d8548118c734bbcf9bc582c78ac58d4bc56dd7",
-   "detail_status": "parsed"
+   "detail_revision": "fb9acc06d49e735fb573879b9fd01f34b1cc0f7658478cce3a1cb4630c4b6edb",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "自主學習",
+     "圖書館",
+     "#self_learning",
+     "#library"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "自主學習",
+       "圖書館",
+       "#self_learning",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "自主學習",
+       "圖書館",
+       "#self_learning",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "自主學習",
+       "#self_learning"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "自主學習",
+       "#self_learning"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       2
+      ]
+     },
+     {
+      "s": 7,
+      "t": [
+       "自主學習",
+       "#self_learning"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-5048",
@@ -79791,8 +81313,16 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-5064.json",
-   "detail_revision": "7be13320df604d1b5c5a2fa3bb22c00f368a9a6d487a378479d076a34648d9e5",
-   "detail_status": "empty"
+   "detail_revision": "e1f15b2d600a8c1e86f1e4a9151d2d38ba5f1f0eb0c917ef84cc794fd3d70f24",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "圖書館",
+     "#library"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-5067",
@@ -79819,8 +81349,68 @@
     }
    ],
    "detail_ref": "data/details/cysh/cysh-info-5067.json",
-   "detail_revision": "518a1cf867e417b1368e4e99d3a22bace2fd8466bf985873d9f7e12716db56ce",
-   "detail_status": "parsed"
+   "detail_revision": "0d3677ba41ae83ca4a1e430b2c7b56269eb2def66150d1f588b9d21421f21187",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 7,
+      "t": [
+       "圖書館",
+       "台大"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "借書",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 19,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 21,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-5072",
@@ -79836,8 +81426,16 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-5072.json",
-   "detail_revision": "e3438842e14b79bd615eea75d9b6fd7a0c6d190c629c432e2ed27e4b4e7a85db",
-   "detail_status": "empty"
+   "detail_revision": "65fd701ad6f6441383f356c16acc6b09c6989d52f037abeab21a74724e3dea77",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "圖書館",
+     "#library"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-5073",
@@ -100200,5 +101798,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-26T11:02:50+08:00"
+ "last_run_at": "2026-12-26T17:52:14+08:00"
 }
