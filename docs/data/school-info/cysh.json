@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-26T17:52:14+08:00",
+ "generated_at": "2026-12-27T00:20:33+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -31172,7 +31172,7 @@
   "5073": {
    "page_id": 5073,
    "status": "ok",
-   "checked_at": "2026-10-31T20:20:31+08:00",
+   "checked_at": "2026-12-27T00:20:13+08:00",
    "path": [
     "行政單位",
     "圖書館",
@@ -31193,9 +31193,162 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-5073.json",
-   "detail_revision": "e368ed0e9f76aca7abed3a61e89b94d107eef4b77221335237a6a4799c17553e",
+   "detail_revision": "1684bf3860416ce050346d1fd642e11bf7b923a72345bb12cf4065bfb37af458",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "圖書館",
+     "#library"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "圖書館",
+       "借書",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 7,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "圖書館",
+       "失物",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 11,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 13,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 15,
+      "t": [
+       "自修室",
+       "#study_hall"
+      ],
+      "k": []
+     },
+     {
+      "s": 17,
+      "t": [
+       "自修室",
+       "圖書館",
+       "#library",
+       "#study_hall"
+      ],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 19,
+      "t": [
+       "自修室",
+       "#study_hall"
+      ],
+      "k": []
+     },
+     {
+      "s": 23,
+      "t": [
+       "閱讀心得"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 25,
+      "t": [
+       "小論文",
+       "圖書館",
+       "比賽",
+       "#contest",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 27,
+      "t": [
+       "作息",
+       "圖書館",
+       "#library",
+       "#daily_schedule"
+      ],
+      "k": []
+     },
+     {
+      "s": 29,
+      "t": [
+       "圖書館",
+       "志工",
+       "#library",
+       "#volunteer"
+      ],
+      "k": []
+     },
+     {
+      "s": 31,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "5077": {
    "page_id": 5077,
@@ -31498,7 +31651,7 @@
   "5078": {
    "page_id": 5078,
    "status": "ok",
-   "checked_at": "2026-10-31T20:20:36+08:00",
+   "checked_at": "2026-12-27T00:20:15+08:00",
    "path": [
     "行政單位",
     "圖書館",
@@ -31515,14 +31668,91 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-5078.json",
-   "detail_revision": "c69758f57d487ef370b365b3468f5a4db0f7bfc26f9b84d3940dfff0650e769f",
+   "detail_revision": "32b7dd450592f3b910411d97c284f4b5266df48fdc34eb3d8e952dd0a14ee7ce",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "圖書館",
+     "#library"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 7,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 11,
+      "t": [
+       "圖書館",
+       "借書",
+       "#library"
+      ],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 13,
+      "t": [
+       "嘉大"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "5079": {
    "page_id": 5079,
    "status": "ok",
-   "checked_at": "2026-10-31T20:20:38+08:00",
+   "checked_at": "2026-12-27T00:20:17+08:00",
    "path": [
     "行政單位",
     "圖書館",
@@ -31538,14 +31768,56 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-5079.json",
-   "detail_revision": "b3ac8e28d543f2807951d0acfa0bd3aa7ca43b7d20eb64efdc3d729488215e3e",
+   "detail_revision": "f0588979b07c495d66777e92701678d0b588a3133a3b12415ae25367437e8518",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "圖書館",
+     "#library"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 7,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": [
+       "allow"
+      ]
+     }
+    ]
+   }
   },
   "5080": {
    "page_id": 5080,
    "status": "ok",
-   "checked_at": "2026-10-31T20:20:40+08:00",
+   "checked_at": "2026-12-27T00:20:19+08:00",
    "path": [
     "行政單位",
     "圖書館",
@@ -31558,14 +31830,22 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-5080.json",
-   "detail_revision": "0834ccd424118defe3a36cb4cf6526782374e2af0306bc9404c6d9cf375e94ec",
+   "detail_revision": "14a801d968e69558dd353f65443011269d27ef6737f29b1cc3d27bcf3a3cd73a",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "圖書館",
+     "#library"
+    ],
+    "segments": []
+   }
   },
   "5081": {
    "page_id": 5081,
    "status": "ok",
-   "checked_at": "2026-10-31T20:20:42+08:00",
+   "checked_at": "2026-12-27T00:20:21+08:00",
    "path": [
     "行政單位",
     "圖書館",
@@ -31577,14 +31857,22 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-5081.json",
-   "detail_revision": "9995e65d3c9d162347ba92d240e40c8610f869fd1048b0f17c1d97834aee87f5",
+   "detail_revision": "ee7bf92c620d6dec905745220d7b39f0e30cc6f6fe5dfffc0c8d6a0f4ad73c59",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "圖書館",
+     "#library"
+    ],
+    "segments": []
+   }
   },
   "5084": {
    "page_id": 5084,
    "status": "ok",
-   "checked_at": "2026-10-31T20:20:44+08:00",
+   "checked_at": "2026-12-27T00:20:23+08:00",
    "path": [
     "行政單位",
     "圖書館",
@@ -31600,14 +31888,135 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-5084.json",
-   "detail_revision": "aa6b1fab9d6ddd0465106795de4028d4b165c742c21290e9af1d10be25ccf4ad",
+   "detail_revision": "0853f4a0c00ebdda7c7bc29fb6d839dfcb775e79f0aa4817ad91e3a4eaa2075d",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "圖書館",
+     "網路",
+     "#library"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "圖書館",
+       "網路",
+       "#library"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 1,
+      "t": [
+       "圖書館",
+       "網路",
+       "#library"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 4,
+      "t": [],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 5,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 6,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 7,
+      "t": [
+       "彈性學習"
+      ],
+      "k": []
+     },
+     {
+      "s": 8,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 9,
+      "t": [
+       "彈性學習"
+      ],
+      "k": []
+     },
+     {
+      "s": 11,
+      "t": [
+       "考試範圍",
+       "#exam"
+      ],
+      "k": []
+     },
+     {
+      "s": 13,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 17,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 18,
+      "t": [
+       "學雜費",
+       "#fee"
+      ],
+      "k": []
+     },
+     {
+      "s": 19,
+      "t": [
+       "網路"
+      ],
+      "k": []
+     },
+     {
+      "s": 20,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     }
+    ]
+   }
   },
   "5092": {
    "page_id": 5092,
    "status": "excluded_section",
-   "checked_at": "2026-10-31T20:20:46+08:00",
+   "checked_at": "2026-12-27T00:20:25+08:00",
    "path": [
     "行政單位",
     "人事室",
@@ -31617,7 +32026,7 @@
   "5097": {
    "page_id": 5097,
    "status": "excluded_section",
-   "checked_at": "2026-10-31T20:20:48+08:00",
+   "checked_at": "2026-12-27T00:20:27+08:00",
    "path": [
     "行政單位",
     "人事室",
@@ -31627,15 +32036,15 @@
   "5101": {
    "page_id": 5101,
    "status": "ok",
-   "checked_at": "2026-10-31T20:20:50+08:00",
+   "checked_at": "2026-12-27T00:20:29+08:00",
    "path": [
     "行政單位",
     "學務處",
     "生輔組",
     "成員簡介"
    ],
-   "changed_at": "2026-10-31T20:20:50+08:00",
-   "content_hash": "929fc6677b2cd279280df7339daa6e0793802fc0cbfcd821de55ddc9670eccc1",
+   "changed_at": "2026-12-27T00:20:29+08:00",
+   "content_hash": "5c98a1620fb8ba7ce73bfeac6615b6236054a84b3548f928d3528b7249d70dd1",
    "doc_links": [],
    "keywords": [
     "校服",
@@ -31653,14 +32062,245 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-5101.json",
-   "detail_revision": "0802f5362f190d65b16da3a532acd9b520136a79c60ff36ff1a808be71b3ccad",
+   "detail_revision": "e52b838d0cfdcd151ec61eee5c9344413003f38a1fb9f1a118150df78469f253",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處",
+     "教官室",
+     "#school_profile"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "教官室"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "生活"
+      ],
+      "k": []
+     },
+     {
+      "s": 2,
+      "t": [
+       "生活"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "請假",
+       "#leave"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [
+       "獎懲",
+       "#merit"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "#leave"
+      ],
+      "k": []
+     },
+     {
+      "s": 6,
+      "t": [
+       "服儀",
+       "#uniform"
+      ],
+      "k": []
+     },
+     {
+      "s": 8,
+      "t": [
+       "霸凌",
+       "#bullying"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "霸凌",
+       "#bullying"
+      ],
+      "k": []
+     },
+     {
+      "s": 10,
+      "t": [
+       "霸凌",
+       "#bullying"
+      ],
+      "k": []
+     },
+     {
+      "s": 11,
+      "t": [
+       "升旗",
+       "#daily_schedule"
+      ],
+      "k": []
+     },
+     {
+      "s": 13,
+      "t": [
+       "#safety"
+      ],
+      "k": []
+     },
+     {
+      "s": 15,
+      "t": [
+       "#safety"
+      ],
+      "k": []
+     },
+     {
+      "s": 16,
+      "t": [
+       "家長"
+      ],
+      "k": []
+     },
+     {
+      "s": 19,
+      "t": [
+       "制服",
+       "#uniform"
+      ],
+      "k": []
+     },
+     {
+      "s": 20,
+      "t": [
+       "制服",
+       "#uniform"
+      ],
+      "k": []
+     },
+     {
+      "s": 21,
+      "t": [
+       "制服",
+       "#uniform"
+      ],
+      "k": []
+     },
+     {
+      "s": 22,
+      "t": [
+       "運動會"
+      ],
+      "k": []
+     },
+     {
+      "s": 23,
+      "t": [
+       "運動會",
+       "進場"
+      ],
+      "k": []
+     },
+     {
+      "s": 24,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 25,
+      "t": [
+       "升旗"
+      ],
+      "k": []
+     },
+     {
+      "s": 29,
+      "t": [
+       "性平"
+      ],
+      "k": []
+     },
+     {
+      "s": 30,
+      "t": [
+       "性平"
+      ],
+      "k": []
+     },
+     {
+      "s": 31,
+      "t": [
+       "性平"
+      ],
+      "k": []
+     },
+     {
+      "s": 33,
+      "t": [
+       "獎懲",
+       "#merit"
+      ],
+      "k": []
+     },
+     {
+      "s": 36,
+      "t": [
+       "學習歷程",
+       "繳交",
+       "#admission"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 38,
+      "t": [
+       "打掃"
+      ],
+      "k": []
+     },
+     {
+      "s": 41,
+      "t": [
+       "#contact"
+      ],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 42,
+      "t": [
+       "教官室"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "5104": {
    "page_id": 5104,
    "status": "ok",
-   "checked_at": "2026-10-31T20:20:52+08:00",
+   "checked_at": "2026-12-27T00:20:32+08:00",
    "path": [],
    "changed_at": "2026-10-31T20:20:52+08:00",
    "content_hash": "60f4a2aba1d04b98fa25b6ec905239dfb882fe611917cfac0068230f7045991f",
@@ -31668,9 +32308,58 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-5104.json",
-   "detail_revision": "368558d57b6244f3b86fbf132fc4f54cd506bdc83f68a0b4efdaedbd53967e52",
+   "detail_revision": "f8218376e3772220a637eac8c5d812368f424ee2945f27346efc66871bbfb158",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "網路"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "網路"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "網路"
+      ],
+      "k": [
+       "time",
+       "method"
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "統測"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 7,
+      "t": [
+       "網路"
+      ],
+      "k": [
+       "time",
+       "method"
+      ]
+     }
+    ]
+   }
   },
   "5116": {
    "page_id": 5116,
@@ -81459,8 +82148,161 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-5073.json",
-   "detail_revision": "e368ed0e9f76aca7abed3a61e89b94d107eef4b77221335237a6a4799c17553e",
-   "detail_status": "parsed"
+   "detail_revision": "1684bf3860416ce050346d1fd642e11bf7b923a72345bb12cf4065bfb37af458",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "圖書館",
+     "#library"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "圖書館",
+       "借書",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 7,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "圖書館",
+       "失物",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 11,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 13,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 15,
+      "t": [
+       "自修室",
+       "#study_hall"
+      ],
+      "k": []
+     },
+     {
+      "s": 17,
+      "t": [
+       "自修室",
+       "圖書館",
+       "#library",
+       "#study_hall"
+      ],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 19,
+      "t": [
+       "自修室",
+       "#study_hall"
+      ],
+      "k": []
+     },
+     {
+      "s": 23,
+      "t": [
+       "閱讀心得"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 25,
+      "t": [
+       "小論文",
+       "圖書館",
+       "比賽",
+       "#contest",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 27,
+      "t": [
+       "作息",
+       "圖書館",
+       "#library",
+       "#daily_schedule"
+      ],
+      "k": []
+     },
+     {
+      "s": 29,
+      "t": [
+       "圖書館",
+       "志工",
+       "#library",
+       "#volunteer"
+      ],
+      "k": []
+     },
+     {
+      "s": 31,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-5077",
@@ -81791,8 +82633,85 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-5078.json",
-   "detail_revision": "c69758f57d487ef370b365b3468f5a4db0f7bfc26f9b84d3940dfff0650e769f",
-   "detail_status": "parsed"
+   "detail_revision": "32b7dd450592f3b910411d97c284f4b5266df48fdc34eb3d8e952dd0a14ee7ce",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "圖書館",
+     "#library"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 7,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 11,
+      "t": [
+       "圖書館",
+       "借書",
+       "#library"
+      ],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 13,
+      "t": [
+       "嘉大"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-5079",
@@ -81811,8 +82730,50 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-5079.json",
-   "detail_revision": "b3ac8e28d543f2807951d0acfa0bd3aa7ca43b7d20eb64efdc3d729488215e3e",
-   "detail_status": "parsed"
+   "detail_revision": "f0588979b07c495d66777e92701678d0b588a3133a3b12415ae25367437e8518",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "圖書館",
+     "#library"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 7,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": [
+       "allow"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-5080",
@@ -81828,8 +82789,16 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-5080.json",
-   "detail_revision": "0834ccd424118defe3a36cb4cf6526782374e2af0306bc9404c6d9cf375e94ec",
-   "detail_status": "empty"
+   "detail_revision": "14a801d968e69558dd353f65443011269d27ef6737f29b1cc3d27bcf3a3cd73a",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "圖書館",
+     "#library"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-5081",
@@ -81845,8 +82814,16 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-5081.json",
-   "detail_revision": "9995e65d3c9d162347ba92d240e40c8610f869fd1048b0f17c1d97834aee87f5",
-   "detail_status": "empty"
+   "detail_revision": "ee7bf92c620d6dec905745220d7b39f0e30cc6f6fe5dfffc0c8d6a0f4ad73c59",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "圖書館",
+     "#library"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-5084",
@@ -81866,8 +82843,129 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-5084.json",
-   "detail_revision": "aa6b1fab9d6ddd0465106795de4028d4b165c742c21290e9af1d10be25ccf4ad",
-   "detail_status": "parsed"
+   "detail_revision": "0853f4a0c00ebdda7c7bc29fb6d839dfcb775e79f0aa4817ad91e3a4eaa2075d",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "圖書館",
+     "網路",
+     "#library"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "圖書館",
+       "網路",
+       "#library"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 1,
+      "t": [
+       "圖書館",
+       "網路",
+       "#library"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 4,
+      "t": [],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 5,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 6,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 7,
+      "t": [
+       "彈性學習"
+      ],
+      "k": []
+     },
+     {
+      "s": 8,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 9,
+      "t": [
+       "彈性學習"
+      ],
+      "k": []
+     },
+     {
+      "s": 11,
+      "t": [
+       "考試範圍",
+       "#exam"
+      ],
+      "k": []
+     },
+     {
+      "s": 13,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 17,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 18,
+      "t": [
+       "學雜費",
+       "#fee"
+      ],
+      "k": []
+     },
+     {
+      "s": 19,
+      "t": [
+       "網路"
+      ],
+      "k": []
+     },
+     {
+      "s": 20,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-5101",
@@ -81878,7 +82976,7 @@
    "url": "https://www.cysh.cy.edu.tw/p/412-1008-5101.php",
    "category": "校園資訊",
    "date": "",
-   "updated_at": "2026-10-31",
+   "updated_at": "2026-12-27",
    "attachment_names": [],
    "keywords": [
     "校服",
@@ -81896,8 +82994,239 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-5101.json",
-   "detail_revision": "0802f5362f190d65b16da3a532acd9b520136a79c60ff36ff1a808be71b3ccad",
-   "detail_status": "parsed"
+   "detail_revision": "e52b838d0cfdcd151ec61eee5c9344413003f38a1fb9f1a118150df78469f253",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處",
+     "教官室",
+     "#school_profile"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "教官室"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "生活"
+      ],
+      "k": []
+     },
+     {
+      "s": 2,
+      "t": [
+       "生活"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "請假",
+       "#leave"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [
+       "獎懲",
+       "#merit"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "#leave"
+      ],
+      "k": []
+     },
+     {
+      "s": 6,
+      "t": [
+       "服儀",
+       "#uniform"
+      ],
+      "k": []
+     },
+     {
+      "s": 8,
+      "t": [
+       "霸凌",
+       "#bullying"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "霸凌",
+       "#bullying"
+      ],
+      "k": []
+     },
+     {
+      "s": 10,
+      "t": [
+       "霸凌",
+       "#bullying"
+      ],
+      "k": []
+     },
+     {
+      "s": 11,
+      "t": [
+       "升旗",
+       "#daily_schedule"
+      ],
+      "k": []
+     },
+     {
+      "s": 13,
+      "t": [
+       "#safety"
+      ],
+      "k": []
+     },
+     {
+      "s": 15,
+      "t": [
+       "#safety"
+      ],
+      "k": []
+     },
+     {
+      "s": 16,
+      "t": [
+       "家長"
+      ],
+      "k": []
+     },
+     {
+      "s": 19,
+      "t": [
+       "制服",
+       "#uniform"
+      ],
+      "k": []
+     },
+     {
+      "s": 20,
+      "t": [
+       "制服",
+       "#uniform"
+      ],
+      "k": []
+     },
+     {
+      "s": 21,
+      "t": [
+       "制服",
+       "#uniform"
+      ],
+      "k": []
+     },
+     {
+      "s": 22,
+      "t": [
+       "運動會"
+      ],
+      "k": []
+     },
+     {
+      "s": 23,
+      "t": [
+       "運動會",
+       "進場"
+      ],
+      "k": []
+     },
+     {
+      "s": 24,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 25,
+      "t": [
+       "升旗"
+      ],
+      "k": []
+     },
+     {
+      "s": 29,
+      "t": [
+       "性平"
+      ],
+      "k": []
+     },
+     {
+      "s": 30,
+      "t": [
+       "性平"
+      ],
+      "k": []
+     },
+     {
+      "s": 31,
+      "t": [
+       "性平"
+      ],
+      "k": []
+     },
+     {
+      "s": 33,
+      "t": [
+       "獎懲",
+       "#merit"
+      ],
+      "k": []
+     },
+     {
+      "s": 36,
+      "t": [
+       "學習歷程",
+       "繳交",
+       "#admission"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 38,
+      "t": [
+       "打掃"
+      ],
+      "k": []
+     },
+     {
+      "s": 41,
+      "t": [
+       "#contact"
+      ],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 42,
+      "t": [
+       "教官室"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-5104",
@@ -81913,8 +83242,57 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-5104.json",
-   "detail_revision": "368558d57b6244f3b86fbf132fc4f54cd506bdc83f68a0b4efdaedbd53967e52",
-   "detail_status": "parsed"
+   "detail_revision": "f8218376e3772220a637eac8c5d812368f424ee2945f27346efc66871bbfb158",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "網路"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "網路"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "網路"
+      ],
+      "k": [
+       "time",
+       "method"
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "統測"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 7,
+      "t": [
+       "網路"
+      ],
+      "k": [
+       "time",
+       "method"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-5116",
@@ -101798,5 +103176,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-26T17:52:14+08:00"
+ "last_run_at": "2026-12-27T00:20:33+08:00"
 }
