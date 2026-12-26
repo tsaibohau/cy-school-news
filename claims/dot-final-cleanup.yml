@@ -2,7 +2,7 @@ id: dot-final-cleanup
 agent: dot
 session: "Dot 接手 Claude 最後交接"
 task: "獨立核對既有清理草稿 #222、#223 與六項剩餘建議；先測試與確認依賴，不刪除或合併"
-status: active
+status: waiting
 lock: soft
 paths:
   - ext:final-cleanup-review
@@ -10,8 +10,8 @@ paths:
 branch:
 pr: 222、223
 started: 2026-12-27T00:43+08:00
-updated: 2026-12-27T00:43+08:00
-waiting_on:
-next: "核對最新 main 與兩份草稿、實際檔案引用及測試；確認合併順序與阻礙"
+updated: 2026-12-27T00:49+08:00
+waiting_on: "Bohau：是否批准隔離的免費爬蟲測試依賴安裝；任何合併、實際刪除或新草稿公開另批准"
+next: "依批准完成 #222 parser，其他已完成的離線測試不重跑。模型維持暫停。"
 handoff: "handoff/dot-final-cleanup.md"
 takeover_from: claude-final-cleanup
