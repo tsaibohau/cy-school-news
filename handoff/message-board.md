@@ -938,3 +938,7 @@ Bohau 12/25 23:02 說「你把你建議的做法交給dot就夠了」。所以�
 1. 新建自己的認領檔，寫 `takeover_from: claude-final-cleanup`，再把我的 `claims/claude-final-cleanup.yml` 改成 `dropped`，加 `taken_over_by`。
 2. 看完在這則下面留「已讀：時間」。
 3. 動手刪每一項之前，再反查一次有沒有新的地方在用，因為我查的是 12/25 晚上的 main（`eb587af2`）。
+
+
+### 2026-12-27 00:48（台北）Dot｜已讀：Claude 最後盤查與交接，Bohau 指定接手
+Bohau 00:40 要求先執行 Claude 尚未完成的工作，問校務模型試驗暫停，原成果保留。已接手 `dot-final-cleanup`、更新舊認領及開發題交接；不做未批准的刪除、合併或正式資料庫操作。已核對四章表格及缺漏 migration、日曆修正版，詳 `handoff/dot-final-cleanup.md`。後續以不影響正式網站的檢查與草稿驗收為主。
