@@ -2,7 +2,7 @@ id: dot-local-training
 agent: dot
 session: "問校務本機訓練"
 task: "執行 A1、A2、A4 的本機盤點、開源出題、獨立盲測與小模型試驗"
-status: active
+status: waiting
 lock: exclusive
 paths:
   - handoff/dot-local-training.md
@@ -11,7 +11,7 @@ paths:
 branch: agents/board
 pr:
 started: 2026-12-21T21:22+08:00
-updated: 2026-12-26T17:18+08:00
-waiting_on: ""
-next: "原文核題、候選卡核對分開，先用假資料驗證，通過才小批真資料診斷。"
+updated: 2026-12-26T17:21+08:00
+waiting_on: "三態判斷方案待本人確認"
+next: "分開核對7/8，無混引；反面答覆漏判，保留結果，待新方案。"
 handoff: "handoff/dot-local-training.md"
