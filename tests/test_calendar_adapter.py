@@ -8,7 +8,7 @@ from calendar_adapter import (calendar_quality_gate, discover_calendar_attachmen
                               parse_calendar_text, parse_explicit_date,
                               roc_to_gregorian)  # noqa: E402
 from calendar_schema import source_status, validate_events  # noqa: E402
-from school_registry import get_school, registry_snapshot  # noqa: E402
+from school_registry import SCHOOLS  # noqa: E402
 from schoolcal import academic_period, build_ics, merge_calendar_events  # noqa: E402
 
 
@@ -97,14 +97,9 @@ def run():
         last_checked_at="2026-08-23T00:00:00+08:00",
     )
     assert pending["status"] == "awaiting_official_source"
-    assert get_school("cysh").capabilities["official_calendar"] is True
+    assert SCHOOLS["cysh"].capabilities["official_calendar"] is True
     # 2026-12-23 起只收嘉中
-    assert [row["school_id"] for row in registry_snapshot()] == ["cysh"]
-    try:
-        get_school("cygsh")
-        raise AssertionError("other schools are no longer supported")
-    except KeyError:
-        pass
+    assert list(SCHOOLS) == ["cysh"]
 
     nested = discover_calendar_attachments(
         """<a href='/var/file/8/1008/img/1.pdf'>115學年度第一學期行事曆</a>
