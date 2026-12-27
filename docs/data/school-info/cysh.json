@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-27T18:12:00+08:00",
+ "generated_at": "2026-12-28T01:00:48+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -6451,7 +6451,7 @@
   "514": {
    "page_id": 514,
    "status": "ok",
-   "checked_at": "2026-11-01T11:17:53+08:00",
+   "checked_at": "2026-12-28T01:00:27+08:00",
    "path": [
     "教學單位",
     "美術科",
@@ -6463,7 +6463,7 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-514.json",
-   "detail_revision": "183fd891c2f1a3fb35a89db1b11b0cc9c7cc98d155be7b1010821dd54bb72c1c",
+   "detail_revision": "ba5dc75ffe439e7b1e5d8e420b26e66c10130c1978006231506c158a8d8ff013",
    "detail_status": "parsed",
    "attachments": []
   },
@@ -6480,7 +6480,7 @@
   "516": {
    "page_id": 516,
    "status": "excluded_section",
-   "checked_at": "2026-11-01T11:17:56+08:00",
+   "checked_at": "2026-12-28T01:00:29+08:00",
    "path": [
     "教學單位",
     "美術科",
@@ -6490,7 +6490,7 @@
   "522": {
    "page_id": 522,
    "status": "ok",
-   "checked_at": "2026-11-01T11:17:58+08:00",
+   "checked_at": "2026-12-28T01:00:32+08:00",
    "path": [
     "教學單位",
     "音樂科",
@@ -6520,9 +6520,222 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-522.json",
-   "detail_revision": "543fcde12f525fb048f6a729ffd3a3565ab393fb0175223e908e146fefc5eaf2",
+   "detail_revision": "33a82f9d9d0b576b6a3219ad949debe961055e6a62052a41d5bbf9f0f528bfe6",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#school_profile"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 1,
+      "t": [
+       "升學",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 2,
+      "t": [],
+      "k": [
+       "place",
+       "audience"
+      ]
+     },
+     {
+      "s": 3,
+      "t": [
+       "家長"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [
+       "生活"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "家長",
+       "比賽",
+       "升學",
+       "#admission",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 6,
+      "t": [
+       "運動會",
+       "比賽",
+       "#contest",
+       "#celebration"
+      ],
+      "k": []
+     },
+     {
+      "s": 7,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 9,
+      "t": [
+       "選課"
+      ],
+      "k": []
+     },
+     {
+      "s": 11,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 12,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 13,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 16,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 17,
+      "t": [
+       "選課"
+      ],
+      "k": []
+     },
+     {
+      "s": 18,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 19,
+      "t": [
+       "冷氣"
+      ],
+      "k": []
+     },
+     {
+      "s": 20,
+      "t": [
+       "網路"
+      ],
+      "k": []
+     },
+     {
+      "s": 21,
+      "t": [
+       "升學",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 22,
+      "t": [
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 23,
+      "t": [
+       "北教大",
+       "中教大",
+       "師大",
+       "中山",
+       "嘉大",
+       "東華",
+       "報名",
+       "海大"
+      ],
+      "k": [
+       "audience",
+       "method"
+      ]
+     },
+     {
+      "s": 24,
+      "t": [
+       "志願",
+       "考試",
+       "#admission",
+       "#exam",
+       "#certificate"
+      ],
+      "k": [
+       "method",
+       "allow"
+      ]
+     },
+     {
+      "s": 25,
+      "t": [
+       "選課"
+      ],
+      "k": []
+     },
+     {
+      "s": 27,
+      "t": [
+       "報名",
+       "#national"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 28,
+      "t": [
+       "#certificate"
+      ],
+      "k": []
+     },
+     {
+      "s": 29,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "544": {
    "page_id": 544,
@@ -6734,7 +6947,7 @@
   "551": {
    "page_id": 551,
    "status": "excluded_section",
-   "checked_at": "2026-11-01T11:18:03+08:00",
+   "checked_at": "2026-12-28T01:00:34+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -6745,88 +6958,516 @@
   "552": {
    "page_id": 552,
    "status": "ok",
-   "checked_at": "2026-11-01T23:04:11+08:00",
+   "checked_at": "2026-12-28T01:00:36+08:00",
    "path": [
     "行政單位",
     "教務處",
     "註冊組",
     "新生專區"
    ],
-   "changed_at": "2026-11-01T23:04:11+08:00",
-   "content_hash": "aa5ad8e03f89bae1c598e10dec45f02b03b3ccce7ce4c44b2c14e3d70dd1e0bf",
+   "changed_at": "2026-12-28T01:00:36+08:00",
+   "content_hash": "1bdda7b6bd3032fc05e4d6248ed3c2661b1682d150055fbe69bd9dd04b8990ae",
    "doc_links": [],
    "keywords": [
     "新生",
     "選課",
     "微課程",
+    "充實補強",
     "校服",
+    "補強課程",
     "上課地點",
     "健康檢查",
     "健檢",
-    "充實補強",
-    "報名",
     "多元選修",
-    "競賽",
     "編班",
-    "補強課程",
-    "語文競賽",
     "選修"
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-552.json",
-   "detail_revision": "ddc70cd6b9e551b9b0d1a8c228f787309fd7fe7af8f5ab2428d33e9a4a885aea",
+   "detail_revision": "b1f4e6ce94f1e717edc57bc26aaae9ee563ddfb218738795328e031b103a6352",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處",
+     "註冊組",
+     "#enrollment"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "教務處",
+       "註冊組",
+       "#enrollment"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 1,
+      "t": [
+       "教務處",
+       "註冊組",
+       "#enrollment"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 3,
+      "t": [
+       "選課",
+       "#course",
+       "#remedial"
+      ],
+      "k": [
+       "audience",
+       "method"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "微課程",
+       "選課",
+       "#course",
+       "#microcourse"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 7,
+      "t": [
+       "微課程",
+       "選課",
+       "#course",
+       "#microcourse"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 9,
+      "t": [
+       "制服",
+       "#uniform"
+      ],
+      "k": []
+     },
+     {
+      "s": 11,
+      "t": [
+       "微課程",
+       "選課",
+       "#course",
+       "#microcourse"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 13,
+      "t": [
+       "母語"
+      ],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 15,
+      "t": [
+       "#enrollment"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 17,
+      "t": [
+       "健康檢查",
+       "#health",
+       "#enrollment"
+      ],
+      "k": [
+       "time",
+       "audience"
+      ]
+     },
+     {
+      "s": 19,
+      "t": [
+       "選課",
+       "#course"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 21,
+      "t": [
+       "多元選修",
+       "選課",
+       "#course",
+       "#elective"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 23,
+      "t": [
+       "微課程",
+       "選課",
+       "#course",
+       "#microcourse"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 25,
+      "t": [
+       "選課",
+       "#course",
+       "#remedial"
+      ],
+      "k": [
+       "audience",
+       "method"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 27,
+      "t": [
+       "制服",
+       "#enrollment",
+       "#uniform"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 31,
+      "t": [
+       "健康檢查",
+       "#health",
+       "#enrollment"
+      ],
+      "k": [
+       "audience"
+      ]
+     }
+    ]
+   }
   },
   "555": {
    "page_id": 555,
    "status": "ok",
-   "checked_at": "2026-11-01T23:04:13+08:00",
+   "checked_at": "2026-12-28T01:00:38+08:00",
    "path": [
     "行政單位",
     "教務處",
     "註冊組",
     "獎助學金資訊"
    ],
-   "changed_at": "2026-11-01T23:04:13+08:00",
-   "content_hash": "52484585e3edb48a12b54f07eb7beddf571002d2e7ab5ba89f41b7082fc3a8b5",
+   "changed_at": "2026-12-28T01:00:38+08:00",
+   "content_hash": "2266a027bea529cddd6e4cb9a5a49db67c13d430933bc051f63be1ada647f4fc",
    "doc_links": [],
    "keywords": [
     "獎學金",
     "助學金",
     "獎助學金",
+    "申請",
     "入學"
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-555.json",
-   "detail_revision": "ec202e4ff0dce7125e76bd488b1b09312b074720febef2f05dde99e9938cb7f5",
+   "detail_revision": "f66eb07271952954b14aa414825dea429c875a80d3c1c0fbfd07fb4753dee266",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "獎學金",
+     "教務處",
+     "註冊組",
+     "#scholarship"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "獎學金",
+       "教務處",
+       "註冊組",
+       "#scholarship"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "獎學金",
+       "教務處",
+       "註冊組",
+       "#scholarship"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "獎學金",
+       "#scholarship"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "獎學金",
+       "#scholarship"
+      ],
+      "k": []
+     },
+     {
+      "s": 7,
+      "t": [
+       "獎學金",
+       "#scholarship"
+      ],
+      "k": []
+     },
+     {
+      "s": 8,
+      "t": [
+       "獎學金",
+       "教務處",
+       "註冊組",
+       "#scholarship"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "獎學金",
+       "教務處",
+       "註冊組",
+       "#scholarship"
+      ],
+      "k": []
+     },
+     {
+      "s": 11,
+      "t": [],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2027-01-29"
+      ]
+     },
+     {
+      "s": 13,
+      "t": [
+       "獎學金",
+       "#scholarship"
+      ],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2027-01-15"
+      ]
+     },
+     {
+      "s": 15,
+      "t": [
+       "獎學金",
+       "#scholarship"
+      ],
+      "k": []
+     },
+     {
+      "s": 17,
+      "t": [
+       "獎學金",
+       "#scholarship"
+      ],
+      "k": []
+     },
+     {
+      "s": 19,
+      "t": [
+       "獎學金",
+       "台大",
+       "#scholarship",
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 21,
+      "t": [
+       "獎學金",
+       "#scholarship"
+      ],
+      "k": []
+     },
+     {
+      "s": 23,
+      "t": [
+       "獎學金",
+       "#scholarship"
+      ],
+      "k": []
+     },
+     {
+      "s": 25,
+      "t": [
+       "獎學金",
+       "#scholarship"
+      ],
+      "k": []
+     },
+     {
+      "s": 29,
+      "t": [
+       "獎學金",
+       "#scholarship"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "576": {
    "page_id": 576,
    "status": "ok",
-   "checked_at": "2026-11-01T23:04:15+08:00",
+   "checked_at": "2026-12-28T01:00:40+08:00",
    "path": [
     "行政單位",
     "教務處",
     "註冊組",
     "學雜費減免與免學費申請"
    ],
-   "changed_at": "2026-11-01T23:04:15+08:00",
-   "content_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "changed_at": "2026-12-28T01:00:40+08:00",
+   "content_hash": "37548daffe44e92b0d6cb5cffdba76c2b4d721a7f0b27ec4fd963426e15eae32",
    "doc_links": [],
-   "keywords": [],
+   "keywords": [
+    "學雜費",
+    "申請",
+    "學雜費減免",
+    "新生"
+   ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-576.json",
-   "detail_revision": "aa0a859bdc2cca1cce21398e9b0531bf4e4bec8e3d498152db97dbdf3fc1610a",
-   "detail_status": "empty",
-   "attachments": []
+   "detail_revision": "8e637f9d09a7f9281796893475627f0efa25e54550f187df1205ac9d1b7dc293",
+   "detail_status": "parsed",
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學雜費減免",
+     "教務處",
+     "註冊組",
+     "#scholarship",
+     "#fee"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "學雜費減免",
+       "教務處",
+       "註冊組",
+       "#scholarship",
+       "#fee"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "學雜費減免",
+       "教務處",
+       "註冊組",
+       "#scholarship",
+       "#fee"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "學雜費減免",
+       "#fee"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "學雜費減免",
+       "#enrollment",
+       "#fee"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     }
+    ]
+   }
   },
   "577": {
    "page_id": 577,
    "status": "ok",
-   "checked_at": "2026-11-02T01:14:26+08:00",
+   "checked_at": "2026-12-28T01:00:42+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -6844,14 +7485,98 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-577.json",
-   "detail_revision": "a979332b786d87eec1edf31616d6a77cdaa284dcee50402701bb038410bc6d22",
+   "detail_revision": "ee6e64a2094f20e9c32542fd60a6a6abafc6a00d21bc5c251451120193333004",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學生證",
+     "教務處",
+     "註冊組",
+     "#student_id"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "學生證",
+       "教務處",
+       "註冊組",
+       "#student_id"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "學生證",
+       "教務處",
+       "註冊組",
+       "#student_id"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "學生證",
+       "#student_id"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 7,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 9,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 11,
+      "t": [],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 13,
+      "t": [],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 15,
+      "t": [
+       "成績單"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "579": {
    "page_id": 579,
    "status": "announcement_list",
-   "checked_at": "2026-11-02T01:14:28+08:00",
+   "checked_at": "2026-12-28T01:00:44+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -6862,26 +7587,74 @@
   "580": {
    "page_id": 580,
    "status": "ok",
-   "checked_at": "2026-11-02T01:14:30+08:00",
+   "checked_at": "2026-12-28T01:00:46+08:00",
    "path": [
     "行政單位",
     "教務處",
     "註冊組",
     "註冊組各項規定"
    ],
-   "changed_at": "2026-11-02T01:14:30+08:00",
-   "content_hash": "afa87f53a0c74133b529ea6fbdf30ed93c7df3b3e873f7493522e513b4c670c8",
+   "changed_at": "2026-12-28T01:00:46+08:00",
+   "content_hash": "5bc590a42cc4792dbc31a45f28df98db0079ff7c049360ba09e8217b5f861872",
    "doc_links": [],
    "keywords": [
     "繁星",
-    "學習歷程",
-    "編班"
+    "學習歷程"
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-580.json",
-   "detail_revision": "d32c8a4085b12c3734a14973821a504c8dc90cb2e47ea0b70c810b7eb4184cb9",
+   "detail_revision": "df2ed304a4d8ed3d4fa458a2c049c3810cfea986d7111beda379f3f697c0c3f4",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處",
+     "註冊組"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "教務處",
+       "註冊組"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "教務處",
+       "註冊組"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "繁星",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "繁星",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "學習歷程",
+       "#admission"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "584": {
    "page_id": 584,
@@ -59344,7 +60117,7 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-514.json",
-   "detail_revision": "183fd891c2f1a3fb35a89db1b11b0cc9c7cc98d155be7b1010821dd54bb72c1c",
+   "detail_revision": "ba5dc75ffe439e7b1e5d8e420b26e66c10130c1978006231506c158a8d8ff013",
    "detail_status": "parsed"
   },
   {
@@ -59379,8 +60152,221 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-522.json",
-   "detail_revision": "543fcde12f525fb048f6a729ffd3a3565ab393fb0175223e908e146fefc5eaf2",
-   "detail_status": "parsed"
+   "detail_revision": "33a82f9d9d0b576b6a3219ad949debe961055e6a62052a41d5bbf9f0f528bfe6",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#school_profile"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 1,
+      "t": [
+       "升學",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 2,
+      "t": [],
+      "k": [
+       "place",
+       "audience"
+      ]
+     },
+     {
+      "s": 3,
+      "t": [
+       "家長"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [
+       "生活"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "家長",
+       "比賽",
+       "升學",
+       "#admission",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 6,
+      "t": [
+       "運動會",
+       "比賽",
+       "#contest",
+       "#celebration"
+      ],
+      "k": []
+     },
+     {
+      "s": 7,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 9,
+      "t": [
+       "選課"
+      ],
+      "k": []
+     },
+     {
+      "s": 11,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 12,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 13,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 16,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 17,
+      "t": [
+       "選課"
+      ],
+      "k": []
+     },
+     {
+      "s": 18,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 19,
+      "t": [
+       "冷氣"
+      ],
+      "k": []
+     },
+     {
+      "s": 20,
+      "t": [
+       "網路"
+      ],
+      "k": []
+     },
+     {
+      "s": 21,
+      "t": [
+       "升學",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 22,
+      "t": [
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 23,
+      "t": [
+       "北教大",
+       "中教大",
+       "師大",
+       "中山",
+       "嘉大",
+       "東華",
+       "報名",
+       "海大"
+      ],
+      "k": [
+       "audience",
+       "method"
+      ]
+     },
+     {
+      "s": 24,
+      "t": [
+       "志願",
+       "考試",
+       "#admission",
+       "#exam",
+       "#certificate"
+      ],
+      "k": [
+       "method",
+       "allow"
+      ]
+     },
+     {
+      "s": 25,
+      "t": [
+       "選課"
+      ],
+      "k": []
+     },
+     {
+      "s": 27,
+      "t": [
+       "報名",
+       "#national"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 28,
+      "t": [
+       "#certificate"
+      ],
+      "k": []
+     },
+     {
+      "s": 29,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-544",
@@ -59596,29 +60582,239 @@
    "url": "https://www.cysh.cy.edu.tw/p/412-1008-552.php",
    "category": "校園資訊",
    "date": "",
-   "updated_at": "2026-11-01",
+   "updated_at": "2026-12-28",
    "attachment_names": [],
    "keywords": [
     "新生",
     "選課",
     "微課程",
+    "充實補強",
     "校服",
+    "補強課程",
     "上課地點",
     "健康檢查",
     "健檢",
-    "充實補強",
-    "報名",
     "多元選修",
-    "競賽",
     "編班",
-    "補強課程",
-    "語文競賽",
     "選修"
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-552.json",
-   "detail_revision": "ddc70cd6b9e551b9b0d1a8c228f787309fd7fe7af8f5ab2428d33e9a4a885aea",
-   "detail_status": "parsed"
+   "detail_revision": "b1f4e6ce94f1e717edc57bc26aaae9ee563ddfb218738795328e031b103a6352",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處",
+     "註冊組",
+     "#enrollment"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "教務處",
+       "註冊組",
+       "#enrollment"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 1,
+      "t": [
+       "教務處",
+       "註冊組",
+       "#enrollment"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 3,
+      "t": [
+       "選課",
+       "#course",
+       "#remedial"
+      ],
+      "k": [
+       "audience",
+       "method"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "微課程",
+       "選課",
+       "#course",
+       "#microcourse"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 7,
+      "t": [
+       "微課程",
+       "選課",
+       "#course",
+       "#microcourse"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 9,
+      "t": [
+       "制服",
+       "#uniform"
+      ],
+      "k": []
+     },
+     {
+      "s": 11,
+      "t": [
+       "微課程",
+       "選課",
+       "#course",
+       "#microcourse"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 13,
+      "t": [
+       "母語"
+      ],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 15,
+      "t": [
+       "#enrollment"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 17,
+      "t": [
+       "健康檢查",
+       "#health",
+       "#enrollment"
+      ],
+      "k": [
+       "time",
+       "audience"
+      ]
+     },
+     {
+      "s": 19,
+      "t": [
+       "選課",
+       "#course"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 21,
+      "t": [
+       "多元選修",
+       "選課",
+       "#course",
+       "#elective"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 23,
+      "t": [
+       "微課程",
+       "選課",
+       "#course",
+       "#microcourse"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 25,
+      "t": [
+       "選課",
+       "#course",
+       "#remedial"
+      ],
+      "k": [
+       "audience",
+       "method"
+      ],
+      "g": [
+       1
+      ]
+     },
+     {
+      "s": 27,
+      "t": [
+       "制服",
+       "#enrollment",
+       "#uniform"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 31,
+      "t": [
+       "健康檢查",
+       "#health",
+       "#enrollment"
+      ],
+      "k": [
+       "audience"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-555",
@@ -59629,18 +60825,175 @@
    "url": "https://www.cysh.cy.edu.tw/p/412-1008-555.php",
    "category": "校園資訊",
    "date": "",
-   "updated_at": "2026-11-01",
+   "updated_at": "2026-12-28",
    "attachment_names": [],
    "keywords": [
     "獎學金",
     "助學金",
     "獎助學金",
+    "申請",
     "入學"
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-555.json",
-   "detail_revision": "ec202e4ff0dce7125e76bd488b1b09312b074720febef2f05dde99e9938cb7f5",
-   "detail_status": "parsed"
+   "detail_revision": "f66eb07271952954b14aa414825dea429c875a80d3c1c0fbfd07fb4753dee266",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "獎學金",
+     "教務處",
+     "註冊組",
+     "#scholarship"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "獎學金",
+       "教務處",
+       "註冊組",
+       "#scholarship"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "獎學金",
+       "教務處",
+       "註冊組",
+       "#scholarship"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "獎學金",
+       "#scholarship"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "獎學金",
+       "#scholarship"
+      ],
+      "k": []
+     },
+     {
+      "s": 7,
+      "t": [
+       "獎學金",
+       "#scholarship"
+      ],
+      "k": []
+     },
+     {
+      "s": 8,
+      "t": [
+       "獎學金",
+       "教務處",
+       "註冊組",
+       "#scholarship"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "獎學金",
+       "教務處",
+       "註冊組",
+       "#scholarship"
+      ],
+      "k": []
+     },
+     {
+      "s": 11,
+      "t": [],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2027-01-29"
+      ]
+     },
+     {
+      "s": 13,
+      "t": [
+       "獎學金",
+       "#scholarship"
+      ],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2027-01-15"
+      ]
+     },
+     {
+      "s": 15,
+      "t": [
+       "獎學金",
+       "#scholarship"
+      ],
+      "k": []
+     },
+     {
+      "s": 17,
+      "t": [
+       "獎學金",
+       "#scholarship"
+      ],
+      "k": []
+     },
+     {
+      "s": 19,
+      "t": [
+       "獎學金",
+       "台大",
+       "#scholarship",
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 21,
+      "t": [
+       "獎學金",
+       "#scholarship"
+      ],
+      "k": []
+     },
+     {
+      "s": 23,
+      "t": [
+       "獎學金",
+       "#scholarship"
+      ],
+      "k": []
+     },
+     {
+      "s": 25,
+      "t": [
+       "獎學金",
+       "#scholarship"
+      ],
+      "k": []
+     },
+     {
+      "s": 29,
+      "t": [
+       "獎學金",
+       "#scholarship"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-576",
@@ -59651,13 +61004,74 @@
    "url": "https://www.cysh.cy.edu.tw/p/412-1008-576.php",
    "category": "校園資訊",
    "date": "",
-   "updated_at": "2026-11-01",
+   "updated_at": "2026-12-28",
    "attachment_names": [],
-   "keywords": [],
+   "keywords": [
+    "學雜費",
+    "申請",
+    "學雜費減免",
+    "新生"
+   ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-576.json",
-   "detail_revision": "aa0a859bdc2cca1cce21398e9b0531bf4e4bec8e3d498152db97dbdf3fc1610a",
-   "detail_status": "empty"
+   "detail_revision": "8e637f9d09a7f9281796893475627f0efa25e54550f187df1205ac9d1b7dc293",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學雜費減免",
+     "教務處",
+     "註冊組",
+     "#scholarship",
+     "#fee"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "學雜費減免",
+       "教務處",
+       "註冊組",
+       "#scholarship",
+       "#fee"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "學雜費減免",
+       "教務處",
+       "註冊組",
+       "#scholarship",
+       "#fee"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "學雜費減免",
+       "#fee"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "學雜費減免",
+       "#enrollment",
+       "#fee"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       1
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-577",
@@ -59678,8 +61092,92 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-577.json",
-   "detail_revision": "a979332b786d87eec1edf31616d6a77cdaa284dcee50402701bb038410bc6d22",
-   "detail_status": "parsed"
+   "detail_revision": "ee6e64a2094f20e9c32542fd60a6a6abafc6a00d21bc5c251451120193333004",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學生證",
+     "教務處",
+     "註冊組",
+     "#student_id"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "學生證",
+       "教務處",
+       "註冊組",
+       "#student_id"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "學生證",
+       "教務處",
+       "註冊組",
+       "#student_id"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "學生證",
+       "#student_id"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 7,
+      "t": [],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 9,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 11,
+      "t": [],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 13,
+      "t": [],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 15,
+      "t": [
+       "成績單"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-580",
@@ -59690,17 +61188,65 @@
    "url": "https://www.cysh.cy.edu.tw/p/412-1008-580.php",
    "category": "校園資訊",
    "date": "",
-   "updated_at": "2026-11-02",
+   "updated_at": "2026-12-28",
    "attachment_names": [],
    "keywords": [
     "繁星",
-    "學習歷程",
-    "編班"
+    "學習歷程"
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-580.json",
-   "detail_revision": "d32c8a4085b12c3734a14973821a504c8dc90cb2e47ea0b70c810b7eb4184cb9",
-   "detail_status": "parsed"
+   "detail_revision": "df2ed304a4d8ed3d4fa458a2c049c3810cfea986d7111beda379f3f697c0c3f4",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處",
+     "註冊組"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "教務處",
+       "註冊組"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "教務處",
+       "註冊組"
+      ],
+      "k": []
+     },
+     {
+      "s": 3,
+      "t": [
+       "繁星",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "繁星",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "學習歷程",
+       "#admission"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-584",
@@ -104854,5 +106400,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-27T18:12:00+08:00"
+ "last_run_at": "2026-12-28T01:00:48+08:00"
 }
