@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-27T00:20:33+08:00",
+ "generated_at": "2026-12-27T10:37:33+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -1983,7 +1983,7 @@
   "229": {
    "page_id": 229,
    "status": "ok",
-   "checked_at": "2026-10-31T22:56:50+08:00",
+   "checked_at": "2026-12-27T10:37:20+08:00",
    "path": [
     "行政單位",
     "總務處",
@@ -1995,9 +1995,16 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-229.json",
-   "detail_revision": "023e132cabb15362752607eb29bc020480d5a509508d755ee12203710047460d",
+   "detail_revision": "6e8f7d43fcfe35364a385645e9676b639023c7ca78c5a9af3bc669124b605ded",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "總務處"
+    ],
+    "segments": []
+   }
   },
   "230": {
    "page_id": 230,
@@ -2182,7 +2189,7 @@
   "245": {
    "page_id": 245,
    "status": "ok",
-   "checked_at": "2026-10-31T22:56:52+08:00",
+   "checked_at": "2026-12-27T10:37:22+08:00",
    "path": [
     "行政單位",
     "校長室",
@@ -2198,14 +2205,84 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-245.json",
-   "detail_revision": "21b526663df938bcf7494f9f98fe896dedd427725be6720d1ec529386fcd5c84",
+   "detail_revision": "9f1b7031a5fa0a5e7133c5e12e412efda682489353dbd6ae0e7a198e90fc2c15",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#school_profile"
+    ],
+    "segments": [
+     {
+      "s": 3,
+      "t": [
+       "社團",
+       "#club"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [
+       "家長"
+      ],
+      "k": []
+     },
+     {
+      "s": 6,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 7,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 8,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 10,
+      "t": [
+       "生活"
+      ],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 12,
+      "t": [],
+      "k": [
+       "place",
+       "method"
+      ]
+     }
+    ]
+   }
   },
   "246": {
    "page_id": 246,
    "status": "ok",
-   "checked_at": "2026-10-31T22:56:54+08:00",
+   "checked_at": "2026-12-27T10:37:24+08:00",
    "path": [
     "行政單位",
     "校長室",
@@ -2215,6 +2292,7 @@
    "content_hash": "424214ac05561fd2924d6ad5b21c976784309ed64b2ddb459484a49a7b5c1fe3",
    "doc_links": [],
    "keywords": [
+    "圖書館",
     "升學",
     "社團",
     "宣導",
@@ -2233,6 +2311,7 @@
     "測驗",
     "分發",
     "校史",
+    "獎學金",
     "申請",
     "科展",
     "衛生",
@@ -2247,30 +2326,506 @@
     "住宿",
     "借還書",
     "博覽會",
+    "參訪",
     "多元選修",
     "學分",
     "學生宿舍",
-    "平面圖",
-    "改過銷過",
-    "申請入學",
-    "繁星",
-    "請假"
+    "工讀",
+    "平面圖"
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-246.json",
-   "detail_revision": "be796744b2db175f87854fc09924bdb259094ef5942a9001041992694884e71e",
+   "detail_revision": "ae3a9312b6ce6571b9e3fc94b6f0c4d6e4dbf2501f6cb4a878182cc2eee9821b",
    "detail_status": "parsed",
    "attachments": [
     {
      "name": "國立嘉義高中校務發展計畫（PDF檔）",
      "url": "https://www.cysh.cy.edu.tw/var/file/8/1008/img/4/187419722.pdf"
     }
-   ]
+   ],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#school_profile"
+    ],
+    "segments": [
+     {
+      "s": 2,
+      "t": [],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2016-01-20"
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 12,
+      "t": [
+       "處室"
+      ],
+      "k": []
+     },
+     {
+      "s": 13,
+      "t": [
+       "教務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 14,
+      "t": [
+       "學務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 15,
+      "t": [
+       "總務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 16,
+      "t": [
+       "輔導室"
+      ],
+      "k": []
+     },
+     {
+      "s": 17,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 24,
+      "t": [
+       "#campus_map"
+      ],
+      "k": []
+     },
+     {
+      "s": 27,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 30,
+      "t": [
+       "#school_profile"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 32,
+      "t": [
+       "升學",
+       "#admission"
+      ],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 33,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 38,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 46,
+      "t": [
+       "處室"
+      ],
+      "k": []
+     },
+     {
+      "s": 48,
+      "t": [
+       "家長"
+      ],
+      "k": []
+     },
+     {
+      "s": 51,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 53,
+      "t": [
+       "升學",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 55,
+      "t": [
+       "選課"
+      ],
+      "k": []
+     },
+     {
+      "s": 56,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 58,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 59,
+      "t": [
+       "家長"
+      ],
+      "k": []
+     },
+     {
+      "s": 60,
+      "t": [
+       "家長"
+      ],
+      "k": []
+     },
+     {
+      "s": 69,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 73,
+      "t": [
+       "多元選修",
+       "#elective"
+      ],
+      "k": []
+     },
+     {
+      "s": 76,
+      "t": [
+       "社團",
+       "#club"
+      ],
+      "k": []
+     },
+     {
+      "s": 82,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 85,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 90,
+      "t": [
+       "網路"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 94,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 98,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 101,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 114,
+      "t": [
+       "家長"
+      ],
+      "k": []
+     },
+     {
+      "s": 116,
+      "t": [],
+      "k": [
+       "deadline"
+      ]
+     },
+     {
+      "s": 121,
+      "t": [
+       "處室"
+      ],
+      "k": []
+     },
+     {
+      "s": 122,
+      "t": [
+       "教務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 129,
+      "t": [
+       "多元選修",
+       "#elective"
+      ],
+      "k": []
+     },
+     {
+      "s": 133,
+      "t": [
+       "自修室",
+       "#study_hall"
+      ],
+      "k": []
+     },
+     {
+      "s": 138,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 141,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 154,
+      "t": [
+       "#contest",
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 163,
+      "t": [
+       "升學",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 166,
+      "t": [
+       "升學",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 168,
+      "t": [
+       "英聽"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 169,
+      "t": [
+       "英聽",
+       "期中考",
+       "升學",
+       "#admission",
+       "#exam",
+       "#midterm"
+      ],
+      "k": []
+     },
+     {
+      "s": 170,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 171,
+      "t": [
+       "比賽",
+       "#contest",
+       "#event"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 172,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 174,
+      "t": [],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 175,
+      "t": [
+       "升學",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 176,
+      "t": [
+       "獎學金",
+       "英檢",
+       "#scholarship",
+       "#certificate",
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 177,
+      "t": [
+       "英聽",
+       "#national"
+      ],
+      "k": []
+     },
+     {
+      "s": 179,
+      "t": [
+       "暑假"
+      ],
+      "k": []
+     },
+     {
+      "s": 180,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 181,
+      "t": [
+       "奧林匹亞",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 183,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 185,
+      "t": [
+       "升學",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 186,
+      "t": [
+       "比賽",
+       "#contest",
+       "#event"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 187,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 188,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "249": {
    "page_id": 249,
    "status": "ok",
-   "checked_at": "2026-10-31T22:57:01+08:00",
+   "checked_at": "2026-12-27T10:37:31+08:00",
    "path": [
     "行政單位",
     "校長室",
@@ -2285,9 +2840,31 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-249.json",
-   "detail_revision": "0539896307837dbb261f09c8ac0b673f532d95f77bbbbd191eef5688d9c16bd3",
+   "detail_revision": "0d7ebdc7dae5a29b82a9c7cd2d14cbae675a2e9016af53eea0dc0cc201f7ffd6",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#school_profile"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "250": {
    "page_id": 250,
@@ -32480,7 +33057,7 @@
   "5122": {
    "page_id": 5122,
    "status": "ok",
-   "checked_at": "2026-10-31T20:20:55+08:00",
+   "checked_at": "2026-12-27T10:37:07+08:00",
    "path": [
     "行政單位",
     "輔導室",
@@ -32492,9 +33069,16 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-5122.json",
-   "detail_revision": "0af42646f85e491628f101252f8897223f3de921bdc844eeb96fba2952f30407",
+   "detail_revision": "17eeaaadb8aa8a2c784cd0e11c56af8b5b646acbaebe0757ea949d91269887b0",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "輔導室"
+    ],
+    "segments": []
+   }
   },
   "5124": {
    "page_id": 5124,
@@ -33466,7 +34050,7 @@
   "5133": {
    "page_id": 5133,
    "status": "excluded_section",
-   "checked_at": "2026-10-31T20:20:57+08:00",
+   "checked_at": "2026-12-27T10:37:09+08:00",
    "path": [
     "行政單位",
     "主計室",
@@ -33477,7 +34061,7 @@
   "5134": {
    "page_id": 5134,
    "status": "excluded_section",
-   "checked_at": "2026-10-31T20:20:59+08:00",
+   "checked_at": "2026-12-27T10:37:11+08:00",
    "path": [
     "行政單位",
     "主計室",
@@ -33488,7 +34072,7 @@
   "5135": {
    "page_id": 5135,
    "status": "excluded_section",
-   "checked_at": "2026-10-31T20:21:01+08:00",
+   "checked_at": "2026-12-27T10:37:13+08:00",
    "path": [
     "行政單位",
     "主計室",
@@ -33508,7 +34092,7 @@
   "5137": {
    "page_id": 5137,
    "status": "ok",
-   "checked_at": "2026-10-31T20:21:03+08:00",
+   "checked_at": "2026-12-27T10:37:15+08:00",
    "path": [
     "協同單位",
     "校友會",
@@ -33526,9 +34110,56 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-5137.json",
-   "detail_revision": "6d9b4a343b399db7426544abb55d570c452e3050ce50d8c02201fb6807aed849",
+   "detail_revision": "40295ed9a8c0477aa367fa97ab8bfdc6c93239134f13e1fadcac47b6d27a9b09",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [],
+    "segments": [
+     {
+      "s": 3,
+      "t": [
+       "#event"
+      ],
+      "k": [],
+      "d": [
+       "2024-11-16"
+      ]
+     },
+     {
+      "s": 9,
+      "t": [
+       "校慶",
+       "#celebration"
+      ],
+      "k": [],
+      "d": [
+       "2023-04-14"
+      ]
+     },
+     {
+      "s": 11,
+      "t": [
+       "海大"
+      ],
+      "k": [],
+      "d": [
+       "2023-04-08"
+      ]
+     },
+     {
+      "s": 23,
+      "t": [
+       "#school_profile"
+      ],
+      "k": [],
+      "d": [
+       "2021-08-28"
+      ]
+     }
+    ]
+   }
   },
   "5138": {
    "page_id": 5138,
@@ -33662,7 +34293,7 @@
   "5140": {
    "page_id": 5140,
    "status": "excluded_section",
-   "checked_at": "2026-10-31T20:21:05+08:00",
+   "checked_at": "2026-12-27T10:37:17+08:00",
    "path": [
     "行政單位",
     "主計室",
@@ -54270,8 +54901,15 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-229.json",
-   "detail_revision": "023e132cabb15362752607eb29bc020480d5a509508d755ee12203710047460d",
-   "detail_status": "empty"
+   "detail_revision": "6e8f7d43fcfe35364a385645e9676b639023c7ca78c5a9af3bc669124b605ded",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "總務處"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-230",
@@ -54462,8 +55100,78 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-245.json",
-   "detail_revision": "21b526663df938bcf7494f9f98fe896dedd427725be6720d1ec529386fcd5c84",
-   "detail_status": "parsed"
+   "detail_revision": "9f1b7031a5fa0a5e7133c5e12e412efda682489353dbd6ae0e7a198e90fc2c15",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#school_profile"
+    ],
+    "segments": [
+     {
+      "s": 3,
+      "t": [
+       "社團",
+       "#club"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [
+       "家長"
+      ],
+      "k": []
+     },
+     {
+      "s": 6,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 7,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 8,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 10,
+      "t": [
+       "生活"
+      ],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 12,
+      "t": [],
+      "k": [
+       "place",
+       "method"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-246",
@@ -54479,6 +55187,7 @@
     "國立嘉義高中校務發展計畫（PDF檔）"
    ],
    "keywords": [
+    "圖書館",
     "升學",
     "社團",
     "宣導",
@@ -54497,6 +55206,7 @@
     "測驗",
     "分發",
     "校史",
+    "獎學金",
     "申請",
     "科展",
     "衛生",
@@ -54511,14 +55221,12 @@
     "住宿",
     "借還書",
     "博覽會",
+    "參訪",
     "多元選修",
     "學分",
     "學生宿舍",
-    "平面圖",
-    "改過銷過",
-    "申請入學",
-    "繁星",
-    "請假"
+    "工讀",
+    "平面圖"
    ],
    "documents": [
     {
@@ -54527,8 +55235,486 @@
     }
    ],
    "detail_ref": "data/details/cysh/cysh-info-246.json",
-   "detail_revision": "be796744b2db175f87854fc09924bdb259094ef5942a9001041992694884e71e",
-   "detail_status": "parsed"
+   "detail_revision": "ae3a9312b6ce6571b9e3fc94b6f0c4d6e4dbf2501f6cb4a878182cc2eee9821b",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#school_profile"
+    ],
+    "segments": [
+     {
+      "s": 2,
+      "t": [],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2016-01-20"
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 12,
+      "t": [
+       "處室"
+      ],
+      "k": []
+     },
+     {
+      "s": 13,
+      "t": [
+       "教務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 14,
+      "t": [
+       "學務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 15,
+      "t": [
+       "總務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 16,
+      "t": [
+       "輔導室"
+      ],
+      "k": []
+     },
+     {
+      "s": 17,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 24,
+      "t": [
+       "#campus_map"
+      ],
+      "k": []
+     },
+     {
+      "s": 27,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 30,
+      "t": [
+       "#school_profile"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 32,
+      "t": [
+       "升學",
+       "#admission"
+      ],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 33,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 38,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 46,
+      "t": [
+       "處室"
+      ],
+      "k": []
+     },
+     {
+      "s": 48,
+      "t": [
+       "家長"
+      ],
+      "k": []
+     },
+     {
+      "s": 51,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 53,
+      "t": [
+       "升學",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 55,
+      "t": [
+       "選課"
+      ],
+      "k": []
+     },
+     {
+      "s": 56,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 58,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 59,
+      "t": [
+       "家長"
+      ],
+      "k": []
+     },
+     {
+      "s": 60,
+      "t": [
+       "家長"
+      ],
+      "k": []
+     },
+     {
+      "s": 69,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 73,
+      "t": [
+       "多元選修",
+       "#elective"
+      ],
+      "k": []
+     },
+     {
+      "s": 76,
+      "t": [
+       "社團",
+       "#club"
+      ],
+      "k": []
+     },
+     {
+      "s": 82,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 85,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 90,
+      "t": [
+       "網路"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 94,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 98,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": []
+     },
+     {
+      "s": 101,
+      "t": [
+       "圖書館",
+       "#library"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 114,
+      "t": [
+       "家長"
+      ],
+      "k": []
+     },
+     {
+      "s": 116,
+      "t": [],
+      "k": [
+       "deadline"
+      ]
+     },
+     {
+      "s": 121,
+      "t": [
+       "處室"
+      ],
+      "k": []
+     },
+     {
+      "s": 122,
+      "t": [
+       "教務處"
+      ],
+      "k": []
+     },
+     {
+      "s": 129,
+      "t": [
+       "多元選修",
+       "#elective"
+      ],
+      "k": []
+     },
+     {
+      "s": 133,
+      "t": [
+       "自修室",
+       "#study_hall"
+      ],
+      "k": []
+     },
+     {
+      "s": 138,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 141,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 154,
+      "t": [
+       "#contest",
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 163,
+      "t": [
+       "升學",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 166,
+      "t": [
+       "升學",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 168,
+      "t": [
+       "英聽"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 169,
+      "t": [
+       "英聽",
+       "期中考",
+       "升學",
+       "#admission",
+       "#exam",
+       "#midterm"
+      ],
+      "k": []
+     },
+     {
+      "s": 170,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 171,
+      "t": [
+       "比賽",
+       "#contest",
+       "#event"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 172,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 174,
+      "t": [],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 175,
+      "t": [
+       "升學",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 176,
+      "t": [
+       "獎學金",
+       "英檢",
+       "#scholarship",
+       "#certificate",
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 177,
+      "t": [
+       "英聽",
+       "#national"
+      ],
+      "k": []
+     },
+     {
+      "s": 179,
+      "t": [
+       "暑假"
+      ],
+      "k": []
+     },
+     {
+      "s": 180,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 181,
+      "t": [
+       "奧林匹亞",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 183,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 185,
+      "t": [
+       "升學",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 186,
+      "t": [
+       "比賽",
+       "#contest",
+       "#event"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 187,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 188,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-249",
@@ -54546,8 +55732,30 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-249.json",
-   "detail_revision": "0539896307837dbb261f09c8ac0b673f532d95f77bbbbd191eef5688d9c16bd3",
-   "detail_status": "parsed"
+   "detail_revision": "0d7ebdc7dae5a29b82a9c7cd2d14cbae675a2e9016af53eea0dc0cc201f7ffd6",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#school_profile"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-250",
@@ -83422,8 +84630,15 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-5122.json",
-   "detail_revision": "0af42646f85e491628f101252f8897223f3de921bdc844eeb96fba2952f30407",
-   "detail_status": "empty"
+   "detail_revision": "17eeaaadb8aa8a2c784cd0e11c56af8b5b646acbaebe0757ea949d91269887b0",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "輔導室"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-5124",
@@ -84393,8 +85608,55 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-5137.json",
-   "detail_revision": "6d9b4a343b399db7426544abb55d570c452e3050ce50d8c02201fb6807aed849",
-   "detail_status": "parsed"
+   "detail_revision": "40295ed9a8c0477aa367fa97ab8bfdc6c93239134f13e1fadcac47b6d27a9b09",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [],
+    "segments": [
+     {
+      "s": 3,
+      "t": [
+       "#event"
+      ],
+      "k": [],
+      "d": [
+       "2024-11-16"
+      ]
+     },
+     {
+      "s": 9,
+      "t": [
+       "校慶",
+       "#celebration"
+      ],
+      "k": [],
+      "d": [
+       "2023-04-14"
+      ]
+     },
+     {
+      "s": 11,
+      "t": [
+       "海大"
+      ],
+      "k": [],
+      "d": [
+       "2023-04-08"
+      ]
+     },
+     {
+      "s": 23,
+      "t": [
+       "#school_profile"
+      ],
+      "k": [],
+      "d": [
+       "2021-08-28"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-5138",
@@ -103176,5 +104438,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-27T00:20:33+08:00"
+ "last_run_at": "2026-12-27T10:37:33+08:00"
 }
