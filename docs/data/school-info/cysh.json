@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-27T10:37:33+08:00",
+ "generated_at": "2026-12-27T18:12:00+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -2869,24 +2869,46 @@
   "250": {
    "page_id": 250,
    "status": "ok",
-   "checked_at": "2026-10-31T22:57:03+08:00",
+   "checked_at": "2026-12-27T18:11:39+08:00",
    "path": [
     "行政單位",
     "校長室",
     "校內會議",
     "行政會議"
    ],
-   "changed_at": "2026-10-31T22:57:03+08:00",
-   "content_hash": "500f110b9b270b44006eae04bb94ac71ffe5ace2771d406cd08eca5d99cc0c8a",
+   "changed_at": "2026-12-27T18:11:39+08:00",
+   "content_hash": "3967fa9648fc4c837ec7af39fd2a1857fa839914311abfae19369c860ce9ba7e",
    "doc_links": [],
    "keywords": [
     "校長"
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-250.json",
-   "detail_revision": "2e1ff97af6ad432efe02109ce9234c476cbadaf457a8d4022d2b9e5e6af1f8d4",
+   "detail_revision": "af0f0de1cfa048424c1301d9ae1796aa615cff774af0ad29844d2ef65546cb65",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#school_profile"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "252": {
    "page_id": 252,
@@ -4901,7 +4923,7 @@
   "426": {
    "page_id": 426,
    "status": "announcement_list",
-   "checked_at": "2026-10-31T22:57:05+08:00",
+   "checked_at": "2026-12-27T18:11:41+08:00",
    "path": [
     "教學單位",
     "數學科",
@@ -4911,7 +4933,7 @@
   "427": {
    "page_id": 427,
    "status": "ok",
-   "checked_at": "2026-10-31T22:57:07+08:00",
+   "checked_at": "2026-12-27T18:11:43+08:00",
    "path": [
     "教學單位",
     "數學科",
@@ -4923,14 +4945,14 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-427.json",
-   "detail_revision": "286cab6cef53a336a87570ed59758327d20a57e23269d8d92776a915d981a3fc",
+   "detail_revision": "50050b347bea5d56d53d02d14074881e4a11d00a1c6f1eb5c9d889de797f94ef",
    "detail_status": "parsed",
    "attachments": []
   },
   "430": {
    "page_id": 430,
    "status": "ok",
-   "checked_at": "2026-10-31T22:57:10+08:00",
+   "checked_at": "2026-12-27T18:11:45+08:00",
    "path": [
     "教學單位",
     "數學科",
@@ -4945,14 +4967,178 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-430.json",
-   "detail_revision": "e6ee2324aa02d2d9c3a42b727d606d81e312b241db4c1c61ed7f4e4b31aa3c19",
+   "detail_revision": "b268d94d28b53e700966862e7890cf31bfa82b629a7eea9eb779dea9cd1889ff",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [],
+    "segments": [
+     {
+      "s": 3,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 7,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       2
+      ]
+     },
+     {
+      "s": 9,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 11,
+      "t": [
+       "比賽",
+       "#contest",
+       "#safety"
+      ],
+      "k": []
+     },
+     {
+      "s": 13,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 15,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 17,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 19,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 21,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       2
+      ]
+     },
+     {
+      "s": 23,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 25,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 27,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 29,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       2
+      ]
+     },
+     {
+      "s": 31,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "431": {
    "page_id": 431,
    "status": "excluded_section",
-   "checked_at": "2026-10-31T22:57:12+08:00",
+   "checked_at": "2026-12-27T18:11:47+08:00",
    "path": [
     "教學單位",
     "數學科",
@@ -4962,7 +5148,7 @@
   "432": {
    "page_id": 432,
    "status": "excluded_section",
-   "checked_at": "2026-10-31T22:57:14+08:00",
+   "checked_at": "2026-12-27T18:11:50+08:00",
    "path": [
     "教學單位",
     "數學科",
@@ -4999,7 +5185,7 @@
   "436": {
    "page_id": 436,
    "status": "excluded_section",
-   "checked_at": "2026-11-01T10:16:00+08:00",
+   "checked_at": "2026-12-27T18:11:52+08:00",
    "path": [
     "教學單位",
     "數學科",
@@ -5049,7 +5235,7 @@
   "462": {
    "page_id": 462,
    "status": "gone",
-   "checked_at": "2026-11-01T10:16:02+08:00"
+   "checked_at": "2026-12-27T18:11:54+08:00"
   },
   "463": {
    "page_id": 463,
@@ -6212,7 +6398,7 @@
   "510": {
    "page_id": 510,
    "status": "excluded_section",
-   "checked_at": "2026-11-01T10:16:04+08:00",
+   "checked_at": "2026-12-27T18:11:56+08:00",
    "path": [
     "教學單位",
     "音樂科",
@@ -6222,7 +6408,7 @@
   "513": {
    "page_id": 513,
    "status": "ok",
-   "checked_at": "2026-11-01T10:16:06+08:00",
+   "checked_at": "2026-12-27T18:11:58+08:00",
    "path": [
     "教學單位",
     "美術科",
@@ -6236,9 +6422,31 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-513.json",
-   "detail_revision": "edbe2755fec713cc4de7fbee55a76de0438eb80b543a4a7e509114d522568130",
+   "detail_revision": "df1fa1728c0fde8d1c23974e65cc2d05c3d378a9b0cc7f0ef6abfec8e5b69980",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [],
+    "segments": [
+     {
+      "s": 1,
+      "t": [
+       "#admission"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 3,
+      "t": [
+       "#admission"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "514": {
    "page_id": 514,
@@ -55766,15 +55974,37 @@
    "url": "https://www.cysh.cy.edu.tw/p/412-1008-250.php",
    "category": "校園資訊",
    "date": "",
-   "updated_at": "2026-10-31",
+   "updated_at": "2026-12-27",
    "attachment_names": [],
    "keywords": [
     "校長"
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-250.json",
-   "detail_revision": "2e1ff97af6ad432efe02109ce9234c476cbadaf457a8d4022d2b9e5e6af1f8d4",
-   "detail_status": "parsed"
+   "detail_revision": "af0f0de1cfa048424c1301d9ae1796aa615cff774af0ad29844d2ef65546cb65",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#school_profile"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "#school_profile"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-252",
@@ -57738,7 +57968,7 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-427.json",
-   "detail_revision": "286cab6cef53a336a87570ed59758327d20a57e23269d8d92776a915d981a3fc",
+   "detail_revision": "50050b347bea5d56d53d02d14074881e4a11d00a1c6f1eb5c9d889de797f94ef",
    "detail_status": "parsed"
   },
   {
@@ -57758,8 +57988,172 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-430.json",
-   "detail_revision": "e6ee2324aa02d2d9c3a42b727d606d81e312b241db4c1c61ed7f4e4b31aa3c19",
-   "detail_status": "parsed"
+   "detail_revision": "b268d94d28b53e700966862e7890cf31bfa82b629a7eea9eb779dea9cd1889ff",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [],
+    "segments": [
+     {
+      "s": 3,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 7,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       2
+      ]
+     },
+     {
+      "s": 9,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 11,
+      "t": [
+       "比賽",
+       "#contest",
+       "#safety"
+      ],
+      "k": []
+     },
+     {
+      "s": 13,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 15,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 17,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 19,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 21,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       2
+      ]
+     },
+     {
+      "s": 23,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 25,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 27,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 29,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       2
+      ]
+     },
+     {
+      "s": 31,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-433",
@@ -58911,8 +59305,30 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-513.json",
-   "detail_revision": "edbe2755fec713cc4de7fbee55a76de0438eb80b543a4a7e509114d522568130",
-   "detail_status": "parsed"
+   "detail_revision": "df1fa1728c0fde8d1c23974e65cc2d05c3d378a9b0cc7f0ef6abfec8e5b69980",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [],
+    "segments": [
+     {
+      "s": 1,
+      "t": [
+       "#admission"
+      ],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 3,
+      "t": [
+       "#admission"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-514",
@@ -104438,5 +104854,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-27T10:37:33+08:00"
+ "last_run_at": "2026-12-27T18:12:00+08:00"
 }
