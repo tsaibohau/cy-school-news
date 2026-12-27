@@ -34,3 +34,5 @@
 
 ### 2026-12-27 09:32（台北）D5 獨立補檔草稿
 - Bohau 09:30 明確批准提交缺漏建庫檔的獨立草稿。main 未改，兩個原始來源及新增檔的 Git blob 完全相同。草稿 [#224](https://github.com/tsaibohau/cy-school-news/pull/224) 只新增原始 migration 86 行、帳本補記9行，無刪除；未執行 SQL、未合併、未部署。開立當下 CI 尚無結果，待後續查驗。正式庫現況未獨立查證，後續上線/資料庫變更另批准。模型維持暫停。
+
+- 09:50：#224 的 [Local RLS database tests](https://github.com/tsaibohau/cy-school-news/actions/runs/52038521544) 已成功：隔離資料庫重建步驟與11組權限/資料行為測試全過。不是正式資料庫，未證明正式庫現況，也非新增函式的獨立功能測試；草稿仍未合併。等待 Bohau 後續決定。
