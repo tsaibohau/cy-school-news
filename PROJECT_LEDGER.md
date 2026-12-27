@@ -3325,3 +3325,12 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
 - 版本號：app.js v179、style.css v131、push-subscription.js v42、account-config.js v49、cache cy-news-v237。
 - 驗證：`tests/test_keyword_push.js`；本機 Postgres 16 跑 `tests/pg/keyword_push.sql`；`tests/local/keyword_push_e2e.mjs` 用 deno 真的執行函式、真的加密，資料庫和推播服務是假的，三次執行的結果是「寄出 2、停用 1、重試 1」→「只補寄 1」→「不再寄」。沒有在真的 iPhone 上試過，也沒有寄出任何真的推播。
 - 下一個唯一動作：等 Bohau 決定合併和上線步驟。
+
+
+## 2026-12-27 補回問校務管理員原文查找的建庫檔（Dot，獨立草稿）
+
+- 起因：Claude 最後交接 D5 指出 `supabase/migrations/20261218120000_qa_rag_term_passages.sql` 正式主分支缺漏；Bohau 09:30 批准先提交獨立草稿，不包含合併或執行 SQL。
+- 來源：`claude/qa-rag-prompt` 與 `claude/qa-rag-synonyms` 中該原始檔 blob SHA 同為 `1b7ad5872bc4663af1704c108bfeab48f2ec9a48`，本草稿逐字復原；不新增、不改寫其他 migration。
+- 靜態核對：查找函式僅供已登入管理員，撤銷 public/anon 執行權且以 `auth.uid()` / `is_app_admin()` 守門；查詢有筆數與長度限制，排除下架與進修部，資料只讀。依賴的管理員驗證、私有公告與生命週期表的 migration 在它之前。正式庫現況尚未獨立查證。
+- 驗證範圍：原檔 blob 一致、靜態檢查、僅草稿與帳本。未執行 SQL、未執行正式庫 migration、沒有改動正式網站、資料庫、密鑰或推播。CI 與獨立本機建庫驗證另看結果，不假稱已做。
+- 退回：未合併時關閉草稿即可；不得擅自變更正式 migration 歷史或刪除正式函式。若日後合併，先另行查核資料庫現況和備份並取得 Bohau 明確批准，不能直接 `db push` 或 repair。
