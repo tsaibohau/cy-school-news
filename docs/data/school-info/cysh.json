@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-28T10:55:37+08:00",
+ "generated_at": "2026-12-28T19:19:56+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -6470,7 +6470,7 @@
   "515": {
    "page_id": 515,
    "status": "excluded_section",
-   "checked_at": "2026-11-03T12:05:13+08:00",
+   "checked_at": "2026-12-28T19:19:44+08:00",
    "path": [
     "教學單位",
     "美術科",
@@ -8742,7 +8742,7 @@
   "707": {
    "page_id": 707,
    "status": "ok",
-   "checked_at": "2026-11-03T04:53:35+08:00",
+   "checked_at": "2026-12-28T19:19:34+08:00",
    "path": [
     "協同單位",
     "家長會",
@@ -8754,9 +8754,16 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-707.json",
-   "detail_revision": "205575229f09136d3a2e7940f37a6ce98638e7f97bd525655ded1d65a5ece77f",
+   "detail_revision": "f8ed4cc71e7111394ec23d9492f4255f3aeb2662e364ea64b5cedb93dbc2d7bd",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "家長"
+    ],
+    "segments": []
+   }
   },
   "712": {
    "page_id": 712,
@@ -10566,7 +10573,7 @@
   "800": {
    "page_id": 800,
    "status": "ok",
-   "checked_at": "2026-11-03T09:59:39+08:00",
+   "checked_at": "2026-12-28T19:19:36+08:00",
    "path": [
     "行政單位",
     "輔導室",
@@ -10582,7 +10589,7 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-800.json",
-   "detail_revision": "7acb594243365e13d62ea6d52c69ebd6a4955bb2f8fcc186ca8b80c885ee9563",
+   "detail_revision": "7cd2f8e3aeb02cf7aa03a76ba341c6fce4a8696c808578de2b2847932ec37575",
    "detail_status": "parsed",
    "attachments": [],
    "tokens": {
@@ -10616,7 +10623,7 @@
   "821": {
    "page_id": 821,
    "status": "ok",
-   "checked_at": "2026-11-03T09:59:42+08:00",
+   "checked_at": "2026-12-28T19:19:38+08:00",
    "path": [
     "行政單位",
     "輔導室",
@@ -10636,7 +10643,7 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-821.json",
-   "detail_revision": "3124393a0e7298b4ef0933cf8c8adea193028d87ca75e7e4a0adec3ccc88fdd4",
+   "detail_revision": "47d76b15300f2d30ef1cf1765ad53aa4b7dcb8527e2b5ac2eb84a80abaefa7ef",
    "detail_status": "parsed",
    "attachments": [],
    "tokens": {
@@ -10797,7 +10804,7 @@
   "842": {
    "page_id": 842,
    "status": "excluded_section",
-   "checked_at": "2026-11-03T09:59:44+08:00",
+   "checked_at": "2026-12-28T19:19:40+08:00",
    "path": [
     "教學單位",
     "美術科",
@@ -10808,7 +10815,7 @@
   "843": {
    "page_id": 843,
    "status": "excluded_section",
-   "checked_at": "2026-11-03T12:05:16+08:00",
+   "checked_at": "2026-12-28T19:19:46+08:00",
    "path": [
     "教學單位",
     "美術科",
@@ -10819,7 +10826,7 @@
   "846": {
    "page_id": 846,
    "status": "ok",
-   "checked_at": "2026-11-03T12:05:18+08:00",
+   "checked_at": "2026-12-28T19:19:48+08:00",
    "path": [
     "教學單位",
     "音樂科",
@@ -10831,7 +10838,7 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-846.json",
-   "detail_revision": "803bf522b7d77e4b0f27e7083a4e1fa0c089ef2a8b3e735cc62a061b1b707b0e",
+   "detail_revision": "95154d4e4f16829cfaf8bdf5359f61846e6535ae51a41e75466246d36cac5b8d",
    "detail_status": "parsed",
    "attachments": [],
    "tokens": {
@@ -10839,13 +10846,56 @@
     "title": [
      "#school_profile"
     ],
-    "segments": []
+    "segments": [
+     {
+      "s": 3,
+      "t": [
+       "師大"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [
+       "師大"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "師大"
+      ],
+      "k": []
+     },
+     {
+      "s": 19,
+      "t": [
+       "師大"
+      ],
+      "k": []
+     },
+     {
+      "s": 24,
+      "t": [
+       "師大"
+      ],
+      "k": []
+     },
+     {
+      "s": 25,
+      "t": [
+       "師大"
+      ],
+      "k": []
+     }
+    ]
    }
   },
   "847": {
    "page_id": 847,
    "status": "announcement_list",
-   "checked_at": "2026-11-03T12:35:35+08:00",
+   "checked_at": "2026-12-28T19:19:50+08:00",
    "path": [
     "教學單位",
     "音樂科",
@@ -10855,7 +10905,7 @@
   "848": {
    "page_id": 848,
    "status": "excluded_section",
-   "checked_at": "2026-11-03T12:35:37+08:00",
+   "checked_at": "2026-12-28T19:19:52+08:00",
    "path": [
     "教學單位",
     "音樂科",
@@ -10866,7 +10916,7 @@
   "849": {
    "page_id": 849,
    "status": "excluded_section",
-   "checked_at": "2026-11-03T12:35:39+08:00",
+   "checked_at": "2026-12-28T19:19:54+08:00",
    "path": [
     "教學單位",
     "音樂科",
@@ -62445,8 +62495,15 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-707.json",
-   "detail_revision": "205575229f09136d3a2e7940f37a6ce98638e7f97bd525655ded1d65a5ece77f",
-   "detail_status": "parsed"
+   "detail_revision": "f8ed4cc71e7111394ec23d9492f4255f3aeb2662e364ea64b5cedb93dbc2d7bd",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "家長"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-712",
@@ -64288,7 +64345,7 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-800.json",
-   "detail_revision": "7acb594243365e13d62ea6d52c69ebd6a4955bb2f8fcc186ca8b80c885ee9563",
+   "detail_revision": "7cd2f8e3aeb02cf7aa03a76ba341c6fce4a8696c808578de2b2847932ec37575",
    "detail_status": "parsed",
    "tokens": {
     "v": 1,
@@ -64341,7 +64398,7 @@
     }
    ],
    "detail_ref": "data/details/cysh/cysh-info-821.json",
-   "detail_revision": "3124393a0e7298b4ef0933cf8c8adea193028d87ca75e7e4a0adec3ccc88fdd4",
+   "detail_revision": "47d76b15300f2d30ef1cf1765ad53aa4b7dcb8527e2b5ac2eb84a80abaefa7ef",
    "detail_status": "parsed",
    "tokens": {
     "v": 1,
@@ -64506,14 +64563,57 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-846.json",
-   "detail_revision": "803bf522b7d77e4b0f27e7083a4e1fa0c089ef2a8b3e735cc62a061b1b707b0e",
+   "detail_revision": "95154d4e4f16829cfaf8bdf5359f61846e6535ae51a41e75466246d36cac5b8d",
    "detail_status": "parsed",
    "tokens": {
     "v": 1,
     "title": [
      "#school_profile"
     ],
-    "segments": []
+    "segments": [
+     {
+      "s": 3,
+      "t": [
+       "師大"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [
+       "師大"
+      ],
+      "k": []
+     },
+     {
+      "s": 9,
+      "t": [
+       "師大"
+      ],
+      "k": []
+     },
+     {
+      "s": 19,
+      "t": [
+       "師大"
+      ],
+      "k": []
+     },
+     {
+      "s": 24,
+      "t": [
+       "師大"
+      ],
+      "k": []
+     },
+     {
+      "s": 25,
+      "t": [
+       "師大"
+      ],
+      "k": []
+     }
+    ]
    }
   },
   {
@@ -106802,5 +106902,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-28T10:55:37+08:00"
+ "last_run_at": "2026-12-28T19:19:56+08:00"
 }
