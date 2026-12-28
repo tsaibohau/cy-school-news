@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2026-12-28T01:00:48+08:00",
+ "generated_at": "2026-12-28T10:55:37+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -7659,7 +7659,7 @@
   "584": {
    "page_id": 584,
    "status": "ok",
-   "checked_at": "2026-11-02T10:42:14+08:00",
+   "checked_at": "2026-12-28T10:55:17+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -7684,9 +7684,107 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-584.json",
-   "detail_revision": "23735fa070c056f5216a68d8099ab42c62b59819ed5badb63e198468dc646c14",
+   "detail_revision": "bc027f03d5c1d0984fa0637e11d9022dfa9d09df82a67a3218c52bda37b495df",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處",
+     "註冊組",
+     "志願",
+     "#admission"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "教務處",
+       "註冊組",
+       "繁星",
+       "#admission"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 1,
+      "t": [
+       "教務處",
+       "註冊組",
+       "繁星",
+       "#admission"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 3,
+      "t": [
+       "英聽",
+       "報名",
+       "#national",
+       "#certificate"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "升學",
+       "#admission"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 8,
+      "t": [
+       "申請入學",
+       "繳交",
+       "#admission",
+       "#enrollment"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 9,
+      "t": [
+       "教務處",
+       "註冊組"
+      ],
+      "k": []
+     },
+     {
+      "s": 10,
+      "t": [
+       "教務處",
+       "註冊組"
+      ],
+      "k": []
+     },
+     {
+      "s": 12,
+      "t": [
+       "師大"
+      ],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2020-10-17"
+      ]
+     }
+    ]
+   }
   },
   "586": {
    "page_id": 586,
@@ -7783,7 +7881,7 @@
   "588": {
    "page_id": 588,
    "status": "ok",
-   "checked_at": "2026-11-02T10:42:17+08:00",
+   "checked_at": "2026-12-28T10:55:20+08:00",
    "path": [
     "行政單位",
     "學務處",
@@ -7796,9 +7894,17 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-588.json",
-   "detail_revision": "724df2ad983869791f20fc27e93aea8a532bb2fbf0f79ca9589b3a16335d80dd",
+   "detail_revision": "c61b696b35990d997ee269bf40e51d10b3cea3148e09107ed271a9c2be4cdda5",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處",
+     "教官室"
+    ],
+    "segments": []
+   }
   },
   "590": {
    "page_id": 590,
@@ -7940,7 +8046,7 @@
   "618": {
    "page_id": 618,
    "status": "ok",
-   "checked_at": "2026-11-02T18:02:24+08:00",
+   "checked_at": "2026-12-28T10:55:22+08:00",
    "path": [
     "協同單位",
     "家長會",
@@ -7954,14 +8060,31 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-618.json",
-   "detail_revision": "8b2bfe7771c427b328e39e832b264c240ad4db4e8d8328a0763713a3d1c62e44",
+   "detail_revision": "949a2eaea4d06c608f95fe0f0920e6bf216c98882696ddd80666b776b092f074",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "家長",
+     "#school_profile"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "家長",
+       "#school_profile"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   "620": {
    "page_id": 620,
    "status": "ok",
-   "checked_at": "2026-11-02T18:02:27+08:00",
+   "checked_at": "2026-12-28T10:55:24+08:00",
    "path": [
     "協同單位",
     "家長會",
@@ -7975,9 +8098,58 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-620.json",
-   "detail_revision": "9138e9047e43c82181aa48307a13b17280b28fd84f2cca6bf99dc470fa6de227",
+   "detail_revision": "f555a97e94bc0132c3e4155ff5ef0de4ae609ba43857893b22a95b604c985eb7",
    "detail_status": "parsed",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "家長"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "家長"
+      ],
+      "k": []
+     },
+     {
+      "s": 15,
+      "t": [
+       "中興"
+      ],
+      "k": []
+     },
+     {
+      "s": 30,
+      "t": [
+       "#health"
+      ],
+      "k": []
+     },
+     {
+      "s": 38,
+      "t": [
+       "#health"
+      ],
+      "k": [],
+      "d": [
+       "2015-09-10"
+      ]
+     },
+     {
+      "s": 40,
+      "t": [
+       "中興"
+      ],
+      "k": [],
+      "d": [
+       "2017-09-10"
+      ]
+     }
+    ]
+   }
   },
   "626": {
    "page_id": 626,
@@ -7993,7 +8165,7 @@
   "631": {
    "page_id": 631,
    "status": "announcement_list",
-   "checked_at": "2026-11-02T18:02:29+08:00",
+   "checked_at": "2026-12-28T10:55:26+08:00",
    "path": [
     "教學單位",
     "美術科",
@@ -8014,7 +8186,7 @@
   "655": {
    "page_id": 655,
    "status": "ok",
-   "checked_at": "2026-11-02T19:14:22+08:00",
+   "checked_at": "2026-12-28T10:55:28+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -8027,14 +8199,21 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-655.json",
-   "detail_revision": "233a7c2677e2f7e0e357211bf84d7200d2a763f2d9d2493a1c00a129c9dde2ff",
+   "detail_revision": "bd1c7e42a2a20def54d9057a3a13d5ef13baa36acd93d889cfeb53ae9d2eb934",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處"
+    ],
+    "segments": []
+   }
   },
   "656": {
    "page_id": 656,
    "status": "ok",
-   "checked_at": "2026-11-02T19:14:24+08:00",
+   "checked_at": "2026-12-28T10:55:30+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -8047,14 +8226,22 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-656.json",
-   "detail_revision": "db9bb2f8e20d3d2eba8f3422eec954988d3de19de7c3ec8107e3e78a73ff6189",
+   "detail_revision": "9d6e4f577126a4de4589bf49ae20c23406f0d55da1ae40dbe37af17dae75c5c6",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處",
+     "#enrollment"
+    ],
+    "segments": []
+   }
   },
   "658": {
    "page_id": 658,
    "status": "ok",
-   "checked_at": "2026-11-02T19:14:26+08:00",
+   "checked_at": "2026-12-28T10:55:32+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -8067,14 +8254,21 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-658.json",
-   "detail_revision": "9b296dd70de2ad076abecaf49efc7d3f9faa7979fde84c9064af476fb3b99298",
+   "detail_revision": "b81172157bbe7d6c691e3e74c522511176e5f30258fa1ffcc59f442800d3b7b3",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處"
+    ],
+    "segments": []
+   }
   },
   "660": {
    "page_id": 660,
    "status": "ok",
-   "checked_at": "2026-11-03T04:53:31+08:00",
+   "checked_at": "2026-12-28T10:55:34+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -8087,9 +8281,16 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-660.json",
-   "detail_revision": "0e54c1aeed2f8e390f3d0ef33bb53d7d8a47d62a0691ad182ae4f3c1ccc41ab0",
+   "detail_revision": "dc73d2fc7913e6e527799db9c5c0ccb398014bf401a9026ce677be5bdcc98a1c",
    "detail_status": "empty",
-   "attachments": []
+   "attachments": [],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處"
+    ],
+    "segments": []
+   }
   },
   "661": {
    "page_id": 661,
@@ -8522,7 +8723,7 @@
   "696": {
    "page_id": 696,
    "status": "ok",
-   "checked_at": "2026-11-03T04:53:33+08:00",
+   "checked_at": "2026-12-28T10:55:36+08:00",
    "path": [
     "協同單位",
     "員生社",
@@ -8534,7 +8735,7 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-696.json",
-   "detail_revision": "7e5b70d062d4c249872f26066345000cccf79b64f6e8340d82b8711b51f5174c",
+   "detail_revision": "27fa787bea79975a19abf70d1d450b104028cc08a317c0391e46a615383776d9",
    "detail_status": "parsed",
    "attachments": []
   },
@@ -61274,8 +61475,106 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-584.json",
-   "detail_revision": "23735fa070c056f5216a68d8099ab42c62b59819ed5badb63e198468dc646c14",
-   "detail_status": "parsed"
+   "detail_revision": "bc027f03d5c1d0984fa0637e11d9022dfa9d09df82a67a3218c52bda37b495df",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處",
+     "註冊組",
+     "志願",
+     "#admission"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "教務處",
+       "註冊組",
+       "繁星",
+       "#admission"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 1,
+      "t": [
+       "教務處",
+       "註冊組",
+       "繁星",
+       "#admission"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 3,
+      "t": [
+       "英聽",
+       "報名",
+       "#national",
+       "#certificate"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "升學",
+       "#admission"
+      ],
+      "k": [
+       "audience"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 8,
+      "t": [
+       "申請入學",
+       "繳交",
+       "#admission",
+       "#enrollment"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 9,
+      "t": [
+       "教務處",
+       "註冊組"
+      ],
+      "k": []
+     },
+     {
+      "s": 10,
+      "t": [
+       "教務處",
+       "註冊組"
+      ],
+      "k": []
+     },
+     {
+      "s": 12,
+      "t": [
+       "師大"
+      ],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2020-10-17"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-586",
@@ -61380,8 +61679,16 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-588.json",
-   "detail_revision": "724df2ad983869791f20fc27e93aea8a532bb2fbf0f79ca9589b3a16335d80dd",
-   "detail_status": "empty"
+   "detail_revision": "c61b696b35990d997ee269bf40e51d10b3cea3148e09107ed271a9c2be4cdda5",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "學務處",
+     "教官室"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-590",
@@ -61517,8 +61824,25 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-618.json",
-   "detail_revision": "8b2bfe7771c427b328e39e832b264c240ad4db4e8d8328a0763713a3d1c62e44",
-   "detail_status": "parsed"
+   "detail_revision": "949a2eaea4d06c608f95fe0f0920e6bf216c98882696ddd80666b776b092f074",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "家長",
+     "#school_profile"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "家長",
+       "#school_profile"
+      ],
+      "k": []
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-620",
@@ -61536,8 +61860,57 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-620.json",
-   "detail_revision": "9138e9047e43c82181aa48307a13b17280b28fd84f2cca6bf99dc470fa6de227",
-   "detail_status": "parsed"
+   "detail_revision": "f555a97e94bc0132c3e4155ff5ef0de4ae609ba43857893b22a95b604c985eb7",
+   "detail_status": "parsed",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "家長"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "家長"
+      ],
+      "k": []
+     },
+     {
+      "s": 15,
+      "t": [
+       "中興"
+      ],
+      "k": []
+     },
+     {
+      "s": 30,
+      "t": [
+       "#health"
+      ],
+      "k": []
+     },
+     {
+      "s": 38,
+      "t": [
+       "#health"
+      ],
+      "k": [],
+      "d": [
+       "2015-09-10"
+      ]
+     },
+     {
+      "s": 40,
+      "t": [
+       "中興"
+      ],
+      "k": [],
+      "d": [
+       "2017-09-10"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "cysh-info-655",
@@ -61553,8 +61926,15 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-655.json",
-   "detail_revision": "233a7c2677e2f7e0e357211bf84d7200d2a763f2d9d2493a1c00a129c9dde2ff",
-   "detail_status": "empty"
+   "detail_revision": "bd1c7e42a2a20def54d9057a3a13d5ef13baa36acd93d889cfeb53ae9d2eb934",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-656",
@@ -61570,8 +61950,16 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-656.json",
-   "detail_revision": "db9bb2f8e20d3d2eba8f3422eec954988d3de19de7c3ec8107e3e78a73ff6189",
-   "detail_status": "empty"
+   "detail_revision": "9d6e4f577126a4de4589bf49ae20c23406f0d55da1ae40dbe37af17dae75c5c6",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處",
+     "#enrollment"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-658",
@@ -61587,8 +61975,15 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-658.json",
-   "detail_revision": "9b296dd70de2ad076abecaf49efc7d3f9faa7979fde84c9064af476fb3b99298",
-   "detail_status": "empty"
+   "detail_revision": "b81172157bbe7d6c691e3e74c522511176e5f30258fa1ffcc59f442800d3b7b3",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-660",
@@ -61604,8 +61999,15 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-660.json",
-   "detail_revision": "0e54c1aeed2f8e390f3d0ef33bb53d7d8a47d62a0691ad182ae4f3c1ccc41ab0",
-   "detail_status": "empty"
+   "detail_revision": "dc73d2fc7913e6e527799db9c5c0ccb398014bf401a9026ce677be5bdcc98a1c",
+   "detail_status": "empty",
+   "tokens": {
+    "v": 1,
+    "title": [
+     "教務處"
+    ],
+    "segments": []
+   }
   },
   {
    "id": "cysh-info-661",
@@ -62026,7 +62428,7 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-696.json",
-   "detail_revision": "7e5b70d062d4c249872f26066345000cccf79b64f6e8340d82b8711b51f5174c",
+   "detail_revision": "27fa787bea79975a19abf70d1d450b104028cc08a317c0391e46a615383776d9",
    "detail_status": "parsed"
   },
   {
@@ -106400,5 +106802,5 @@
    ]
   }
  ],
- "last_run_at": "2026-12-28T01:00:48+08:00"
+ "last_run_at": "2026-12-28T10:55:37+08:00"
 }
