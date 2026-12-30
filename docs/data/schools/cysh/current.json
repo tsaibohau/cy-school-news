@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-29T23:45:07+08:00",
+ "generated_at": "2026-12-30T11:29:36+08:00",
  "school": {
   "id": "cysh",
   "name": "國立嘉義高級中學",
@@ -8,6 +8,1698 @@
   "base": "https://www.cysh.cy.edu.tw"
  },
  "items": [
+  {
+   "id": "cysh-137515",
+   "title": "【【賀】本校318黃琛叡、張耘誠、顏翊安、王銓毅參加115學年度學科能力競賽化學科全國決賽榮獲佳績",
+   "date": "2026-12-30",
+   "source_category": "榮譽榜",
+   "school": "cysh",
+   "school_name": "嘉中",
+   "url": "https://www.cysh.cy.edu.tw/p/406-1008-137515,r17.php",
+   "category": "榮譽榜",
+   "first_seen": "2026-12-30T11:29:36+08:00",
+   "detail_status": "parsed",
+   "detail_attempts": 1,
+   "summary_version": "extractive-v4",
+   "snippet_tried": true,
+   "tokens": {
+    "v": 1,
+    "title": [
+     "比賽",
+     "#contest"
+    ],
+    "segments": []
+   }
+  },
+  {
+   "id": "cysh-137520",
+   "title": "115-1期末考高三國文解析",
+   "date": "2026-12-30",
+   "source_category": "校園訊息",
+   "school": "cysh",
+   "school_name": "嘉中",
+   "url": "https://www.cysh.cy.edu.tw/p/406-1008-137520,r12.php",
+   "category": "段考考試",
+   "first_seen": "2026-12-30T11:29:36+08:00",
+   "detail_status": "parsed",
+   "detail_attempts": 1,
+   "summary_version": "extractive-v4",
+   "snippet_tried": true,
+   "audience": {
+    "grades": [
+     3
+    ],
+    "classes": [],
+    "all_school": false
+   },
+   "tokens": {
+    "v": 1,
+    "title": [
+     "期末考",
+     "#final"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "註冊組"
+      ],
+      "k": [],
+      "d": [
+       "2026-12-30"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "cysh-137522",
+   "title": "116年全民國防教育寒假戰鬥營",
+   "date": "2026-12-30",
+   "source_category": "校外訊息",
+   "school": "cysh",
+   "school_name": "嘉中",
+   "url": "https://www.cysh.cy.edu.tw/p/406-1008-137522,r13.php",
+   "category": "研習活動",
+   "first_seen": "2026-12-30T11:29:36+08:00",
+   "detail_status": "parsed",
+   "detail_attempts": 1,
+   "summary_version": "extractive-v4",
+   "snippet_tried": true,
+   "tokens": {
+    "v": 1,
+    "title": [
+     "寒假"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "寒假"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 2,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 4,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 5,
+      "t": [
+       "無人機",
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 6,
+      "t": [
+       "報名"
+      ],
+      "k": []
+     },
+     {
+      "s": 7,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2026-12-30",
+       "2027-01-06"
+      ]
+     },
+     {
+      "s": 8,
+      "t": [],
+      "k": [
+       "deadline",
+       "time",
+       "audience"
+      ],
+      "d": [
+       "1995-01-01"
+      ]
+     },
+     {
+      "s": 9,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 10,
+      "t": [
+       "截止",
+       "報名",
+       "#event",
+       "#contact"
+      ],
+      "k": [
+       "deadline",
+       "required"
+      ]
+     },
+     {
+      "s": 11,
+      "t": [
+       "寒假"
+      ],
+      "k": []
+     },
+     {
+      "s": 13,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 15,
+      "t": [
+       "寒假"
+      ],
+      "k": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "cysh-137519",
+   "title": "南臺科技大學「2027第二十屆全國高中職經營企劃案暨專題製作競賽」",
+   "date": "2026-12-30",
+   "source_category": "校外訊息",
+   "school": "cysh",
+   "school_name": "嘉中",
+   "url": "https://www.cysh.cy.edu.tw/p/406-1008-137519,r13.php",
+   "category": "競賽",
+   "first_seen": "2026-12-30T11:29:36+08:00",
+   "detail_status": "parsed",
+   "detail_attempts": 1,
+   "summary_version": "extractive-v4",
+   "snippet_tried": true,
+   "calendar_events": [
+    {
+     "kind": "deadline",
+     "date": "2027-01-18",
+     "provenance": "verified_announcement_deadline",
+     "source_revision": "274b0d5523e5a38b61d5e85b67045ffd19f3c430d37b8ee2a9dd8232e6010472"
+    }
+   ],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "比賽",
+     "#contest"
+    ],
+    "segments": [
+     {
+      "s": 1,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "deadline",
+       "time"
+      ],
+      "d": [
+       "2027-01-18",
+       "2027-02-26"
+      ]
+     },
+     {
+      "s": 2,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2027-04-14"
+      ]
+     },
+     {
+      "s": 3,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 4,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "required",
+       "method"
+      ]
+     },
+     {
+      "s": 6,
+      "t": [
+       "#contact"
+      ],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 11,
+      "t": [
+       "#campus_map"
+      ],
+      "k": []
+     },
+     {
+      "s": 12,
+      "t": [],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 13,
+      "t": [
+       "#contact"
+      ],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 14,
+      "t": [],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 19,
+      "t": [
+       "截止"
+      ],
+      "k": [
+       "deadline"
+      ]
+     },
+     {
+      "s": 21,
+      "t": [
+       "報名",
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 25,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2027-01-18",
+       "2027-02-26"
+      ]
+     },
+     {
+      "s": 26,
+      "t": [],
+      "k": [
+       "time"
+      ]
+     },
+     {
+      "s": 27,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2027-04-14"
+      ]
+     },
+     {
+      "s": 28,
+      "t": [],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 29,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 30,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "required",
+       "method"
+      ]
+     },
+     {
+      "s": 32,
+      "t": [],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 33,
+      "t": [
+       "#contact"
+      ],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 43,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 44,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 46,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 47,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 48,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 49,
+      "t": [
+       "投影片"
+      ],
+      "k": []
+     },
+     {
+      "s": 53,
+      "t": [],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 54,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 55,
+      "t": [
+       "網路",
+       "報名",
+       "繳交"
+      ],
+      "k": []
+     },
+     {
+      "s": 56,
+      "t": [
+       "網路",
+       "報名"
+      ],
+      "k": [
+       "deadline",
+       "time"
+      ],
+      "d": [
+       "2027-01-18",
+       "2027-02-26"
+      ]
+     },
+     {
+      "s": 57,
+      "t": [
+       "繳交"
+      ],
+      "k": [
+       "deadline",
+       "time"
+      ],
+      "d": [
+       "2027-02-01",
+       "2027-02-26"
+      ]
+     },
+     {
+      "s": 58,
+      "t": [
+       "#contest"
+      ],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2027-03-12"
+      ]
+     },
+     {
+      "s": 59,
+      "t": [
+       "繳交",
+       "投影片"
+      ],
+      "k": [
+       "deadline",
+       "time",
+       "method"
+      ],
+      "d": [
+       "2027-03-15",
+       "2027-03-26"
+      ]
+     },
+     {
+      "s": 60,
+      "t": [
+       "#contest"
+      ],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2027-04-14"
+      ]
+     },
+     {
+      "s": 61,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 64,
+      "t": [
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 65,
+      "t": [],
+      "k": [
+       "penalty"
+      ]
+     },
+     {
+      "s": 66,
+      "t": [
+       "報名",
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "deny"
+      ]
+     },
+     {
+      "s": 67,
+      "t": [],
+      "k": [
+       "allow"
+      ]
+     },
+     {
+      "s": 68,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 73,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 74,
+      "t": [
+       "網路",
+       "報名"
+      ],
+      "k": []
+     },
+     {
+      "s": 75,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "required",
+       "method"
+      ]
+     },
+     {
+      "s": 76,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 77,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "time",
+       "required",
+       "method"
+      ],
+      "d": [
+       "2027-02-26"
+      ]
+     },
+     {
+      "s": 78,
+      "t": [
+       "繳交",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 79,
+      "t": [
+       "繳交"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 80,
+      "t": [
+       "繳交"
+      ],
+      "k": [
+       "method",
+       "deny"
+      ]
+     },
+     {
+      "s": 81,
+      "t": [
+       "繳交"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 83,
+      "t": [
+       "學生證",
+       "比賽",
+       "#contest",
+       "#student_id"
+      ],
+      "k": []
+     },
+     {
+      "s": 84,
+      "t": [],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 85,
+      "t": [
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 86,
+      "t": [
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 87,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 88,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 89,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 90,
+      "t": [
+       "繳交",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 91,
+      "t": [
+       "#contest"
+      ],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2027-03-15",
+       "2027-03-26"
+      ]
+     },
+     {
+      "s": 92,
+      "t": [
+       "繳交"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 93,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "cysh-137518",
+   "title": "國立勤益科技大學2027年第21屆 台灣智慧型機器人大賽",
+   "date": "2026-12-30",
+   "source_category": "校外訊息",
+   "school": "cysh",
+   "school_name": "嘉中",
+   "url": "https://www.cysh.cy.edu.tw/p/406-1008-137518,r13.php",
+   "category": "競賽",
+   "first_seen": "2026-12-30T11:29:36+08:00",
+   "detail_status": "parsed",
+   "detail_attempts": 2,
+   "summary_version": "extractive-v4",
+   "snippet_tried": true,
+   "tokens": {
+    "v": 1,
+    "title": [
+     "勤益"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "比賽",
+       "升學",
+       "#admission",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2027-03-06"
+      ]
+     },
+     {
+      "s": 2,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 3,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2027-01-07",
+       "2027-02-22"
+      ]
+     },
+     {
+      "s": 4,
+      "t": [],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": []
+     },
+     {
+      "s": 6,
+      "t": [
+       "比賽",
+       "#contest"
+      ],
+      "k": [
+       "method",
+       "contact"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "cysh-137517",
+   "title": "衛武營國家藝術文化中心「2027衛武營音樂營」營隊開放報名",
+   "date": "2026-12-30",
+   "source_category": "校外訊息",
+   "school": "cysh",
+   "school_name": "嘉中",
+   "url": "https://www.cysh.cy.edu.tw/p/406-1008-137517,r13.php",
+   "category": "研習活動",
+   "first_seen": "2026-12-30T11:29:36+08:00",
+   "detail_status": "parsed",
+   "detail_attempts": 2,
+   "summary_version": "extractive-v4",
+   "snippet_tried": true,
+   "calendar_events": [
+    {
+     "kind": "deadline",
+     "date": "2027-03-08",
+     "provenance": "verified_announcement_deadline",
+     "source_revision": "eb4b0fae2c14445f9b9b1a0cd0d9420c0f0769c84e0f5a7eae7affd5eb0c4f72"
+    }
+   ],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "報名",
+     "#event"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#event"
+      ],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2027-07-05",
+       "2027-07-11"
+      ]
+     },
+     {
+      "s": 1,
+      "t": [
+       "報名",
+       "#event"
+      ],
+      "k": [
+       "time",
+       "audience",
+       "method",
+       "allow"
+      ],
+      "d": [
+       "2027-03-08"
+      ]
+     },
+     {
+      "s": 3,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "time",
+       "method",
+       "allow"
+      ],
+      "d": [
+       "2027-03-01"
+      ]
+     },
+     {
+      "s": 4,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "deadline",
+       "time"
+      ],
+      "d": [
+       "2027-01-31"
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "暑假",
+       "報名"
+      ],
+      "k": []
+     },
+     {
+      "s": 6,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "method"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "cysh-137516",
+   "title": "國立科學工藝博物館「動物王國大探險－比薩大學自然史博物館」特展",
+   "date": "2026-12-30",
+   "source_category": "校外訊息",
+   "school": "cysh",
+   "school_name": "嘉中",
+   "url": "https://www.cysh.cy.edu.tw/p/406-1008-137516,r13.php",
+   "category": "一般",
+   "first_seen": "2026-12-30T11:29:36+08:00",
+   "detail_status": "parsed",
+   "detail_attempts": 2,
+   "summary_version": "extractive-v4",
+   "snippet_tried": true,
+   "tokens": {
+    "v": 1,
+    "title": [
+     "展覽"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "展覽",
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 1,
+      "t": [
+       "校外教學",
+       "展覽",
+       "#event",
+       "#field_trip"
+      ],
+      "k": []
+     },
+     {
+      "s": 2,
+      "t": [
+       "展覽"
+      ],
+      "k": [
+       "deadline",
+       "time"
+      ],
+      "d": [
+       "2027-03-07"
+      ]
+     },
+     {
+      "s": 3,
+      "t": [],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2027-02-04",
+       "2027-02-07"
+      ]
+     },
+     {
+      "s": 4,
+      "t": [
+       "展覽"
+      ],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 5,
+      "t": [
+       "展覽"
+      ],
+      "k": []
+     },
+     {
+      "s": 11,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 12,
+      "t": [],
+      "k": [
+       "fee"
+      ]
+     },
+     {
+      "s": 13,
+      "t": [
+       "學生證",
+       "註冊組",
+       "#student_id"
+      ],
+      "k": [
+       "audience",
+       "fee"
+      ]
+     },
+     {
+      "s": 15,
+      "t": [],
+      "k": [
+       "fee"
+      ]
+     },
+     {
+      "s": 17,
+      "t": [
+       "進場"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 18,
+      "t": [
+       "家長",
+       "展覽"
+      ],
+      "k": []
+     },
+     {
+      "s": 19,
+      "t": [
+       "#contact"
+      ],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 20,
+      "t": [],
+      "k": [
+       "method"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "cysh-137521",
+   "title": "115年度國教署數位學習推動辦公室AI工作坊－從聊天到代理的AI自動化實戰",
+   "date": "2026-12-30",
+   "source_category": "研習活動",
+   "school": "cysh",
+   "school_name": "嘉中",
+   "url": "https://www.cysh.cy.edu.tw/p/406-1008-137521,r14.php",
+   "category": "研習活動",
+   "first_seen": "2026-12-30T11:29:36+08:00",
+   "detail_status": "parsed",
+   "detail_attempts": 2,
+   "summary_version": "extractive-v4",
+   "snippet_tried": true,
+   "calendar_events": [
+    {
+     "kind": "deadline",
+     "date": "2027-01-13",
+     "provenance": "verified_announcement_deadline",
+     "source_revision": "2c0ab88339302f2ac1d88d021eee9b68946bb4e12a07a5c74c28313ae86b8f22"
+    }
+   ],
+   "tokens": {
+    "v": 1,
+    "title": [
+     "#event"
+    ],
+    "segments": [
+     {
+      "s": 0,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 2,
+      "t": [
+       "#event"
+      ],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 3,
+      "t": [],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2026-01-21"
+      ]
+     },
+     {
+      "s": 4,
+      "t": [
+       "#event"
+      ],
+      "k": [
+       "place",
+       "method"
+      ]
+     },
+     {
+      "s": 12,
+      "t": [
+       "報名",
+       "繳交"
+      ],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 13,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 14,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "deadline",
+       "time"
+      ],
+      "d": [
+       "2027-01-13"
+      ]
+     },
+     {
+      "s": 15,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "required",
+       "method"
+      ]
+     },
+     {
+      "s": 16,
+      "t": [
+       "#event"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 17,
+      "t": [
+       "#event"
+      ],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 22,
+      "t": [
+       "#campus_map"
+      ],
+      "k": []
+     },
+     {
+      "s": 23,
+      "t": [],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 24,
+      "t": [
+       "#contact"
+      ],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 25,
+      "t": [
+       "#contact"
+      ],
+      "k": []
+     },
+     {
+      "s": 31,
+      "t": [
+       "截止"
+      ],
+      "k": [
+       "deadline"
+      ]
+     },
+     {
+      "s": 33,
+      "t": [
+       "公假",
+       "#event"
+      ],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 36,
+      "t": [
+       "#event"
+      ],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 37,
+      "t": [],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2026-01-21"
+      ]
+     },
+     {
+      "s": 38,
+      "t": [
+       "#event"
+      ],
+      "k": [
+       "place",
+       "method"
+      ]
+     },
+     {
+      "s": 51,
+      "t": [
+       "報名",
+       "繳交"
+      ],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 52,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 53,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "deadline",
+       "time"
+      ],
+      "d": [
+       "2027-01-13"
+      ]
+     },
+     {
+      "s": 54,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "required",
+       "method"
+      ]
+     },
+     {
+      "s": 55,
+      "t": [
+       "#event"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 57,
+      "t": [
+       "#contact"
+      ],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 59,
+      "t": [
+       "#event"
+      ],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 61,
+      "t": [
+       "中教大",
+       "中興"
+      ],
+      "k": []
+     },
+     {
+      "s": 64,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 70,
+      "t": [
+       "ai代理人"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 73,
+      "t": [],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 76,
+      "t": [
+       "中教大"
+      ],
+      "k": []
+     },
+     {
+      "s": 77,
+      "t": [
+       "中興"
+      ],
+      "k": []
+     },
+     {
+      "s": 78,
+      "t": [
+       "#event"
+      ],
+      "k": [
+       "audience"
+      ]
+     },
+     {
+      "s": 79,
+      "t": [
+       "#event"
+      ],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2026-01-21"
+      ]
+     },
+     {
+      "s": 80,
+      "t": [
+       "#event"
+      ],
+      "k": [
+       "place",
+       "method"
+      ]
+     },
+     {
+      "s": 82,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 84,
+      "t": [
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 93,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 94,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 95,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 96,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 97,
+      "t": [
+       "報名"
+      ],
+      "k": [
+       "time",
+       "method"
+      ],
+      "d": [
+       "2027-01-13"
+      ]
+     },
+     {
+      "s": 98,
+      "t": [
+       "報名",
+       "#event"
+      ],
+      "k": [
+       "method"
+      ]
+     },
+     {
+      "s": 99,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 100,
+      "t": [
+       "#event"
+      ],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 102,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 104,
+      "t": [],
+      "k": [
+       "method",
+       "contact"
+      ]
+     },
+     {
+      "s": 105,
+      "t": [
+       "報名"
+      ],
+      "k": []
+     },
+     {
+      "s": 107,
+      "t": [
+       "#contact"
+      ],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 109,
+      "t": [
+       "#contact"
+      ],
+      "k": [
+       "contact"
+      ]
+     },
+     {
+      "s": 112,
+      "t": [
+       "#event"
+      ],
+      "k": []
+     },
+     {
+      "s": 114,
+      "t": [
+       "公假",
+       "費用"
+      ],
+      "k": [
+       "fee"
+      ]
+     },
+     {
+      "s": 115,
+      "t": [
+       "宿舍",
+       "報名",
+       "#accommodation",
+       "#enrollment",
+       "#event"
+      ],
+      "k": [
+       "place",
+       "method"
+      ]
+     },
+     {
+      "s": 116,
+      "t": [
+       "報名",
+       "#event"
+      ],
+      "k": [
+       "required",
+       "method"
+      ]
+     },
+     {
+      "s": 117,
+      "t": [
+       "宿舍",
+       "#accommodation"
+      ],
+      "k": []
+     },
+     {
+      "s": 118,
+      "t": [
+       "宿舍",
+       "#accommodation"
+      ],
+      "k": [
+       "time"
+      ],
+      "d": [
+       "2027-01-20"
+      ]
+     },
+     {
+      "s": 119,
+      "t": [
+       "宿舍",
+       "報名",
+       "#accommodation"
+      ],
+      "k": [
+       "required"
+      ]
+     },
+     {
+      "s": 123,
+      "t": [
+       "#event"
+      ],
+      "k": [
+       "time"
+      ]
+     },
+     {
+      "s": 125,
+      "t": [
+       "停車"
+      ],
+      "k": []
+     },
+     {
+      "s": 126,
+      "t": [
+       "停車",
+       "#event"
+      ],
+      "k": [
+       "place"
+      ]
+     }
+    ]
+   }
+  },
   {
    "id": "cysh-137511",
    "title": "📢115-2高三三類加深加廣A(311-313)、B(308-310、315) 最後選課結果",
@@ -20,8 +1712,8 @@
    "first_seen": "2026-12-29T23:45:07+08:00",
    "detail_status": "parsed",
    "detail_attempts": 1,
-   "summary_version": "extractive-v4",
    "snippet_tried": true,
+   "summary_version": "extractive-v4",
    "audience": {
     "grades": [
      3
@@ -505,8 +2197,8 @@
    "first_seen": "2026-12-29T23:45:07+08:00",
    "detail_status": "parsed",
    "detail_attempts": 2,
-   "summary_version": "extractive-v4",
    "snippet_tried": true,
+   "summary_version": "extractive-v4",
    "audience": {
     "grades": [
      1,
@@ -604,8 +2296,8 @@
    "first_seen": "2026-12-29T23:45:07+08:00",
    "detail_status": "parsed",
    "detail_attempts": 2,
-   "summary_version": "extractive-v4",
    "snippet_tried": true,
+   "summary_version": "extractive-v4",
    "tokens": {
     "v": 1,
     "title": [],
@@ -837,8 +2529,8 @@
    "first_seen": "2026-12-29T23:45:07+08:00",
    "detail_status": "parsed",
    "detail_attempts": 2,
-   "summary_version": "extractive-v4",
    "snippet_tried": true,
+   "summary_version": "extractive-v4",
    "tokens": {
     "v": 1,
     "title": [
@@ -861,8 +2553,8 @@
    "first_seen": "2026-12-29T23:45:07+08:00",
    "detail_status": "parsed",
    "detail_attempts": 2,
-   "summary_version": "extractive-v4",
-   "snippet_tried": true
+   "snippet_tried": true,
+   "summary_version": "extractive-v4"
   },
   {
    "id": "cysh-137510",
@@ -876,8 +2568,8 @@
    "first_seen": "2026-12-29T23:45:07+08:00",
    "detail_status": "parsed",
    "detail_attempts": 1,
-   "summary_version": "extractive-v4",
    "snippet_tried": true,
+   "summary_version": "extractive-v4",
    "calendar_events": [
     {
      "kind": "deadline",
@@ -975,8 +2667,8 @@
    "first_seen": "2026-12-29T23:45:07+08:00",
    "detail_status": "parsed",
    "detail_attempts": 1,
-   "summary_version": "extractive-v4",
    "snippet_tried": true,
+   "summary_version": "extractive-v4",
    "calendar_events": [
     {
      "kind": "event",
@@ -171618,295 +173310,6 @@
        "#event"
       ],
       "k": []
-     }
-    ]
-   }
-  },
-  {
-   "id": "cysh-134585",
-   "title": "【漏洞預警】7-Zip存在高風險安全漏洞(CVE-2025-55188)，請儘速確認並進行修補",
-   "date": "2025-12-29",
-   "source_category": "資安訊息",
-   "school": "cysh",
-   "school_name": "嘉中",
-   "url": "https://www.cysh.cy.edu.tw/p/406-1008-134585,r19.php",
-   "category": "教職員",
-   "first_seen": "2026-08-12T00:00:23+08:00",
-   "detail_status": "parsed",
-   "detail_attempts": 1,
-   "snippet_tried": true,
-   "summary_version": "extractive-v4",
-   "tokens": {
-    "v": 1,
-    "title": [
-     "#safety"
-    ],
-    "segments": [
-     {
-      "s": 6,
-      "t": [],
-      "k": [
-       "method"
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "id": "cysh-134018",
-   "title": "轉知：國立屏東大學115學年度文化發展學士學位學程原住民專班入學招生訊息",
-   "date": "2025-12-29",
-   "source_category": "升學資訊",
-   "school": "cysh",
-   "school_name": "嘉中",
-   "url": "https://www.cysh.cy.edu.tw/p/406-1008-134018,r386.php",
-   "category": "升學",
-   "first_seen": "2026-08-12T00:00:23+08:00",
-   "detail_status": "parsed",
-   "detail_attempts": 2,
-   "snippet_tried": true,
-   "summary_version": "extractive-v4",
-   "body_condensed": 2,
-   "tokens": {
-    "v": 1,
-    "title": [
-     "#enrollment"
-    ],
-    "segments": [
-     {
-      "s": 0,
-      "t": [
-       "#enrollment"
-      ],
-      "k": [
-       "method"
-      ]
-     },
-     {
-      "s": 1,
-      "t": [
-       "網路",
-       "報名"
-      ],
-      "k": [
-       "method"
-      ]
-     },
-     {
-      "s": 2,
-      "t": [
-       "考試",
-       "#admission",
-       "#exam",
-       "#enrollment"
-      ],
-      "k": [
-       "audience"
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "id": "cysh-134023",
-   "title": "轉知：國立中山大學114學年度第2學期碩士、學士學分專班（隨班附讀）將於115年1月19日截止收件",
-   "date": "2025-12-29",
-   "source_category": "升學資訊",
-   "school": "cysh",
-   "school_name": "嘉中",
-   "url": "https://www.cysh.cy.edu.tw/p/406-1008-134023,r386.php",
-   "category": "升學",
-   "first_seen": "2026-08-12T00:00:23+08:00",
-   "detail_status": "parsed",
-   "detail_attempts": 2,
-   "snippet_tried": true,
-   "summary_version": "extractive-v4",
-   "body_condensed": 2,
-   "tokens": {
-    "v": 1,
-    "title": [
-     "截止",
-     "#grading"
-    ],
-    "segments": [
-     {
-      "s": 0,
-      "t": [
-       "報名",
-       "#enrollment",
-       "#grading"
-      ],
-      "k": [
-       "audience",
-       "method"
-      ]
-     },
-     {
-      "s": 1,
-      "t": [
-       "費用",
-       "#enrollment",
-       "#grading"
-      ],
-      "k": [
-       "fee"
-      ]
-     },
-     {
-      "s": 2,
-      "t": [
-       "#enrollment"
-      ],
-      "k": []
-     },
-     {
-      "s": 3,
-      "t": [
-       "#contact"
-      ],
-      "k": [
-       "contact"
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "id": "cysh-134030",
-   "title": "115學年度升大學本校黃馨慧同學特殊選才錄取國立臺灣藝術大學書畫藝術學系(唯一正取)",
-   "date": "2025-12-29",
-   "source_category": "大學榜單",
-   "school": "cysh",
-   "school_name": "嘉中",
-   "url": "https://www.cysh.cy.edu.tw/p/406-1008-134030,r222.php",
-   "category": "升學",
-   "first_seen": "2026-08-11T14:33:34+08:00",
-   "detail_status": "parsed",
-   "detail_attempts": 1,
-   "snippet_tried": true,
-   "summary_version": "extractive-v4",
-   "tokens": {
-    "v": 1,
-    "title": [
-     "特殊選才",
-     "#admission"
-    ],
-    "segments": []
-   }
-  },
-  {
-   "id": "cysh-134031",
-   "title": "衛生福利部國民健康署提供之「加熱菸與電子煙外觀辨識方式及說明」資料1份，請參考運用",
-   "date": "2025-12-29",
-   "source_category": "宣導事項",
-   "school": "cysh",
-   "school_name": "嘉中",
-   "url": "https://www.cysh.cy.edu.tw/p/406-1008-134031,r21.php",
-   "category": "生活學務",
-   "first_seen": "2026-08-11T12:52:49+08:00",
-   "detail_status": "parsed",
-   "detail_attempts": 2,
-   "snippet_tried": true,
-   "summary_version": "extractive-v4",
-   "body_condensed": 2,
-   "tokens": {
-    "v": 1,
-    "title": [
-     "抽菸",
-     "#health"
-    ],
-    "segments": [
-     {
-      "s": 0,
-      "t": [
-       "抽菸",
-       "#health"
-      ],
-      "k": [
-       "method"
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "id": "cysh-134021",
-   "title": "衛生福利部「災區志工服務指引」",
-   "date": "2025-12-29",
-   "source_category": "宣導事項",
-   "school": "cysh",
-   "school_name": "嘉中",
-   "url": "https://www.cysh.cy.edu.tw/p/406-1008-134021,r21.php",
-   "category": "研習活動",
-   "first_seen": "2026-08-11T12:52:49+08:00",
-   "detail_status": "parsed",
-   "detail_attempts": 1,
-   "snippet_tried": true,
-   "summary_version": "extractive-v4",
-   "tokens": {
-    "v": 1,
-    "title": [
-     "志工",
-     "#health",
-     "#volunteer"
-    ],
-    "segments": [
-     {
-      "s": 1,
-      "t": [
-       "志工",
-       "#health",
-       "#volunteer"
-      ],
-      "k": []
-     }
-    ]
-   }
-  },
-  {
-   "id": "cysh-134022",
-   "title": "衛生福利部修正「志願服務獎勵辦法」",
-   "date": "2025-12-29",
-   "source_category": "宣導事項",
-   "school": "cysh",
-   "school_name": "嘉中",
-   "url": "https://www.cysh.cy.edu.tw/p/406-1008-134022,r21.php",
-   "category": "一般",
-   "first_seen": "2026-08-11T12:52:49+08:00",
-   "detail_status": "parsed",
-   "detail_attempts": 1,
-   "snippet_tried": true,
-   "summary_version": "extractive-v4",
-   "tokens": {
-    "v": 1,
-    "title": [
-     "志工",
-     "#admission",
-     "#health",
-     "#volunteer"
-    ],
-    "segments": [
-     {
-      "s": 1,
-      "t": [
-       "志工",
-       "#admission",
-       "#health",
-       "#volunteer"
-      ],
-      "k": []
-     },
-     {
-      "s": 3,
-      "t": [
-       "志工",
-       "#admission",
-       "#health",
-       "#volunteer"
-      ],
-      "k": [
-       "required"
-      ]
      }
     ]
    }
