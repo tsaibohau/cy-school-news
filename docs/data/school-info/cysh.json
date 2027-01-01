@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "school": "cysh",
- "generated_at": "2027-01-01T11:52:43+08:00",
+ "generated_at": "2027-01-01T20:46:12+08:00",
  "content_access": "approved-account-required",
  "pages": {
   "86": {
@@ -25288,7 +25288,7 @@
   "1424": {
    "page_id": 1424,
    "status": "ok",
-   "checked_at": "2026-11-09T15:24:01+08:00",
+   "checked_at": "2027-01-01T20:45:46+08:00",
    "path": [
     "行政單位",
     "學務處",
@@ -25304,7 +25304,7 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-1424.json",
-   "detail_revision": "710f0229cf5d9e794ae3661b819ccb531f0d20dd6df2e25d836619bbdec494b1",
+   "detail_revision": "a2e64a948623560cdca235caac2b180b70a0a642b21859b2aacab0bedf03d44a",
    "detail_status": "parsed",
    "attachments": [],
    "tokens": {
@@ -26147,38 +26147,32 @@
   "3471": {
    "page_id": 3471,
    "status": "ok",
-   "checked_at": "2026-11-09T15:24:03+08:00",
+   "checked_at": "2027-01-01T20:45:48+08:00",
    "path": [
     "行政單位",
     "教務處",
     "註冊組",
     "大考、升學相關"
    ],
-   "changed_at": "2026-11-09T15:24:03+08:00",
-   "content_hash": "c5fab6484d3c7c385049bc3c6b704b3b73105c2b301ea656d30a339eb7ba1419",
+   "changed_at": "2027-01-01T20:45:48+08:00",
+   "content_hash": "a18a14478919b72c9a110a8db8af1f3976ada246ad81829103c335bc3c54ac2e",
    "doc_links": [],
    "keywords": [
-    "報名",
-    "測驗",
     "申請",
     "入學",
-    "分科測驗",
     "升學",
-    "上傳",
-    "申請入學",
-    "分發",
+    "報名",
+    "測驗",
     "學測",
     "特殊選才",
+    "申請入學",
     "繁星",
-    "考試",
-    "英聽",
-    "學分",
-    "學習歷程",
-    "繳費"
+    "上傳",
+    "英聽"
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-3471.json",
-   "detail_revision": "8be42c91cd70e3c8449338192c499025718bbac7e1837738ecf3169ff3fe1c72",
+   "detail_revision": "08be48a69bad4c9e695e86e06ae7882e96ebce726f05071183c976e3a59faaf3",
    "detail_status": "parsed",
    "attachments": [],
    "tokens": {
@@ -26239,78 +26233,37 @@
      {
       "s": 7,
       "t": [
-       "英聽",
-       "報名",
-       "#national",
-       "#certificate"
+       "繁星",
+       "#admission"
       ],
       "k": []
      },
      {
       "s": 9,
       "t": [
-       "分科測驗",
-       "報名",
-       "#national",
-       "#certificate"
+       "學測",
+       "大考",
+       "#national"
       ],
       "k": []
      },
      {
       "s": 11,
       "t": [
-       "考試",
+       "申請入學",
        "#admission",
-       "#exam",
-       "#grading"
+       "#enrollment"
       ],
       "k": [
-       "required"
+       "audience"
+      ],
+      "g": [
+       3
       ]
      },
      {
       "s": 13,
       "t": [
-       "繁星",
-       "#admission"
-      ],
-      "k": []
-     },
-     {
-      "s": 15,
-      "t": [
-       "學測",
-       "大考",
-       "#national"
-      ],
-      "k": []
-     },
-     {
-      "s": 17,
-      "t": [
-       "考試",
-       "#exam",
-       "#enrollment"
-      ],
-      "k": []
-     },
-     {
-      "s": 19,
-      "t": [
-       "申請入學",
-       "#admission",
-       "#enrollment"
-      ],
-      "k": [
-       "audience"
-      ],
-      "g": [
-       3
-      ]
-     },
-     {
-      "s": 21,
-      "t": [
        "升學",
        "#admission"
       ],
@@ -26322,7 +26275,7 @@
       ]
      },
      {
-      "s": 24,
+      "s": 16,
       "t": [
        "申請入學",
        "繳交",
@@ -26334,62 +26287,27 @@
       ]
      },
      {
-      "s": 26,
+      "s": 18,
       "t": [
-       "分科測驗",
-       "報名",
-       "#national",
+       "繁星",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 20,
+      "t": [
+       "學測",
+       "大考",
+       "#national"
+      ],
+      "k": []
+     },
+     {
+      "s": 22,
+      "t": [
+       "學測",
        "#certificate"
-      ],
-      "k": []
-     },
-     {
-      "s": 28,
-      "t": [
-       "申請入學",
-       "統測",
-       "繳交",
-       "#admission",
-       "#enrollment"
-      ],
-      "k": [
-       "method"
-      ]
-     },
-     {
-      "s": 30,
-      "t": [
-       "學習歷程",
-       "繳交",
-       "#admission"
-      ],
-      "k": [
-       "method"
-      ]
-     },
-     {
-      "s": 32,
-      "t": [
-       "繁星",
-       "#admission"
-      ],
-      "k": []
-     },
-     {
-      "s": 34,
-      "t": [
-       "學測",
-       "大考",
-       "#national"
-      ],
-      "k": []
-     },
-     {
-      "s": 35,
-      "t": [
-       "大考",
-       "升學",
-       "#admission"
       ],
       "k": []
      }
@@ -26918,7 +26836,7 @@
   "4313": {
    "page_id": 4313,
    "status": "ok",
-   "checked_at": "2026-11-09T15:24:05+08:00",
+   "checked_at": "2027-01-01T20:45:50+08:00",
    "path": [
     "行政單位",
     "學務處",
@@ -26939,7 +26857,7 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-4313.json",
-   "detail_revision": "47c09d7d1c36ac5d83ad24d0576d6388a469c23ef60f1db67c890f361a428973",
+   "detail_revision": "62e8b92ea1fd768b8f5fb38891a666302b4638bca2bb46c184f0ae85e5efae5c",
    "detail_status": "parsed",
    "attachments": [
     {
@@ -27044,6 +26962,7 @@
      {
       "s": 10,
       "t": [
+       "不及格",
        "#grading"
       ],
       "k": [
@@ -27061,6 +26980,7 @@
       "s": 14,
       "t": [
        "手機",
+       "不及格",
        "獎學金",
        "記過",
        "#scholarship",
@@ -27136,7 +27056,7 @@
   "4598": {
    "page_id": 4598,
    "status": "ok",
-   "checked_at": "2026-11-09T15:24:10+08:00",
+   "checked_at": "2027-01-01T20:45:54+08:00",
    "path": [
     "行政單位",
     "學務處",
@@ -27149,7 +27069,7 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-4598.json",
-   "detail_revision": "3b55e313ab8e6fbe1720782273c1fe2b45b1fab48c2fb35088990324194a34a8",
+   "detail_revision": "d522a5c63de40dda33c6f40d433ad754162e710a3b565331706d13a8a95093e7",
    "detail_status": "parsed",
    "attachments": [],
    "tokens": {
@@ -27334,7 +27254,7 @@
   "4650": {
    "page_id": 4650,
    "status": "excluded_section",
-   "checked_at": "2026-11-09T15:24:12+08:00",
+   "checked_at": "2027-01-01T20:45:57+08:00",
    "path": [
     "行政單位",
     "主計室",
@@ -27366,7 +27286,7 @@
   "4653": {
    "page_id": 4653,
    "status": "ok",
-   "checked_at": "2026-11-09T15:24:14+08:00",
+   "checked_at": "2027-01-01T20:45:59+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -27379,7 +27299,7 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-4653.json",
-   "detail_revision": "38e487e768531e212d7784898884f174c97024861744ebee781cd250b51e759d",
+   "detail_revision": "23bf99955689b778ac4547d07ddab4dd132398388d23a27d9b5523cbce2e759d",
    "detail_status": "empty",
    "attachments": [],
    "tokens": {
@@ -27421,7 +27341,7 @@
   "4655": {
    "page_id": 4655,
    "status": "announcement_list",
-   "checked_at": "2026-11-09T15:24:16+08:00",
+   "checked_at": "2027-01-01T20:46:01+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -27433,7 +27353,7 @@
   "4656": {
    "page_id": 4656,
    "status": "ok",
-   "checked_at": "2026-11-09T15:24:18+08:00",
+   "checked_at": "2027-01-01T20:46:03+08:00",
    "path": [
     "行政單位",
     "教務處",
@@ -27447,14 +27367,14 @@
    "keywords": [],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-4656.json",
-   "detail_revision": "14d5d5d0f65533657864de03ec5298982eae568a5466adbc9bc4fe2ae49c00b3",
+   "detail_revision": "f4f579d3ad98ddef0f272635835376ffaab7f81e39043ab8e89fa52df7e67f3e",
    "detail_status": "empty",
    "attachments": []
   },
   "4670": {
    "page_id": 4670,
    "status": "ok",
-   "checked_at": "2026-11-09T15:24:20+08:00",
+   "checked_at": "2027-01-01T20:46:05+08:00",
    "path": [
     "行政單位",
     "輔導室",
@@ -27465,33 +27385,26 @@
    "content_hash": "88def281a654ddd90de318c07e1959b61624ec4f090cff7fc12f8c2b44264614",
    "doc_links": [],
    "keywords": [
-    "演講",
     "講座",
-    "宣導",
-    "報名",
-    "面試",
-    "入學",
+    "演講",
     "升學",
+    "宣導",
+    "入學",
+    "報名",
     "招生",
-    "申請",
-    "學習歷程",
     "志願",
     "選填",
+    "面試",
+    "申請",
     "分發",
-    "科系",
-    "工作坊",
-    "申請入學",
-    "簡介",
-    "考試",
-    "選修",
     "圖書館",
-    "安全",
-    "獎學金",
-    "醫療"
+    "學習歷程",
+    "申請入學",
+    "考試"
    ],
-   "attachments_pending": false,
+   "attachments_pending": true,
    "detail_ref": "data/details/cysh/cysh-info-4670.json",
-   "detail_revision": "18cedcb895c875f6ec37e484b3ea6d7e0fc99469ca643605db63fee8b32079b2",
+   "detail_revision": "0cbe8d236f398e1e5338994a42ed5c8db90ea36c04ee35ccc4583896b55ab31a",
    "detail_status": "parsed",
    "attachments": [
     {
@@ -27642,141 +27555,269 @@
        "#admission",
        "#event"
       ],
+      "k": []
+     },
+     {
+      "s": 18,
+      "t": [
+       "#event"
+      ],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 20,
+      "t": [],
       "k": [
        "time",
        "place"
       ]
      },
      {
-      "s": 18,
-      "t": [],
+      "s": 21,
+      "t": [
+       "#event"
+      ],
       "k": [
        "time"
       ]
      },
      {
       "s": 22,
-      "t": [],
+      "t": [
+       "成大"
+      ],
       "k": [
+       "time",
        "place"
       ]
      },
      {
       "s": 23,
       "t": [
-       "#event"
+       "圖書館",
+       "#library"
       ],
-      "k": []
+      "k": [
+       "time"
+      ]
+     },
+     {
+      "s": 24,
+      "t": [
+       "成大"
+      ],
+      "k": [
+       "time",
+       "place"
+      ]
      },
      {
       "s": 25,
-      "t": [],
+      "t": [
+       "#event"
+      ],
       "k": [
        "time"
       ]
      },
      {
       "s": 26,
-      "t": [],
+      "t": [
+       "中央大學"
+      ],
       "k": [
-       "time"
+       "time",
+       "place"
       ]
      },
      {
       "s": 27,
       "t": [
-       "成大"
+       "#event"
       ],
-      "k": []
+      "k": [
+       "time"
+      ]
+     },
+     {
+      "s": 28,
+      "t": [],
+      "k": [
+       "time",
+       "place"
+      ]
+     },
+     {
+      "s": 29,
+      "t": [
+       "#event"
+      ],
+      "k": [
+       "time"
+      ]
      },
      {
       "s": 30,
-      "t": [],
+      "t": [
+       "中興"
+      ],
       "k": [
+       "time",
        "place"
       ]
      },
      {
       "s": 31,
       "t": [
-       "圖書館",
-       "#library"
+       "#event"
+      ],
+      "k": [
+       "time"
+      ]
+     },
+     {
+      "s": 32,
+      "t": [
+       "升學",
+       "#admission",
+       "#event"
       ],
       "k": []
      },
      {
       "s": 33,
-      "t": [],
+      "t": [
+       "#event"
+      ],
       "k": [
-       "time"
-      ]
-     },
-     {
-      "s": 34,
-      "t": [],
-      "k": [
-       "time"
+       "place"
       ]
      },
      {
       "s": 35,
-      "t": [
-       "成大"
-      ],
-      "k": []
+      "t": [],
+      "k": [
+       "time"
+      ]
+     },
+     {
+      "s": 36,
+      "t": [],
+      "k": [
+       "time",
+       "method"
+      ]
      },
      {
       "s": 38,
       "t": [],
       "k": [
+       "time",
        "place"
       ]
      },
      {
       "s": 39,
       "t": [
+       "#enrollment",
+       "#event"
+      ],
+      "k": [
+       "time"
+      ]
+     },
+     {
+      "s": 40,
+      "t": [
+       "#enrollment"
+      ],
+      "k": [
+       "time",
+       "audience"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 41,
+      "t": [
+       "志願",
+       "#admission",
+       "#event"
+      ],
+      "k": [
+       "time",
+       "place",
+       "method"
+      ]
+     },
+     {
+      "s": 42,
+      "t": [
        "#event"
       ],
       "k": []
      },
      {
-      "s": 41,
-      "t": [],
-      "k": [
-       "time"
-      ]
-     },
-     {
-      "s": 42,
-      "t": [],
-      "k": [
-       "time"
-      ]
-     },
-     {
       "s": 43,
       "t": [
-       "中央大學"
+       "學習歷程",
+       "報名",
+       "#admission"
       ],
-      "k": []
+      "k": [
+       "time"
+      ]
+     },
+     {
+      "s": 44,
+      "t": [
+       "#event"
+      ],
+      "k": [
+       "time"
+      ]
+     },
+     {
+      "s": 45,
+      "t": [],
+      "k": [
+       "time",
+       "place"
+      ]
      },
      {
       "s": 46,
-      "t": [],
+      "t": [
+       "#event"
+      ],
       "k": [
-       "place"
+       "time"
       ]
      },
      {
       "s": 47,
       "t": [
+       "#enrollment",
        "#event"
       ],
       "k": []
      },
      {
+      "s": 48,
+      "t": [
+       "清大"
+      ],
+      "k": []
+     },
+     {
       "s": 49,
-      "t": [],
+      "t": [
+       "輔導室"
+      ],
       "k": [
        "time"
       ]
@@ -27789,29 +27830,49 @@
       ]
      },
      {
-      "s": 54,
-      "t": [],
-      "k": [
-       "place"
-      ]
-     },
-     {
-      "s": 55,
+      "s": 52,
       "t": [
-       "#event"
+       "申請入學"
       ],
-      "k": []
-     },
-     {
-      "s": 57,
-      "t": [],
       "k": [
        "time"
       ]
      },
      {
-      "s": 58,
-      "t": [],
+      "s": 53,
+      "t": [
+       "報名",
+       "輔導室",
+       "#event"
+      ],
+      "k": [
+       "time"
+      ]
+     },
+     {
+      "s": 55,
+      "t": [
+       "申請入學",
+       "#admission",
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 56,
+      "t": [
+       "報名",
+       "輔導室"
+      ],
+      "k": [
+       "time"
+      ]
+     },
+     {
+      "s": 57,
+      "t": [
+       "#enrollment"
+      ],
       "k": [
        "time"
       ]
@@ -27819,154 +27880,6 @@
      {
       "s": 59,
       "t": [
-       "中興"
-      ],
-      "k": []
-     },
-     {
-      "s": 62,
-      "t": [],
-      "k": [
-       "place"
-      ]
-     },
-     {
-      "s": 63,
-      "t": [
-       "#event"
-      ],
-      "k": []
-     },
-     {
-      "s": 65,
-      "t": [
-       "升學",
-       "#admission",
-       "#event"
-      ],
-      "k": []
-     },
-     {
-      "s": 67,
-      "t": [
-       "#event"
-      ],
-      "k": [
-       "place"
-      ]
-     },
-     {
-      "s": 68,
-      "t": [],
-      "k": [
-       "time",
-       "method"
-      ]
-     },
-     {
-      "s": 69,
-      "t": [
-       "#enrollment",
-       "#event"
-      ],
-      "k": [
-       "time",
-       "place"
-      ]
-     },
-     {
-      "s": 70,
-      "t": [
-       "學習歷程",
-       "報名",
-       "志願",
-       "#admission",
-       "#enrollment",
-       "#event"
-      ],
-      "k": [
-       "time",
-       "place",
-       "audience",
-       "method"
-      ],
-      "g": [
-       3
-      ]
-     },
-     {
-      "s": 71,
-      "t": [
-       "#enrollment",
-       "#event"
-      ],
-      "k": [
-       "time",
-       "place"
-      ]
-     },
-     {
-      "s": 72,
-      "t": [
-       "輔導室",
-       "清大"
-      ],
-      "k": [
-       "time"
-      ]
-     },
-     {
-      "s": 73,
-      "t": [
-       "申請入學",
-       "報名",
-       "輔導室",
-       "#event"
-      ],
-      "k": [
-       "time"
-      ]
-     },
-     {
-      "s": 74,
-      "t": [],
-      "k": [
-       "time"
-      ]
-     },
-     {
-      "s": 75,
-      "t": [
-       "申請入學",
-       "#admission",
-       "#enrollment"
-      ],
-      "k": []
-     },
-     {
-      "s": 77,
-      "t": [
-       "#enrollment"
-      ],
-      "k": []
-     },
-     {
-      "s": 79,
-      "t": [
-       "輔導室"
-      ],
-      "k": []
-     },
-     {
-      "s": 80,
-      "t": [
-       "報名"
-      ],
-      "k": []
-     },
-     {
-      "s": 81,
-      "t": [
        "報名",
        "輔導室",
        "#admission",
@@ -27977,7 +27890,14 @@
       ]
      },
      {
-      "s": 82,
+      "s": 60,
+      "t": [],
+      "k": [
+       "time"
+      ]
+     },
+     {
+      "s": 61,
       "t": [
        "報名",
        "#admission"
@@ -27988,12 +27908,27 @@
       ]
      },
      {
-      "s": 83,
+      "s": 62,
+      "t": [],
+      "k": [
+       "time"
+      ]
+     },
+     {
+      "s": 63,
+      "t": [
+       "#admission",
+       "#enrollment"
+      ],
+      "k": [
+       "time"
+      ]
+     },
+     {
+      "s": 64,
       "t": [
        "志願",
-       "#admission",
-       "#enrollment",
-       "#event"
+       "#admission"
       ],
       "k": [
        "time",
@@ -28001,22 +27936,11 @@
       ]
      },
      {
-      "s": 84,
+      "s": 65,
       "t": [
-       "升學",
-       "#admission",
        "#event"
       ],
       "k": []
-     },
-     {
-      "s": 86,
-      "t": [
-       "#event"
-      ],
-      "k": [
-       "place"
-      ]
      }
     ]
    }
@@ -28024,7 +27948,7 @@
   "4673": {
    "page_id": 4673,
    "status": "ok",
-   "checked_at": "2026-11-09T15:24:33+08:00",
+   "checked_at": "2027-01-01T20:46:10+08:00",
    "path": [
     "行政單位",
     "輔導室",
@@ -28045,7 +27969,7 @@
    ],
    "attachments_pending": false,
    "detail_ref": "data/details/cysh/cysh-info-4673.json",
-   "detail_revision": "3291a9ac5cb4780f78026d56e576d08e840c25c939af830c2e32154b933a129e",
+   "detail_revision": "6ffee5b04dcb4257673ac44ffb7e9f711d4fd733952d029c689a6c486d6b3b77",
    "detail_status": "parsed",
    "attachments": [],
    "tokens": {
@@ -28068,6 +27992,7 @@
      {
       "s": 2,
       "t": [
+       "課程學習成果",
        "學習歷程",
        "台大",
        "#admission",
@@ -77606,7 +77531,7 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-1424.json",
-   "detail_revision": "710f0229cf5d9e794ae3661b819ccb531f0d20dd6df2e25d836619bbdec494b1",
+   "detail_revision": "a2e64a948623560cdca235caac2b180b70a0a642b21859b2aacab0bedf03d44a",
    "detail_status": "parsed",
    "tokens": {
     "v": 1,
@@ -78424,30 +78349,24 @@
    "url": "https://www.cysh.cy.edu.tw/p/412-1008-3471.php",
    "category": "校園資訊",
    "date": "",
-   "updated_at": "2026-11-09",
+   "updated_at": "2027-01-01",
    "attachment_names": [],
    "keywords": [
-    "報名",
-    "測驗",
     "申請",
     "入學",
-    "分科測驗",
     "升學",
-    "上傳",
-    "申請入學",
-    "分發",
+    "報名",
+    "測驗",
     "學測",
     "特殊選才",
+    "申請入學",
     "繁星",
-    "考試",
-    "英聽",
-    "學分",
-    "學習歷程",
-    "繳費"
+    "上傳",
+    "英聽"
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-3471.json",
-   "detail_revision": "8be42c91cd70e3c8449338192c499025718bbac7e1837738ecf3169ff3fe1c72",
+   "detail_revision": "08be48a69bad4c9e695e86e06ae7882e96ebce726f05071183c976e3a59faaf3",
    "detail_status": "parsed",
    "tokens": {
     "v": 1,
@@ -78507,78 +78426,37 @@
      {
       "s": 7,
       "t": [
-       "英聽",
-       "報名",
-       "#national",
-       "#certificate"
+       "繁星",
+       "#admission"
       ],
       "k": []
      },
      {
       "s": 9,
       "t": [
-       "分科測驗",
-       "報名",
-       "#national",
-       "#certificate"
+       "學測",
+       "大考",
+       "#national"
       ],
       "k": []
      },
      {
       "s": 11,
       "t": [
-       "考試",
+       "申請入學",
        "#admission",
-       "#exam",
-       "#grading"
+       "#enrollment"
       ],
       "k": [
-       "required"
+       "audience"
+      ],
+      "g": [
+       3
       ]
      },
      {
       "s": 13,
       "t": [
-       "繁星",
-       "#admission"
-      ],
-      "k": []
-     },
-     {
-      "s": 15,
-      "t": [
-       "學測",
-       "大考",
-       "#national"
-      ],
-      "k": []
-     },
-     {
-      "s": 17,
-      "t": [
-       "考試",
-       "#exam",
-       "#enrollment"
-      ],
-      "k": []
-     },
-     {
-      "s": 19,
-      "t": [
-       "申請入學",
-       "#admission",
-       "#enrollment"
-      ],
-      "k": [
-       "audience"
-      ],
-      "g": [
-       3
-      ]
-     },
-     {
-      "s": 21,
-      "t": [
        "升學",
        "#admission"
       ],
@@ -78590,7 +78468,7 @@
       ]
      },
      {
-      "s": 24,
+      "s": 16,
       "t": [
        "申請入學",
        "繳交",
@@ -78602,62 +78480,27 @@
       ]
      },
      {
-      "s": 26,
+      "s": 18,
       "t": [
-       "分科測驗",
-       "報名",
-       "#national",
+       "繁星",
+       "#admission"
+      ],
+      "k": []
+     },
+     {
+      "s": 20,
+      "t": [
+       "學測",
+       "大考",
+       "#national"
+      ],
+      "k": []
+     },
+     {
+      "s": 22,
+      "t": [
+       "學測",
        "#certificate"
-      ],
-      "k": []
-     },
-     {
-      "s": 28,
-      "t": [
-       "申請入學",
-       "統測",
-       "繳交",
-       "#admission",
-       "#enrollment"
-      ],
-      "k": [
-       "method"
-      ]
-     },
-     {
-      "s": 30,
-      "t": [
-       "學習歷程",
-       "繳交",
-       "#admission"
-      ],
-      "k": [
-       "method"
-      ]
-     },
-     {
-      "s": 32,
-      "t": [
-       "繁星",
-       "#admission"
-      ],
-      "k": []
-     },
-     {
-      "s": 34,
-      "t": [
-       "學測",
-       "大考",
-       "#national"
-      ],
-      "k": []
-     },
-     {
-      "s": 35,
-      "t": [
-       "大考",
-       "升學",
-       "#admission"
       ],
       "k": []
      }
@@ -79202,7 +79045,7 @@
     }
    ],
    "detail_ref": "data/details/cysh/cysh-info-4313.json",
-   "detail_revision": "47c09d7d1c36ac5d83ad24d0576d6388a469c23ef60f1db67c890f361a428973",
+   "detail_revision": "62e8b92ea1fd768b8f5fb38891a666302b4638bca2bb46c184f0ae85e5efae5c",
    "detail_status": "parsed",
    "tokens": {
     "v": 1,
@@ -79297,6 +79140,7 @@
      {
       "s": 10,
       "t": [
+       "不及格",
        "#grading"
       ],
       "k": [
@@ -79314,6 +79158,7 @@
       "s": 14,
       "t": [
        "手機",
+       "不及格",
        "獎學金",
        "記過",
        "#scholarship",
@@ -79397,7 +79242,7 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-4598.json",
-   "detail_revision": "3b55e313ab8e6fbe1720782273c1fe2b45b1fab48c2fb35088990324194a34a8",
+   "detail_revision": "d522a5c63de40dda33c6f40d433ad754162e710a3b565331706d13a8a95093e7",
    "detail_status": "parsed",
    "tokens": {
     "v": 1,
@@ -79580,7 +79425,7 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-4653.json",
-   "detail_revision": "38e487e768531e212d7784898884f174c97024861744ebee781cd250b51e759d",
+   "detail_revision": "23bf99955689b778ac4547d07ddab4dd132398388d23a27d9b5523cbce2e759d",
    "detail_status": "empty",
    "tokens": {
     "v": 1,
@@ -79629,7 +79474,7 @@
    "keywords": [],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-4656.json",
-   "detail_revision": "14d5d5d0f65533657864de03ec5298982eae568a5466adbc9bc4fe2ae49c00b3",
+   "detail_revision": "f4f579d3ad98ddef0f272635835376ffaab7f81e39043ab8e89fa52df7e67f3e",
    "detail_status": "empty"
   },
   {
@@ -79649,29 +79494,22 @@
     "111學年度升學輔導成果"
    ],
    "keywords": [
-    "演講",
     "講座",
-    "宣導",
-    "報名",
-    "面試",
-    "入學",
+    "演講",
     "升學",
+    "宣導",
+    "入學",
+    "報名",
     "招生",
-    "申請",
-    "學習歷程",
     "志願",
     "選填",
+    "面試",
+    "申請",
     "分發",
-    "科系",
-    "工作坊",
-    "申請入學",
-    "簡介",
-    "考試",
-    "選修",
     "圖書館",
-    "安全",
-    "獎學金",
-    "醫療"
+    "學習歷程",
+    "申請入學",
+    "考試"
    ],
    "documents": [
     {
@@ -79692,7 +79530,7 @@
     }
    ],
    "detail_ref": "data/details/cysh/cysh-info-4670.json",
-   "detail_revision": "18cedcb895c875f6ec37e484b3ea6d7e0fc99469ca643605db63fee8b32079b2",
+   "detail_revision": "0cbe8d236f398e1e5338994a42ed5c8db90ea36c04ee35ccc4583896b55ab31a",
    "detail_status": "parsed",
    "tokens": {
     "v": 1,
@@ -79825,141 +79663,269 @@
        "#admission",
        "#event"
       ],
+      "k": []
+     },
+     {
+      "s": 18,
+      "t": [
+       "#event"
+      ],
+      "k": [
+       "place"
+      ]
+     },
+     {
+      "s": 20,
+      "t": [],
       "k": [
        "time",
        "place"
       ]
      },
      {
-      "s": 18,
-      "t": [],
+      "s": 21,
+      "t": [
+       "#event"
+      ],
       "k": [
        "time"
       ]
      },
      {
       "s": 22,
-      "t": [],
+      "t": [
+       "成大"
+      ],
       "k": [
+       "time",
        "place"
       ]
      },
      {
       "s": 23,
       "t": [
-       "#event"
+       "圖書館",
+       "#library"
       ],
-      "k": []
+      "k": [
+       "time"
+      ]
+     },
+     {
+      "s": 24,
+      "t": [
+       "成大"
+      ],
+      "k": [
+       "time",
+       "place"
+      ]
      },
      {
       "s": 25,
-      "t": [],
+      "t": [
+       "#event"
+      ],
       "k": [
        "time"
       ]
      },
      {
       "s": 26,
-      "t": [],
+      "t": [
+       "中央大學"
+      ],
       "k": [
-       "time"
+       "time",
+       "place"
       ]
      },
      {
       "s": 27,
       "t": [
-       "成大"
+       "#event"
       ],
-      "k": []
+      "k": [
+       "time"
+      ]
+     },
+     {
+      "s": 28,
+      "t": [],
+      "k": [
+       "time",
+       "place"
+      ]
+     },
+     {
+      "s": 29,
+      "t": [
+       "#event"
+      ],
+      "k": [
+       "time"
+      ]
      },
      {
       "s": 30,
-      "t": [],
+      "t": [
+       "中興"
+      ],
       "k": [
+       "time",
        "place"
       ]
      },
      {
       "s": 31,
       "t": [
-       "圖書館",
-       "#library"
+       "#event"
+      ],
+      "k": [
+       "time"
+      ]
+     },
+     {
+      "s": 32,
+      "t": [
+       "升學",
+       "#admission",
+       "#event"
       ],
       "k": []
      },
      {
       "s": 33,
-      "t": [],
+      "t": [
+       "#event"
+      ],
       "k": [
-       "time"
-      ]
-     },
-     {
-      "s": 34,
-      "t": [],
-      "k": [
-       "time"
+       "place"
       ]
      },
      {
       "s": 35,
-      "t": [
-       "成大"
-      ],
-      "k": []
+      "t": [],
+      "k": [
+       "time"
+      ]
+     },
+     {
+      "s": 36,
+      "t": [],
+      "k": [
+       "time",
+       "method"
+      ]
      },
      {
       "s": 38,
       "t": [],
       "k": [
+       "time",
        "place"
       ]
      },
      {
       "s": 39,
       "t": [
+       "#enrollment",
+       "#event"
+      ],
+      "k": [
+       "time"
+      ]
+     },
+     {
+      "s": 40,
+      "t": [
+       "#enrollment"
+      ],
+      "k": [
+       "time",
+       "audience"
+      ],
+      "g": [
+       3
+      ]
+     },
+     {
+      "s": 41,
+      "t": [
+       "志願",
+       "#admission",
+       "#event"
+      ],
+      "k": [
+       "time",
+       "place",
+       "method"
+      ]
+     },
+     {
+      "s": 42,
+      "t": [
        "#event"
       ],
       "k": []
      },
      {
-      "s": 41,
-      "t": [],
-      "k": [
-       "time"
-      ]
-     },
-     {
-      "s": 42,
-      "t": [],
-      "k": [
-       "time"
-      ]
-     },
-     {
       "s": 43,
       "t": [
-       "中央大學"
+       "學習歷程",
+       "報名",
+       "#admission"
       ],
-      "k": []
+      "k": [
+       "time"
+      ]
+     },
+     {
+      "s": 44,
+      "t": [
+       "#event"
+      ],
+      "k": [
+       "time"
+      ]
+     },
+     {
+      "s": 45,
+      "t": [],
+      "k": [
+       "time",
+       "place"
+      ]
      },
      {
       "s": 46,
-      "t": [],
+      "t": [
+       "#event"
+      ],
       "k": [
-       "place"
+       "time"
       ]
      },
      {
       "s": 47,
       "t": [
+       "#enrollment",
        "#event"
       ],
       "k": []
      },
      {
+      "s": 48,
+      "t": [
+       "清大"
+      ],
+      "k": []
+     },
+     {
       "s": 49,
-      "t": [],
+      "t": [
+       "輔導室"
+      ],
       "k": [
        "time"
       ]
@@ -79972,29 +79938,49 @@
       ]
      },
      {
-      "s": 54,
-      "t": [],
-      "k": [
-       "place"
-      ]
-     },
-     {
-      "s": 55,
+      "s": 52,
       "t": [
-       "#event"
+       "申請入學"
       ],
-      "k": []
-     },
-     {
-      "s": 57,
-      "t": [],
       "k": [
        "time"
       ]
      },
      {
-      "s": 58,
-      "t": [],
+      "s": 53,
+      "t": [
+       "報名",
+       "輔導室",
+       "#event"
+      ],
+      "k": [
+       "time"
+      ]
+     },
+     {
+      "s": 55,
+      "t": [
+       "申請入學",
+       "#admission",
+       "#enrollment"
+      ],
+      "k": []
+     },
+     {
+      "s": 56,
+      "t": [
+       "報名",
+       "輔導室"
+      ],
+      "k": [
+       "time"
+      ]
+     },
+     {
+      "s": 57,
+      "t": [
+       "#enrollment"
+      ],
       "k": [
        "time"
       ]
@@ -80002,154 +79988,6 @@
      {
       "s": 59,
       "t": [
-       "中興"
-      ],
-      "k": []
-     },
-     {
-      "s": 62,
-      "t": [],
-      "k": [
-       "place"
-      ]
-     },
-     {
-      "s": 63,
-      "t": [
-       "#event"
-      ],
-      "k": []
-     },
-     {
-      "s": 65,
-      "t": [
-       "升學",
-       "#admission",
-       "#event"
-      ],
-      "k": []
-     },
-     {
-      "s": 67,
-      "t": [
-       "#event"
-      ],
-      "k": [
-       "place"
-      ]
-     },
-     {
-      "s": 68,
-      "t": [],
-      "k": [
-       "time",
-       "method"
-      ]
-     },
-     {
-      "s": 69,
-      "t": [
-       "#enrollment",
-       "#event"
-      ],
-      "k": [
-       "time",
-       "place"
-      ]
-     },
-     {
-      "s": 70,
-      "t": [
-       "學習歷程",
-       "報名",
-       "志願",
-       "#admission",
-       "#enrollment",
-       "#event"
-      ],
-      "k": [
-       "time",
-       "place",
-       "audience",
-       "method"
-      ],
-      "g": [
-       3
-      ]
-     },
-     {
-      "s": 71,
-      "t": [
-       "#enrollment",
-       "#event"
-      ],
-      "k": [
-       "time",
-       "place"
-      ]
-     },
-     {
-      "s": 72,
-      "t": [
-       "輔導室",
-       "清大"
-      ],
-      "k": [
-       "time"
-      ]
-     },
-     {
-      "s": 73,
-      "t": [
-       "申請入學",
-       "報名",
-       "輔導室",
-       "#event"
-      ],
-      "k": [
-       "time"
-      ]
-     },
-     {
-      "s": 74,
-      "t": [],
-      "k": [
-       "time"
-      ]
-     },
-     {
-      "s": 75,
-      "t": [
-       "申請入學",
-       "#admission",
-       "#enrollment"
-      ],
-      "k": []
-     },
-     {
-      "s": 77,
-      "t": [
-       "#enrollment"
-      ],
-      "k": []
-     },
-     {
-      "s": 79,
-      "t": [
-       "輔導室"
-      ],
-      "k": []
-     },
-     {
-      "s": 80,
-      "t": [
-       "報名"
-      ],
-      "k": []
-     },
-     {
-      "s": 81,
-      "t": [
        "報名",
        "輔導室",
        "#admission",
@@ -80160,7 +79998,14 @@
       ]
      },
      {
-      "s": 82,
+      "s": 60,
+      "t": [],
+      "k": [
+       "time"
+      ]
+     },
+     {
+      "s": 61,
       "t": [
        "報名",
        "#admission"
@@ -80171,12 +80016,27 @@
       ]
      },
      {
-      "s": 83,
+      "s": 62,
+      "t": [],
+      "k": [
+       "time"
+      ]
+     },
+     {
+      "s": 63,
+      "t": [
+       "#admission",
+       "#enrollment"
+      ],
+      "k": [
+       "time"
+      ]
+     },
+     {
+      "s": 64,
       "t": [
        "志願",
-       "#admission",
-       "#enrollment",
-       "#event"
+       "#admission"
       ],
       "k": [
        "time",
@@ -80184,22 +80044,11 @@
       ]
      },
      {
-      "s": 84,
+      "s": 65,
       "t": [
-       "升學",
-       "#admission",
        "#event"
       ],
       "k": []
-     },
-     {
-      "s": 86,
-      "t": [
-       "#event"
-      ],
-      "k": [
-       "place"
-      ]
      }
     ]
    }
@@ -80226,7 +80075,7 @@
    ],
    "documents": [],
    "detail_ref": "data/details/cysh/cysh-info-4673.json",
-   "detail_revision": "3291a9ac5cb4780f78026d56e576d08e840c25c939af830c2e32154b933a129e",
+   "detail_revision": "6ffee5b04dcb4257673ac44ffb7e9f711d4fd733952d029c689a6c486d6b3b77",
    "detail_status": "parsed",
    "tokens": {
     "v": 1,
@@ -80248,6 +80097,7 @@
      {
       "s": 2,
       "t": [
+       "課程學習成果",
        "學習歷程",
        "台大",
        "#admission",
@@ -105471,5 +105321,5 @@
    ]
   }
  ],
- "last_run_at": "2027-01-01T11:52:43+08:00"
+ "last_run_at": "2027-01-01T20:46:12+08:00"
 }
