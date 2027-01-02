@@ -478,17 +478,6 @@ def list_page_urls(school: dict) -> list:
             for p in school.get("list_pages", [])]
 
 
-def page_entries(school: dict) -> list:
-    """回傳 [(網址, tier)]。tier 僅 hot / cold,未標示者為 cold。"""
-    out = []
-    for p in school.get("list_pages", []):
-        if isinstance(p, str):
-            out.append((p, "cold"))
-        else:
-            out.append((p["url"], p.get("tier", "cold")))
-    return out
-
-
 def _hours_since(iso: str) -> float:
     """距離 ISO 時間戳的小時數;無法解析(含空字串)視為無限久。"""
     try:

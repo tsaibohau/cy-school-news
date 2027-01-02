@@ -5,7 +5,6 @@
 執行：python tests/test_school_registry_sync.py
 """
 import json
-import re
 import subprocess
 import sys
 from pathlib import Path
@@ -48,14 +47,13 @@ def test_config_and_registry_agree():
 def test_source_urls_are_valid_for_their_adapter():
     """每個來源網址都在學校自己的網域；新上架學校有 notify_since。"""
     from urllib.parse import urlsplit
-    from adapters.common import same_site
     original = {"cysh"}
     for school in CONFIG["schools"]:
         urls = list(school.get("scan_pages", [])) + [p if isinstance(p, str) else p["url"] for p in school.get("list_pages", [])]
         assert urls, school["id"]
         for url in urls:
             assert urlsplit(url).scheme == "https", (school["id"], url)
-            assert same_site(url, school), (school["id"], url)
+            assert urlsplit(url).hostname == urlsplit(school["base"]).hostname, (school["id"], url)
         if school["id"] not in original:
             assert school.get("notify_since"), school["id"] + " must not push its backlog"
 

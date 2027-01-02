@@ -3325,3 +3325,18 @@ pgTAP 測試加 4 項：anon 和 authenticated 都讀不到、不收未知的回
 - 版本號：app.js v179、style.css v131、push-subscription.js v42、account-config.js v49、cache cy-news-v237。
 - 驗證：`tests/test_keyword_push.js`；本機 Postgres 16 跑 `tests/pg/keyword_push.sql`；`tests/local/keyword_push_e2e.mjs` 用 deno 真的執行函式、真的加密，資料庫和推播服務是假的，三次執行的結果是「寄出 2、停用 1、重試 1」→「只補寄 1」→「不再寄」。沒有在真的 iPhone 上試過，也沒有寄出任何真的推播。
 - 下一個唯一動作：等 Bohau 決定合併和上線步驟。
+
+## 2026-12-25 停工前最後盤查：清掉沒人用的工具、測試資料和過期文件（分支 `claude/final-cleanup-tools`，草稿 PR）
+
+- 起因：Bohau 說「在你完全停工之前，我希望妳能再一次的盤查整個程式有沒有多餘的部分」「有的話幫我修正」（12-25 22:19）。分兩份：這一份不碰網站；網站那一份在 `claude/final-cleanup-site`，疊在 #221 上面。
+- **刪除（都反查過沒有別處引用）：**
+  - 分類 v1（舊的公告分類）：`scraper/announcement_classifier.py`、`classification_index.py`、`classification_taxonomy.py`、`tools/backfill_announcement_classifications.py` 和它的測試、測試資料。正式資料庫唯讀查過，沒有它要用的函式和資料表。現在用的是 `category_scorer.py` 和 `docs/data/cysh-labels.json`。
+  - `scraper/adapters/common.py`：只剩一支測試用到。`tools/coverage_census.py`、`tools/staging/announcement-csv.js`（和 `docs/announcement-csv.js` 一模一樣的複本）。
+  - `.github/workflows/assistant-attachments-v2-validation.yml`：只在一條已經合併完的舊分支上才會跑，最後一次是 2026-09-11。
+  - 四個沒有測試用到的行事曆測試檔（三個是嘉女的）。
+  - 過期的歷史文件：`branch-reconciliation-2026-09-03`、`integration-v11`、`acceptance-dead-code-audit`、`staging-runbook`、`personal-assistant-m4-task-design`，和空的設定範本 `docs/account-config.example.js`。
+- **小修：** 沒用到的匯入和函式、`discover.py` 的嘉女編號、`README.md` 和 `account-sync-v2.md` 過期的說法。`test_load_performance.js`、`test_production_announcement_export.js` 把寫死的舊值改掉，兩支都過了。
+- **沒有動：** 網站程式、`docs/data/**`、migration、資料庫、抓取時間、問校務。
+- 驗證：main 和分支各跑全部測試（不含會連正式資料庫的 test_rls_deployed.js），新的失敗 0，沒過的從 5 支變 3 支：test_local_ocr（這台沒有文字辨識軟體）、test_reviewed_validity_cases（拿已經拿掉的別校公告當題目）、test_rls_behavioral（要測試帳號）。test_parser.py 通過。
+- 怎麼退回：revert 這個 PR 的 commit。沒有動到快取號。
+- 還沒決定、留給 Bohau 選的清單寫在 PR 說明。

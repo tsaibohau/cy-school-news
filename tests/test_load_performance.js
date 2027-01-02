@@ -39,7 +39,7 @@ assert.doesNotMatch(index, /fonts\.googleapis\.com|fonts\.gstatic\.com/, "2026-1
 
 /* 問校務引擎：延後載入，順序 qa-typo -> answer-composer -> assistant-qa 不變 */
 const lazy = [...index.matchAll(/<script type="text\/lazy-assistant" data-lazy-src="([^"]+)"/g)].map((m) => m[1].split("?")[0]);
-assert.deepStrictEqual(lazy, ["qa-typo.js", "answer-composer.js", "assistant-qa.js", "qa-judge.js"]);
+assert.deepStrictEqual(lazy, ["qa-typo.js", "answer-composer.js", "assistant-qa.js", "qa-judge.js", "qa-rag-trial.js", "qa-intent-answer.js"]);
 assert.ok(!/<script src="assistant-qa\.js/.test(index), "assistant-qa.js is not a blocking script");
 assert.match(app, /function ensureAssistant\(\)/);
 assert.match(app, /ensureAssistant\(\)\.then\(function \(ok\) \{ return ok \? askAssistant/);

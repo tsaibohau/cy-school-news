@@ -8,11 +8,11 @@ import hashlib
 import io
 import re
 from collections import Counter
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timedelta
 from html import unescape
 from urllib.parse import urljoin, urlparse
 
-from calendar_schema import normalize_event, validate_events, source_status
+from calendar_schema import normalize_event, validate_events
 
 ROC = re.compile(r"(?<!\d)(?P<year>1\d{2})\s*[./年-]\s*(?P<month>\d{1,2})\s*[./月-]\s*(?P<day>\d{1,2})")
 GREGORIAN = re.compile(r"(?<!\d)(?P<year>20\d{2})\s*[./-]\s*(?P<month>\d{1,2})\s*[./-]\s*(?P<day>\d{1,2})")
